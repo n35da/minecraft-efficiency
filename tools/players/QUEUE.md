@@ -130,3 +130,62 @@ Send back, besides the usual tables:
 - From q02 (still on disk): the 40 lines after the first `region tick failed on a worker
   thread` in `results\queue\q02\20261217-085409\spread-mod\console.log` (the `this.path is null`
   stack), and the same from q03's spread-mod if it happened there too.
+
+### q05-mt8-content
+
+Why: mt.8 fixes the q03 spread-mod crash (two regions wrote the server-wide loot random-sequence
+map at once, from block drops). It also has everything in mt.7. This entry then adds content
+mods on the PC for the first time. Run it after q04; if q04 has not started, skip q04.
+
+Jar: `gh run download 50084272965 -R n35da/minecraft-efficiency -n tessellate-26.3-29f2265492e2ac9f65d53a8c16ecbdb5fe428769 -D tessellate-jar-mt8`
+then `tessellate-jar-mt8\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.8.jar` (MT8_JAR).
+Scripts: this commit or newer (`git -C repo pull`); the bench has a new `--extra-mods` option.
+
+Content mods: download these exact files from Modrinth into a new folder `mods-content` next to
+`server` (not into server\mods; the bench copies them in for each run and takes them out
+afterwards, and parks server\mods\fabric-api*.jar while the newer Fabric API below is in).
+They are the jars CI's "pack" set ran green with on mt.7 (modded smoke run 50077727457).
+Format: Modrinth project slug, version number, file name.
+
+```
+fabric-api 0.169.4+26.3 fabric-api-0.169.4+26.3.jar
+lithium mc26.3-0.26.6-fabric lithium-fabric-0.26.6+mc26.3.jar
+ferrite-core 9.0.0-fabric ferritecore-9.0.0-fabric.jar
+krypton 0.3.2 krypton-0.3.2.jar
+c2me-fabric 0.4.2-alpha.0.126+26.3 c2me-fabric-mc26.3-0.4.2-alpha.0.126.jar
+scalablelux 0.3.0-alpha.0.7+26.3 ScalableLux-fabric-mc26.3-0.3.0-alpha.0.7-all.jar
+terralith 2.6.5+26.3 Terralith_26.3_v2.6.5+26.3.jar
+lithostitched 2.0.8-fabric-26.3 lithostitched-2.0.8-fabric-26.3.jar
+farmers-delight-refabricated 26.3-3.6.32 FarmersDelight-26.3-3.6.32+refabricated.jar
+friends-and-foes fabric-5.0.8+mc26.3 friendsandfoes-fabric-5.0.8+mc26.3.jar
+naturalist 2.0.7+26.3-fabric naturalist-2.0.7-fabric-26.3.jar
+waystones 26.3.0.4+fabric-26.3 waystones-fabric-26.3-26.3.0.4.jar
+balm 26.3.0.4+fabric-26.3 balm-fabric-26.3-26.3.0.4.jar
+shogi 26.3.0.3+fabric-26.3 shogi-fabric-26.3-26.3.0.3.jar
+storagedrawers 26.3.0.1+fabric StorageDrawers-fabric-26.3.0.1.jar
+techreborn 6.2.2 TechReborn-6.2.2.jar
+travelersbackpack 26.3-11.4.8 travelersbackpack-fabric-26.3-11.4.8.jar
+forge-config-api-port 26.3.1 ForgeConfigAPIPort-v26.3.1-mc26.3.x-Fabric.jar
+bclib 26.302.2 bclib-26.302.2.jar
+worldweaver 26.302.2 worldweaver-26.302.2.jar
+betterend 26.302.2 better-end-26.302.2.jar
+betternether 26.302.2 better-nether-26.302.2.jar
+```
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT8_JAR> --scenarios spread --variants mod --results results\queue\q05
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT8_JAR> --extra-mods mods-content --scenarios crowded,travel,spread ^
+  --variants vanilla,mod --results results\queue\q05-content
+```
+
+No network run with content mods: the bots are vanilla clients, which a server with content mods
+turns away. If the server will not start with the content mods (Fabric Loader lists incompatible
+mods), send back the loader's message, delete the jars it names from mods-content, and run the
+second command again once.
+
+Send back the usual tables for both commands, plus: the `near unloaded chunks:` line, demoted
+types (expected: none), any `needed unloaded chunk` lines, `error-stacks.txt` for any run with
+one, crash reports (first 80 lines), and the jars the content runs actually loaded
+(`extra_mods` in summary.json).
