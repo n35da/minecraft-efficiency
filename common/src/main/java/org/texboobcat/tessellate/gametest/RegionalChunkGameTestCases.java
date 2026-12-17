@@ -148,7 +148,8 @@ public final class RegionalChunkGameTestCases {
         helper.assertTrue(sectionQueued.queued() == sectionBefore.queued() + 2
                 && sectionQueued.replayed() == sectionBefore.replayed()
                 && sectionQueued.pending() == sectionBefore.pending() + 2,
-            "entity section event escaped its worker boundary: " + sectionQueued);
+            "entity section event escaped its worker boundary: before " + sectionBefore
+                + ", after " + sectionQueued + ", async " + Config.asyncRegionLoops);
         RegionTracker.quiesceAndDrain();
         MainThreadBoundaries.Snapshot sectionAfter = MainThreadBoundaries.snapshot(
             MainThreadBoundaries.Boundary.ENTITY_LIFECYCLE);
