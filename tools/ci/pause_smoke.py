@@ -95,10 +95,16 @@ class Server:
 
 
 def jstack(java, pid, out):
-    tool = Path(java).with_name("jstack")
-    exe = str(tool) if tool.exists() else "jstack"
+    exe = "jstack"
+    for name in ("jstack", "jstack.exe"):
+        tool = Path(java).with_name(name)
+        if tool.exists():
+            exe = str(tool)
     with open(out, "w", encoding="utf-8") as f:
-        subprocess.run([exe, "-l", str(pid)], stdout=f, stderr=subprocess.STDOUT, timeout=60)
+        try:
+            subprocess.run([exe, "-l", str(pid)], stdout=f, stderr=subprocess.STDOUT, timeout=60)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            f.write(f"jstack failed: {e}\n")
 
 
 def print_dump(name, dump, console):

@@ -666,9 +666,11 @@ def write_datapack(world, pack_format):
     (root / "data/minecraft/tags/function/load.json").write_text('{"values":["edge:load"]}')
 
 
-def data_pack_format(base):
-    """The data pack format of the downloaded server, read from its version.json."""
-    for jar in (base / "server-cache").rglob("*.jar"):
+def data_pack_format(files_from):
+    """The data pack format of the server, read from its version.json."""
+    jars = sorted(files_from.glob("*.jar")) + sorted((files_from / "versions").rglob("*.jar")) \
+        if (files_from / "versions").exists() else sorted(files_from.glob("*.jar"))
+    for jar in jars:
         try:
             with zipfile.ZipFile(jar) as z:
                 if "version.json" not in z.namelist():
@@ -691,8 +693,8 @@ def new_work(args, base, mods, label, name, datapacks):
     if work.exists():
         shutil.rmtree(work)
     work.mkdir(parents=True)
-    shutil.copy(base / "fabric-server-launch.jar", work)
-    cache = base / "server-cache"
+    shutil.copy(args.launcher_path, work / "fabric-server-launch.jar")
+    cache = args.files_from
     for item in ("server.jar", ".fabric", "libraries", "versions"):
         src = cache / item
         if src.is_dir():
@@ -707,6 +709,10 @@ def new_work(args, base, mods, label, name, datapacks):
         "online-mode=false", "pause-when-empty-seconds=0", "view-distance=8",
         "simulation-distance=8", f"level-seed={args.seed}", "spawn-protection=0",
         "max-tick-time=-1", "difficulty=hard", "allow-nether=true", ""]))
+    if getattr(args, "worker_threads", 0) and "mod" in name:
+        (work / "config").mkdir(exist_ok=True)
+        (work / "config" / "tessellate-common.toml").write_text(
+            f"[regions]\nworkerThreads = {args.worker_threads}\n")
     world = work / "world"
     write_datapack(world, args.pack_format)
     for dp in datapacks:
@@ -903,11 +909,19 @@ def main():
     p.add_argument("--results", default="build/edge-smoke-results")
     p.add_argument("--java", default=shutil.which("java") or "java")
     p.add_argument("--mc", default="26.3")
-    p.add_argument("--loader", required=True)
-    p.add_argument("--fabric-api", required=True)
-    p.add_argument("--architectury", required=True)
+    p.add_argument("--loader")
+    p.add_argument("--fabric-api")
+    p.add_argument("--architectury")
     p.add_argument("--mod-jar", required=True)
-    p.add_argument("--carpet", required=True)
+    p.add_argument("--carpet", help="Carpet jar (not needed with --server-dir)")
+    p.add_argument("--server-dir", help="use an installed Fabric 26.3 server instead of downloading "
+                   "one (the PC run): its launcher, libraries and mods/ (Tessellate jars left out) "
+                   "are copied into each variant; nothing is downloaded")
+    p.add_argument("--extra-mods", help="with --server-dir: a folder of jars added to both "
+                   "variants (a fabric-api jar there replaces the server's)")
+    p.add_argument("--chunky-jar", help="with --server-dir: a Chunky jar for pregeneration")
+    p.add_argument("--worker-threads", type=int, default=0,
+                   help="Tessellate region workers for the mod variants (0: its default)")
     p.add_argument("--set", action="append", default=[],
                    help="label=slug,slug,... Modrinth mods added to both variants ('plain=' for none)")
     p.add_argument("--datapack", action="append", default=[],
@@ -932,8 +946,16 @@ def main():
     args.java = str(Path(args.java).resolve()) if os.sep in args.java else args.java
     args.pause_seconds = 0
 
+    if args.server_dir:
+        return main_installed(args)
+    missing = [o for o in ("carpet", "loader", "fabric_api", "architectury") if not getattr(args, o)]
+    if missing:
+        p.error("needed unless --server-dir is given: " + ", ".join("--" + m.replace("_", "-")
+                                                                    for m in missing))
     base, base_mods = ps.prepare_base(args)
-    args.pack_format = data_pack_format(base)
+    args.launcher_path = base / "fabric-server-launch.jar"
+    args.files_from = base / "server-cache"
+    args.pack_format = data_pack_format(args.files_from)
     print(f"== data pack format {args.pack_format}", flush=True)
     found, missing, log = [], [], []
     ms.resolve("fabric-api", args.mc, set(), found, missing, log)
@@ -975,7 +997,7 @@ def main():
         if missing:
             print("  skipped: " + "; ".join(missing))
         sys.stdout.flush()
-        extra = [Path(args.carpet)] + ([args.chunky] if args.chunky else [])
+        extra = [Path(args.carpet)] + ([args.chunky] if args.chunky else [])  # noqa: E501
         if jars:
             margs = argparse.Namespace(**vars(args))
             margs.workdir = args.workdir
@@ -992,6 +1014,43 @@ def main():
             r["informational"] = label in informational
             results.append(r)
             print(json.dumps(summary(r), indent=2), flush=True)
+    return report(args, results, resolution)
+
+
+def main_installed(args):
+    """The PC run: an installed server, its own mods, nothing downloaded."""
+    sd = Path(args.server_dir).resolve()
+    launchers = sorted(sd.glob("fabric-server*.jar"))
+    if not launchers:
+        sys.exit(f"no fabric-server*.jar in {sd}")
+    args.launcher_path = launchers[0]
+    args.files_from = sd
+    args.pack_format = data_pack_format(sd)
+    print(f"== data pack format {args.pack_format}", flush=True)
+    mods = [m for m in sorted((sd / "mods").glob("*.jar")) if not m.name.lower().startswith("tessellate")]
+    if args.extra_mods:
+        extra = sorted(Path(args.extra_mods).glob("*.jar"))
+        if any(e.name.lower().startswith("fabric-api") for e in extra):
+            mods = [m for m in mods if not m.name.lower().startswith("fabric-api")]
+        mods += [e for e in extra if e.name not in {m.name for m in mods}]
+    if not any("carpet" in m.name.lower() for m in mods):
+        sys.exit("Carpet is not in the server's mods/")
+    args.chunky = Path(args.chunky_jar) if args.chunky_jar else None
+    if args.chunky:
+        mods.append(args.chunky)
+    label = "installed" if not args.extra_mods else Path(args.extra_mods).name
+    print(f"== {len(mods)} mod jar(s): " + ", ".join(m.name for m in mods), flush=True)
+    results = []
+    for name in args.variants.split(","):
+        vmods = list(mods) + ([Path(args.mod_jar)] if "mod" in name else [])
+        r = run_variant(name, args, sd, vmods, label, [])
+        r["informational"] = False
+        results.append(r)
+        print(json.dumps(summary(r), indent=2), flush=True)
+    return report(args, results, {label: {"mods": [m.name for m in mods]}})
+
+
+def report(args, results, resolution):
     compare_variants(results)
     Path(args.results).mkdir(parents=True, exist_ok=True)
     Path(args.results, "resolution.json").write_text(json.dumps(resolution, indent=2))
