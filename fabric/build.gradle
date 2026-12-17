@@ -55,7 +55,7 @@ dependencies {
     implementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
     implementation "dev.architectury:architectury-fabric:${rootProject.architectury_api_version}"
-    implementation(include("com.electronwill.night-config:core:3.8.3"))
+    implementation(include("com.electronwill.night-config:core:3.9.0"))
     implementation(include("com.electronwill.night-config:toml:3.8.3"))
 
     common(project(path: ':common')) { transitive false }
