@@ -1,0 +1,1047 @@
+#!/usr/bin/env python3
+"""Release check for Tessellate: runs a fresh Fabric 26.3 world through the things a real server
+does, with and without the mod, and compares what can be compared exactly.
+
+One run of a variant:
+
+1. A new world with a small datapack (a tick function and a load function) is created.
+2. Test areas far from spawn are force-loaded so they become separate regions.
+3. With the game frozen, hopper chains and a repeater line that cross chunk borders are built
+   and stepped tick by tick, so the item counts and the signal timing must match vanilla exactly.
+4. /locate finds structures in all three dimensions; the answers must match vanilla.
+5. While Chunky pregenerates all three dimensions (or, without Chunky, a spectator flies a grid),
+   fake players play: a mob farm with a player attacking and kill scoreboards, iron golems and
+   villagers, a raid in a real village, a player at a nether fortress, a player fighting the
+   dragon, pearls, players walking towards each other so their regions merge and split, mobs
+   teleported between regions, entities riding through nether and end portals (and back), a
+   1,728-block TNT cube and 4,000 falling sand blocks, thunder, and a death and respawn.
+6. A chunk area with entities is unloaded and loaded again; the entities must all come back.
+7. /reload, /tick sprint, difficulty changes, world border moves, killing the dragon.
+8. The server is stopped and started again on the same world; force-loaded chunks, entities and
+   chest contents must survive, and the server must keep ticking.
+9. The pregenerated chunks are read from the region files and compared block for block with
+   vanilla's (only chunks nobody stood near, so random ticks cannot change them).
+
+A variant fails on a crash, a hang, an unclean stop, a failed restart, a Tessellate fallback to
+serial ticking, a likely data race, an exception on a region worker, or (for the mod) any exact
+result that differs from vanilla's.
+
+Stdlib only; shares the server driver with pause_smoke.py and the Modrinth lookups with
+modded_smoke.py.
+"""
+import argparse
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import struct
+import sys
+import time
+import zipfile
+import zlib
+import gzip
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pause_smoke as ps  # noqa: E402
+import modded_smoke as ms  # noqa: E402
+
+DIMS = ("minecraft:overworld", "minecraft:the_nether", "minecraft:the_end")
+Y = 200  # test platforms float here, above any terrain
+# Test areas (overworld), at least 1,000 blocks apart and far from the pregenerated square.
+ZONES = {
+    "hopper": (4000, 0),
+    "tnt": (4000, 1000),
+    "farm": (5000, 0),
+    "portal": (5000, 1000),
+    "reload": (6000, 0),
+    "merge_a": (6000, 1000),
+    "merge_b": (6600, 1000),
+}
+NETHER_DEST = (626, 125)  # the portal zone divided by 8
+STRUCTURES = [
+    ("minecraft:overworld", "minecraft:village_plains"),
+    ("minecraft:overworld", "#minecraft:village"),
+    ("minecraft:overworld", "minecraft:stronghold"),
+    ("minecraft:overworld", "minecraft:monument"),
+    ("minecraft:the_nether", "minecraft:fortress"),
+    ("minecraft:the_nether", "minecraft:bastion_remnant"),
+    ("minecraft:the_end", "minecraft:end_city"),
+]
+COUNT_RE = r"Test passed, count: (\d+)|Test passed|Test failed"
+AVG_RE = re.compile(r"Average time per tick: ([\d.]+) ?ms")
+
+
+# ---------------------------------------------------------------- commands
+
+def count(server, selector, dim=None, timeout=30):
+    """How many loaded entities match selector, or None if the server did not answer."""
+    prefix = f"execute in {dim} " if dim else "execute "
+    line = server.command(f"{prefix}if entity {selector}", COUNT_RE, timeout)
+    if line is None:
+        return None
+    m = re.search(r"count: (\d+)", line)
+    if m:
+        return int(m.group(1))
+    return 1 if "Test passed" in line else 0
+
+
+def test(server, condition, dim=None, timeout=30):
+    prefix = f"execute in {dim} " if dim else "execute "
+    line = server.command(f"{prefix}if {condition}", COUNT_RE, timeout)
+    return None if line is None else "Test passed" in line
+
+
+def item_count(server, x, y, z, slot=0):
+    line = server.command(f"data get block {x} {y} {z} Items[{slot}].count",
+                          r"has the following block data: (\d+)|[Ff]ound no elements|"
+                          r"is not a block entity|not loaded|Could not", 30)
+    if line is None:
+        return None
+    m = re.search(r"block data: (\d+)", line)
+    return int(m.group(1)) if m else 0
+
+
+def chest_total(server, x, y, z):
+    counts = [item_count(server, x, y, z, slot) for slot in range(4)]
+    return None if None in counts else sum(counts)
+
+
+def gametime(server):
+    line = server.command("time query gametime", r"The time is (\d+)", 30)
+    m = re.search(r"The time is (\d+)", line or "")
+    return int(m.group(1)) if m else None
+
+
+def step(server, ticks, timeout=180):
+    """Steps a frozen game by ticks and waits until the world clock has moved that far."""
+    start = gametime(server)
+    if start is None:
+        return False
+    server.command(f"tick step {ticks}", r"(?i)step", 15)
+    end = time.time() + timeout
+    while time.time() < end:
+        now = gametime(server)
+        if now is not None and now >= start + ticks:
+            return True
+        time.sleep(1)
+    return False
+
+
+def mspt(server, data):
+    line = server.command("tick query", r"Average time per tick", 30)
+    m = AVG_RE.search(line or "")
+    if m:
+        data["mspt"].append(float(m.group(1)))
+    return line is not None
+
+
+def spawn_player(server, name, x, y, z, dim="minecraft:overworld", mode=None):
+    cmd = f"player {name} spawn at {x} {y} {z} facing 0 0 in {dim}"
+    if mode:
+        cmd += f" in {mode}"
+    ok = server.command(cmd, rf"{name} joined", 60) is not None
+    if not ok:  # an unknown name can take a while to fall back to an offline profile
+        ok = server.command(cmd, rf"{name} joined", 60) is not None
+    return ok
+
+
+def armour(server, name):
+    for effect in ("resistance infinite 4", "regeneration infinite 2", "fire_resistance infinite 0",
+                   "saturation infinite 0", "slow_falling infinite 0"):
+        server.send(f"effect give {name} minecraft:{effect} true")
+
+
+# ---------------------------------------------------------------- building
+
+def zone_box(x, z, r=48):
+    return x - r, z - r, x + r - 1, z + r - 1
+
+
+def build_platform(server, x, z, boxed):
+    x1, z1, x2, z2 = zone_box(x, z, 32)
+    server.command(f"fill {x1} {Y} {z1} {x2} {Y} {z2} minecraft:stone",
+                   r"(?i)filled|could not|no blocks", 60)
+    if boxed:
+        # A closed, dark box: mobs cannot leave it and undead do not burn.
+        server.command(f"fill {x1} {Y} {z1} {x2} {Y + 4} {z2} minecraft:glass hollow",
+                       r"(?i)filled|could not", 60)
+        server.command(f"fill {x1} {Y + 4} {z1} {x2} {Y + 4} {z2} minecraft:stone",
+                       r"(?i)filled|could not", 60)
+
+
+def chest_with(item, stacks):
+    items = ",".join(f'{{Slot:{i}b,id:"{item}",count:64}}' for i in range(stacks))
+    return f"minecraft:chest[facing=north]{{Items:[{items}]}}"
+
+
+def build_hopper_chain(server, x0, z, length=17):
+    """A source chest above the first hopper, hoppers facing east, a chest at the end. The chain
+    crosses a chunk border. Returns the destination chest's position."""
+    y = Y + 1
+    for i in range(length):
+        server.send(f"setblock {x0 + i} {y} {z} minecraft:hopper[facing=east]")
+    server.send(f"setblock {x0 + length} {y} {z} minecraft:chest[facing=north]")
+    server.command(f"setblock {x0} {y + 1} {z} {chest_with('minecraft:cobblestone', 3)}",
+                   r"(?i)changed the block|could not", 30)
+    return x0 + length, y, z
+
+
+def build_repeater_line(server, x0, z, length=32):
+    """Repeaters (1 redstone tick each) towards a lamp, crossing two chunk borders."""
+    y = Y + 1
+    for i in range(1, length + 1):
+        server.send(f"setblock {x0 + i} {y} {z} minecraft:repeater[facing=west,delay=1]")
+    server.command(f"setblock {x0 + length + 1} {y} {z} minecraft:redstone_lamp",
+                   r"(?i)changed the block|could not", 30)
+    return y
+
+
+# ---------------------------------------------------------------- phases
+
+def phase_setup(server, args, data):
+    server.command("difficulty hard", r"(?i)difficulty", 15)
+    for rule in ("spawn_monsters true", "spawnMonsters true"):
+        server.send(f"gamerule {rule}")
+    for name, (x, z) in ZONES.items():
+        x1, z1, x2, z2 = zone_box(x, z)
+        server.command(f"forceload add {x1} {z1} {x2} {z2}", r"(?i)marked|forceload|chunks", 180)
+        build_platform(server, x, z, boxed=name in ("farm", "reload", "merge_a", "merge_b"))
+    dx, dz = NETHER_DEST
+    server.command(f"execute in minecraft:the_nether run forceload add {dx - 40} {dz - 40} "
+                   f"{dx + 39} {dz + 39}", r"(?i)marked|forceload|chunks", 180)
+    server.command("execute in minecraft:the_end run forceload add 64 -32 127 31",
+                   r"(?i)marked|forceload|chunks", 180)
+    line = server.command("scoreboard players get #ticks edgetick",
+                          r"#ticks has (\d+)|Can't get value|(?i:unknown|incorrect)", 15)
+    data["datapack_loaded"] = bool(line and re.search(r"#ticks has \d+", line))
+    server.command("scoreboard objectives add edgekills totalKillCount",
+                   r"(?i)objective|already", 15)
+    server.command("scoreboard objectives add edgezk minecraft.killed:minecraft.zombie",
+                   r"(?i)objective|already", 15)
+
+
+def phase_frozen_mechanics(server, args, data, compare):
+    """Hoppers and repeaters stepped tick by tick: results must match vanilla exactly."""
+    server.command("tick freeze", r"(?i)frozen|freeze", 15)
+    hx, hz = ZONES["hopper"]
+    fx, fz = ZONES["farm"]
+    chests = [build_hopper_chain(server, hx + 8, hz),
+              build_hopper_chain(server, hx + 8, hz + 8),
+              build_hopper_chain(server, fx + 8, fz + 40)]
+    ry = build_repeater_line(server, hx + 8, hz + 16)
+    lamp = (hx + 8 + 33, ry, hz + 16)
+    server.command(f"setblock {hx + 8} {ry} {hz + 16} minecraft:redstone_block",
+                   r"(?i)changed the block|could not", 30)
+    steps = []
+    for ticks in (20, 40, 100, 400):
+        ok = step(server, ticks)
+        lit = test(server, f"block {lamp[0]} {lamp[1]} {lamp[2]} minecraft:redstone_lamp[lit=true]")
+        mid = test(server, f"block {hx + 8 + 16} {ry} {hz + 16} minecraft:repeater[powered=true]")
+        counts = [item_count(server, *c) for c in chests]
+        steps.append({"ticks": ticks, "stepped": ok, "lamp_lit": lit, "mid_repeater_on": mid,
+                      "chest_counts": counts})
+    server.command("tick unfreeze", r"(?i)unfrozen|running|freeze", 15)
+    data["frozen_steps"] = steps
+    compare["frozen_steps"] = [{k: v for k, v in s.items() if k != "stepped"} for s in steps]
+    data["checks"]["frozen_steps_ran"] = all(s["stepped"] for s in steps)
+    data["chests"] = chests
+
+
+def phase_locate(server, args, data, compare):
+    found = {}
+    for dim, structure in STRUCTURES:
+        kind = "structure"
+        line = server.command(f"execute in {dim} run locate {kind} {structure}",
+                              r"The nearest .* is at|Could not find|(?i:unknown|incorrect)", 240)
+        m = re.search(r"is at \[(-?\d+), [^,]+, (-?\d+)\]", line or "")
+        found[f"{dim} {structure}"] = [int(m.group(1)), int(m.group(2))] if m else (line or None)
+    data["locate"] = found
+    compare["locate"] = found
+
+
+def start_pregen(server, args, data):
+    if not args.chunky:
+        return False
+    for dim in DIMS:
+        server.command(f"chunky world {dim}", r"(?i)world", 15)
+        server.command("chunky center 0 0", r"(?i)center", 15)
+        server.command(f"chunky radius {args.pregen_radius}", r"(?i)radius", 15)
+        server.command("chunky start", r"(?i)task started|started|already", 30)
+    return True
+
+
+def grid_pregen(server, args, data):
+    """Without Chunky: a spectator visits a grid of points in each dimension."""
+    if not spawn_player(server, "edgeG", 0, 150, 0, mode="spectator"):
+        data["checks"]["grid_pregen_player"] = False
+        return
+    r, stride = args.pregen_radius, 160
+    for dim in DIMS:
+        for gx in range(-r, r + 1, stride):
+            for gz in range(-r, r + 1, stride):
+                server.send(f"execute in {dim} run tp edgeG {gx} 120 {gz}")
+                time.sleep(3)
+    server.command("player edgeG kill", r"edgeG left", 20)
+
+
+def spawn_actors(server, args, data):
+    """Fake players with a job each. Returns their names."""
+    actors = []
+    fx, fz = ZONES["farm"]
+    if spawn_player(server, "edgeF", fx, Y + 1, fz):
+        armour(server, "edgeF")
+        server.send("item replace entity edgeF weapon.mainhand with minecraft:netherite_sword")
+        server.send("player edgeF attack interval 8")
+        server.send("player edgeF turn left")
+        actors.append("edgeF")
+    if spawn_player(server, "edgeD", fx + 10, Y + 1, fz + 10):
+        actors.append("edgeD")  # no armour: zombies kill it, then it respawns
+    for i in range(args.mobs):
+        x, z = fx - 28 + (i % 14) * 4, fz - 28 + (i // 14) * 4
+        mob = ("zombie", "zombie", "villager", "chicken", "cow")[i % 5]
+        server.send(f"summon minecraft:{mob} {x} {Y + 1} {z} {{Tags:[\"edgefarm\"]}}")
+    for i in range(8):
+        server.send(f"summon minecraft:iron_golem {fx - 20 + i * 5} {Y + 1} {fz + 20}")
+    ax, az = ZONES["merge_a"]
+    bx, bz = ZONES["merge_b"]
+    for name, (x, z) in (("edgeM1", (ax, az)), ("edgeM2", (bx, bz))):
+        if spawn_player(server, name, x, Y + 1, z, mode="spectator"):
+            actors.append(name)
+    for i in range(30):
+        server.send(f"summon minecraft:cow {ax - 10 + (i % 6) * 4} {Y + 1} {az - 10 + (i // 6) * 4} "
+                    "{Tags:[\"edgemove\"]}")
+    px, pz = ZONES["portal"]
+    if spawn_player(server, "edgeP", px - 20, Y + 1, pz - 20):
+        armour(server, "edgeP")
+        server.send("item replace entity edgeP weapon.mainhand with minecraft:ender_pearl 16")
+        actors.append("edgeP")
+    loc = data.get("locate", {})
+    village = loc.get("minecraft:overworld minecraft:village_plains")
+    if isinstance(village, list) and spawn_player(server, "edgeV", village[0], 150, village[1]):
+        armour(server, "edgeV")
+        server.send(f"spreadplayers {village[0]} {village[1]} 0 2 false edgeV")
+        server.send("effect give edgeV minecraft:bad_omen 600 0")
+        actors.append("edgeV")
+        data.setdefault("ticked_near", []).append(["minecraft:overworld", village[0], village[1]])
+    fortress = loc.get("minecraft:the_nether minecraft:fortress")
+    if isinstance(fortress, list) and spawn_player(server, "edgeN", fortress[0], 70, fortress[1],
+                                                   dim="minecraft:the_nether"):
+        armour(server, "edgeN")
+        actors.append("edgeN")
+        data.setdefault("ticked_near", []).append(["minecraft:the_nether", fortress[0], fortress[1]])
+    data["actors"] = actors
+    return actors
+
+
+def build_portals(server, data):
+    px, pz = ZONES["portal"]
+    y = Y + 1
+    server.send(f"fill {px + 10} {y} {pz} {px + 13} {y + 4} {pz} minecraft:obsidian")
+    server.command(f"fill {px + 11} {y + 1} {pz} {px + 12} {y + 3} {pz} minecraft:air",
+                   r"(?i)filled|could not", 30)
+    server.command(f"setblock {px + 11} {y + 1} {pz} minecraft:fire", r"(?i)changed|could not", 30)
+    time.sleep(2)
+    data["nether_portal_lit"] = test(server, f"block {px + 11} {y + 2} {pz} minecraft:nether_portal")
+    server.command(f"fill {px + 20} {Y} {pz} {px + 22} {Y} {pz + 2} minecraft:end_portal",
+                   r"(?i)filled|could not", 30)
+    for i in range(10):
+        server.send(f"summon minecraft:armor_stand {px + 11.5} {y + 1} {pz + 0.5} "
+                    "{Tags:[\"edgeportal\"]}")
+        server.send(f"summon minecraft:zombie {px + 12.5} {y + 1} {pz + 0.5} "
+                    "{Tags:[\"edgeportal\"],NoAI:1b,PersistenceRequired:1b}")
+        server.send(f"summon minecraft:armor_stand {px + 21.5} {Y + 0.3} {pz + 1.5} "
+                    "{Tags:[\"edgeend\"]}")
+    # A player takes the nether portal the vanilla way, after standing in it.
+    if spawn_player(server, "edgeT", px + 11.5, y + 1, pz + 0.5):
+        armour(server, "edgeT")
+        data.setdefault("actors", []).append("edgeT")
+
+
+def build_tnt(server):
+    tx, tz = ZONES["tnt"]
+    server.command(f"fill {tx - 6} {Y} {tz - 6} {tx + 5} {Y + 11} {tz + 5} minecraft:tnt",
+                   r"(?i)filled|could not", 60)
+    server.command(f"fill {tx + 10} {Y + 30} {tz - 30} {tx + 29} {Y + 39} {tz - 11} minecraft:sand",
+                   r"(?i)filled|could not", 60)
+    server.send(f"summon minecraft:tnt {tx} {Y + 12} {tz} {{fuse:0}}")
+
+
+def busy(server, args, data, actors):
+    """The long loaded phase: everything runs at once while the world is pregenerated."""
+    waiting = set(DIMS) if args.chunky else set()
+    finished = {}
+    server.command("weather thunder 6000", r"(?i)weather|thunder", 15)
+    ax, az = ZONES["merge_a"]
+    bx, _ = ZONES["merge_b"]
+    start = time.time()
+    end_min = start + args.busy_seconds
+    end_max = start + args.pregen_timeout
+    i = 0
+    answered = True
+    while server.alive() and (time.time() < end_min or (waiting and time.time() < end_max)):
+        i += 1
+        # Players walk towards each other (regions merge), then apart again (they split).
+        frac = (i % 40) / 20 if (i % 40) < 20 else (40 - i % 40) / 20
+        gap = int((bx - ax) * frac / 2)
+        if "edgeM1" in actors:
+            server.send(f"tp edgeM1 {ax + gap} {Y + 10} {az}")
+        if "edgeM2" in actors:
+            server.send(f"tp edgeM2 {bx - gap} {Y + 10} {az}")
+        if i % 5 == 0:  # mobs jump between the two boxes, i.e. between regions
+            target = bx if (i // 5) % 2 else ax
+            server.send(f"tp @e[tag=edgemove] {target} {Y + 1} {az}")
+        if "edgeP" in actors and i % 3 == 0:
+            server.send(f"player edgeP look {(i * 37) % 360 - 180} -35")
+            server.send("player edgeP use once")
+        if "edgeF" in actors:
+            server.send("player edgeF turn left")
+        if i == 10 and "edgeD" in actors:
+            server.send("kill edgeD")
+        if not mspt(server, data):
+            answered = False
+            break
+        if i == 15 and spawn_player(server, "edgeE", 100.5, 49, 0.5, dim="minecraft:the_end"):
+            armour(server, "edgeE")
+            actors.append("edgeE")
+        server.log.flush()
+        for m in re.finditer(r"Task (finished|stopped|cancelled) for ([\w:]+)",
+                             Path(server.log.name).read_text(errors="replace")):
+            finished[m.group(2)] = m.group(1)
+            waiting.discard(m.group(2))
+        time.sleep(args.sample_every)
+    data["pregen"] = {"finished": finished, "still_running": sorted(waiting),
+                      "seconds": round(time.time() - start)}
+    data["checks"]["answers_while_busy"] = answered and server.alive()
+    if args.chunky:
+        data["checks"]["pregen_finished"] = not waiting and all(
+            v == "finished" for v in finished.values())
+    return answered
+
+
+def phase_after_busy(server, args, data, compare):
+    checks = data["checks"]
+    px, pz = ZONES["portal"]
+    ow = count(server, "@e[tag=edgeportal]", "minecraft:overworld") or 0
+    ne = count(server, "@e[tag=edgeportal]", "minecraft:the_nether") or 0
+    data["portal_travellers"] = {"overworld": ow, "nether": ne}
+    data["end_travellers"] = count(server, "@e[tag=edgeend]", "minecraft:the_end")
+    data["player_through_portal"] = test(server, "entity @a[name=edgeT]", "minecraft:the_nether")
+    compare["portal_travellers_total"] = ow + ne
+    compare["end_travellers"] = data["end_travellers"]
+    data["movers"] = count(server, "@e[tag=edgemove]")
+    compare["movers"] = data["movers"]
+    data["respawned"] = test(server, "entity @a[name=edgeD]")
+    data["dragon_before_kill"] = count(server, "@e[type=minecraft:ender_dragon]", "minecraft:the_end")
+    data["leftover_tnt"] = count(server, "@e[type=minecraft:tnt]")
+    data["leftover_falling"] = count(server, "@e[type=minecraft:falling_block]")
+    compare["explosions_settled"] = data["leftover_tnt"] == 0 and data["leftover_falling"] == 0
+    for objective in ("edgekills", "edgezk"):
+        line = server.command(f"scoreboard players get edgeF {objective}",
+                              r"edgeF has (\d+)|Can't get value|(?i:unknown|none is set)", 15)
+        m = re.search(r"has (\d+)", line or "")
+        data[f"score_{objective}"] = int(m.group(1)) if m else 0
+    line = server.command("scoreboard players get #ticks edgetick", r"#ticks has (\d+)|(?i:can't|unknown)", 15)
+    m = re.search(r"has (\d+)", line or "")
+    data["datapack_ticks"] = int(m.group(1)) if m else None
+    compare["datapack_ticks_run"] = bool(data["datapack_ticks"])
+
+    # Unload a chunk area with entities in it and load it again.
+    rx, rz = ZONES["reload"]
+    for i in range(60):
+        server.send(f"summon minecraft:pig {rx - 20 + (i % 10) * 4} {Y + 1} {rz - 20 + (i // 10) * 4} "
+                    "{Tags:[\"edgereload\"],PersistenceRequired:1b}")
+    for i in range(10):
+        server.send(f"summon minecraft:armor_stand {rx + 10 + i} {Y + 1} {rz + 10} {{Tags:[\"edgereload\"]}}")
+    time.sleep(5)
+    before = count(server, "@e[tag=edgereload]")
+    x1, z1, x2, z2 = zone_box(rx, rz)
+    server.command(f"forceload remove {x1} {z1} {x2} {z2}", r"(?i)forceload|removed|unmarked", 60)
+    time.sleep(args.unload_wait)
+    unloaded = count(server, "@e[tag=edgereload]")
+    server.command(f"forceload add {x1} {z1} {x2} {z2}", r"(?i)marked|forceload", 60)
+    time.sleep(15)
+    after = count(server, "@e[tag=edgereload]")
+    data["reload"] = {"before": before, "while_unloaded": unloaded, "after": after}
+    compare["reload"] = data["reload"]
+    checks["entities_survive_unload"] = before == 70 and after == before
+
+    # Commands a server admin runs.
+    checks["reload_answers"] = server.command("reload", r"(?i)reloading|reload", 60) is not None
+    time.sleep(5)
+    checks["answers_after_reload"] = mspt(server, data)
+    line = server.command("tick sprint 400", r"Sprint completed.*", 300)
+    data["sprint"] = line
+    checks["sprint_completes"] = line is not None
+    server.command("difficulty peaceful", r"(?i)difficulty", 15)
+    time.sleep(5)
+    data["hostiles_after_peaceful"] = count(server, "@e[type=minecraft:zombie]")
+    server.command("difficulty hard", r"(?i)difficulty", 15)
+    server.command("worldborder set 20000 5", r"(?i)border", 15)
+    time.sleep(7)
+    server.command("worldborder set 59999968", r"(?i)border", 15)
+    server.command("execute in minecraft:the_end run kill @e[type=minecraft:ender_dragon]",
+                   r"(?i)killed|no entity", 30)
+    time.sleep(15)  # the death animation, then the exit portal
+    data["dragon_after_kill"] = count(server, "@e[type=minecraft:ender_dragon]", "minecraft:the_end")
+    checks["save_off_on"] = server.command("save-off", r"(?i)saving|automatic", 30) is not None
+    checks["save_all"] = server.command("save-all flush", r"Saved the game", 300) is not None
+    server.command("save-on", r"(?i)saving|automatic", 30)
+    checks["answers_after_commands"] = mspt(server, data)
+
+
+def snapshot(server, data):
+    """Things that must be the same after a restart."""
+    snap = {
+        "reload": count(server, "@e[tag=edgereload]"),
+        "movers": count(server, "@e[tag=edgemove]"),
+        "end_travellers": count(server, "@e[tag=edgeend]", "minecraft:the_end"),
+        "chests": [chest_total(server, *c) for c in data.get("chests", [])],
+        "forceloaded": test(server, f"loaded {ZONES['hopper'][0]} {Y} {ZONES['hopper'][1]}"),
+    }
+    return snap
+
+
+# ---------------------------------------------------------------- worldgen compare
+
+def read_nbt(buf):
+    """A small NBT reader: returns the root compound as Python values."""
+    view = memoryview(buf)
+    pos = [0]
+
+    def take(n):
+        p = pos[0]
+        pos[0] += n
+        return view[p:p + n]
+
+    def name():
+        (n,) = struct.unpack(">H", take(2))
+        return bytes(take(n)).decode("utf-8", "replace")
+
+    def payload(t):
+        if t == 1:
+            return struct.unpack(">b", take(1))[0]
+        if t == 2:
+            return struct.unpack(">h", take(2))[0]
+        if t == 3:
+            return struct.unpack(">i", take(4))[0]
+        if t == 4:
+            return struct.unpack(">q", take(8))[0]
+        if t == 5:
+            return struct.unpack(">f", take(4))[0]
+        if t == 6:
+            return struct.unpack(">d", take(8))[0]
+        if t == 7:
+            (n,) = struct.unpack(">i", take(4))
+            return bytes(take(n))
+        if t == 8:
+            return name()
+        if t == 9:
+            et, n = struct.unpack(">bi", take(5))
+            return [payload(et) for _ in range(n)]
+        if t == 10:
+            out = {}
+            while True:
+                (ct,) = struct.unpack(">b", take(1))
+                if ct == 0:
+                    return out
+                key = name()
+                out[key] = payload(ct)
+        if t == 11:
+            (n,) = struct.unpack(">i", take(4))
+            return list(struct.unpack(f">{n}i", take(4 * n)))
+        if t == 12:
+            (n,) = struct.unpack(">i", take(4))
+            return list(struct.unpack(f">{n}q", take(8 * n)))
+        raise ValueError(f"bad NBT tag {t}")
+
+    (t,) = struct.unpack(">b", take(1))
+    if t != 10:
+        raise ValueError("root is not a compound")
+    name()
+    return payload(10)
+
+
+def region_chunks(path):
+    """(chunk_x, chunk_z, nbt) for each chunk stored in an .mca file."""
+    data = path.read_bytes()
+    if len(data) < 8192:
+        return
+    m = re.match(r"r\.(-?\d+)\.(-?\d+)\.mca", path.name)
+    rx, rz = int(m.group(1)), int(m.group(2))
+    for i in range(1024):
+        loc = struct.unpack(">I", data[i * 4:i * 4 + 4])[0]
+        offset, sectors = (loc >> 8) * 4096, loc & 0xFF
+        if not offset or not sectors:
+            continue
+        length, kind = struct.unpack(">IB", data[offset:offset + 5])
+        raw = data[offset + 5:offset + 4 + length]
+        try:
+            if kind == 2:
+                raw = zlib.decompress(raw)
+            elif kind == 1:
+                raw = gzip.decompress(raw)
+            elif kind != 3:
+                continue  # lz4 or external: skipped
+            yield rx * 32 + i % 32, rz * 32 + i // 32, read_nbt(raw)
+        except Exception:  # noqa: BLE001 - a damaged chunk is a result, reported as missing
+            continue
+
+
+def chunk_hash(nbt):
+    if nbt.get("Status") not in ("minecraft:full", "full"):
+        return None
+    h = hashlib.sha1()
+    for section in sorted(nbt.get("sections", []), key=lambda s: s.get("Y", 0)):
+        h.update(repr((section.get("Y"), section.get("block_states"),
+                       section.get("biomes"))).encode())
+    return h.hexdigest()[:16]
+
+
+def dim_of(folder):
+    if "nether" in folder or "DIM-1" in folder:
+        return "minecraft:the_nether"
+    if "end" in folder or "DIM1" in folder:
+        return "minecraft:the_end"
+    return "minecraft:overworld"
+
+
+def worldgen_hashes(world, radius, keep_out, ticked_near=()):
+    """Hashes of the pregenerated chunks, per dimension folder, away from the spawn area and
+    from where test players stood (chunks near a player are ticked, so random ticks change
+    them)."""
+    out = {}
+    lim = radius // 16
+    for mca in sorted(world.rglob("*.mca")):
+        if mca.parent.name != "region":
+            continue
+        dim = str(mca.parent.parent.relative_to(world)) or "."
+        near = [(x // 16, z // 16) for d, x, z in ticked_near if d == dim_of(dim)]
+        for cx, cz, nbt in region_chunks(mca):
+            if not (-lim <= cx < lim and -lim <= cz < lim):
+                continue
+            if abs(cx) <= keep_out and abs(cz) <= keep_out:
+                continue
+            if any(abs(cx - nx) <= 12 and abs(cz - nz) <= 12 for nx, nz in near):
+                continue
+            h = chunk_hash(nbt)
+            if h:
+                out.setdefault(dim, {})[f"{cx},{cz}"] = h
+    return out
+
+
+def worldgen_match(a, b):
+    """Share of chunks present in both runs whose blocks and biomes are identical."""
+    same = total = 0
+    per_dim = {}
+    for dim in sorted(set(a) | set(b)):
+        ca, cb = a.get(dim, {}), b.get(dim, {})
+        common = set(ca) & set(cb)
+        s = sum(1 for k in common if ca[k] == cb[k])
+        per_dim[dim] = {"common": len(common), "same": s, "only_a": len(set(ca) - set(cb)),
+                        "only_b": len(set(cb) - set(ca))}
+        same += s
+        total += len(common)
+    return (same / total if total else None), per_dim
+
+
+# ---------------------------------------------------------------- variant
+
+def write_datapack(world, pack_format):
+    root = world / "datapacks" / "edgepack"
+    (root / "data/edge/function").mkdir(parents=True, exist_ok=True)
+    (root / "data/minecraft/tags/function").mkdir(parents=True, exist_ok=True)
+    meta = {"pack": {"description": "Tessellate edge smoke", "pack_format": pack_format,
+                     "min_format": pack_format, "max_format": pack_format}}
+    (root / "pack.mcmeta").write_text(json.dumps(meta))
+    (root / "data/edge/function/load.mcfunction").write_text(
+        "scoreboard objectives add edgetick dummy\nscoreboard objectives add edgeage dummy\n")
+    (root / "data/edge/function/tick.mcfunction").write_text(
+        "scoreboard players add #ticks edgetick 1\n"
+        "execute as @e[type=minecraft:zombie,tag=edgefarm,limit=20,sort=random] "
+        "run scoreboard players add @s edgeage 1\n")
+    (root / "data/minecraft/tags/function/tick.json").write_text('{"values":["edge:tick"]}')
+    (root / "data/minecraft/tags/function/load.json").write_text('{"values":["edge:load"]}')
+
+
+def data_pack_format(base):
+    """The data pack format of the downloaded server, read from its version.json."""
+    for jar in (base / "server-cache").rglob("*.jar"):
+        try:
+            with zipfile.ZipFile(jar) as z:
+                if "version.json" not in z.namelist():
+                    continue
+                v = json.loads(z.read("version.json"))
+        except Exception:  # noqa: BLE001
+            continue
+        pv = v.get("pack_version")
+        if isinstance(pv, dict):
+            fmt = pv.get("data_major", pv.get("data"))
+            if fmt is not None:
+                return int(fmt)
+        elif isinstance(pv, int):
+            return pv
+    return 0
+
+
+def new_work(args, base, mods, label, name, datapacks):
+    work = Path(args.workdir) / f"{label}-{name}"
+    if work.exists():
+        shutil.rmtree(work)
+    work.mkdir(parents=True)
+    shutil.copy(base / "fabric-server-launch.jar", work)
+    cache = base / "server-cache"
+    for item in ("server.jar", ".fabric", "libraries", "versions"):
+        src = cache / item
+        if src.is_dir():
+            shutil.copytree(src, work / item)
+        elif src.is_file():
+            shutil.copy(src, work / item)
+    (work / "mods").mkdir()
+    for m in mods:
+        shutil.copy(m, work / "mods")
+    (work / "eula.txt").write_text("eula=true\n")
+    (work / "server.properties").write_text("\n".join([
+        "online-mode=false", "pause-when-empty-seconds=0", "view-distance=8",
+        "simulation-distance=8", f"level-seed={args.seed}", "spawn-protection=0",
+        "max-tick-time=-1", "difficulty=hard", "allow-nether=true", ""]))
+    world = work / "world"
+    write_datapack(world, args.pack_format)
+    for dp in datapacks:
+        shutil.copy(dp, world / "datapacks")
+    return work
+
+
+def stop(server, args, out, label):
+    """Stops the server; True if it exited by itself with code 0."""
+    if server.alive():
+        try:
+            server.send("stop")
+        except OSError:
+            pass
+        try:
+            server.proc.wait(timeout=240)
+        except ps.subprocess.TimeoutExpired:
+            ps.jstack(args.java, server.proc.pid, out / f"threads-stop-{label}.txt")
+            ps.print_dump(f"{label} stop", out / f"threads-stop-{label}.txt", out / "console.log")
+            server.proc.kill()
+            server.proc.wait()
+            return False
+    return server.proc.returncode == 0
+
+
+def hang_dump(server, args, out, name):
+    for n in (1, 2):
+        ps.jstack(args.java, server.proc.pid, out / f"threads-{n}.txt")
+        time.sleep(5)
+    time.sleep(25)
+    ps.print_dump(name, out / "threads-2.txt", out / "console.log")
+
+
+def first_run(server, args, data, compare, out, name, variant):
+    checks = data["checks"]
+    checks["started"] = server.wait_for(r"Done \(\d", args.start_timeout) is not None
+    if not checks["started"]:
+        return False
+    phase_setup(server, args, data)
+    phase_frozen_mechanics(server, args, data, compare)
+    phase_locate(server, args, data, compare)
+    pregen = start_pregen(server, args, data)
+    actors = spawn_actors(server, args, data)
+    checks["fake_players_joined"] = all(
+        a in actors for a in ("edgeF", "edgeD", "edgeM1", "edgeM2", "edgeP"))
+    build_portals(server, data)
+    build_tnt(server)
+    if not busy(server, args, data, actors):
+        hang_dump(server, args, out, name)
+        return False
+    if not pregen:
+        grid_pregen(server, args, data)
+    if "mod" in variant:
+        server.command("tessellate regions", r"total: \d+ region", 30)
+        server.command("tessellate violations", r"(?i)violation", 30)
+    phase_after_busy(server, args, data, compare)
+    if not checks.get("answers_after_commands"):
+        hang_dump(server, args, out, name)
+        return False
+    for a in actors:
+        server.send(f"player {a} kill")
+    time.sleep(3)
+    server.command("tick freeze", r"(?i)frozen|freeze", 15)
+    data["snapshot"] = snapshot(server, data)
+    server.command("tick unfreeze", r"(?i)unfrozen|running|freeze", 15)
+    checks["save_before_stop"] = server.command("save-all flush", r"Saved the game", 300) is not None
+    return True
+
+
+def second_run(server, args, data, compare, out, name):
+    checks = data["checks"]
+    checks["restarted"] = server.wait_for(r"Done \(\d", args.start_timeout) is not None
+    if not checks["restarted"]:
+        return
+    time.sleep(20)  # entities load a moment after their chunks
+    server.command("tick freeze", r"(?i)frozen|freeze", 15)
+    after = snapshot(server, data)
+    server.command("tick unfreeze", r"(?i)unfrozen|running|freeze", 15)
+    data["after_restart"] = after
+    before = data.get("snapshot", {})
+    checks["same_after_restart"] = after == before
+    compare["after_restart"] = after
+    ok = True
+    for _ in range(6):
+        ok &= mspt(server, data)
+        time.sleep(5)
+    checks["answers_after_restart"] = ok and server.alive()
+    if not checks["answers_after_restart"]:
+        hang_dump(server, args, out, f"{name} restart")
+
+
+def collect_logs(work, out, label, result, name):
+    lines = []
+    for log in sorted(out.glob("console*.log")):
+        lines += log.read_text(errors="replace").splitlines()
+    crashes = sorted((work / "crash-reports").glob("*.txt")) \
+        if (work / "crash-reports").exists() else []
+    for c in crashes:
+        shutil.copy(c, out)
+        print(f"===== {label}/{name}: {c.name} =====")
+        print("\n".join(c.read_text(errors="replace").splitlines()[:80]), flush=True)
+    checks = result["checks"]
+    checks["no_crash"] = not crashes
+    problems = [l for l in lines if ms.PROBLEM_RE.search(l) and "no ownership violations" not in l]
+    worker_errors = [l for l in lines if ms.WORKER_EXC_RE.search(l)]
+    result["tessellate_problems"] = problems[:40]
+    result["worker_errors"] = worker_errors[:40]
+    result["exception_lines"] = [l for l in lines if "Exception" in l and not l.startswith(">>>")][:40]
+    result["error_lines"] = [l for l in lines if "/ERROR]" in l][:40]
+    result["warn_error_lines"] = sum(1 for l in lines if "/WARN]" in l or "/ERROR]" in l)
+    result["regions_report"] = [l for l in lines if re.search(
+        r"execution:|total: \d+ region|violation|near unloaded|on main for safety|deferred", l)][:30]
+    result["datapack_lines"] = [l for l in lines if re.search(r"(?i)data ?pack|edgepack", l)][:10]
+    if "mod" in name:
+        checks["no_fallback_or_race"] = not problems
+        checks["no_worker_errors"] = not worker_errors
+        checks["enabled"] = any("parallel region ticking enabled" in l for l in lines)
+    for stall in sorted((work / "logs").glob("tessellate-stall-*.txt")) \
+            if (work / "logs").exists() else []:
+        shutil.copy(stall, out)
+        print(f"===== {label}/{name}: {stall.name} =====")
+        print(stall.read_text(errors="replace")[:60000], flush=True)
+    return lines
+
+
+def run_variant(name, args, base, mods, label, datapacks):
+    work = new_work(args, base, mods, label, name, datapacks)
+    out = Path(args.results) / label / name
+    out.mkdir(parents=True, exist_ok=True)
+    result = {"set": label, "variant": name, "mods": sorted(Path(m).name for m in mods),
+              "datapacks": [Path(d).name for d in datapacks], "checks": {}, "mspt": []}
+    compare = {}
+    server = ps.Server(args.java, work, out / "console.log", args.xmx)
+    try:
+        ran = first_run(server, args, result, compare, out, f"{label}/{name}", name)
+    finally:
+        result["checks"]["stopped_cleanly"] = stop(server, args, out, "first")
+        server.log.close()
+    if ran and result["checks"]["stopped_cleanly"]:
+        server = ps.Server(args.java, work, out / "console-restart.log", args.xmx)
+        try:
+            second_run(server, args, result, compare, out, f"{label}/{name}")
+        finally:
+            result["checks"]["stopped_cleanly_after_restart"] = stop(server, args, out, "restart")
+            server.log.close()
+    result["exit_code"] = server.proc.returncode
+    lines = collect_logs(work, out, label, result, name)
+    result["worldgen"] = worldgen_hashes(work / "world", args.pregen_radius, args.keep_out,
+                                         result.get("ticked_near", []))
+    result["compare"] = compare
+    if result["mspt"]:
+        s = sorted(result["mspt"])
+        result["mspt_median"] = s[len(s) // 2]
+        result["mspt_p90"] = s[int(len(s) * 0.9)]
+    if not all(result["checks"].values()):
+        print(f"===== {label}/{name}: last console lines =====")
+        print("\n".join(lines[-args.tail:]), flush=True)
+    (out / "result.json").write_text(json.dumps(result, indent=2))
+    return result
+
+
+def compare_variants(results):
+    """Exact results of each non-vanilla variant against vanilla's in the same set."""
+    by_set = {}
+    for r in results:
+        by_set.setdefault(r["set"], {})[r["variant"]] = r
+    for label, variants in by_set.items():
+        vanilla = variants.get("vanilla")
+        if not vanilla:
+            continue
+        baseline = None
+        if "vanilla-b" in variants:
+            baseline, _ = worldgen_match(vanilla["worldgen"], variants["vanilla-b"]["worldgen"])
+            variants["vanilla-b"]["worldgen_match"] = baseline
+        for name, r in variants.items():
+            if name == "vanilla":
+                continue
+            diffs = {k: {"vanilla": vanilla["compare"].get(k), name: v}
+                     for k, v in r["compare"].items() if vanilla["compare"].get(k) != v}
+            r["differs_from_vanilla"] = diffs
+            match, per_dim = worldgen_match(vanilla["worldgen"], r["worldgen"])
+            r["worldgen_match"] = match
+            r["worldgen_per_dim"] = per_dim
+            if name == "vanilla-b":
+                continue
+            r["checks"]["same_as_vanilla"] = not diffs
+            if baseline is not None and match is not None:
+                r["checks"]["worldgen_like_vanilla"] = match >= baseline - 0.02
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--workdir", default="build/edge-smoke")
+    p.add_argument("--results", default="build/edge-smoke-results")
+    p.add_argument("--java", default=shutil.which("java") or "java")
+    p.add_argument("--mc", default="26.3")
+    p.add_argument("--loader", required=True)
+    p.add_argument("--fabric-api", required=True)
+    p.add_argument("--architectury", required=True)
+    p.add_argument("--mod-jar", required=True)
+    p.add_argument("--carpet", required=True)
+    p.add_argument("--set", action="append", default=[],
+                   help="label=slug,slug,... Modrinth mods added to both variants ('plain=' for none)")
+    p.add_argument("--datapack", action="append", default=[],
+                   help="label=slug,... Modrinth datapacks put in the new world of that set")
+    p.add_argument("--informational", default="",
+                   help="comma-separated set labels whose failures are reported, not failed")
+    p.add_argument("--variants", default="vanilla,mod")
+    p.add_argument("--seed", default="20260316")
+    p.add_argument("--mobs", type=int, default=280)
+    p.add_argument("--busy-seconds", type=int, default=180)
+    p.add_argument("--pregen-radius", type=int, default=320)
+    p.add_argument("--pregen-timeout", type=int, default=1500)
+    p.add_argument("--keep-out", type=int, default=8, help="chunks around spawn left out of the "
+                   "worldgen compare, since spawn chunks are ticked")
+    p.add_argument("--unload-wait", type=int, default=40)
+    p.add_argument("--sample-every", type=int, default=3)
+    p.add_argument("--start-timeout", type=int, default=900)
+    p.add_argument("--no-chunky", action="store_true")
+    p.add_argument("--xmx", default="5G")
+    p.add_argument("--tail", type=int, default=80)
+    args = p.parse_args()
+    args.java = str(Path(args.java).resolve()) if os.sep in args.java else args.java
+    args.pause_seconds = 0
+
+    base, base_mods = ps.prepare_base(args)
+    args.pack_format = data_pack_format(base)
+    print(f"== data pack format {args.pack_format}", flush=True)
+    found, missing, log = [], [], []
+    ms.resolve("fabric-api", args.mc, set(), found, missing, log)
+    if found:
+        newest = ps.fetch(found[0]["url"], base / "modrinth" / found[0]["file"])
+        base_mods = [m for m in base_mods if not Path(m).name.startswith("fabric-api-")]
+        base_mods.append(newest)
+        print(f"== Fabric API: {log[0]}", flush=True)
+    args.chunky = None
+    if not args.no_chunky:
+        found, missing, log = [], [], []
+        ms.resolve("chunky", args.mc, set(), found, missing, log)
+        if found:
+            args.chunky = ps.fetch(found[0]["url"], base / "modrinth" / found[0]["file"])
+            print(f"== Chunky: {log[0]}", flush=True)
+        else:
+            print(f"== no Chunky for {args.mc} ({missing}); a spectator pregenerates instead")
+    datapacks_by_set = {}
+    for spec in args.datapack:
+        label, _, slugs = spec.partition("=")
+        for slug in [s for s in slugs.split(",") if s]:
+            f = resolve_datapack(slug, args.mc)
+            if f:
+                datapacks_by_set.setdefault(label, []).append(
+                    ps.fetch(f["url"], base / "modrinth" / f["file"]))
+                print(f"== datapack for {label}: {slug} {f['file']}", flush=True)
+            else:
+                print(f"== datapack {slug}: no {args.mc} build", flush=True)
+    informational = {s for s in args.informational.split(",") if s}
+    results, resolution = [], {}
+    for spec in args.set or ["plain="]:
+        label, _, slugs = spec.partition("=")
+        found, missing, log = [], [], []
+        seen = set()
+        for slug in [s.strip() for s in slugs.split(",") if s.strip()]:
+            ms.resolve(slug, args.mc, seen, found, missing, log)
+        jars = [ps.fetch(f["url"], base / "modrinth" / f["file"]) for f in found]
+        print(f"== set {label}: {len(found)} jar(s)\n  " + "\n  ".join(log or ["(none)"]))
+        if missing:
+            print("  skipped: " + "; ".join(missing))
+        sys.stdout.flush()
+        extra = [Path(args.carpet)] + ([args.chunky] if args.chunky else [])
+        if jars:
+            margs = argparse.Namespace(**vars(args))
+            margs.workdir = args.workdir
+            jars, dropped = ms.usable_jars(margs, base, list(base_mods) + extra[1:], jars, label)
+        else:
+            dropped = []
+        resolution[label] = {"mods": log, "missing": missing, "dropped": dropped,
+                             "datapacks": [Path(d).name for d in datapacks_by_set.get(label, [])]}
+        for name in args.variants.split(","):
+            mods = list(base_mods) + extra + jars
+            if "mod" in name:
+                mods.append(Path(args.mod_jar))
+            r = run_variant(name, args, base, mods, label, datapacks_by_set.get(label, []))
+            r["informational"] = label in informational
+            results.append(r)
+            print(json.dumps(summary(r), indent=2), flush=True)
+    compare_variants(results)
+    Path(args.results).mkdir(parents=True, exist_ok=True)
+    Path(args.results, "resolution.json").write_text(json.dumps(resolution, indent=2))
+    Path(args.results, "summary.json").write_text(json.dumps(
+        [{k: v for k, v in r.items() if k != "worldgen"} for r in results], indent=2))
+    print("== comparison with vanilla")
+    for r in results:
+        print(f"  {r['set']:>10} {r['variant']:>9}: mspt {r.get('mspt_median')} "
+              f"(p90 {r.get('mspt_p90')}), worldgen match {r.get('worldgen_match')}, "
+              f"differs {json.dumps(r.get('differs_from_vanilla', {}))}")
+        failed_checks = [k for k, v in r["checks"].items() if not v]
+        if failed_checks:
+            print(f"      failed: {failed_checks}")
+    failed = [f"{r['set']}/{r['variant']}" for r in results
+              if not r.get("informational") and not all(r["checks"].values())]
+    if failed:
+        print("FAILED: " + ", ".join(failed), flush=True)
+        return 1
+    print("all sets and variants passed", flush=True)
+    return 0
+
+
+def summary(r):
+    keys = ("set", "variant", "checks", "mspt_median", "mspt_p90", "exit_code", "warn_error_lines",
+            "tessellate_problems", "worker_errors", "regions_report", "locate", "frozen_steps",
+            "pregen", "portal_travellers", "end_travellers", "player_through_portal", "movers",
+            "respawned", "dragon_before_kill", "dragon_after_kill", "reload", "sprint",
+            "datapack_loaded", "datapack_ticks", "score_edgekills", "score_edgezk", "snapshot",
+            "after_restart", "nether_portal_lit", "actors", "datapack_lines")
+    out = {k: r.get(k) for k in keys}
+    out["error_lines"] = r.get("error_lines", [])[:15]
+    out["exception_lines"] = r.get("exception_lines", [])[:10]
+    out["worldgen_chunks"] = {d: len(v) for d, v in r.get("worldgen", {}).items()}
+    return out
+
+
+def resolve_datapack(slug, mc):
+    import urllib.parse
+    q = urllib.parse.urlencode({"game_versions": json.dumps([mc]),
+                                "loaders": json.dumps(["datapack"])})
+    try:
+        versions = ps.fetch_json(f"{ms.MODRINTH}/project/{urllib.parse.quote(slug)}/version?{q}")
+    except Exception:  # noqa: BLE001
+        return None
+    if not versions:
+        return None
+    files = versions[0]["files"]
+    f = next((x for x in files if x.get("primary")), files[0])
+    return {"url": f["url"], "file": f["filename"]}
+
+
+if __name__ == "__main__":
+    sys.exit(main())

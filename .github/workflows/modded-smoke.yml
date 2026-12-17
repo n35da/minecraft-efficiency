@@ -28,7 +28,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PERF: lithium,ferrite-core,krypton,c2me-fabric,modernfix,scalablelux,noisium
+  PERF: >-
+    lithium,ferrite-core,krypton,c2me-fabric,modernfix,scalablelux,noisium,vmp-fabric,servercore,
+    alternate-current,threadtweak,clumps,spark,ksyxis,memoryleakfix
   CONTENT: >-
     terralith,yungs-better-dungeons,yungs-better-mineshafts,farmers-delight-refabricated,
     supplementaries,friends-and-foes,naturalist,waystones,storagedrawers,techreborn,
