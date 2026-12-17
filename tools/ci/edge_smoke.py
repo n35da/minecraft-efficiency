@@ -109,6 +109,13 @@ def chest_total(server, x, y, z):
     return None if None in counts else sum(counts)
 
 
+def score(server, holder, objective):
+    line = server.command(f"scoreboard players get {holder} {objective}",
+                          rf"{re.escape(holder)} has (\d+)|Can't get value|(?i:unknown|none is set)", 15)
+    m = re.search(r"has (\d+)", line or "")
+    return int(m.group(1)) if m else 0
+
+
 def gametime(server):
     line = server.command("time query gametime", r"The time is (\d+)", 30)
     m = re.search(r"The time is (\d+)", line or "")
@@ -221,6 +228,11 @@ def phase_setup(server, args, data):
                    r"(?i)objective|already", 15)
     server.command("scoreboard objectives add edgezk minecraft.killed:minecraft.zombie",
                    r"(?i)objective|already", 15)
+    server.command("scoreboard objectives add edgecb dummy", r"(?i)objective|already", 15)
+    fx, fz = ZONES["farm"]
+    for i in range(20):  # read every tick by command blocks in this region and in another one
+        server.send(f"summon minecraft:cow {fx + 20 + (i % 5) * 2} {Y + 1} {fz - 25 + (i // 5) * 2} "
+                    "{Tags:[\"edgecbcow\"],NoAI:1b}")
 
 
 def phase_frozen_mechanics(server, args, data, compare):
@@ -232,6 +244,14 @@ def phase_frozen_mechanics(server, args, data, compare):
               build_hopper_chain(server, hx + 8, hz + 8),
               build_hopper_chain(server, fx + 8, fz + 40)]
     ry = build_repeater_line(server, hx + 8, hz + 16)
+    # Repeating command blocks: one counts ticks, one counts the cows in its own region and one
+    # counts the same cows from another region, every tick.
+    cbs = [(hx + 8, hz + 24, "scoreboard players add #cb edgecb 1"),
+           (fx + 8, fz + 44, "execute as @e[tag=edgecbcow] run scoreboard players add #cbnear edgecb 1"),
+           (hx + 8, hz + 28, "execute as @e[tag=edgecbcow] run scoreboard players add #cbfar edgecb 1")]
+    for x, z, cmd in cbs:
+        server.command(f'setblock {x} {Y + 1} {z} minecraft:repeating_command_block'
+                       f'{{auto:1b,Command:"{cmd}"}}', r"(?i)changed the block|could not", 30)
     lamp = (hx + 8 + 33, ry, hz + 16)
     server.command(f"setblock {hx + 8} {ry} {hz + 16} minecraft:redstone_block",
                    r"(?i)changed the block|could not", 30)
@@ -241,8 +261,9 @@ def phase_frozen_mechanics(server, args, data, compare):
         lit = test(server, f"block {lamp[0]} {lamp[1]} {lamp[2]} minecraft:redstone_lamp[lit=true]")
         mid = test(server, f"block {hx + 8 + 16} {ry} {hz + 16} minecraft:repeater[powered=true]")
         counts = [item_count(server, *c) for c in chests]
+        scores = {h: score(server, h, "edgecb") for h in ("#cb", "#cbnear", "#cbfar")}
         steps.append({"ticks": ticks, "stepped": ok, "lamp_lit": lit, "mid_repeater_on": mid,
-                      "chest_counts": counts})
+                      "chest_counts": counts, "command_blocks": scores})
     server.command("tick unfreeze", r"(?i)unfrozen|running|freeze", 15)
     data["frozen_steps"] = steps
     compare["frozen_steps"] = [{k: v for k, v in s.items() if k != "stepped"} for s in steps]
@@ -708,7 +729,8 @@ def new_work(args, base, mods, label, name, datapacks):
     (work / "server.properties").write_text("\n".join([
         "online-mode=false", "pause-when-empty-seconds=0", "view-distance=8",
         "simulation-distance=8", f"level-seed={args.seed}", "spawn-protection=0",
-        "max-tick-time=-1", "difficulty=hard", "allow-nether=true", ""]))
+        "max-tick-time=-1", "difficulty=hard", "allow-nether=true", "enable-command-block=true",
+        ""]))
     if getattr(args, "worker_threads", 0) and "mod" in name:
         (work / "config").mkdir(exist_ok=True)
         (work / "config" / "tessellate-common.toml").write_text(

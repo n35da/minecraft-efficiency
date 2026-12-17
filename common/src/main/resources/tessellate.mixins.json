@@ -38,6 +38,7 @@
     "SectionStorageMixin",
     "PoiManagerMixin",
     "ServerLevelRedstoneMixin",
+    "ScoreboardMixin",
     "TicketStorageMixin",
     "RandomSequencesMixin",
     "accessor.WalkNodeEvaluatorInvoker",
