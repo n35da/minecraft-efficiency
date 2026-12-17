@@ -22,20 +22,13 @@ jobs:
           cache-read-only: true
       - name: Decompile
         run: bash ./gradlew :fabric:genSourcesWithVineflower --no-daemon -q || bash ./gradlew genSources --no-daemon -q
-      - name: Print lang lines and method signatures
+      - name: Print entity portal code
         run: |
           set +e
-          for j in $(find ~/.gradle "$PWD" -name "*.jar" 2>/dev/null | grep -i minecraft | grep -v sources); do
-            if unzip -l "$j" 2>/dev/null | grep -q "assets/minecraft/lang/en_us.json"; then
-              echo "== $j"; unzip -p "$j" assets/minecraft/lang/en_us.json | grep -E '"commands\.(time|tick|execute\.conditional|forceload|scoreboard\.players\.get)' ; break
-            fi
-          done
           mkdir -p src
           for j in $(find ~/.gradle "$PWD" -name "*sources*.jar" 2>/dev/null | grep -i minecraft); do
-            (cd src && unzip -qo "$j" 'net/minecraft/commands/Commands.java' 'net/minecraft/world/scores/Scoreboard.java' 'net/minecraft/server/ServerScoreboard.java' 'net/minecraft/world/level/entity/PersistentEntitySectionManager.java' 'net/minecraft/server/commands/TimeCommand.java' 'net/minecraft/server/commands/TickCommand.java')
+            (cd src && unzip -qo "$j" 'net/minecraft/world/entity/Entity.java' 'net/minecraft/world/entity/PortalProcessor.java')
           done
-          grep -n "executeCommandInContext\|performCommand" src/net/minecraft/commands/Commands.java
-          grep -n "forAllPlayerScores\|ScoreAccess" src/net/minecraft/world/scores/Scoreboard.java | head -20
-          grep -n "Long2ObjectMap\|sectionStorage\|public PersistentEntitySectionManager\|private final" src/net/minecraft/world/level/entity/PersistentEntitySectionManager.java | head -20
-          grep -n "Component.translatable\|query" src/net/minecraft/server/commands/TimeCommand.java | head -30
-          grep -n "Component.translatable" src/net/minecraft/server/commands/TickCommand.java | head -30
+          grep -n "portalProcess\|void handlePortal\|handlePortal()\|processPortalCooldown" src/net/minecraft/world/entity/Entity.java | head -30
+          n=$(grep -n "void handlePortal" src/net/minecraft/world/entity/Entity.java | head -1 | cut -d: -f1)
+          sed -n "${n},$((n+40))p" src/net/minecraft/world/entity/Entity.java
