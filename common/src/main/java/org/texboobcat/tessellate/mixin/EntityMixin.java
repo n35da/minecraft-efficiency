@@ -1,5 +1,7 @@
 package org.texboobcat.tessellate.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.entity.Entity;
@@ -18,6 +20,24 @@ import java.util.Set;
 // Long-distance and cross-dimension teleports are handed back to the main thread.
 @Mixin(Entity.class)
 public abstract class EntityMixin {
+
+    // Going through a portal finds or builds the exit portal in the destination level before
+    // the teleport itself, and that level may be ticking on another worker. While an entity
+    // stands in a portal, its whole portal step runs on the main thread once region work is done.
+    @WrapMethod(method = "handlePortal")
+    private void tessellate$portalOnMain(Operation<Void> original) {
+        Entity self = (Entity) (Object) this;
+        if (self.portalProcess == null || !RegionWorkers.isWorkerThread()) {
+            original.call();
+            return;
+        }
+        DeferredMainThreadWork.deferGlobal(MainThreadBoundaries.Boundary.TELEPORT_DIMENSION,
+            () -> {
+                if (!self.isRemoved()) {
+                    original.call();
+                }
+            });
+    }
 
     @Inject(method = "teleport", at = @At("HEAD"), cancellable = true)
     private void tessellate$deferDimensionChange(TeleportTransition transition,
