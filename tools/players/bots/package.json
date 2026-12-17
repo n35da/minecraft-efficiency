@@ -1,0 +1,14 @@
+{
+  "name": "tessellate-player-bots",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mineflayer bot clients for the Tessellate player-load benchmark",
+  "main": "bots.js",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "mineflayer": "4.39.1"
+  }
+}

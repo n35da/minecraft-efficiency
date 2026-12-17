@@ -1,0 +1,803 @@
+#!/usr/bin/env python3
+"""Player-load benchmark for the Tessellate multithreading fork.
+
+Starts a Fabric dedicated server, restores the same world for every run, puts simulated players
+on it and records tick timings, so the same load can be compared with and without Tessellate.
+
+Two kinds of simulated player are used:
+
+* Carpet fake players (`/player NAME spawn`). They tick inside the server like real players but
+  have no network connection. Needs Carpet for 26.3 in mods/ for every run, so both sides of a
+  comparison have the same mods.
+* Mineflayer bot clients (scenario `network`). They log in over the network through ViaProxy,
+  because Mineflayer speaks up to 26.1 and ViaProxy translates to the 26.3 server.
+
+Scenarios:
+  crowded  40 fake players walking, jumping, breaking and placing blocks in one 64x64 base,
+           with 300 cows. One busy region.
+  travel   8 fake players in creative moving 40 blocks/s in straight lines over new terrain,
+           so chunks are generated and regions are created and dropped all the time.
+  spread   16 fake players far apart (4x4 grid, 1,500 blocks apart), each with 75 cows,
+           walking and breaking blocks. Many independent regions.
+  network  Mineflayer bots (default 20) log in, half at the busy base with 300 cows and half
+           spread out, and walk around. Tests logins, chunk sending and entity updates.
+
+Variants:
+  vanilla        no Tessellate jar in mods/
+  mod            Tessellate with its default config
+  mod-players-main
+                 Tessellate with minecraft:player added to compatibility.mainThreadEntities,
+                 so player entity ticks run on the main thread (compare with `mod`)
+
+Only the Python standard library is used. Commands go to the server's console (stdin), so RCON
+does not have to be switched on.
+
+Example (Windows, from the server folder's parent):
+  python repo\\tools\\players\\players_bench.py --server-dir server --java tools\\jdk-25\\bin\\java.exe ^
+      --tessellate-jar tessellate-jar-mt2\\tessellate-fabric-1.3.0+26.3-mt.2.jar ^
+      --scenarios crowded,travel,spread --variants vanilla,mod --results results\\players
+"""
+
+import argparse
+import datetime as dt
+import json
+import os
+import queue
+import random
+import re
+import shutil
+import statistics
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+
+DONE_RE = re.compile(r"\]: Done \(([\d.]+)s\)!")
+TESSELLATE_ON_RE = re.compile(r"tessellate: parallel region ticking enabled")
+AVG_RE = re.compile(r"Average time per tick: ([\d.]+) ?ms")
+PCT_RE = re.compile(r"P50: ([\d.]+) ?ms.*?P95: ([\d.]+) ?ms.*?P99: ([\d.]+) ?ms", re.S)
+SPRINT_RE = re.compile(r"(\d+) ticks per second, or ([\d.]+) ms per tick")
+JOINED_RE = re.compile(r"\]: (\w+) joined the game")
+LEFT_RE = re.compile(r"\]: (\w+) (?:left the game|lost connection: (.*))")
+ERRORISH_RE = re.compile(r"Unknown or incomplete command|Incorrect argument|Unknown|"
+                         r"Expected|Invalid|No player was found|No entity was found",
+                         re.I)
+PROBLEM_RE = re.compile(r"/(WARN|ERROR)\]|Exception|likely data race|falling back to serial|"
+                        r"Can't keep up", re.I)
+
+# Gamerules were renamed to snake_case in 1.21.11. Try the new name, then the old one.
+GAMERULES = [
+    (("advance_time", "doDaylightCycle"), "false"),
+    (("advance_weather", "doWeatherCycle"), "false"),
+    (("max_entity_cramming", "maxEntityCramming"), "0"),
+    (("spawn_phantoms", "doInsomnia"), "false"),
+    (("send_command_feedback", "sendCommandFeedback"), "false"),
+    (("log_admin_commands", "logAdminCommands"), "false"),
+]
+
+BASE = (32, 32)                 # centre of the crowded 64x64 base, blocks 0..63
+SPREAD_SPACING = 1500
+SPREAD_ORIGIN = -2250           # 4x4 grid from -2250 to 2250 on both axes
+TRAVEL_START = (-6000, 6000)    # far from spawn so all terrain is new
+TRAVEL_STEP = 20                # blocks per move
+TRAVEL_INTERVAL = 0.5           # seconds between moves: 40 blocks/s
+
+
+class ServerDied(Exception):
+    pass
+
+
+class Server:
+    """A dedicated server process driven through its console."""
+
+    def __init__(self, java, server_dir, launcher, xmx, log_path, extra_jvm=()):
+        self.server_dir = server_dir
+        self.log_file = open(log_path, "w", encoding="utf-8")
+        args = [java, f"-Xms{xmx}", f"-Xmx{xmx}", *extra_jvm, "-jar", launcher, "nogui"]
+        self.log(f"# start: {' '.join(args)}")
+        self.proc = subprocess.Popen(
+            args, cwd=server_dir, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", bufsize=1)
+        self.lines = queue.Queue()
+        self.all_lines = []
+        self.lock = threading.Lock()
+        self.reader = threading.Thread(target=self._read, daemon=True)
+        self.reader.start()
+
+    def log(self, text):
+        self.log_file.write(text + "\n")
+        self.log_file.flush()
+
+    def _read(self):
+        for line in self.proc.stdout:
+            line = line.rstrip("\r\n")
+            self.log(line)
+            with self.lock:
+                self.all_lines.append(line)
+            self.lines.put(line)
+        self.lines.put(None)
+
+    def alive(self):
+        return self.proc.poll() is None
+
+    def drain(self):
+        out = []
+        while True:
+            try:
+                line = self.lines.get_nowait()
+            except queue.Empty:
+                return out
+            if line is None:
+                return out
+            out.append(line)
+
+    def send(self, command):
+        if not self.alive():
+            raise ServerDied(f"server exited with code {self.proc.returncode}")
+        self.log(f"# > {command}")
+        self.proc.stdin.write(command + "\n")
+        self.proc.stdin.flush()
+
+    def command(self, command, wait=1.0):
+        """Send a console command and return the lines printed in the next `wait` seconds."""
+        self.drain()
+        self.send(command)
+        end = time.time() + wait
+        out = []
+        while time.time() < end:
+            try:
+                line = self.lines.get(timeout=max(0.05, end - time.time()))
+            except queue.Empty:
+                continue
+            if line is None:
+                break
+            out.append(line)
+        return out
+
+    def wait_for(self, regex, timeout):
+        end = time.time() + timeout
+        while time.time() < end:
+            try:
+                line = self.lines.get(timeout=1.0)
+            except queue.Empty:
+                if not self.alive():
+                    raise ServerDied(f"server exited with code {self.proc.returncode}")
+                continue
+            if line is None:
+                raise ServerDied(f"server exited with code {self.proc.returncode}")
+            m = regex.search(line)
+            if m:
+                return m
+        return None
+
+    def stop(self, timeout=180):
+        if self.alive():
+            try:
+                self.send("stop")
+            except (ServerDied, OSError):
+                pass
+            try:
+                self.proc.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                self.log("# stop timed out, killing the server")
+                self.proc.kill()
+                self.proc.wait()
+        self.reader.join(timeout=10)
+        self.log(f"# exit code {self.proc.returncode}")
+        self.log_file.close()
+        return self.proc.returncode
+
+    def history(self):
+        with self.lock:
+            return list(self.all_lines)
+
+
+def console_failed(lines):
+    return any(ERRORISH_RE.search(line) for line in lines)
+
+
+# --- run preparation -----------------------------------------------------------------------
+
+def level_name(server_dir):
+    props = server_dir / "server.properties"
+    if props.exists():
+        for line in props.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.startswith("level-name="):
+                return line.split("=", 1)[1].strip() or "world"
+    return "world"
+
+
+def restore_world(server_dir, backup_name):
+    world = server_dir / level_name(server_dir)
+    backup = server_dir / backup_name
+    if not backup.is_dir():
+        sys.exit(f"world backup {backup} not found")
+    if world.exists():
+        shutil.rmtree(world)
+    shutil.copytree(backup, world)
+
+
+def set_property(server_dir, key, value):
+    """Set one server.properties key. Returns the previous file text so it can be restored."""
+    props = server_dir / "server.properties"
+    text = props.read_text(encoding="utf-8", errors="replace")
+    pattern = re.compile(rf"^{re.escape(key)}=.*$", re.M)
+    if pattern.search(text):
+        new = pattern.sub(f"{key}={value}", text)
+    else:
+        new = text.rstrip("\n") + f"\n{key}={value}\n"
+    props.write_text(new, encoding="utf-8")
+    return text
+
+
+def arrange_mods(server_dir, variant, tessellate_jar):
+    mods = server_dir / "mods"
+    parked = server_dir / "mods-parked"
+    parked.mkdir(exist_ok=True)
+    for jar in list(mods.glob("tessellate*.jar")):
+        target = parked / jar.name
+        if target.exists():
+            target.unlink()
+        shutil.move(str(jar), str(target))
+    if variant != "vanilla":
+        if tessellate_jar is None:
+            sys.exit("--tessellate-jar is needed for the mod variants")
+        shutil.copy2(tessellate_jar, mods / tessellate_jar.name)
+    carpet = list(mods.glob("*carpet*.jar"))
+    if not carpet:
+        sys.exit("Carpet for 26.3 is not in mods/. Every run needs it, so both sides match.")
+    return sorted(p.name for p in mods.glob("*.jar"))
+
+
+def tessellate_config_path(server_dir):
+    return server_dir / "config" / "tessellate-common.toml"
+
+
+def apply_players_main(server_dir, enabled):
+    """Add or remove minecraft:player in compatibility.mainThreadEntities.
+
+    Returns the original file text (or None when the file did not exist)."""
+    path = tessellate_config_path(server_dir)
+    if not path.exists():
+        if not enabled:
+            return None
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('[compatibility]\nmainThreadEntities = ["creaturefeature:toadstool", '
+                        '"minecraft:player"]\n', encoding="utf-8")
+        return None
+    original = path.read_text(encoding="utf-8")
+    m = re.search(r"^(\s*mainThreadEntities\s*=\s*)\[(.*?)\]", original, re.M | re.S)
+    if not m:
+        if enabled:
+            sys.exit(f"could not find mainThreadEntities in {path}")
+        return original
+    items = [s.strip().strip('"').strip("'") for s in m.group(2).split(",") if s.strip()]
+    items = [i for i in items if i != "minecraft:player"]
+    if enabled:
+        items.append("minecraft:player")
+    new_list = "[" + ", ".join(f'"{i}"' for i in items) + "]"
+    path.write_text(original[:m.start()] + m.group(1) + new_list + original[m.end():],
+                    encoding="utf-8")
+    return original
+
+
+# --- measurement ---------------------------------------------------------------------------
+
+def tick_query(server):
+    out = "\n".join(server.command("tick query", wait=1.5))
+    avg = AVG_RE.search(out)
+    pct = PCT_RE.search(out)
+    sample = {"avg_ms": float(avg.group(1)) if avg else None}
+    if pct:
+        sample.update(p50_ms=float(pct.group(1)), p95_ms=float(pct.group(2)),
+                      p99_ms=float(pct.group(3)))
+    if avg is None:
+        sample["raw"] = out[-500:]
+    return sample
+
+
+def sample_ticks(server, seconds, every=5.0, during=None):
+    """Sample `tick query` every `every` seconds for `seconds`. `during` is called between
+    samples (for scripted movement) with the time left until the next sample."""
+    samples = []
+    end = time.time() + seconds
+    while time.time() < end:
+        next_at = time.time() + every
+        while time.time() < next_at:
+            if during:
+                during()
+            else:
+                time.sleep(min(0.5, max(0.0, next_at - time.time())))
+        samples.append(tick_query(server))
+    return samples
+
+
+def summarize(samples):
+    def col(key):
+        return [s[key] for s in samples if s.get(key) is not None]
+    out = {"samples": len(samples)}
+    for key in ("avg_ms", "p50_ms", "p95_ms", "p99_ms"):
+        values = col(key)
+        if values:
+            out[key + "_mean"] = round(statistics.fmean(values), 2)
+            out[key + "_max"] = round(max(values), 2)
+    if out.get("avg_ms_mean"):
+        # At the normal rate the server runs 20 TPS until a tick takes longer than 50 ms.
+        out["tps_estimate"] = round(min(20.0, 1000.0 / out["avg_ms_mean"]), 2)
+    return out
+
+
+def sprint(server, ticks):
+    server.drain()
+    server.send(f"tick sprint {ticks}")
+    m = server.wait_for(SPRINT_RE, timeout=max(120, ticks / 5))
+    if not m:
+        return {"ticks": ticks, "result": "no summary line"}
+    return {"ticks": ticks, "tps": int(m.group(1)), "ms_per_tick": float(m.group(2))}
+
+
+def collect_reports(server, variant, results_dir):
+    reports = {}
+    commands = ["list", "forceload query"]
+    if variant != "vanilla":
+        commands += ["tessellate regions", "tessellate phases", "tessellate violations",
+                     "tessellate demoted"]
+    commands += ["spark tps"]
+    for cmd in commands:
+        reports[cmd] = server.command(cmd, wait=3.0 if cmd.startswith("spark") else 2.0)
+    with open(results_dir / "reports.txt", "w", encoding="utf-8") as f:
+        for cmd, lines in reports.items():
+            f.write(f"=== {cmd}\n" + "\n".join(lines) + "\n\n")
+    return reports
+
+
+# --- world setup helpers -------------------------------------------------------------------
+
+def common_setup(server, log):
+    for names, value in GAMERULES:
+        for name in names:
+            out = server.command(f"gamerule {name} {value}", wait=0.6)
+            if not console_failed(out):
+                break
+        else:
+            log(f"gamerule {names} could not be set: {out[-1:] if out else ''}")
+    server.command("time set noon", wait=0.5)
+    server.command("weather clear", wait=0.5)
+    server.command("difficulty normal", wait=0.5)
+
+
+def spawn_fake(server, name, x, z, gamemode, tags, log):
+    out = server.command(
+        f"execute positioned {x} 0 {z} positioned over world_surface run player {name} spawn",
+        wait=1.5)
+    if console_failed(out):
+        log(f"spawn {name} at surface failed, trying y=120: {out[-2:]}")
+        out = server.command(f"player {name} spawn at {x} 120 {z}", wait=1.5)
+        if console_failed(out):
+            raise RuntimeError(f"Carpet could not spawn {name}: {out[-3:]}")
+    server.command(f"gamemode {gamemode} {name}", wait=0.4)
+    for tag in tags:
+        server.command(f"tag {name} add {tag}", wait=0.3)
+
+
+def rotate(server, name, yaw, pitch=0):
+    out = server.command(f"rotate {name} {yaw} {pitch}", wait=0.2)
+    if console_failed(out):
+        server.command(f"execute as {name} at @s run tp @s ~ ~ ~ {yaw} {pitch}", wait=0.2)
+
+
+def summon_cows(server, cx, cz, count, spread=24):
+    rng = random.Random(cx * 31 + cz)
+    for _ in range(count):
+        x = cx + rng.randint(-spread, spread)
+        z = cz + rng.randint(-spread, spread)
+        server.send(f"execute positioned {x} 0 {z} positioned over world_surface "
+                    f"run summon minecraft:cow ~ ~1 ~")
+    time.sleep(2.0)
+    server.drain()
+
+
+def forceload_square(server, cx, cz, half=32):
+    server.command(f"forceload add {cx - half} {cz - half} {cx + half - 1} {cz + half - 1}",
+                   wait=1.0)
+
+
+def wanderer_driver(server, names, leash, rng, period=2.0):
+    """Turn each walker to a new direction about every `period` seconds and pull strays back.
+    `leash` is (x0, z0, size, cx, cz, tag) or None."""
+    state = {"next": time.time()}
+
+    def tick():
+        now = time.time()
+        if now >= state["next"]:
+            for name in names:
+                rotate(server, name, rng.randint(-180, 179), rng.choice((0, 0, 20, 45)))
+            if leash:
+                x0, z0, size, cx, cz, tag = leash
+                server.send(
+                    f"execute as @a[tag={tag}] unless entity @s[x={x0},y=-64,z={z0},"
+                    f"dx={size},dy=448,dz={size}] positioned {cx} 0 {cz} "
+                    f"positioned over world_surface run tp @s ~ ~ ~")
+            state["next"] = now + period
+            server.drain()
+        time.sleep(0.25)
+    return tick
+
+
+# --- scenarios -----------------------------------------------------------------------------
+
+def scenario_crowded(server, args, log):
+    rng = random.Random(args.seed)
+    cx, cz = BASE
+    forceload_square(server, cx, cz)
+    time.sleep(3)
+    summon_cows(server, cx, cz, 300)
+    names = []
+    for i in range(args.crowd_players):
+        name = f"bench_c{i}"
+        spawn_fake(server, name, cx + rng.randint(-24, 24), cz + rng.randint(-24, 24),
+                   "creative", ["bench_crowd"], log)
+        names.append(name)
+    for i, name in enumerate(names):
+        server.command(f"give {name} minecraft:dirt 64", wait=0.2)
+        server.command(f"player {name} move forward", wait=0.2)
+        if i % 2 == 0:
+            server.command(f"player {name} jump continuous", wait=0.2)
+        if i % 3 == 0:
+            server.command(f"player {name} use interval 10", wait=0.2)
+        else:
+            server.command(f"player {name} attack interval 20", wait=0.2)
+    driver = wanderer_driver(server, names, (cx - 32, cz - 32, 64, cx, cz, "bench_crowd"), rng)
+    return driver, True
+
+
+def scenario_travel(server, args, log):
+    sx, sz = TRAVEL_START
+    names = []
+    # Eight players fanned out along four axes and four diagonals.
+    directions = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1)]
+    for i, (dx, dz) in enumerate(directions[:args.travel_players]):
+        name = f"bench_t{i}"
+        spawn_fake(server, name, sx + dx * 64, sz + dz * 64, "creative", ["bench_travel"], log)
+        server.command(f"tp {name} {sx + dx * 64} 180 {sz + dz * 64}", wait=0.3)
+        names.append((name, dx, dz))
+    state = {"next": time.time()}
+
+    def tick():
+        now = time.time()
+        if now >= state["next"]:
+            for name, dx, dz in names:
+                step_x = TRAVEL_STEP * dx
+                step_z = TRAVEL_STEP * dz
+                if dx and dz:
+                    step_x = round(step_x * 0.7071)
+                    step_z = round(step_z * 0.7071)
+                server.send(f"execute as {name} at @s run tp @s ~{step_x} 180 ~{step_z}")
+            state["next"] = now + TRAVEL_INTERVAL
+            server.drain()
+        time.sleep(0.05)
+    # Movement is driven by wall-clock time, so `tick sprint` would not mean the same thing.
+    return tick, False
+
+
+def scenario_spread(server, args, log):
+    rng = random.Random(args.seed + 1)
+    names = []
+    points = []
+    for gx in range(4):
+        for gz in range(4):
+            points.append((SPREAD_ORIGIN + gx * SPREAD_SPACING,
+                           SPREAD_ORIGIN + gz * SPREAD_SPACING))
+    for i, (x, z) in enumerate(points[:args.spread_players]):
+        name = f"bench_s{i}"
+        spawn_fake(server, name, x, z, "creative", ["bench_spread"], log)
+        names.append(name)
+    time.sleep(5)
+    for (x, z) in points[:args.spread_players]:
+        summon_cows(server, x, z, 75, spread=16)
+    for i, name in enumerate(names):
+        server.command(f"player {name} move forward", wait=0.2)
+        server.command(f"player {name} attack interval 20", wait=0.2)
+        if i % 2:
+            server.command(f"player {name} jump continuous", wait=0.2)
+    # Each player wanders freely; their own chunks keep them in separate regions.
+    driver = wanderer_driver(server, names, None, rng, period=3.0)
+    return driver, True
+
+
+def scenario_network(server, args, log, results_dir):
+    """Mineflayer bots through ViaProxy. Returns (driver, sprint_ok, cleanup, after)."""
+    cx, cz = BASE
+    forceload_square(server, cx, cz)
+    time.sleep(3)
+    summon_cows(server, cx, cz, 300)
+
+    via_log = open(results_dir / "viaproxy.log", "w", encoding="utf-8")
+    via_cmd = [args.java, "-jar", str(args.viaproxy_jar), "cli",
+               "--bind-address", f"127.0.0.1:{args.proxy_port}",
+               "--target-address", f"127.0.0.1:{args.server_port}",
+               "--target-version", args.target_version,
+               "--auth-method", "NONE"]
+    log("# viaproxy: " + " ".join(via_cmd))
+    via_dir = args.viaproxy_jar.parent
+    via = subprocess.Popen(via_cmd, cwd=via_dir, stdout=via_log, stderr=subprocess.STDOUT)
+    time.sleep(12)
+    if via.poll() is not None:
+        via_log.close()
+        raise RuntimeError("ViaProxy exited at start; see viaproxy.log and run "
+                           "`java -jar ViaProxy.jar cli --help` to check the option names")
+
+    bots_json = results_dir / "bots.json"
+    node_cmd = [args.node, str(HERE / "bots" / "bots.js"),
+                "--host", "127.0.0.1", "--port", str(args.proxy_port),
+                "--count", str(args.bots), "--version", args.bot_version,
+                "--duration", str(args.network_seconds + 60),
+                "--prefix", "bench_b", "--out", str(bots_json)]
+    log("# bots: " + " ".join(node_cmd))
+    bots_log = open(results_dir / "bots.log", "w", encoding="utf-8")
+    bots = subprocess.Popen(node_cmd, cwd=HERE / "bots", stdout=bots_log,
+                            stderr=subprocess.STDOUT)
+
+    joined = set()
+    deadline = time.time() + 30 + args.bots * 3
+    while time.time() < deadline and len(joined) < args.bots:
+        for line in server.drain():
+            m = JOINED_RE.search(line)
+            if m and m.group(1).startswith("bench_b"):
+                joined.add(m.group(1))
+        if bots.poll() is not None:
+            break
+        time.sleep(0.5)
+    log(f"bots joined: {len(joined)}/{args.bots}")
+
+    # Half the bots go to the busy base, the rest to spread points far apart.
+    names = sorted(joined, key=lambda n: int(n[len("bench_b"):]))
+    for i, name in enumerate(names):
+        if i % 2 == 0:
+            x, z = cx + (i % 7) - 3, cz + (i % 5) - 2
+        else:
+            k = i // 2
+            x = SPREAD_ORIGIN + (k % 4) * SPREAD_SPACING
+            z = SPREAD_ORIGIN + ((k // 4) % 4) * SPREAD_SPACING
+        server.command(f"execute positioned {x} 0 {z} positioned over world_surface "
+                       f"run tp {name} ~ ~1 ~", wait=0.4)
+
+    def driver():
+        time.sleep(0.5)
+        server.drain()
+
+    def cleanup():
+        try:
+            bots.wait(timeout=args.network_seconds + 120)
+        except subprocess.TimeoutExpired:
+            bots.kill()
+        bots_log.close()
+        via.terminate()
+        try:
+            via.wait(timeout=20)
+        except subprocess.TimeoutExpired:
+            via.kill()
+        via_log.close()
+        result = {"joined_on_server": len(joined), "requested": args.bots}
+        if bots_json.exists():
+            try:
+                result["bots"] = json.loads(bots_json.read_text(encoding="utf-8"))["summary"]
+            except (ValueError, KeyError) as exc:
+                result["bots"] = f"could not read bots.json: {exc}"
+        return result
+
+    return driver, False, cleanup
+
+
+# --- one run -------------------------------------------------------------------------------
+
+def run_one(args, scenario, variant, run_dir):
+    run_dir.mkdir(parents=True, exist_ok=True)
+    notes = []
+
+    def log(text):
+        print(f"  {text}")
+        notes.append(text)
+
+    summary = {"scenario": scenario, "variant": variant,
+               "started": dt.datetime.now().isoformat(timespec="seconds")}
+    restore_world(args.server_dir, args.world_backup)
+    summary["mods"] = arrange_mods(args.server_dir, variant, args.tessellate_jar)
+    config_backup = apply_players_main(args.server_dir, variant == "mod-players-main")
+    props_backup = set_property(args.server_dir, "online-mode", "false")
+    crash_dir = args.server_dir / "crash-reports"
+    crashes_before = set(crash_dir.glob("*")) if crash_dir.exists() else set()
+
+    server = None
+    cleanup = None
+    try:
+        server = Server(args.java, args.server_dir, args.launcher, args.xmx,
+                        run_dir / "console.log")
+        if not server.wait_for(DONE_RE, timeout=600):
+            raise RuntimeError("server did not finish starting in 10 minutes")
+        history = "\n".join(server.history())
+        summary["tessellate_enabled_line"] = bool(TESSELLATE_ON_RE.search(history))
+        if variant != "vanilla" and not summary["tessellate_enabled_line"]:
+            log("WARNING: Tessellate's 'parallel region ticking enabled' line is missing")
+        common_setup(server, log)
+
+        if scenario == "crowded":
+            driver, sprint_ok = scenario_crowded(server, args, log)
+        elif scenario == "travel":
+            driver, sprint_ok = scenario_travel(server, args, log)
+        elif scenario == "spread":
+            driver, sprint_ok = scenario_spread(server, args, log)
+        elif scenario == "network":
+            driver, sprint_ok, cleanup = scenario_network(server, args, log, run_dir)
+        else:
+            raise ValueError(scenario)
+
+        settle_end = time.time() + args.settle
+        while time.time() < settle_end:
+            driver()
+        seconds = args.network_seconds if scenario == "network" else args.measure
+        samples = sample_ticks(server, seconds, during=driver)
+        summary["ticks"] = summarize(samples)
+        summary["tick_samples"] = samples
+        if sprint_ok and args.sprint:
+            summary["sprint"] = sprint(server, args.sprint)
+            # Sprints have crashed things a few seconds later before; keep watching.
+            end = time.time() + 20
+            while time.time() < end:
+                driver()
+        summary["reports"] = {k: v[-40:] for k, v in
+                              collect_reports(server, variant, run_dir).items()}
+        if cleanup:
+            summary["network"] = cleanup()
+            cleanup = None
+    except ServerDied as exc:
+        log(f"SERVER DIED: {exc}")
+        summary["died"] = str(exc)
+    except Exception as exc:  # keep going with the next run
+        log(f"RUN FAILED: {exc!r}")
+        summary["error"] = repr(exc)
+    finally:
+        if cleanup:
+            try:
+                summary["network"] = cleanup()
+            except Exception as exc:
+                summary["network"] = f"cleanup failed: {exc!r}"
+        summary["exit_code"] = server.stop() if server else None
+        history = server.history() if server else []
+        summary["clean_save"] = any("All dimensions are saved" in l or
+                                    "ThreadedAnvilChunkStorage: All dimensions" in l
+                                    for l in history[-200:])
+        problems = [l for l in history if PROBLEM_RE.search(l)]
+        tess_lines = [l for l in history if "tessellate" in l.lower()]
+        (run_dir / "problems.txt").write_text("\n".join(problems), encoding="utf-8")
+        (run_dir / "tessellate-lines.txt").write_text("\n".join(tess_lines), encoding="utf-8")
+        summary["warn_error_lines"] = sum(1 for l in problems if "/WARN]" in l or "/ERROR]" in l)
+        summary["cant_keep_up"] = sum(1 for l in problems if "Can't keep up" in l)
+        summary["race_or_serial"] = [l for l in problems
+                                     if "likely data race" in l or "falling back to serial" in l]
+        crashes_after = set(crash_dir.glob("*")) if crash_dir.exists() else set()
+        new_crashes = sorted(str(p) for p in crashes_after - crashes_before)
+        summary["crash_reports"] = new_crashes
+        for p in new_crashes:
+            shutil.copy2(p, run_dir / Path(p).name)
+        summary["notes"] = notes
+        # Put the server back the way it was.
+        (args.server_dir / "server.properties").write_text(props_backup, encoding="utf-8")
+        cfg = tessellate_config_path(args.server_dir)
+        if config_backup is not None:
+            cfg.write_text(config_backup, encoding="utf-8")
+        elif variant == "mod-players-main" and cfg.exists():
+            # The file was written only for this run; drop the player entry again.
+            apply_players_main(args.server_dir, False)
+        summary["finished"] = dt.datetime.now().isoformat(timespec="seconds")
+        (run_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    return summary
+
+
+def table(rows):
+    lines = ["| scenario | variant | avg ms | p95 ms | p99 ms | sprint TPS | crash | races | "
+             "WARN/ERROR | notes |",
+             "|---|---|---|---|---|---|---|---|---|---|"]
+    for s in rows:
+        t = s.get("ticks", {})
+        sp = s.get("sprint", {})
+        net = s.get("network")
+        note = ""
+        if isinstance(net, dict) and isinstance(net.get("bots"), dict):
+            b = net["bots"]
+            note = (f"bots joined {net['joined_on_server']}/{net['requested']}, "
+                    f"kicked {b.get('kicked', '?')}, chunks/bot {b.get('chunks_per_bot', '?')}")
+        if s.get("error") or s.get("died"):
+            note = (note + " " + (s.get("error") or s.get("died")))[:120]
+        lines.append(
+            f"| {s['scenario']} | {s['variant']} | {t.get('avg_ms_mean', '-')} | "
+            f"{t.get('p95_ms_mean', '-')} | {t.get('p99_ms_mean', '-')} | "
+            f"{sp.get('tps', '-')} | {'yes' if s.get('crash_reports') or s.get('died') else 'no'} | "
+            f"{len(s.get('race_or_serial', []))} | {s.get('warn_error_lines', '-')} | {note} |")
+    return "\n".join(lines)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--server-dir", type=Path, required=True)
+    p.add_argument("--java", required=True, help="java executable (Java 25)")
+    p.add_argument("--launcher", default=None,
+                   help="Fabric server launcher jar in the server folder (auto-detected)")
+    p.add_argument("--xmx", default="8G")
+    p.add_argument("--world-backup", default="world-backup")
+    p.add_argument("--tessellate-jar", type=Path)
+    p.add_argument("--scenarios", default="crowded,travel,spread")
+    p.add_argument("--variants", default="vanilla,mod")
+    p.add_argument("--results", type=Path, default=Path("results") / "players")
+    p.add_argument("--settle", type=float, default=30.0)
+    p.add_argument("--measure", type=float, default=60.0)
+    p.add_argument("--sprint", type=int, default=1200, help="0 to skip tick sprint")
+    p.add_argument("--seed", type=int, default=20261217)
+    p.add_argument("--crowd-players", type=int, default=40)
+    p.add_argument("--travel-players", type=int, default=8)
+    p.add_argument("--spread-players", type=int, default=16)
+    # network scenario
+    p.add_argument("--bots", type=int, default=20)
+    p.add_argument("--network-seconds", type=float, default=120.0)
+    p.add_argument("--node", default="node")
+    p.add_argument("--viaproxy-jar", type=Path)
+    p.add_argument("--proxy-port", type=int, default=25568)
+    p.add_argument("--server-port", type=int, default=25565)
+    p.add_argument("--target-version", default="26.3")
+    p.add_argument("--bot-version", default="26.1")
+    args = p.parse_args()
+
+    args.server_dir = args.server_dir.resolve()
+    # The server runs with the server folder as its working directory, so make paths absolute.
+    if os.sep in args.java or "/" in args.java or Path(args.java).exists():
+        args.java = str(Path(args.java).resolve())
+    if os.sep in args.node or "/" in args.node:
+        args.node = str(Path(args.node).resolve())
+    if args.launcher is None:
+        found = sorted(args.server_dir.glob("fabric-server*.jar"))
+        if not found:
+            sys.exit("no fabric-server*.jar in the server folder; pass --launcher")
+        args.launcher = found[0].name
+    if args.tessellate_jar:
+        args.tessellate_jar = args.tessellate_jar.resolve()
+    scenarios = [s.strip() for s in args.scenarios.split(",") if s.strip()]
+    variants = [v.strip() for v in args.variants.split(",") if v.strip()]
+    if "network" in scenarios:
+        if not args.viaproxy_jar or not args.viaproxy_jar.exists():
+            sys.exit("the network scenario needs --viaproxy-jar")
+        args.viaproxy_jar = args.viaproxy_jar.resolve()
+        if not (HERE / "bots" / "node_modules" / "mineflayer").exists():
+            sys.exit("run `npm install` in tools/players/bots first")
+
+    stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    root = args.results.resolve() / stamp
+    root.mkdir(parents=True, exist_ok=True)
+    mods_dir = args.server_dir / "mods"
+    original_tessellate = sorted(p.name for p in mods_dir.glob("tessellate*.jar"))
+    rows = []
+    for scenario in scenarios:
+        for variant in variants:
+            print(f"== {scenario} / {variant}")
+            summary = run_one(args, scenario, variant, root / f"{scenario}-{variant}")
+            rows.append(summary)
+            print("  " + json.dumps(summary.get("ticks", {})))
+            (root / "players-summary.md").write_text(table(rows) + "\n", encoding="utf-8")
+    # Put mods/ back the way it was before the benchmark.
+    parked = args.server_dir / "mods-parked"
+    for jar in mods_dir.glob("tessellate*.jar"):
+        if jar.name not in original_tessellate:
+            jar.unlink()
+    for name in original_tessellate:
+        if not (mods_dir / name).exists() and (parked / name).exists():
+            shutil.move(str(parked / name), str(mods_dir / name))
+    print()
+    print(table(rows))
+    print(f"\nresults in {root}")
+
+
+if __name__ == "__main__":
+    main()
