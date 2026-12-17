@@ -48,9 +48,11 @@ public final class EntityMainThreadRetry {
         private final int chunkZ;
         private final String status;
 
-        Miss(int chunkX, int chunkZ, Object status, boolean withStack) {
+        // Always keep the stack: misses are rare, and vanilla's crash-report wrapper in
+        // guardEntityTick logs an ERROR when it meets an exception with an empty stack.
+        Miss(int chunkX, int chunkZ, Object status) {
             super("entity tick needed unloaded chunk [" + chunkX + ", " + chunkZ + "] at status "
-                + status, null, false, withStack);
+                + status, null, false, true);
             this.chunkX = chunkX;
             this.chunkZ = chunkZ;
             this.status = String.valueOf(status);
@@ -64,10 +66,7 @@ public final class EntityMainThreadRetry {
     }
 
     public static Miss miss(int chunkX, int chunkZ, Object status) {
-        Object subject = RegionThreadContext.currentSubject();
-        // Keep a stack only the first time a type misses, to name the code that asked.
-        boolean withStack = subject instanceof EntityType<?> type && !ANNOUNCED.contains(type);
-        return new Miss(chunkX, chunkZ, status, withStack);
+        return new Miss(chunkX, chunkZ, status);
     }
 
     @Nullable
