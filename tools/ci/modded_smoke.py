@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+"""Runs a Fabric 26.3 server with sets of Modrinth mods, with and without Tessellate, under
+Carpet fake players and mobs, and checks that the mod keeps working next to them.
+
+For each mod set it resolves the newest Modrinth build for the Minecraft version and Fabric,
+with its required dependencies, and records which projects have no build (those are skipped,
+not failed). Then for each variant it starts the server, loads a busy area, spawns walking and
+teleporting fake players, samples `tick query`, runs `tessellate regions` and `tessellate
+violations`, saves and stops. A variant fails on a crash, a hang, an unclean stop, a Tessellate
+fallback to serial ticking, a likely data race, or an exception thrown on a region worker.
+
+Stdlib only; shares the server driver with pause_smoke.py.
+"""
+import argparse
+import json
+import os
+import re
+import shutil
+import sys
+import time
+import urllib.parse
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pause_smoke as ps  # noqa: E402
+
+MODRINTH = "https://api.modrinth.com/v2"
+AVG_RE = re.compile(r"Average time per tick: ([\d.]+) ?ms")
+PROBLEM_RE = re.compile(r"likely data race|falling back to serial|DEGRADED|"
+                        r"ownership violation", re.I)
+WORKER_EXC_RE = re.compile(r"tessellate-(region|worker)[^\]]*/(ERROR|WARN)\]", re.I)
+
+
+def resolve(slug, mc, seen, out, missing, log):
+    """Adds the newest Fabric build of slug for mc, and its required dependencies, to out."""
+    if slug in seen:
+        return
+    seen.add(slug)
+    q = urllib.parse.urlencode({"game_versions": json.dumps([mc]),
+                                "loaders": json.dumps(["fabric"])})
+    try:
+        versions = ps.fetch_json(f"{MODRINTH}/project/{urllib.parse.quote(slug)}/version?{q}")
+    except Exception as e:  # noqa: BLE001 - a missing project is a result, not a crash
+        missing.append(f"{slug} ({e})")
+        return
+    if not versions:
+        missing.append(f"{slug} (no {mc} Fabric build)")
+        return
+    v = versions[0]
+    files = v["files"]
+    f = next((x for x in files if x.get("primary")), files[0])
+    out.append({"slug": slug, "version": v["version_number"], "file": f["filename"],
+                "url": f["url"]})
+    log.append(f"{slug} {v['version_number']} {f['filename']}")
+    for dep in v.get("dependencies", []):
+        if dep.get("dependency_type") != "required" or not dep.get("project_id"):
+            continue
+        try:
+            proj = ps.fetch_json(f"{MODRINTH}/project/{dep['project_id']}")
+        except Exception as e:  # noqa: BLE001
+            missing.append(f"dependency {dep['project_id']} of {slug} ({e})")
+            continue
+        if proj["slug"] in ("fabric-api", "architectury-api"):
+            continue  # already in the base server, pinned to the build's versions
+        resolve(proj["slug"], mc, seen, out, missing, log)
+
+
+def drive(server, args, out, name):
+    checks, data = {}, {"mspt": []}
+    checks["started"] = server.wait_for(r"Done \(\d", args.start_timeout) is not None
+    if not checks["started"]:
+        return checks, data
+    server.command("gamerule spawn_monsters true", r"(?i)gamerule|incorrect|unknown", 15)
+    server.command("forceload add -64 -64 63 63", r"(?i)marked|forceload|chunks", 120)
+    for i in range(args.mobs):
+        mob = "cow" if i % 3 else "zombie"
+        server.send(f"summon {mob} {(i % 16) * 4 - 32} 100 {(i // 16) * 4 - 32}")
+    joined = 0
+    for i in range(args.fake_players):
+        x, z = (i % 4) * 12 - 24, (i // 4) * 12 - 24
+        if server.command(f"player mod_{i} spawn at {x} 100 {z}", rf"mod_{i} joined", 30):
+            joined += 1
+            server.send(f"player mod_{i} move forward")
+            server.send(f"player mod_{i} turn left")
+            server.send(f"player mod_{i} attack interval 20")
+            server.send(f"player mod_{i} jump interval 30")
+    checks["fake_players_joined"] = joined == args.fake_players
+    data["joined"] = joined
+    # A few travellers generate new chunks with the mods' worldgen.
+    travellers = min(args.travellers, joined)
+    time.sleep(args.settle)
+    end = time.time() + args.seconds
+    step = 0
+    answered = True
+    while time.time() < end and server.alive():
+        step += 1
+        for t in range(travellers):
+            dx = (step * 96) if t % 2 == 0 else -(step * 96)
+            dz = (step * 96) if t % 4 < 2 else -(step * 96)
+            server.send(f"tp mod_{t} {dx} 180 {dz}")
+        line = server.command("tick query", r"Average time per tick", 30)
+        if line is None:
+            answered = False
+            break
+        m = AVG_RE.search(line)
+        if m:
+            data["mspt"].append(float(m.group(1)))
+        time.sleep(args.sample_every)
+    checks["answers_while_loaded"] = answered and server.alive()
+    if not checks["answers_while_loaded"]:
+        for n in (1, 2):
+            ps.jstack(args.java, server.proc.pid, out / f"threads-{n}.txt")
+            time.sleep(5)
+        time.sleep(25)
+        ps.print_dump(name, out / "threads-2.txt", out / "console.log")
+        return checks, data
+    if name != "vanilla":
+        server.command("tessellate regions", r"total: \d+ region", 30)
+        server.command("tessellate violations", r"(?i)violation", 30)
+    for i in range(joined):
+        server.command(f"player mod_{i} kill", rf"mod_{i} left", 20)
+    checks["save_all"] = server.command("save-all flush", r"Saved the game", 180) is not None
+    return checks, data
+
+
+def run_variant(name, args, base, mods, results, label):
+    work = Path(args.workdir) / f"{label}-{name}"
+    if work.exists():
+        shutil.rmtree(work)
+    work.mkdir(parents=True)
+    shutil.copy(base / "fabric-server-launch.jar", work)
+    cache = base / "server-cache"
+    for item in ("server.jar", ".fabric", "libraries", "versions"):
+        src = cache / item
+        if src.is_dir():
+            shutil.copytree(src, work / item)
+        elif src.is_file():
+            shutil.copy(src, work / item)
+    (work / "mods").mkdir()
+    for m in mods:
+        shutil.copy(m, work / "mods")
+    (work / "eula.txt").write_text("eula=true\n")
+    (work / "server.properties").write_text("\n".join([
+        "online-mode=false", "pause-when-empty-seconds=0", "view-distance=8",
+        "simulation-distance=8", "level-seed=20260316", "spawn-protection=0",
+        "max-tick-time=-1", "difficulty=normal", ""]))
+    out = Path(results) / label / name
+    out.mkdir(parents=True, exist_ok=True)
+    result = {"set": label, "variant": name, "mods": sorted(Path(m).name for m in mods)}
+    server = ps.Server(args.java, work, out / "console.log", args.xmx)
+    checks = {"started": False}
+    try:
+        checks, data = drive(server, args, out, f"{label}/{name}")
+        result.update(data)
+    finally:
+        if server.alive():
+            try:
+                server.send("stop")
+            except OSError:
+                pass
+            try:
+                server.proc.wait(timeout=180)
+            except ps.subprocess.TimeoutExpired:
+                ps.jstack(args.java, server.proc.pid, out / "threads-stop.txt")
+                ps.print_dump(f"{label}/{name} stop", out / "threads-stop.txt", out / "console.log")
+                server.proc.kill()
+                server.proc.wait()
+                checks["stopped_cleanly"] = False
+        server.log.close()
+        checks.setdefault("stopped_cleanly", server.proc.returncode == 0)
+        result["exit_code"] = server.proc.returncode
+        crashes = sorted((work / "crash-reports").glob("*.txt")) \
+            if (work / "crash-reports").exists() else []
+        for c in crashes:
+            shutil.copy(c, out)
+            print(f"===== {label}/{name}: {c.name} =====")
+            print("\n".join(c.read_text(errors="replace").splitlines()[:80]), flush=True)
+        checks["no_crash"] = not crashes
+        lines = (out / "console.log").read_text(errors="replace").splitlines()
+        problems = [l for l in lines if PROBLEM_RE.search(l) and "no ownership violations" not in l]
+        worker_errors = [l for l in lines if WORKER_EXC_RE.search(l)]
+        exceptions = [l for l in lines if "Exception" in l and not l.startswith(">>>")]
+        result["tessellate_problems"] = problems[:40]
+        result["worker_errors"] = worker_errors[:40]
+        result["exception_lines"] = exceptions[:40]
+        result["warn_error_lines"] = sum(1 for l in lines if "/WARN]" in l or "/ERROR]" in l)
+        result["regions_report"] = [l for l in lines
+                                    if re.search(r"execution:|total: \d+ region|violation", l)][:20]
+        if name != "vanilla":
+            checks["no_fallback_or_race"] = not problems
+            checks["no_worker_errors"] = not worker_errors
+            checks["enabled"] = any("parallel region ticking enabled" in l for l in lines)
+        for stall in sorted((work / "logs").glob("tessellate-stall-*.txt")) \
+                if (work / "logs").exists() else []:
+            shutil.copy(stall, out)
+            print(f"===== {label}/{name}: {stall.name} =====")
+            print(stall.read_text(errors="replace")[:60000], flush=True)
+        if result.get("mspt"):
+            s = sorted(result["mspt"])
+            result["mspt_median"] = s[len(s) // 2]
+        result["checks"] = checks
+        (out / "result.json").write_text(json.dumps(result, indent=2))
+    return result
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--workdir", default="build/modded-smoke")
+    p.add_argument("--results", default="build/modded-smoke-results")
+    p.add_argument("--java", default=shutil.which("java") or "java")
+    p.add_argument("--mc", default="26.3")
+    p.add_argument("--loader", required=True)
+    p.add_argument("--fabric-api", required=True)
+    p.add_argument("--architectury", required=True)
+    p.add_argument("--mod-jar", required=True)
+    p.add_argument("--carpet", required=True, help="Carpet jar for fake players")
+    p.add_argument("--set", action="append", required=True,
+                   help="label=slug,slug,... (Modrinth project slugs)")
+    p.add_argument("--fake-players", type=int, default=12)
+    p.add_argument("--travellers", type=int, default=4)
+    p.add_argument("--mobs", type=int, default=240)
+    p.add_argument("--settle", type=int, default=30)
+    p.add_argument("--seconds", type=int, default=150)
+    p.add_argument("--sample-every", type=int, default=5)
+    p.add_argument("--start-timeout", type=int, default=900)
+    p.add_argument("--xmx", default="5G")
+    p.add_argument("--variants", default="vanilla,mod")
+    args = p.parse_args()
+    args.java = str(Path(args.java).resolve()) if os.sep in args.java else args.java
+    args.pause_seconds = 0
+
+    base, base_mods = ps.prepare_base(args)
+    results, resolution = [], {}
+    for spec in args.set:
+        label, _, slugs = spec.partition("=")
+        found, missing, log = [], [], []
+        seen = set()
+        for slug in [s.strip() for s in slugs.split(",") if s.strip()]:
+            resolve(slug, args.mc, seen, found, missing, log)
+        jars = [ps.fetch(f["url"], base / "modrinth" / f["file"]) for f in found]
+        resolution[label] = {"mods": log, "missing": missing}
+        print(f"== set {label}: {len(found)} jar(s)\n  " + "\n  ".join(log or ["(none)"]))
+        if missing:
+            print("  skipped: " + "; ".join(missing))
+        sys.stdout.flush()
+        for name in args.variants.split(","):
+            mods = list(base_mods) + [Path(args.carpet)] + jars
+            if name != "vanilla":
+                mods.append(Path(args.mod_jar))
+            r = run_variant(name, args, base, mods, args.results, label)
+            summary = {k: r.get(k) for k in ("set", "variant", "checks", "mspt_median", "joined",
+                                              "exit_code", "warn_error_lines",
+                                              "tessellate_problems", "worker_errors",
+                                              "regions_report")}
+            summary["exception_lines"] = r.get("exception_lines", [])[:10]
+            print(json.dumps(summary, indent=2), flush=True)
+            results.append(r)
+    Path(args.results).mkdir(parents=True, exist_ok=True)
+    Path(args.results, "resolution.json").write_text(json.dumps(resolution, indent=2))
+    Path(args.results, "summary.json").write_text(json.dumps(results, indent=2))
+    print("== median ms per tick")
+    for r in results:
+        print(f"  {r['set']:>10} {r['variant']:>8}: {r.get('mspt_median')}")
+    failed = [f"{r['set']}/{r['variant']}" for r in results
+              if not all(r.get("checks", {}).values()) or not r.get("checks")]
+    if failed:
+        print("FAILED: " + ", ".join(failed), flush=True)
+        return 1
+    print("all sets and variants passed", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

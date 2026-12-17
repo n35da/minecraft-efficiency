@@ -1,0 +1,92 @@
+name: Modded smoke test
+
+# Runs a Fabric 26.3 server with sets of Modrinth mods (performance mods, content mods, and both
+# together), with and without Tessellate, under Carpet fake players and mobs. Prints which mods
+# had a 26.3 build, the median ms per tick for each run, and dumps for any hang or crash.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'common/**'
+      - 'fabric/**'
+      - 'tools/ci/**'
+      - '.github/workflows/modded-smoke.yml'
+      - 'gradle.properties'
+  workflow_dispatch:
+    inputs:
+      sets:
+        description: 'Extra --set arguments, e.g. "--set mine=lithium,terralith"'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: modded-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PERF: lithium,ferrite-core,krypton,c2me-fabric,modernfix,scalablelux,noisium
+  CONTENT: >-
+    terralith,tectonic,yungs-better-dungeons,yungs-better-mineshafts,farmers-delight-refabricated,
+    supplementaries,friends-and-foes,naturalist,waystones,storage-drawers,tech-reborn,
+    create-fabric,cobblemon,travelersbackpack,immersive-aircraft,croptopia,bclib,betterend,betternether
+
+jobs:
+  modded-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+      - name: Build the Fabric jar
+        run: bash ./gradlew :fabric:build -x test --no-daemon --stacktrace
+      - name: Find versions and jars
+        id: v
+        run: |
+          prop() { grep "^$1=" gradle.properties | cut -d= -f2- | tr -d '\r'; }
+          echo "loader=$(prop fabric_loader_version)" >> "$GITHUB_OUTPUT"
+          echo "api=$(prop fabric_api_version)" >> "$GITHUB_OUTPUT"
+          echo "arch=$(prop architectury_api_version)" >> "$GITHUB_OUTPUT"
+          jar=$(ls fabric/build/libs/*.jar | grep -v -e '-dev' -e '-sources' | head -1)
+          echo "jar=$jar" >> "$GITHUB_OUTPUT"
+      - name: Download Carpet for 26.3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p build/carpet
+          gh release download v26.3 -R gnembon/fabric-carpet -p "*.jar" -D build/carpet
+          ls build/carpet
+          echo "CARPET=$(ls build/carpet/*.jar | grep -v -e sources -e dev | head -1)" >> "$GITHUB_ENV"
+      - name: Run the mod sets
+        run: |
+          content=$(echo "$CONTENT" | tr -d ' \n')
+          python tools/ci/modded_smoke.py \
+            --loader "${{ steps.v.outputs.loader }}" \
+            --fabric-api "${{ steps.v.outputs.api }}" \
+            --architectury "${{ steps.v.outputs.arch }}" \
+            --mod-jar "${{ steps.v.outputs.jar }}" \
+            --carpet "$CARPET" \
+            --set "perf=$PERF" \
+            --set "content=$content" \
+            --set "pack=$PERF,$content" \
+            ${{ github.event.inputs.sets }}
+      - name: Upload results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: modded-smoke-${{ github.sha }}
+          path: build/modded-smoke-results/**
+          if-no-files-found: ignore
+          retention-days: 14
