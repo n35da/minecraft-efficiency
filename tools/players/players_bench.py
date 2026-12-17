@@ -258,6 +258,45 @@ def arrange_mods(server_dir, variant, tessellate_jar):
     return sorted(p.name for p in mods.glob("*.jar"))
 
 
+def add_extra_mods(extra_dir, mods_dir):
+    """Copies every jar in extra_dir into mods/ for the whole benchmark, both variants alike.
+    A fabric-api jar there replaces the one in mods/ (content mods often need a newer one).
+    Returns (added jar names, parked fabric-api jar names)."""
+    extra_dir = Path(extra_dir).resolve()
+    jars = sorted(extra_dir.glob("*.jar"))
+    if not jars:
+        sys.exit(f"--extra-mods: no jars in {extra_dir}")
+    parked = mods_dir.parent / "mods-parked" / "replaced-by-extra"
+    parked.mkdir(parents=True, exist_ok=True)
+    swapped = []
+    if any(j.name.lower().startswith("fabric-api") for j in jars):
+        for old in mods_dir.glob("fabric-api*.jar"):
+            target = parked / old.name
+            if target.exists():
+                target.unlink()
+            shutil.move(str(old), str(target))
+            swapped.append(old.name)
+    added = []
+    for jar in jars:
+        if not (mods_dir / jar.name).exists():
+            shutil.copy2(jar, mods_dir / jar.name)
+            added.append(jar.name)
+    print(f"extra mods added: {', '.join(added)}; replaced: {', '.join(swapped) or 'none'}")
+    return added, swapped
+
+
+def remove_extra_mods(mods_dir, added, swapped):
+    parked = mods_dir.parent / "mods-parked" / "replaced-by-extra"
+    for name in added:
+        try:
+            (mods_dir / name).unlink()
+        except OSError:
+            pass
+    for name in swapped:
+        if (parked / name).exists() and not (mods_dir / name).exists():
+            shutil.move(str(parked / name), str(mods_dir / name))
+
+
 def tessellate_config_path(server_dir):
     return server_dir / "config" / "tessellate-common.toml"
 
@@ -1040,6 +1079,8 @@ def main():
     p.add_argument("--xmx", default="8G")
     p.add_argument("--world-backup", default="world-backup")
     p.add_argument("--tessellate-jar", type=Path)
+    p.add_argument("--extra-mods", type=Path, default=None,
+                   help="folder of extra mod jars (content mods) added for every run")
     p.add_argument("--scenarios", default="crowded,travel,spread")
     p.add_argument("--variants", default="vanilla,mod")
     p.add_argument("--results", type=Path, default=Path("results") / "players")
@@ -1089,13 +1130,18 @@ def main():
     mods_dir = args.server_dir / "mods"
     original_tessellate = sorted(p.name for p in mods_dir.glob("tessellate*.jar"))
     rows = []
-    for scenario in scenarios:
-        for variant in variants:
-            print(f"== {scenario} / {variant}")
-            summary = run_one(args, scenario, variant, root / f"{scenario}-{variant}")
-            rows.append(summary)
-            print("  " + json.dumps(summary.get("ticks", {})))
-            (root / "players-summary.md").write_text(table(rows) + "\n", encoding="utf-8")
+    added, swapped = add_extra_mods(args.extra_mods, mods_dir) if args.extra_mods else ([], [])
+    try:
+        for scenario in scenarios:
+            for variant in variants:
+                print(f"== {scenario} / {variant}")
+                summary = run_one(args, scenario, variant, root / f"{scenario}-{variant}")
+                summary["extra_mods"] = added
+                rows.append(summary)
+                print("  " + json.dumps(summary.get("ticks", {})))
+                (root / "players-summary.md").write_text(table(rows) + "\n", encoding="utf-8")
+    finally:
+        remove_extra_mods(mods_dir, added, swapped)
     # Put mods/ back the way it was before the benchmark.
     parked = args.server_dir / "mods-parked"
     for jar in mods_dir.glob("tessellate*.jar"):
