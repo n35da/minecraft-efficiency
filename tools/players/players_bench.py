@@ -63,7 +63,7 @@ TESSELLATE_ON_RE = re.compile(r"tessellate: parallel region ticking enabled")
 AVG_RE = re.compile(r"Average time per tick: ([\d.]+) ?ms")
 PCT_RE = re.compile(r"P50: ([\d.]+) ?ms.*?P95: ([\d.]+) ?ms.*?P99: ([\d.]+) ?ms", re.S)
 SPRINT_RE = re.compile(r"(\d+) ticks per second, or ([\d.]+) ms per tick")
-JOINED_RE = re.compile(r"\]: (\w+) joined the game")
+JOINED_RE = re.compile(r"\]: (?:System chat: )?(\w+) joined the game")
 LEFT_RE = re.compile(r"\]: (\w+) (?:left the game|lost connection: (.*))")
 ERRORISH_RE = re.compile(r"Unknown or incomplete command|Incorrect argument|Unknown|"
                          r"Expected|Invalid|No player was found|No entity was found",
