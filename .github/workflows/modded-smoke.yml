@@ -30,9 +30,9 @@ concurrency:
 env:
   PERF: lithium,ferrite-core,krypton,c2me-fabric,modernfix,scalablelux,noisium
   CONTENT: >-
-    terralith,tectonic,yungs-better-dungeons,yungs-better-mineshafts,farmers-delight-refabricated,
+    terralith,yungs-better-dungeons,yungs-better-mineshafts,farmers-delight-refabricated,
     supplementaries,friends-and-foes,naturalist,waystones,storagedrawers,techreborn,
-    create-fabric,cobblemon,travelersbackpack,immersive-aircraft,croptopia,bclib,betterend,betternether
+    create-fabric,cobblemon,travelersbackpack,immersive-aircraft,bclib,betterend,betternether
 
 jobs:
   modded-smoke:

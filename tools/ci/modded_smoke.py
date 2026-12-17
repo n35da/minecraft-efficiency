@@ -42,7 +42,7 @@ def incompatible_block(lines):
         if INCOMPAT_START.search(l):
             block = []
             for x in lines[i:i + 60]:
-                if x.startswith("\tat ") or "FormattedException" in x and block:
+                if x.startswith("\tat ") or x.startswith(">>>"):
                     break
                 block.append(x)
             return block
@@ -321,11 +321,24 @@ def main():
     p.add_argument("--xmx", default="5G")
     p.add_argument("--variants", default="vanilla,mod")
     p.add_argument("--tail", type=int, default=80)
+    p.add_argument("--newest-fabric-api", action=argparse.BooleanOptionalAction, default=True)
     args = p.parse_args()
     args.java = str(Path(args.java).resolve()) if os.sep in args.java else args.java
     args.pause_seconds = 0
 
     base, base_mods = ps.prepare_base(args)
+    if args.newest_fabric_api:
+        # Content mods often need a newer Fabric API than the one the build pins; a modded server
+        # would run the newest, so test Tessellate against that.
+        found, missing, log = [], [], []
+        resolve("fabric-api", args.mc, set(), found, missing, log)
+        if found:
+            newest = ps.fetch(found[0]["url"], base / "modrinth" / found[0]["file"])
+            base_mods = [m for m in base_mods if not Path(m).name.startswith("fabric-api-")]
+            base_mods.append(newest)
+            print(f"== Fabric API for the mod sets: {log[0]}", flush=True)
+        else:
+            print(f"== newest Fabric API not found ({missing}); keeping {args.fabric_api}")
     results, resolution = [], {}
     for spec in args.set:
         label, _, slugs = spec.partition("=")

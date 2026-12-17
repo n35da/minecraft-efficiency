@@ -25,9 +25,46 @@ public final class CompatibilityTicks {
         Runnable tick = () -> runEntityTick(() -> runAsSubject(type, () -> consumer.accept(entity),
             failure -> entityTickFailure(
                 BuiltInRegistries.ENTITY_TYPE.getKey(type).toString(), failure)));
-        if (!deferEntity(type, tick)) {
+        if (!deferEntity(type, tick) && !deferPlayerOutsideLoadedChunks(entity, tick)) {
             tick.run();
         }
+    }
+
+    // A player teleported or moved into chunks that are still loading would make its tick ask
+    // for an unloaded chunk, which a worker cannot fetch; until now that moved every player to
+    // the main thread for the rest of the session. Only this player's tick moves instead, and
+    // only while the 3x3 chunks around it are not all loaded.
+    static boolean deferPlayerOutsideLoadedChunks(Entity entity, Runnable tick) {
+        if (!RegionWorkers.isWorkerThread()
+                || !(entity instanceof net.minecraft.server.level.ServerPlayer player)
+                || !(player.level() instanceof net.minecraft.server.level.ServerLevel level)) {
+            return false;
+        }
+        var chunkMap = (org.texboobcat.tessellate.mixin.ChunkMapInvoker)
+            level.getChunkSource().chunkMap;
+        int cx = net.minecraft.core.SectionPos.blockToSectionCoord(player.getBlockX());
+        int cz = net.minecraft.core.SectionPos.blockToSectionCoord(player.getBlockZ());
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                var holder = chunkMap.tessellate$getVisibleChunkIfPresent(
+                    net.minecraft.world.level.ChunkPos.pack(cx + dx, cz + dz));
+                if (holder == null || holder.getChunkIfPresent(
+                        net.minecraft.world.level.chunk.status.ChunkStatus.FULL) == null) {
+                    PLAYERS_DEFERRED.increment();
+                    DeferredMainThreadWork.deferGlobal(
+                        MainThreadBoundaries.Boundary.MOD_COMPATIBILITY, tick);
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static final java.util.concurrent.atomic.LongAdder PLAYERS_DEFERRED =
+        new java.util.concurrent.atomic.LongAdder();
+
+    public static long playerTicksDeferredForLoading() {
+        return PLAYERS_DEFERRED.sum();
     }
 
     // Runs one tick with the ticking type recorded on the region binding, so the ownership audit

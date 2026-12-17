@@ -358,6 +358,28 @@ public final class ParallelNaturalSpawner {
     private ParallelNaturalSpawner() {
     }
 
+    // Thrown on a natural-spawn worker that needs a chunk that is not loaded (for example a
+    // structure start next to the spawn position). It ends only this chunk's spawn attempt for
+    // this tick: the session rolls back an uncommitted reservation, nothing half-spawned is
+    // added, and the next tick tries again. Vanilla would have loaded the chunk on the main
+    // thread; skipping one attempt is cheaper than spawning serially for the rest of the session.
+    public static final class UnloadedChunk extends RuntimeException {
+        public UnloadedChunk(int x, int z, Object status) {
+            super("natural spawning needed unloaded chunk [" + x + ", " + z + "] at status "
+                + status, null, false, false);
+        }
+    }
+
+    private static final LongAdder SKIPPED_UNLOADED = new LongAdder();
+
+    public static void recordSkippedChunk() {
+        SKIPPED_UNLOADED.increment();
+    }
+
+    public static long skippedUnloadedChunks() {
+        return SKIPPED_UNLOADED.sum();
+    }
+
     public static void run(State state, Runnable spawn) {
         if (CURRENT.get() != null) {
             throw new IllegalStateException("nested natural-spawn session");
@@ -450,6 +472,7 @@ public final class ParallelNaturalSpawner {
     }
 
     public static void reset() {
+        SKIPPED_UNLOADED.reset();
         SNAPSHOTS.reset();
         RESERVED.reset();
         COMMITTED.reset();

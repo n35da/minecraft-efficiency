@@ -470,8 +470,12 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
                                                 NaturalSpawner.SpawnState spawnState,
                                                 ParallelNaturalSpawner.State parallelState,
                                                 boolean periodicSpawnTick) {
-        ParallelNaturalSpawner.run(parallelState,
-            () -> tessellate$spawnForChunk(chunk, spawnState, periodicSpawnTick));
+        try {
+            ParallelNaturalSpawner.run(parallelState,
+                () -> tessellate$spawnForChunk(chunk, spawnState, periodicSpawnTick));
+        } catch (ParallelNaturalSpawner.UnloadedChunk skipped) {
+            ParallelNaturalSpawner.recordSkippedChunk();
+        }
     }
 
     @Unique
@@ -607,9 +611,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
         // A requested load would block this worker on the main thread, which is waiting for it.
         if (load) {
             if (ParallelNaturalSpawner.active()) {
-                ParallelNaturalSpawner.degradeToSerial("unloaded_chunk",
-                    "a natural-spawn worker needed unloaded chunk [" + x + ", " + z
-                        + "] at status " + status);
+                throw new ParallelNaturalSpawner.UnloadedChunk(x, z, status);
             } else {
                 RegionTracker.reportUnavailableChunk(x, z, status);
             }
