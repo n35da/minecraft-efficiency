@@ -24,7 +24,12 @@ jobs:
         run: bash ./gradlew :fabric:genSourcesWithVineflower --no-daemon -q || bash ./gradlew genSources --no-daemon -q
       - name: Print the pause and console code
         run: |
-          jar=$(find ~/.gradle .gradle */.gradle -name "*sources*.jar" 2>/dev/null | grep -i -e minecraft -e merged | head -5)
-          echo "$jar"
-          mkdir -p src && for j in $jar; do (cd src && unzip -qo "$j" 'net/minecraft/server/MinecraftServer.java' 'net/minecraft/server/dedicated/DedicatedServer.java' 'net/minecraft/server/ServerTickRateManager.java' 2>/dev/null); done
+          set +e
+          find ~/.gradle "$PWD" -name "*.jar" -path "*sources*" 2>/dev/null | head -40
+          find ~/.gradle "$PWD" -name "*.jar" 2>/dev/null | grep -i -e "minecraft" | grep -i source | head -20
+          mkdir -p src
+          for j in $(find ~/.gradle "$PWD" -name "*sources*.jar" 2>/dev/null | grep -i minecraft); do
+            (cd src && unzip -qo "$j" 'net/minecraft/server/MinecraftServer.java' 'net/minecraft/server/dedicated/DedicatedServer.java' 'net/minecraft/server/ServerTickRateManager.java')
+          done
+          find src -name "*.java"
           python3 tools/ci/inspect_print.py src
