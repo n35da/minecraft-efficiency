@@ -1,0 +1,497 @@
+Tessellate stall report: server thread has not started a tick for 30 s
+
+"tessellate-stall-watchdog" id=105 RUNNABLE
+	at java.management@25.0.5.1/sun.management.ThreadImpl.dumpThreads0(Native Method)
+	at java.management@25.0.5.1/sun.management.ThreadImpl.dumpAllThreads(ThreadImpl.java:505)
+	at java.management@25.0.5.1/sun.management.ThreadImpl.dumpAllThreads(ThreadImpl.java:493)
+	at knot//org.texboobcat.tessellate.diag.StallWatchdog.dump(StallWatchdog.java:115)
+	at knot//org.texboobcat.tessellate.diag.StallWatchdog.report(StallWatchdog.java:94)
+	at knot//org.texboobcat.tessellate.diag.StallWatchdog.run(StallWatchdog.java:88)
+	at knot//org.texboobcat.tessellate.diag.StallWatchdog$$Lambda/0x000000008e3a2228.run(Unknown Source)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+"tessellate-region-0" id=113 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@19a80a06
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+"tessellate-region-1" id=114 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@19a80a06
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+"tessellate-region-2" id=115 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@19a80a06
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+"tessellate-region-3" id=116 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@19a80a06
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+"tessellate-region-4" id=117 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@19a80a06
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+"tessellate-region-5" id=118 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@19a80a06
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+"tessellate-region-6" id=119 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@19a80a06
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+"tessellate-region-7" id=120 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@19a80a06
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+"tessellate-region-8" id=121 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@19a80a06
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+"tessellate-region-9" id=122 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@19a80a06
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+"tessellate-region-10" id=123 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@19a80a06
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+"tessellate-region-11" id=124 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@19a80a06
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+"tessellate-region-12" id=125 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@19a80a06
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+"tessellate-region-13" id=126 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@19a80a06
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+"Reference Handler" id=15 RUNNABLE
+	at java.base@25.0.5.1/java.lang.ref.Reference.waitForReferencePendingList(Native Method)
+	at java.base@25.0.5.1/java.lang.ref.Reference.processPendingReferences(Reference.java:246)
+	at java.base@25.0.5.1/java.lang.ref.Reference$ReferenceHandler.run(Reference.java:208)
+
+"Finalizer" id=16 WAITING on java.lang.ref.ReferenceQueue$Lock@7f23164e
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:351)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:137)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:215)
+	at java.base@25.0.5.1/java.lang.ref.Finalizer$FinalizerThread.run(Finalizer.java:165)
+
+"Signal Dispatcher" id=17 RUNNABLE
+
+"Attach Listener" id=18 RUNNABLE
+
+"Notification Thread" id=33 RUNNABLE
+
+"Common-Cleaner" id=34 TIMED_WAITING on java.lang.ref.ReferenceQueue$Lock@71e4f7da
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:123)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:201)
+	at java.base@25.0.5.1/jdk.internal.ref.CleanerImpl.run(CleanerImpl.java:146)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+	at java.base@25.0.5.1/jdk.internal.misc.InnocuousThread.run(InnocuousThread.java:148)
+
+"JNA Cleaner" id=61 TIMED_WAITING on java.lang.ref.ReferenceQueue$Lock@75db7d3e
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:123)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:201)
+	at knot//com.sun.jna.internal.Cleaner$CleanerThread.run(Cleaner.java:154)
+
+"Timer hack thread" id=62 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at knot//net.minecraft.util.Util$9.run(Util.java:1009)
+
+"Minecraft Services Discovery" id=63 TIMED_WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@30d9fde1
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:271)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1803)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1166)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+"Worker-Main-1" id=64 WAITING on java.util.concurrent.ForkJoinPool@57af0cd2
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:2109)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.deactivate(ForkJoinPool.java:2063)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2027)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
+
+"Worker-Main-2" id=65 WAITING on java.util.concurrent.ForkJoinPool@57af0cd2
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:2109)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.deactivate(ForkJoinPool.java:2063)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2027)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
+
+"Worker-Main-3" id=66 WAITING on java.util.concurrent.ForkJoinPool@57af0cd2
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:2109)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.deactivate(ForkJoinPool.java:2063)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2027)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
+
+"Worker-Main-4" id=67 WAITING on java.util.concurrent.ForkJoinPool@57af0cd2
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:2109)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.deactivate(ForkJoinPool.java:2063)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2027)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
+
+"Worker-Main-5" id=68 WAITING on java.util.concurrent.ForkJoinPool@57af0cd2
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:2109)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.deactivate(ForkJoinPool.java:2063)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2027)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
+
+"Worker-Main-6" id=69 WAITING on java.util.concurrent.ForkJoinPool@57af0cd2
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:2109)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.deactivate(ForkJoinPool.java:2063)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2027)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
+
+"Worker-Main-7" id=70 WAITING on java.util.concurrent.ForkJoinPool@57af0cd2
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:2109)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.deactivate(ForkJoinPool.java:2063)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2027)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
+
+"Worker-Main-8" id=71 WAITING on java.util.concurrent.ForkJoinPool@57af0cd2
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:2109)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.deactivate(ForkJoinPool.java:2063)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2027)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
+
+"Worker-Main-9" id=72 WAITING on java.util.concurrent.ForkJoinPool@57af0cd2
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:2109)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.deactivate(ForkJoinPool.java:2063)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2027)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
+
+"Worker-Main-10" id=73 WAITING on java.util.concurrent.ForkJoinPool@57af0cd2
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:2109)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.deactivate(ForkJoinPool.java:2063)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2027)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
+
+"Worker-Main-11" id=74 WAITING on java.util.concurrent.ForkJoinPool@57af0cd2
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:2109)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.deactivate(ForkJoinPool.java:2063)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2027)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
+
+"Worker-Main-12" id=75 WAITING on java.util.concurrent.ForkJoinPool@57af0cd2
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:2109)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.deactivate(ForkJoinPool.java:2063)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2027)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
+
+"Worker-Main-13" id=76 WAITING on java.util.concurrent.ForkJoinPool@57af0cd2
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:2109)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.deactivate(ForkJoinPool.java:2063)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2027)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
+
+"Worker-Main-14" id=77 WAITING on java.util.concurrent.ForkJoinPool@57af0cd2
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:2109)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.deactivate(ForkJoinPool.java:2063)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2027)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
+
+"Worker-Main-15" id=78 TIMED_WAITING on java.util.concurrent.ForkJoinPool@57af0cd2
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.awaitWork(ForkJoinPool.java:2109)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.deactivate(ForkJoinPool.java:2063)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2027)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
+
+"DestroyJavaVM" id=85 RUNNABLE
+
+"HttpClient-1-SelectorManager" id=86 RUNNABLE
+	at java.base@25.0.5.1/sun.nio.ch.WEPoll.wait(Native Method)
+	at java.base@25.0.5.1/sun.nio.ch.WEPollSelectorImpl.doSelect(WEPollSelectorImpl.java:108)
+	at java.base@25.0.5.1/sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:130)
+	- locked sun.nio.ch.Util$2@1a36bda
+	- locked sun.nio.ch.WEPollSelectorImpl@2f3fc45d
+	at java.base@25.0.5.1/sun.nio.ch.SelectorImpl.select(SelectorImpl.java:142)
+	at platform/java.net.http@25.0.5.1/jdk.internal.net.http.HttpClientImpl$SelectorManager.run(HttpClientImpl.java:1338)
+
+"spark-monitoring-2-thread-1" id=88 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@50f602ae
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1161)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+"spark-monitoring-2-thread-2" id=89 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@50f602ae
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1161)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+"spark-monitoring-2-thread-3" id=90 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@50f602ae
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1161)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+"spark-monitoring-2-thread-4" id=91 TIMED_WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@50f602ae
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:271)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1803)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1166)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+"Netty NIO IO #0" id=100 RUNNABLE
+	at java.base@25.0.5.1/sun.nio.ch.WEPoll.wait(Native Method)
+	at java.base@25.0.5.1/sun.nio.ch.WEPollSelectorImpl.doSelect(WEPollSelectorImpl.java:108)
+	at java.base@25.0.5.1/sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:130)
+	- locked sun.nio.ch.Util$2@7f904dfe
+	- locked sun.nio.ch.WEPollSelectorImpl@65f7046d
+	at java.base@25.0.5.1/sun.nio.ch.SelectorImpl.select(SelectorImpl.java:142)
+	at knot//io.netty.channel.nio.NioIoHandler.select(NioIoHandler.java:668)
+	at knot//io.netty.channel.nio.NioIoHandler.run(NioIoHandler.java:434)
+	at knot//io.netty.channel.SingleThreadIoEventLoop.runIo(SingleThreadIoEventLoop.java:225)
+	at knot//io.netty.channel.SingleThreadIoEventLoop.run(SingleThreadIoEventLoop.java:196)
+	at knot//io.netty.util.concurrent.SingleThreadEventExecutor$5.run(SingleThreadEventExecutor.java:1204)
+	at knot//io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+	Locked synchronizers:
+	- java.util.concurrent.locks.ReentrantLock$NonfairSync@343b29a2
+
+"Server Watchdog" id=102 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at knot//net.minecraft.server.dedicated.ServerWatchdog.run(ServerWatchdog.java:72)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+"HttpClient-2-SelectorManager" id=106 RUNNABLE
+	at java.base@25.0.5.1/sun.nio.ch.WEPoll.wait(Native Method)
+	at java.base@25.0.5.1/sun.nio.ch.WEPollSelectorImpl.doSelect(WEPollSelectorImpl.java:108)
+	at java.base@25.0.5.1/sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:130)
+	- locked sun.nio.ch.Util$2@54b8bef9
+	- locked sun.nio.ch.WEPollSelectorImpl@29baf62d
+	at java.base@25.0.5.1/sun.nio.ch.SelectorImpl.select(SelectorImpl.java:142)
+	at platform/java.net.http@25.0.5.1/jdk.internal.net.http.HttpClientImpl$SelectorManager.run(HttpClientImpl.java:1338)
+
+"IO-Worker-4" id=108 TIMED_WAITING on java.util.concurrent.SynchronousQueue$Transferer@74335b1b
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:408)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedTransferQueue$DualNode.await(LinkedTransferQueue.java:452)
+	at java.base@25.0.5.1/java.util.concurrent.SynchronousQueue$Transferer.xferLifo(SynchronousQueue.java:194)
+	at java.base@25.0.5.1/java.util.concurrent.SynchronousQueue.xfer(SynchronousQueue.java:235)
+	at java.base@25.0.5.1/java.util.concurrent.SynchronousQueue.poll(SynchronousQueue.java:338)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1015)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+"IO-Worker-6" id=112 TIMED_WAITING on java.util.concurrent.SynchronousQueue$Transferer@74335b1b
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:408)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedTransferQueue$DualNode.await(LinkedTransferQueue.java:452)
+	at java.base@25.0.5.1/java.util.concurrent.SynchronousQueue$Transferer.xferLifo(SynchronousQueue.java:194)
+	at java.base@25.0.5.1/java.util.concurrent.SynchronousQueue.xfer(SynchronousQueue.java:235)
+	at java.base@25.0.5.1/java.util.concurrent.SynchronousQueue.poll(SynchronousQueue.java:338)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1015)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
