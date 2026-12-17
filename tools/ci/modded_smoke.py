@@ -223,7 +223,7 @@ def run_variant(name, args, base, mods, results, label):
         result["exception_lines"] = exceptions[:40]
         result["warn_error_lines"] = sum(1 for l in lines if "/WARN]" in l or "/ERROR]" in l)
         result["regions_report"] = [l for l in lines
-                                    if re.search(r"execution:|total: \d+ region|violation", l)][:20]
+                                    if re.search(r"execution:|total: \d+ region|violation|near unloaded|on main for safety|deferred", l)][:30]
         if name != "vanilla":
             checks["no_fallback_or_race"] = not problems
             checks["no_worker_errors"] = not worker_errors
