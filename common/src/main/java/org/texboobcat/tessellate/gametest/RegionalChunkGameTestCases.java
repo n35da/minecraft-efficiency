@@ -124,8 +124,12 @@ public final class RegionalChunkGameTestCases {
             "a non-loading chunk probe degraded region ticking");
 
         assertWorkerChunkFuture(helper, level, start);
-        assertChunkPacketWaitsForOwner(helper, level, start, index, region);
-        assertNavigationWaitsForOwner(helper, level, start, index, region);
+        // Leases only matter in async mode: in wait-for-all-regions mode the main thread never
+        // runs while a region is ticking, so there is no owner to wait for.
+        if (Config.asyncRegionLoops) {
+            assertChunkPacketWaitsForOwner(helper, level, start, index, region);
+            assertNavigationWaitsForOwner(helper, level, start, index, region);
+        }
 
         MainThreadBoundaries.Snapshot sectionBefore = MainThreadBoundaries.snapshot(
             MainThreadBoundaries.Boundary.ENTITY_LIFECYCLE);
@@ -200,7 +204,7 @@ public final class RegionalChunkGameTestCases {
         var chunk = level.getChunkAt(pos);
         new net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData(chunk);
         var state = index.stateFor(region);
-        helper.assertTrue(Config.asyncRegionLoops && state.tryClaim(), "could not claim packet-test owner");
+        helper.assertTrue(state.tryClaim(), "could not claim packet-test owner");
         var release = java.util.concurrent.CompletableFuture.runAsync(state::release,
             java.util.concurrent.CompletableFuture.delayedExecutor(200, TimeUnit.MILLISECONDS));
         try {
