@@ -1,0 +1,14 @@
+[10:38:14] [tessellate-region-13/ERROR]: Negative index in crash report handler (0/17)
+[10:38:14] [tessellate-region-12/ERROR]: Negative index in crash report handler (0/17)
+[10:38:14] [tessellate-region-12/ERROR]: Negative index in crash report handler (0/17)
+[10:38:14] [tessellate-region-12/ERROR]: Negative index in crash report handler (0/17)
+
+[10:38:14] [tessellate-region-12/ERROR]: Negative index in crash report handler (0/17)
+[10:38:14] [tessellate-region-12/ERROR]: Negative index in crash report handler (0/17)
+[10:38:14] [tessellate-region-12/ERROR]: Negative index in crash report handler (0/17)
+
+[10:38:14] [tessellate-region-12/ERROR]: Negative index in crash report handler (0/17)
+[10:38:14] [tessellate-region-12/ERROR]: Negative index in crash report handler (0/17)
+
+[10:39:11] [tessellate-region-11/ERROR]: Negative index in crash report handler (0/17)
+[10:39:11] [tessellate-region-11/ERROR]: Negative index in crash report handler (0/17)

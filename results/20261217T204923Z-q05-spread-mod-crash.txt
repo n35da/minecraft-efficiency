@@ -1,0 +1,80 @@
+---- Minecraft Crash Report ----
+// Hey, that tickles! Hehehe!
+
+Time: 2026-12-17 10:21:20
+Description: Exception ticking world
+
+java.lang.ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 33
+	at knot//it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet.removeFirstLong(LongLinkedOpenHashSet.java:555)
+	at knot//net.minecraft.world.level.lighting.LeveledPriorityQueue.removeFirstLong(LeveledPriorityQueue.java:29)
+	at knot//net.minecraft.world.level.lighting.DynamicGraphMinFixedPoint.runUpdates(DynamicGraphMinFixedPoint.java:152)
+	at knot//net.minecraft.world.entity.ai.village.poi.PoiManager$DistanceTracker.runAllUpdates(PoiManager.java:296)
+	at knot//net.minecraft.world.entity.ai.village.poi.PoiManager.tick(PoiManager.java:194)
+	at knot//net.minecraft.server.level.ChunkMap.tick(ChunkMap.java:462)
+	at knot//net.minecraft.server.level.ServerChunkCache.tick(ServerChunkCache.java:322)
+	at knot//net.minecraft.server.level.ServerLevel.tick(ServerLevel.java:403)
+	at knot//net.minecraft.server.MinecraftServer.tickChildren(MinecraftServer.java:1116)
+	at knot//net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:980)
+	at knot//net.minecraft.server.dedicated.DedicatedServer.tickServer(DedicatedServer.java:278)
+	at knot//net.minecraft.server.MinecraftServer.processPacketsAndTick(MinecraftServer.java:1013)
+	at knot//net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:752)
+	at knot//net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:310)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- Head --
+Thread: Server thread
+Stacktrace:
+	at knot//it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet.removeFirstLong(LongLinkedOpenHashSet.java:555)
+	at knot//net.minecraft.world.level.lighting.LeveledPriorityQueue.removeFirstLong(LeveledPriorityQueue.java:29)
+	at knot//net.minecraft.world.level.lighting.DynamicGraphMinFixedPoint.runUpdates(DynamicGraphMinFixedPoint.java:152)
+	at knot//net.minecraft.world.entity.ai.village.poi.PoiManager$DistanceTracker.runAllUpdates(PoiManager.java:296)
+	at knot//net.minecraft.world.entity.ai.village.poi.PoiManager.tick(PoiManager.java:194)
+	at knot//net.minecraft.server.level.ChunkMap.tick(ChunkMap.java:462)
+	at knot//net.minecraft.server.level.ServerChunkCache.tick(ServerChunkCache.java:322)
+
+-- Affected level --
+Details:
+	All players: 16 total; EntityPlayerMPFake{name=bench_s0, id=23, pos=(-2251.699999988079, 65.0, -2251.300000011921), mode=CREATIVE, permission=none}, EntityPlayerMPFake{name=bench_s1, id=461, pos=(-2267.300000011921, 44.0, -711.3000000119209), mode=CREATIVE, permission=none}, EntityPlayerMPFake{name=bench_s2, id=811, pos=(-2240.300000011921, 48.0, 740.6999999880791), mode=CREATIVE, permission=none}, EntityPlayerMPFake{name=bench_s3, id=1352, pos=(-2312.712284260701, 62.75804876442982, 2220.666384127752), mode=CREATIVE, permission=none}, EntityPlayerMPFake{name=bench_s4, id=1835, pos=(-744.6999999880791, 46.0, -2240.300000011921), mode=CREATIVE, permission=none}, EntityPlayerMPFake{name=bench_s5, id=2501, pos=(-690.3000000119209, 52.24918707874468, -823.6999999880791), mode=CREATIVE, permission=none}, EntityPlayerMPFake{name=bench_s6, id=2886, pos=(-747.3000000119209, 55.0, 757.6999999880791), mode=CREATIVE, permission=none}, EntityPlayerMPFake{name=bench_s7, id=3410, pos=(-773.0617029696339, 63.04649120101844, 2333.019446995634), mode=CREATIVE, permission=none}, EntityPlayerMPFake{name=bench_s8, id=3902, pos=(745.3000000119209, 38.0, -2243.699999988079), mode=CREATIVE, permission=none}, EntityPlayerMPFake{name=bench_s9, id=4194, pos=(756.4763919595897, 72.25220334025373, -769.3000000119209), mode=CREATIVE, permission=none}, EntityPlayerMPFake{name=bench_s10, id=4627, pos=(792.6999999880791, 47.0, 696.3000000119209), mode=CREATIVE, permission=none}, EntityPlayerMPFake{name=bench_s11, id=5135, pos=(692.1693956233445, 62.89094364306123, 2291.1832030688847), mode=CREATIVE, permission=none}, EntityPlayerMPFake{name=bench_s12, id=5796, pos=(2246.300000011921, 63.0, -2241.300000011921), mode=CREATIVE, permission=none}, EntityPlayerMPFake{name=bench_s13, id=6553, pos=(2282.2637706279875, 64.17675927506424, -766.1068737728596), mode=CREATIVE, permission=none}, EntityPlayerMPFake{name=bench_s14, id=7167, pos=(2239.300000011921, 37.0, 755.5767241677299), mode=CREATIVE, permission=none}, EntityPlayerMPFake{name=bench_s15, id=7749, pos=(2277.415630219466, 62.62962301674068, 2269.227184708309), mode=CREATIVE, permission=none}
+	Chunk stats: 35344
+	Level dimension: minecraft:overworld
+	Level time: 4982 game time, 6000 day time
+	Level spawn location: World: (-144,66,-224), Section: (at 0,2,0 in -9,4,-14; chunk contains blocks -144,-64,-224 to -129,319,-209), Region: (-1,-1; contains chunks -32,-32 to -1,-1, blocks -512,-64,-512 to -1,319,-1)
+	Level name: world
+	Level game mode: Game mode: survival (ID 0). Hardcore: false. Commands: false
+	Known server brands: fabric
+	Removed feature flags: 
+	Level was modded: true
+	Level storage version: 0x04ABD - Anvil
+	Loaded entity count: 5011
+	Server weather: Rain time: 0 (now: false), thunder time: 0 (now: false)
+Stacktrace:
+	at knot//net.minecraft.server.level.ServerLevel.fillReportDetails(ServerLevel.java:1892)
+	at knot//net.minecraft.server.MinecraftServer.tickChildren(MinecraftServer.java:1119)
+	at knot//net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:980)
+	at knot//net.minecraft.server.dedicated.DedicatedServer.tickServer(DedicatedServer.java:278)
+	at knot//net.minecraft.server.MinecraftServer.processPacketsAndTick(MinecraftServer.java:1013)
+	at knot//net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:752)
+	at knot//net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:310)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+
+-- System Details --
+Details:
+	Minecraft Version: 26.3
+	Minecraft Version ID: 26.3
+	Operating System: Windows 11 (amd64) version 10.0
+	Java Version: 25.0.5.1, Eclipse Adoptium
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode, sharing), Eclipse Adoptium
+	Memory: 857563304 bytes (817 MiB) / 6442450944 bytes (6144 MiB) up to 6442450944 bytes (6144 MiB)
+	Memory (heap): init: 6144MiB, used: 5322MiB, committed: 6144MiB, max: 6144MiB
+	Memory (non-heap): init: 007MiB, used: 184MiB, committed: 236MiB, max: 000MiB
+	CPUs: 16
+	Processor Vendor: AuthenticAMD
+	Processor Name: AMD Ryzen 7 7800X3D 8-Core Processor           
+	Identifier: AuthenticAMD Family 25 Model 97 Stepping 2
+	Microarchitecture: Zen 3
+	Frequency (GHz): 4.20
+	Number of physical packages: 1
