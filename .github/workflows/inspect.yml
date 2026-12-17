@@ -22,13 +22,12 @@ jobs:
           cache-read-only: true
       - name: Decompile
         run: bash ./gradlew :fabric:genSourcesWithVineflower --no-daemon -q || bash ./gradlew genSources --no-daemon -q
-      - name: Print entity portal code
+      - name: Print player list broadcasts
         run: |
           set +e
           mkdir -p src
           for j in $(find ~/.gradle "$PWD" -name "*sources*.jar" 2>/dev/null | grep -i minecraft); do
-            (cd src && unzip -qo "$j" 'net/minecraft/world/entity/Entity.java' 'net/minecraft/world/entity/PortalProcessor.java')
+            (cd src && unzip -qo "$j" 'net/minecraft/server/players/PlayerList.java' 'net/minecraft/server/PlayerAdvancements.java')
           done
-          grep -n "portalProcess\|void handlePortal\|handlePortal()\|processPortalCooldown" src/net/minecraft/world/entity/Entity.java | head -30
-          n=$(grep -n "void handlePortal" src/net/minecraft/world/entity/Entity.java | head -1 | cut -d: -f1)
-          sed -n "${n},$((n+40))p" src/net/minecraft/world/entity/Entity.java
+          grep -n "public void broadcast\|public void broadcastSystemMessage\|public void broadcastChatMessage\|private final List<ServerPlayer> players" src/net/minecraft/server/players/PlayerList.java
+          grep -n "broadcastSystemMessage\|public boolean award\|announce" src/net/minecraft/server/PlayerAdvancements.java
