@@ -112,13 +112,7 @@ public final class CompatibilityTicks {
         if (!RegionWorkers.isWorkerThread()) {
             throwUnchecked(failure);
         }
-        // An entity tick that asked for an unloaded chunk is run again on the main thread by
-        // tickEntity; pass the miss up to it unwrapped (vanilla's guard may have wrapped it).
-        EntityMainThreadRetry.Miss miss = subject instanceof net.minecraft.world.entity.EntityType<?>
-            ? EntityMainThreadRetry.find(failure) : null;
-        if (miss != null) {
-            throw miss;
-        }
+        rethrowEntityChunkMiss(subject, failure);
         // A failure inside a shared collection is a data race, not a fault of this type. Moving
         // the type to the main thread would replay its tick against the corrupted collection, so
         // stop parallel ticking instead and let the failure reach the region tick's handler.
@@ -134,6 +128,17 @@ public final class CompatibilityTicks {
             return;
         }
         throw wrap.apply(failure);
+    }
+
+    // An entity tick that asked for an unloaded chunk is run again on the main thread by
+    // tickEntity; pass the miss up to it unwrapped (vanilla's guard may have wrapped it).
+    private static void rethrowEntityChunkMiss(Object subject, Throwable failure) {
+        if (subject instanceof net.minecraft.world.entity.EntityType<?>) {
+            EntityMainThreadRetry.Miss miss = EntityMainThreadRetry.find(failure);
+            if (miss != null) {
+                throw miss;
+            }
+        }
     }
 
     private static void throwUnchecked(Throwable failure) {

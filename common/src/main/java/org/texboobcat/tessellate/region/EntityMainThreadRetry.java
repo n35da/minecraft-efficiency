@@ -125,10 +125,7 @@ public final class EntityMainThreadRetry {
         int shown = 0;
         for (StackTraceElement frame : frames) {
             String cls = frame.getClassName();
-            if (cls.startsWith("org.texboobcat.") || cls.startsWith("java.")
-                    || cls.contains("ServerChunkCache") || cls.contains("ChunkSource")
-                    || cls.endsWith("Level") || cls.contains("LevelReader")
-                    || cls.contains("BlockGetter") || cls.contains("CollisionGetter")) {
+            if (isPlumbing(cls)) {
                 continue;
             }
             if (shown > 0) {
@@ -141,6 +138,22 @@ public final class EntityMainThreadRetry {
             }
         }
         return shown == 0 ? "caller unknown" : out.toString();
+    }
+
+    private static final String[] PLUMBING = {"ServerChunkCache", "ChunkSource", "LevelReader",
+        "BlockGetter", "CollisionGetter", "SignalGetter", "LevelAccessor"};
+
+    // Chunk lookup and level accessor frames, which say nothing about who asked.
+    private static boolean isPlumbing(String cls) {
+        if (cls.startsWith("org.texboobcat.") || cls.startsWith("java.") || cls.endsWith("Level")) {
+            return true;
+        }
+        for (String part : PLUMBING) {
+            if (cls.contains(part)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static long retriedTicks() {
