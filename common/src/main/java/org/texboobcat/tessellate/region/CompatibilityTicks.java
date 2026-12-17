@@ -22,34 +22,51 @@ public final class CompatibilityTicks {
 
     public static void tickEntity(Entity entity, Consumer<Entity> consumer) {
         EntityType<?> type = entity.getType();
-        Runnable tick = () -> runEntityTick(() -> {
-            RegionThreadContext.Binding binding = RegionThreadContext.currentBinding();
-            Object previous = binding == null ? null : binding.enterSubject(type);
-            try {
-                consumer.accept(entity);
-            } catch (RuntimeException | Error failure) {
-                if (RegionWorkers.isWorkerThread()) {
-                    String entityTypeId = BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
-                    if (failure instanceof RuntimeException
-                        && TypeFallback.demoteSubject(type, "tick threw "
-                            + failure.getClass().getSimpleName(), failure)) {
-                        // This entity's tick for this server tick is lost, as it would be if
-                        // the server had crashed, but every later tick of the type runs on the
-                        // main thread and the rest of the region keeps ticking.
-                        return;
-                    }
-                    throw entityTickFailure(entityTypeId, failure);
-                }
-                throw failure;
-            } finally {
-                if (binding != null) {
-                    binding.exitSubject(previous);
-                }
-            }
-        });
+        Runnable tick = () -> runEntityTick(() -> runAsSubject(type, () -> consumer.accept(entity),
+            failure -> entityTickFailure(
+                BuiltInRegistries.ENTITY_TYPE.getKey(type).toString(), failure)));
         if (!deferEntity(type, tick)) {
             tick.run();
         }
+    }
+
+    // Runs one tick with the ticking type recorded on the region binding, so the ownership audit
+    // can name it. On a worker, a failure first tries to move just that type to the main thread:
+    // the failing entity's tick for this server tick is lost, as it would be if the server had
+    // crashed, but later ticks of the type run on the main thread and the rest of the region keeps
+    // ticking. Otherwise the failure is wrapped with the type id, as before.
+    private static void runAsSubject(Object subject, Runnable tick,
+                                     java.util.function.Function<Throwable, RuntimeException> wrap) {
+        RegionThreadContext.Binding binding = RegionThreadContext.currentBinding();
+        Object previous = binding == null ? null : binding.enterSubject(subject);
+        try {
+            tick.run();
+        } catch (RuntimeException | Error failure) {
+            onTickFailure(subject, failure, wrap);
+        } finally {
+            if (binding != null) {
+                binding.exitSubject(previous);
+            }
+        }
+    }
+
+    private static void onTickFailure(Object subject, Throwable failure,
+                                      java.util.function.Function<Throwable, RuntimeException> wrap) {
+        if (!RegionWorkers.isWorkerThread()) {
+            throwUnchecked(failure);
+        }
+        if (failure instanceof RuntimeException && TypeFallback.demoteSubject(subject,
+                "tick threw " + failure.getClass().getSimpleName(), failure)) {
+            return;
+        }
+        throw wrap.apply(failure);
+    }
+
+    private static void throwUnchecked(Throwable failure) {
+        if (failure instanceof Error error) {
+            throw error;
+        }
+        throw (RuntimeException) failure;
     }
 
     static RuntimeException entityTickFailure(String entityTypeId, Throwable failure) {
@@ -116,27 +133,8 @@ public final class CompatibilityTicks {
     }
 
     public static void tickBlockEntity(BlockEntityType<?> type, Runnable tick) {
-        RegionThreadContext.Binding binding = RegionThreadContext.currentBinding();
-        Object previous = binding == null ? null : binding.enterSubject(type);
-        try {
-            tick.run();
-        } catch (RuntimeException | Error failure) {
-            if (RegionWorkers.isWorkerThread()) {
-                String blockEntityTypeId = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type)
-                    .toString();
-                if (failure instanceof RuntimeException
-                    && TypeFallback.demoteSubject(type, "tick threw "
-                        + failure.getClass().getSimpleName(), failure)) {
-                    return;
-                }
-                throw blockEntityTickFailure(blockEntityTypeId, failure);
-            }
-            throw failure;
-        } finally {
-            if (binding != null) {
-                binding.exitSubject(previous);
-            }
-        }
+        runAsSubject(type, tick, failure -> blockEntityTickFailure(
+            BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type).toString(), failure));
     }
 
     private static final class TickFailure extends RuntimeException {

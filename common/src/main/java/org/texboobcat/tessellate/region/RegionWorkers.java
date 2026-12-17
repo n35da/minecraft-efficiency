@@ -195,6 +195,29 @@ public final class RegionWorkers {
         throwFailures(failures);
     }
 
+    // Barrier mode: every task has finished by the time runAllAndWait returns, so a failure can be
+    // handled without crashing the server. Failures that could be pinned on one entity or block
+    // entity type were already handled by TypeFallback inside the task; whatever reaches here could
+    // not be attributed, so the whole session falls back to serial ticking.
+    public static void runAllAndWaitOrDegrade(List<Runnable> tasks, String phase) {
+        try {
+            runAllAndWait(tasks);
+        } catch (RuntimeException failure) {
+            LOGGER.error("tessellate: a region worker failed during the {}", phase, failure);
+            RegionTracker.degradeToSerial("a region worker failed during the " + phase + ": "
+                + failure, failure);
+        }
+    }
+
+    // The regionizer only changes on the main thread between barrier ticks, so workers may read it
+    // then. In async mode the main thread can change it mid-tick, so the ownership audit falls back
+    // to the worker's own region (other regions' chunks then read as unowned).
+    @javax.annotation.Nullable
+    public static java.util.function.LongFunction<Region> barrierOwnerLookup(
+            java.util.function.LongFunction<Region> lookup) {
+        return Config.asyncRegionLoops ? null : lookup;
+    }
+
     private static void runSerial(List<Runnable> tasks) {
         for (Runnable task : tasks) {
             task.run();
