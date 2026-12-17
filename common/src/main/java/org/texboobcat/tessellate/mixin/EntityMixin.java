@@ -9,7 +9,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import org.texboobcat.tessellate.Config;
 import org.texboobcat.tessellate.region.DeferredMainThreadWork;
 import org.texboobcat.tessellate.region.MainThreadBoundaries;
 import org.texboobcat.tessellate.region.RegionWorkers;
@@ -23,7 +22,7 @@ public abstract class EntityMixin {
     @Inject(method = "teleport", at = @At("HEAD"), cancellable = true)
     private void tessellate$deferDimensionChange(TeleportTransition transition,
                                                CallbackInfoReturnable<Entity> cir) {
-        if (!Config.asyncRegionLoops || !RegionWorkers.isWorkerThread()) {
+        if (!RegionWorkers.isWorkerThread()) {
             return;
         }
         Entity self = (Entity) (Object) this;
@@ -39,7 +38,7 @@ public abstract class EntityMixin {
     private void tessellate$deferLevelTeleport(ServerLevel level, double x, double y, double z,
                                              Set<Relative> movement, float yaw, float pitch, boolean resetCamera,
                                              CallbackInfoReturnable<Boolean> cir) {
-        if (!Config.asyncRegionLoops || !RegionWorkers.isWorkerThread()) {
+        if (!RegionWorkers.isWorkerThread()) {
             return;
         }
         Entity self = (Entity) (Object) this;
@@ -50,7 +49,7 @@ public abstract class EntityMixin {
 
     @Inject(method = "teleportTo(DDD)V", at = @At("HEAD"), cancellable = true)
     private void tessellate$deferLocalTeleport(double x, double y, double z, CallbackInfo ci) {
-        if (!Config.asyncRegionLoops || !RegionWorkers.isWorkerThread()) {
+        if (!RegionWorkers.isWorkerThread()) {
             return;
         }
         Entity self = (Entity) (Object) this;

@@ -323,7 +323,11 @@ public final class RegionalChunkGameTestCases {
             .thenExecuteAfter(10, () -> {
                 MainThreadBoundaries.Snapshot current = MainThreadBoundaries.snapshot(
                     MainThreadBoundaries.Boundary.MOD_COMPATIBILITY);
-                helper.assertTrue(current.queued() > blockEntityBefore[0].queued()
+                // In wait-for-all-regions mode a lone region runs on the server thread itself
+                // (RegionWorkers.runAllAndWait skips the pool for one task), so the beacon is
+                // already on the main thread and has no boundary to cross.
+                helper.assertTrue(!Config.asyncRegionLoops
+                        || current.queued() > blockEntityBefore[0].queued()
                         && current.replayed() > blockEntityBefore[0].replayed(),
                     "registered beacon ticker did not cross the compatibility boundary");
             })
