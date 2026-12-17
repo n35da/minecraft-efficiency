@@ -220,3 +220,36 @@ python repo\tools\players\players_bench.py --server-dir server --java <java.exe>
 Send back the usual tables, the `near unloaded chunks:` and `on main for safety:` lines, demoted types (expected: none),
 every ERROR or WARN line from a `tessellate-region` or `tessellate-worker` thread (expected:
 none), `error-stacks.txt` for any run with one, and crash reports (first 80 lines).
+
+### q07-mt12-edge
+
+Why: Ade asked for a full release check: world generation, edge cases and other mods. This runs
+`tools\ci\edge_smoke.py` against the PC's installed server (it copies the server's launcher,
+libraries and `mods\` into a new folder per variant, so the PC server and its world are not
+touched, and it downloads nothing). Each variant makes a fresh world and goes through: frozen
+hopper and repeater checks, /locate in all three dimensions, pregeneration by a spectator,
+fake players in a mob farm, a raid, a nether fortress, the dragon fight, pearls, regions merging
+and splitting, nether and end portals, a TNT cube and falling sand, chunk unload and reload,
+/reload, tick sprint, then a restart on the same world. mt.12 also lets a block entity that
+needs an unloaded chunk rerun that tick on the main thread (q05's beehive demotion). Run it after
+q06; if q06 has not started, run q06 with this entry's jar instead, then this entry.
+
+Jar: `gh run download 50154604142 -R n35da/minecraft-efficiency -n tessellate-26.3-8ef85fe6d7a2c4c5101c809ed22ab5cd8003c586 -D tessellate-jar-mt12`
+then `tessellate-jar-mt12\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.12.jar` (MT12_JAR).
+Scripts: commit bd21a63 or newer. No new mods (mods-content from q05 is reused). Each command
+takes roughly 30 to 60 minutes; the work folders can be deleted after the summary is pushed.
+
+```
+python repo\tools\ci\edge_smoke.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --mod-jar <MT12_JAR> --variants vanilla,mod ^
+  --workdir edge-work\q07 --results results\queue\q07
+python repo\tools\ci\edge_smoke.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --mod-jar <MT12_JAR> --variants vanilla,mod --extra-mods mods-content ^
+  --workdir edge-work\q07-content --results results\queue\q07-content
+```
+
+Send back, for each command: the whole block after `== comparison with vanilla` (it lists each
+variant's failed checks and what differed from vanilla), the summary JSON the script prints for
+each variant, every crash report (first 80 lines), every `tessellate-stall-*.txt` whole, and for
+any variant with a failed check the last 80 console lines it prints. Also send any traceback
+from the script itself: a script error is a bug for the cloud session, not for the PC to fix.
