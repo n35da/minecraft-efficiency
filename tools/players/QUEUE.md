@@ -253,3 +253,30 @@ variant's failed checks and what differed from vanilla), the summary JSON the sc
 each variant, every crash report (first 80 lines), every `tessellate-stall-*.txt` whole, and for
 any variant with a failed check the last 80 console lines it prints. Also send any traceback
 from the script itself: a script error is a bug for the cloud session, not for the PC to fix.
+
+### q08-mt13-edge
+
+Why: q07 ran with an older edge script that misread three 26.3 console lines (entity counts,
+game time and slow fake-player joins), so some of its failed checks were the script, not the mod.
+mt.13 also runs the portal step on the main thread (mobs going through a nether portal wrote the
+nether from a worker in CI), and runs command blocks, functions and scoreboard writes from
+region ticks on the main thread. Run it after q07 finishes. If q07 has not started, skip q07 and
+run this entry instead.
+
+Jar: `gh run download 50171029739 -R n35da/minecraft-efficiency -n tessellate-26.3-db4f2c7dfdeeb4a638008b769ffb2dfe23ed2ea6 -D tessellate-jar-mt13`
+then `tessellate-jar-mt13\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.13.jar` (MT13_JAR).
+Scripts: commit db4f2c7 or newer (`git -C repo pull` first). No new mods (mods-content from q05
+is reused).
+
+```
+python repo\tools\ci\edge_smoke.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --mod-jar <MT13_JAR> --variants vanilla,mod ^
+  --workdir edge-work\q08 --results results\queue\q08
+python repo\tools\ci\edge_smoke.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --mod-jar <MT13_JAR> --variants vanilla,mod --extra-mods mods-content ^
+  --workdir edge-work\q08-content --results results\queue\q08-content
+```
+
+Send back the same as q07: the block after `== comparison with vanilla`, each variant's summary
+JSON, crash reports (first 80 lines), every `tessellate-stall-*.txt`, the last 80 console lines
+of any variant with a failed check, and any traceback.
