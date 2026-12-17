@@ -248,11 +248,36 @@ def phase_setup(server, args, data):
                     "{Tags:[\"edgecbcow\"],NoAI:1b}")
 
 
+def wait_sites_ticking(server, sites, timeout=300):
+    """Places a probe command block at each site and waits until every probe has run.
+    Returns the seconds it took, or None if some site never ticked."""
+    server.send("scoreboard objectives add edgeprobe dummy")
+    for i, (x, z) in enumerate(sites):
+        server.command(f"setblock {x} {Y + 1} {z} minecraft:repeating_command_block"
+                       f'{{auto:1b,Command:"scoreboard players add #p{i} edgeprobe 1"}}',
+                       r"(?i)changed the block|could not", 30)
+    start = time.time()
+    ticking = None
+    while time.time() - start < timeout:
+        if all(score(server, f"#p{i}", "edgeprobe") > 0 for i in range(len(sites))):
+            ticking = round(time.time() - start, 1)
+            break
+        time.sleep(2)
+    for x, z in sites:
+        server.command(f"setblock {x} {Y + 1} {z} minecraft:air", r"(?i)changed the block|could not", 30)
+    return ticking
+
+
 def phase_frozen_mechanics(server, args, data, compare):
     """Hoppers and repeaters stepped tick by tick: results must match vanilla exactly."""
-    server.command("tick freeze", r"(?i)frozen|freeze", 15)
     hx, hz = ZONES["hopper"]
     fx, fz = ZONES["farm"]
+    # Every site must already be ticking when the clock is frozen, or a slow world (heavy
+    # worldgen mods) starts one of them some ticks late and the counts differ for that reason.
+    sites = [(hx + 8, hz - 2), (hx + 26, hz - 2), (hx + 8 + 33, hz + 14), (fx + 8, fz + 38),
+             (fx + 26, fz + 38), (fx + 8, fz + 44)]
+    data["mechanics_ticking_seconds"] = wait_sites_ticking(server, sites)
+    server.command("tick freeze", r"(?i)frozen|freeze", 15)
     chests = [build_hopper_chain(server, hx + 8, hz),
               build_hopper_chain(server, hx + 8, hz + 8),
               build_hopper_chain(server, fx + 8, fz + 40)]
@@ -1115,7 +1140,8 @@ def summary(r):
             "pregen", "portal_travellers", "end_travellers", "player_through_portal", "movers",
             "respawned", "dragon_before_kill", "dragon_after_kill", "reload", "sprint",
             "datapack_loaded", "datapack_ticks", "score_edgekills", "score_edgezk", "snapshot",
-            "after_restart", "nether_portal_lit", "actors", "datapack_lines", "player_notes")
+            "after_restart", "nether_portal_lit", "actors", "datapack_lines", "player_notes",
+            "mechanics_ticking_seconds")
     out = {k: r.get(k) for k in keys}
     out["error_lines"] = r.get("error_lines", [])[:15]
     out["exception_lines"] = r.get("exception_lines", [])[:10]
