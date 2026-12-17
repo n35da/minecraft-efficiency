@@ -20,7 +20,7 @@ import org.texboobcat.tessellate.region.RegionWorkers;
 @Mixin(Scoreboard.class)
 public abstract class ScoreboardMixin {
 
-    @WrapMethod(method = "forAllPlayerScores")
+    @WrapMethod(method = "forAllObjectives")
     private void tessellate$deferWorkerScores(ObjectiveCriteria criteria, ScoreHolder holder,
             Consumer<ScoreAccess> action, Operation<Void> original) {
         if (Config.regionsEnabled && RegionWorkers.isWorkerThread()) {

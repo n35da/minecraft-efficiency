@@ -31,6 +31,9 @@
     "minecraft": "${minecraft_version}",
     "java": ">=25"
   },
+  "breaks": {
+    "moonrise": "*"
+  },
   "custom": {
     "lithium:options": {
       "mixin.alloc.chunk_random": false,

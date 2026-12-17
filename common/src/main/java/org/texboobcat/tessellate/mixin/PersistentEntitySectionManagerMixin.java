@@ -71,6 +71,13 @@ public abstract class PersistentEntitySectionManagerMixin<T extends EntityAccess
             return;
         }
 
+        if (this.chunkVisibility == null || this.sectionStorage == null) {
+            // Another mod replaced vanilla's entity section storage. Sharding on top of it
+            // would race, so refuse with a clear reason instead of a null pointer.
+            throw new IllegalStateException("Tessellate cannot run alongside a mod that replaces "
+                + "the entity section storage (" + this.getClass().getName() + "). Remove one of them.");
+        }
+
         // The same visibility map instance is reused, so the default return value vanilla
         // configures on it in this very constructor still applies to sections created by shards.
         // Point reads and writes happen on different region/main threads. The synchronized

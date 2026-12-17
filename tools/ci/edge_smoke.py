@@ -70,7 +70,7 @@ STRUCTURES = [
     ("minecraft:the_nether", "minecraft:bastion_remnant"),
     ("minecraft:the_end", "minecraft:end_city"),
 ]
-COUNT_RE = r"Test passed, count: (\d+)|Test passed|Test failed"
+COUNT_RE = r"(?i:Test passed[.,] count: (\d+)|Test passed|Test failed)"
 AVG_RE = re.compile(r"Average time per tick: ([\d.]+) ?ms")
 
 
@@ -82,7 +82,7 @@ def count(server, selector, dim=None, timeout=30):
     line = server.command(f"{prefix}if entity {selector}", COUNT_RE, timeout)
     if line is None:
         return None
-    m = re.search(r"count: (\d+)", line)
+    m = re.search(r"(?i:count: (\d+))", line)
     if m:
         return int(m.group(1))
     return 1 if "Test passed" in line else 0
@@ -117,8 +117,8 @@ def score(server, holder, objective):
 
 
 def gametime(server):
-    line = server.command("time query gametime", r"The time is (\d+)", 30)
-    m = re.search(r"The time is (\d+)", line or "")
+    line = server.command("time query gametime", r"time is (\d+)", 30)
+    m = re.search(r"time is (\d+)", line or "")
     return int(m.group(1)) if m else None
 
 
@@ -146,13 +146,20 @@ def mspt(server, data):
 
 
 def spawn_player(server, name, x, y, z, dim="minecraft:overworld", mode=None):
+    """Spawns a Carpet fake player. A name with no Mojang account waits on a failed
+    profile lookup first, so presence is checked directly rather than by the join line."""
     cmd = f"player {name} spawn at {x} {y} {z} facing 0 0 in {dim}"
     if mode:
         cmd += f" in {mode}"
-    ok = server.command(cmd, rf"{name} joined", 60) is not None
-    if not ok:  # an unknown name can take a while to fall back to an offline profile
-        ok = server.command(cmd, rf"{name} joined", 60) is not None
-    return ok
+    for _ in range(2):
+        if server.command(cmd, rf"{name} joined", 60) is not None:
+            return True
+        end = time.time() + 120
+        while time.time() < end:
+            if count(server, f"@a[name={name}]", timeout=15):
+                return True
+            time.sleep(5)
+    return False
 
 
 def armour(server, name):
