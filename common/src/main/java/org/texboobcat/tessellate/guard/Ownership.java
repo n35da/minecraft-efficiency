@@ -91,6 +91,21 @@ public final class Ownership {
         hooks = java.util.Objects.requireNonNull(subjectHooks, "subjectHooks");
     }
 
+    // True when a worker would read a chunk that another region owns in its own level, without
+    // recording anything. Lets an entity tick move to the main thread before the read happens.
+    public static boolean ownedByAnotherRegion(Object level, long chunkPos) {
+        RegionThreadContext.Binding binding = RegionThreadContext.currentBinding();
+        if (binding == null || auditMode == AuditMode.OFF || binding.cachedAllows(chunkPos, READ)) {
+            return false;
+        }
+        Object boundLevel = binding.level();
+        if (boundLevel != null && boundLevel != level) {
+            return false;
+        }
+        Region owner = binding.ownerOf(chunkPos);
+        return owner != null && owner != binding.region();
+    }
+
     // The world-access audit. Called from the chunk, block and block-entity chokepoints on every
     // access a region worker makes; returns immediately on the main thread.
     //

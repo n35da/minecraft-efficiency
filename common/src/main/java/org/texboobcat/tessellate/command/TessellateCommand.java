@@ -155,6 +155,12 @@ public final class TessellateCommand {
             org.texboobcat.tessellate.region.EntityMainThreadRetry.stickyTicks(),
             org.texboobcat.tessellate.region.CompatibilityTicks.playerTicksDeferredForLoading(),
             org.texboobcat.tessellate.region.ParallelNaturalSpawner.skippedUnloadedChunks()));
+        lines.add(String.format(
+            "on main for safety: %d entity tick(s) that read another region's chunk, "
+                + "%d mob re-path pass(es) after worker block changes (%.1f ms)",
+            org.texboobcat.tessellate.region.EntityMainThreadRetry.foreignReads(),
+            org.texboobcat.tessellate.region.NavigationUpdates.passes(),
+            org.texboobcat.tessellate.region.NavigationUpdates.millis()));
     }
 
     private static int sendIndexSummary(List<String> lines, LevelRegionIndex index,

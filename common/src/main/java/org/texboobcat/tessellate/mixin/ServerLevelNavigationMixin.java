@@ -18,6 +18,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.texboobcat.tessellate.region.DeferredMainThreadWork;
 import org.texboobcat.tessellate.region.MainThreadBoundaries;
+import org.texboobcat.tessellate.region.NavigationUpdates;
 import org.texboobcat.tessellate.region.RegionWorkers;
 
 import java.util.List;
@@ -65,6 +66,16 @@ public abstract class ServerLevelNavigationMixin {
     @Unique
     private void tessellate$updateNavigations(BlockPos pos) {
         this.tessellate$pendingNavigationUpdates.remove(pos);
+        long start = System.nanoTime();
+        try {
+            this.tessellate$recomputeNavigations(pos);
+        } finally {
+            NavigationUpdates.record(System.nanoTime() - start);
+        }
+    }
+
+    @Unique
+    private void tessellate$recomputeNavigations(BlockPos pos) {
         List<PathNavigation> toUpdate = new ObjectArrayList<>();
         for (Mob mob : this.navigatingMobs) {
             PathNavigation navigation = mob.getNavigation();

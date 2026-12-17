@@ -598,9 +598,15 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
     @Nullable
     public ChunkAccess tessellate$getChunkForWorker(int x, int z, ChunkStatus status,
                                                     boolean load) {
-        Ownership.audit(this.level, ChunkPos.pack(x, z), Ownership.Mode.READ,
-            RegionTracker.violations());
-        ChunkHolder holder = this.tessellate$getVisibleChunkIfPresent(ChunkPos.pack(x, z));
+        long chunkPos = ChunkPos.pack(x, z);
+        // An entity reading a chunk that another worker is ticking reruns on the main thread
+        // instead of reading half-updated state.
+        if (org.texboobcat.tessellate.region.EntityMainThreadRetry.handles()
+            && Ownership.ownedByAnotherRegion(this.level, chunkPos)) {
+            throw org.texboobcat.tessellate.region.EntityMainThreadRetry.foreign(x, z);
+        }
+        Ownership.audit(this.level, chunkPos, Ownership.Mode.READ, RegionTracker.violations());
+        ChunkHolder holder = this.tessellate$getVisibleChunkIfPresent(chunkPos);
         if (holder != null) {
             ChunkAccess chunk = holder.getChunkIfPresent(status);
             if (chunk != null) {

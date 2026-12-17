@@ -38,6 +38,7 @@ public final class EntityMainThreadRetry {
     private static final Set<EntityType<?>> ANNOUNCED = ConcurrentHashMap.newKeySet();
     private static final LongAdder RETRIED = new LongAdder();
     private static final LongAdder STICKY_TICKS = new LongAdder();
+    private static final LongAdder FOREIGN = new LongAdder();
 
     private EntityMainThreadRetry() {
     }
@@ -46,16 +47,16 @@ public final class EntityMainThreadRetry {
     public static final class Miss extends RuntimeException {
         private final int chunkX;
         private final int chunkZ;
-        private final String status;
+        private final String need;
 
         // Always keep the stack: misses are rare, and vanilla's crash-report wrapper in
         // guardEntityTick logs an ERROR when it meets an exception with an empty stack.
-        Miss(int chunkX, int chunkZ, Object status) {
-            super("entity tick needed unloaded chunk [" + chunkX + ", " + chunkZ + "] at status "
-                + status, null, false, true);
+        Miss(int chunkX, int chunkZ, String need) {
+            super("entity tick needed " + need + " [" + chunkX + ", " + chunkZ + "]", null, false,
+                true);
             this.chunkX = chunkX;
             this.chunkZ = chunkZ;
-            this.status = String.valueOf(status);
+            this.need = need;
         }
     }
 
@@ -66,7 +67,13 @@ public final class EntityMainThreadRetry {
     }
 
     public static Miss miss(int chunkX, int chunkZ, Object status) {
-        return new Miss(chunkX, chunkZ, status);
+        return new Miss(chunkX, chunkZ, "unloaded chunk at status " + status);
+    }
+
+    // The entity tick would read a chunk that another region is ticking at the same moment.
+    public static Miss foreign(int chunkX, int chunkZ) {
+        FOREIGN.increment();
+        return new Miss(chunkX, chunkZ, "a chunk another region was ticking");
     }
 
     @Nullable
@@ -105,10 +112,10 @@ public final class EntityMainThreadRetry {
         STICKY.put(entity.getId(), System.nanoTime() + STICKY_NANOS);
         EntityType<?> type = entity.getType();
         if (ANNOUNCED.add(type)) {
-            LOGGER.info("tessellate: a {} needed unloaded chunk [{}, {}] at status {} ({}); that "
+            LOGGER.info("tessellate: a {} needed {} [{}, {}] ({}); that "
                     + "entity ticks on the main thread for the next {} s while other {} entities "
                     + "keep ticking in parallel",
-                BuiltInRegistries.ENTITY_TYPE.getKey(type), miss.chunkX, miss.chunkZ, miss.status,
+                BuiltInRegistries.ENTITY_TYPE.getKey(type), miss.need, miss.chunkX, miss.chunkZ,
                 caller(miss), STICKY_NANOS / 1_000_000_000L,
                 BuiltInRegistries.ENTITY_TYPE.getKey(type));
         }
@@ -159,6 +166,10 @@ public final class EntityMainThreadRetry {
         return RETRIED.sum();
     }
 
+    public static long foreignReads() {
+        return FOREIGN.sum();
+    }
+
     public static long stickyTicks() {
         return STICKY_TICKS.sum();
     }
@@ -168,5 +179,6 @@ public final class EntityMainThreadRetry {
         ANNOUNCED.clear();
         RETRIED.reset();
         STICKY_TICKS.reset();
+        FOREIGN.reset();
     }
 }

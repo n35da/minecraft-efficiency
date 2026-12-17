@@ -241,6 +241,7 @@ public final class RegionTracker {
         ParallelNaturalSpawner.reset();
         TypeFallback.reset();
         EntityMainThreadRetry.reset();
+        NavigationUpdates.reset();
         CompatibilityTicks.resetCounters();
         SharedStateHandoff.reset();
     }
