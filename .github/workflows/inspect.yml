@@ -27,7 +27,7 @@ jobs:
           set +e
           mkdir -p src
           for j in $(find ~/.gradle "$PWD" -name "*sources*.jar" 2>/dev/null | grep -i minecraft); do
-            (cd src && unzip -qo "$j" 'net/minecraft/world/RandomSequences.java' 'net/minecraft/world/RandomSequence.java' 'net/minecraft/world/entity/ai/navigation/PathNavigation.java' 'net/minecraft/world/level/pathfinder/Path.java')
+            (cd src && unzip -qo "$j" 'net/minecraft/server/level/ServerLevel.java')
           done
           find src -name "*.java"
           python3 tools/ci/inspect_print.py src

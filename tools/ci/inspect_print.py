@@ -2,13 +2,9 @@ import re, sys
 from pathlib import Path
 root = Path(sys.argv[1])
 for f in sorted(root.rglob("*.java")):
-    t = f.read_text(errors="replace")
+    lines = f.read_text(errors="replace").splitlines()
     print(f"########## {f}")
-    lines = t.splitlines()
-    if f.name.startswith("RandomSequence"):
-        for i, l in enumerate(lines):
-            print(f"{i+1:5d} {l}")
-        continue
     for i, l in enumerate(lines):
-        if re.search(r"getNodeCount|this\.path\s*=|^\s*(public|protected|private)[^=;]*\(", l):
-            print(f"{i+1:5d} {l.rstrip()}")
+        if "void sendBlockUpdated" in l or "navigatingMobs" in l or "isUpdatingNavigations" in l:
+            for j in range(max(0, i - 2), min(len(lines), i + 40 if "void sendBlockUpdated" in l else i + 1)):
+                print(f"{j+1:5d} {lines[j]}")
