@@ -36,6 +36,7 @@
     "ServerLevelMixin",
     "ServerLevelRedstoneMixin",
     "TicketStorageMixin",
+    "RandomSequencesMixin",
     "accessor.WalkNodeEvaluatorInvoker",
     "WorldBorderMixin"
   ],
