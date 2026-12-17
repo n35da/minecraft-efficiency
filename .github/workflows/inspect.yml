@@ -22,14 +22,12 @@ jobs:
           cache-read-only: true
       - name: Decompile
         run: bash ./gradlew :fabric:genSourcesWithVineflower --no-daemon -q || bash ./gradlew genSources --no-daemon -q
-      - name: Print the pause and console code
+      - name: Print chunk ticket code
         run: |
           set +e
-          find ~/.gradle "$PWD" -name "*.jar" -path "*sources*" 2>/dev/null | head -40
-          find ~/.gradle "$PWD" -name "*.jar" 2>/dev/null | grep -i -e "minecraft" | grep -i source | head -20
           mkdir -p src
           for j in $(find ~/.gradle "$PWD" -name "*sources*.jar" 2>/dev/null | grep -i minecraft); do
-            (cd src && unzip -qo "$j" 'net/minecraft/server/MinecraftServer.java' 'net/minecraft/server/dedicated/DedicatedServer.java' 'net/minecraft/server/ServerTickRateManager.java')
+            (cd src && unzip -qo "$j" 'net/minecraft/server/level/ServerChunkCache.java' 'net/minecraft/server/level/DistanceManager.java' 'net/minecraft/server/level/ChunkMap.java' 'net/minecraft/world/level/TicketStorage.java' 'net/minecraft/server/level/TicketStorage.java' 'net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEnderpearl.java' 'net/minecraft/world/entity/projectile/ThrownEnderpearl.java' 'net/minecraft/server/level/ServerPlayer.java' 'net/minecraft/server/level/ServerLevel.java' 'net/minecraft/world/level/portal/PortalForcer.java')
           done
           find src -name "*.java"
           python3 tools/ci/inspect_print.py src
