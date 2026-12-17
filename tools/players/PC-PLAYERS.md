@@ -8,6 +8,15 @@ server with Fabric API, Architectury API and spark in `mods\`, portable Temurin 
 `tools\`, `world-backup` at seed 20260316, results under `results\`. Use the same `-Xmx` as the
 mt.2 run.
 
+## Rerun with mt.3 (second round)
+
+Carpet, ViaProxy, Node and the bots' packages are already installed from the first round, and
+Ade said yes to that. For this round:
+
+1. `git -C repo pull` (needs commit 7094eb4 or newer) and record the commit.
+2. Download the mt.3 jar (see "Which Tessellate jar").
+3. Smoke run (3), then the no-players pause check (3b), then A, B and C (4).
+
 ## Before you start: Ade's yes
 
 This plan installs things on the PC and changes a test-server setting, so it needs Ade's yes
@@ -63,7 +72,7 @@ npm install
 ## Which Tessellate jar
 
 Use the mt.3 build (it adds a stall watchdog, see the pause check below). Download it with
-`gh run download <RUN_ID> -R n35da/minecraft-efficiency -n <ARTIFACT> -D tessellate-jar-mt3` and
+`gh run download 50041804677 -R n35da/minecraft-efficiency -n tessellate-26.3-85c5c14ff4818c1a75875d697e4939726a619afc -D tessellate-jar-mt3` and
 use the jar at `tessellate-jar-mt3\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.3.jar`
 (the artifact keeps the `fabric\build\libs\` folders). Below, `<MT3_JAR>` means that path.
 
