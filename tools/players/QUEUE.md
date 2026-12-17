@@ -190,29 +190,30 @@ types (expected: none), any `needed unloaded chunk` lines, `error-stacks.txt` fo
 one, crash reports (first 80 lines), and the jars the content runs actually loaded
 (`extra_mods` in summary.json).
 
-### q06-mt10-confirm
+### q06-mt11-confirm
 
-Why: (Updated before it started: now uses mt.10, which is mt.9 plus one more fix. An entity that
-reads a chunk another region is ticking, which CI's pack set caught with a Naturalist whale, now
-ticks on the main thread for 10 s instead of reading half-updated state.) mt.9 fixes the q02 spread error (a worker's lava flow re-pathed a mob that another worker
+Why: (Updated before it started: now uses mt.11. mt.11 fixes q05's spread-mod crash, where iron
+golems on two workers corrupted the village-distance tracker, by locking point-of-interest
+storage. mt.10 made an entity that reads a chunk another region is ticking, which CI's pack set
+caught with a Naturalist whale, tick on the main thread for 10 s instead.) mt.9 fixes the q02 spread error (a worker's lava flow re-pathed a mob that another worker
 was ticking; the path was cleared mid-check) and the q04 travel ERROR line "Negative index in
 crash report handler". It also has mt.8's loot-randomness fix. Run it after q05. If q05 has not
 started, run q05's second command (content mods) with this jar instead, then this entry.
 
-Jar: `gh run download 50095973127 -R n35da/minecraft-efficiency -n tessellate-26.3-592efac9029f5f8f6fe917da981491adb46c240e -D tessellate-jar-mt10`
-then `tessellate-jar-mt10\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.10.jar` (MT10_JAR).
+Jar: `gh run download 50105198907 -R n35da/minecraft-efficiency -n tessellate-26.3-2515bfcf53166d882a881fb900ad8981bb17a869 -D tessellate-jar-mt11`
+then `tessellate-jar-mt11\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.11.jar` (MT11_JAR).
 Scripts: unchanged since q05. No new mods (mods-content from q05 is reused).
 
 ```
 python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
-  --tessellate-jar <MT10_JAR> --scenarios travel,spread --variants mod --results results\queue\q06
+  --tessellate-jar <MT11_JAR> --scenarios travel,spread --variants mod --results results\queue\q06
 python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
-  --tessellate-jar <MT10_JAR> --scenarios spread --variants mod --results results\queue\q06-repeat
+  --tessellate-jar <MT11_JAR> --scenarios spread --variants mod --results results\queue\q06-repeat
 python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
-  --tessellate-jar <MT10_JAR> --scenarios network --variants mod ^
+  --tessellate-jar <MT11_JAR> --scenarios network --variants mod ^
   --viaproxy-jar tools\viaproxy\ViaProxy-3.5.0.jar --results results\queue\q06
 python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
-  --tessellate-jar <MT10_JAR> --extra-mods mods-content --scenarios travel,spread ^
+  --tessellate-jar <MT11_JAR> --extra-mods mods-content --scenarios travel,spread ^
   --variants mod --results results\queue\q06-content
 ```
 
