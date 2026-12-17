@@ -45,7 +45,7 @@ jobs:
         with:
           cache-read-only: true
       - name: Build the Fabric jar
-        run: ./gradlew :fabric:build -x test --no-daemon --stacktrace
+        run: bash ./gradlew :fabric:build -x test --no-daemon --stacktrace
       - name: Find versions and jars
         id: v
         run: |
@@ -72,7 +72,7 @@ jobs:
           --mod-jar "${{ steps.v.outputs.jar }}"
           --workdir build/pause-smoke --results build/pause-smoke-results/plain
       - name: Pause after Carpet fake players leave
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.v.outcome == 'success' }}
         run: >
           python tools/ci/pause_smoke.py
           --loader "${{ steps.v.outputs.loader }}"
@@ -83,7 +83,7 @@ jobs:
           --fake-players 4
           --workdir build/pause-smoke-carpet --results build/pause-smoke-results/carpet
       - name: Pause like the PC benchmark (busy area kept loaded, Carpet, spark, no players)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.v.outcome == 'success' }}
         run: >
           python tools/ci/pause_smoke.py
           --loader "${{ steps.v.outputs.loader }}"
