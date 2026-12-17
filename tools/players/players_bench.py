@@ -174,6 +174,7 @@ class Server:
         return None
 
     def stop(self, timeout=180):
+        self.killed = getattr(self, "killed", False)
         if self.alive():
             try:
                 self.send("stop")
@@ -183,6 +184,7 @@ class Server:
                 self.proc.wait(timeout=timeout)
             except subprocess.TimeoutExpired:
                 self.log("# stop timed out, killing the server")
+                self.killed = True
                 self.proc.kill()
                 self.proc.wait()
         self.reader.join(timeout=10)
@@ -548,6 +550,21 @@ def viaproxy_options(args, results_dir, log):
     return chosen
 
 
+def wait_for_port(host, port, proc, timeout):
+    """True once something accepts TCP connections on host:port."""
+    import socket
+    end = time.time() + timeout
+    while time.time() < end:
+        if proc.poll() is not None:
+            return False
+        try:
+            with socket.create_connection((host, port), timeout=2):
+                return True
+        except OSError:
+            time.sleep(1)
+    return False
+
+
 def scenario_network(server, args, log, results_dir):
     """Mineflayer bots through ViaProxy. Returns (driver, sprint_ok, cleanup, after)."""
     cx, cz = BASE
@@ -561,11 +578,17 @@ def scenario_network(server, args, log, results_dir):
     log("# viaproxy: " + " ".join(via_cmd))
     via_dir = args.viaproxy_jar.parent
     via = subprocess.Popen(via_cmd, cwd=via_dir, stdout=via_log, stderr=subprocess.STDOUT)
-    time.sleep(12)
-    if via.poll() is not None:
+    if not wait_for_port("127.0.0.1", args.proxy_port, via, timeout=90):
+        via_log.flush()
+        tail = (results_dir / "viaproxy.log").read_text(encoding="utf-8", errors="replace")
+        tail = "\n".join(tail.splitlines()[-15:])
+        state = "exited" if via.poll() is not None else "is running but not listening"
+        if via.poll() is None:
+            via.kill()
         via_log.close()
-        raise RuntimeError("ViaProxy exited at start; see viaproxy.log and run "
-                           "`java -jar ViaProxy.jar cli --help` to check the option names")
+        raise RuntimeError(f"ViaProxy {state} on port {args.proxy_port} after 90 s. "
+                           f"Last lines of viaproxy.log:\n{tail}")
+    log(f"viaproxy is listening on {args.proxy_port}")
 
     bots_json = results_dir / "bots.json"
     node_cmd = [args.node, str(HERE / "bots" / "bots.js"),
@@ -645,6 +668,8 @@ def run_one(args, scenario, variant, run_dir):
     summary["mods"] = arrange_mods(args.server_dir, variant, args.tessellate_jar)
     config_backup = apply_players_main(args.server_dir, variant == "mod-players-main")
     props_backup = set_property(args.server_dir, "online-mode", "false")
+    # The benchmark has quiet stretches with no players; a paused server measures nothing.
+    set_property(args.server_dir, "pause-when-empty-seconds", "0")
     crash_dir = args.server_dir / "crash-reports"
     crashes_before = set(crash_dir.glob("*")) if crash_dir.exists() else set()
 
@@ -655,10 +680,6 @@ def run_one(args, scenario, variant, run_dir):
                         run_dir / "console.log")
         if not server.wait_for(DONE_RE, timeout=600):
             raise RuntimeError("server did not finish starting in 10 minutes")
-        history = "\n".join(server.history())
-        summary["tessellate_enabled_line"] = bool(TESSELLATE_ON_RE.search(history))
-        if variant != "vanilla" and not summary["tessellate_enabled_line"]:
-            log("WARNING: Tessellate's 'parallel region ticking enabled' line is missing")
         common_setup(server, log)
 
         if scenario == "crowded":
@@ -704,9 +725,18 @@ def run_one(args, scenario, variant, run_dir):
                 summary["network"] = f"cleanup failed: {exc!r}"
         summary["exit_code"] = server.stop() if server else None
         history = server.history() if server else []
-        summary["clean_save"] = any("All dimensions are saved" in l or
-                                    "ThreadedAnvilChunkStorage: All dimensions" in l
-                                    for l in history[-200:])
+        # Tessellate logs its mode during the first ticks, after "Done (".
+        summary["tessellate_enabled_line"] = any(TESSELLATE_ON_RE.search(l) for l in history)
+        if variant != "vanilla" and server and not summary["tessellate_enabled_line"]:
+            log("WARNING: Tessellate's 'parallel region ticking enabled' line is missing")
+        # 26.3 no longer logs "All dimensions are saved"; a clean save is a stop that went
+        # through "Saving worlds", exited 0 without being killed and logged no exception
+        # after it started saving.
+        save_at = max((i for i, l in enumerate(history) if "Saving worlds" in l), default=-1)
+        summary["clean_save"] = bool(
+            server and save_at >= 0 and summary["exit_code"] == 0
+            and not getattr(server, "killed", False)
+            and not any("Exception" in l or "/ERROR]" in l for l in history[save_at:]))
         problems = [l for l in history if PROBLEM_RE.search(l)]
         tess_lines = [l for l in history if "tessellate" in l.lower()]
         (run_dir / "problems.txt").write_text("\n".join(problems), encoding="utf-8")
