@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import javax.annotation.Nullable;
 import org.slf4j.Logger;
 import org.texboobcat.tessellate.Config;
@@ -35,7 +36,7 @@ public final class EntityMainThreadRetry {
     private static final long STICKY_NANOS = 10_000_000_000L;
 
     private static final ConcurrentHashMap<Integer, Long> STICKY = new ConcurrentHashMap<>();
-    private static final Set<EntityType<?>> ANNOUNCED = ConcurrentHashMap.newKeySet();
+    private static final Set<Object> ANNOUNCED = ConcurrentHashMap.newKeySet();
     private static final LongAdder RETRIED = new LongAdder();
     private static final LongAdder STICKY_TICKS = new LongAdder();
     private static final LongAdder FOREIGN = new LongAdder();
@@ -60,10 +61,14 @@ public final class EntityMainThreadRetry {
         }
     }
 
-    // True when the chunk lookup is inside an entity tick on a worker, so a Miss can be thrown.
+    // True when the chunk lookup is inside an entity or block-entity tick on a worker, so a Miss
+    // can be thrown and that one tick rerun on the main thread.
     public static boolean handles() {
-        return Config.perTypeFallback && RegionWorkers.isWorkerThread()
-            && RegionThreadContext.currentSubject() instanceof EntityType<?>;
+        if (!Config.perTypeFallback || !RegionWorkers.isWorkerThread()) {
+            return false;
+        }
+        Object subject = RegionThreadContext.currentSubject();
+        return subject instanceof EntityType<?> || subject instanceof BlockEntityType<?>;
     }
 
     public static Miss miss(int chunkX, int chunkZ, Object status) {
@@ -118,6 +123,18 @@ public final class EntityMainThreadRetry {
                 BuiltInRegistries.ENTITY_TYPE.getKey(type), miss.need, miss.chunkX, miss.chunkZ,
                 caller(miss), STICKY_NANOS / 1_000_000_000L,
                 BuiltInRegistries.ENTITY_TYPE.getKey(type));
+        }
+    }
+
+    // Worker thread: a block entity's tick stopped on a Miss; this one tick reruns on the main
+    // thread, and the type keeps ticking on workers.
+    public static void recordBlockEntity(BlockEntityType<?> type, Miss miss) {
+        RETRIED.increment();
+        if (ANNOUNCED.add(type)) {
+            LOGGER.info("tessellate: a {} block entity needed {} [{}, {}] ({}); that tick ran on "
+                    + "the main thread while other {} block entities keep ticking in parallel",
+                BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type), miss.need, miss.chunkX,
+                miss.chunkZ, caller(miss), BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type));
         }
     }
 

@@ -342,7 +342,8 @@ public abstract class LevelMixin implements LevelRegionIndex.RegionalLevelAccess
             if (blockEntity == null) {
                 ticker.tick();
             } else {
-                CompatibilityTicks.tickBlockEntity(blockEntity.getType(), ticker::tick);
+                CompatibilityTicks.tickBlockEntity(blockEntity.getType(), ticker::tick,
+                    () -> tessellate$tickBlockEntity(level, ticker, pos));
             }
         }
     }

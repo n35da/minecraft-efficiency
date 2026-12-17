@@ -149,14 +149,14 @@ public final class TessellateCommand {
             org.texboobcat.tessellate.region.DeferredMainThreadWork.replayedCount(),
             org.texboobcat.tessellate.region.DeferredMainThreadWork.deferredCount()));
         lines.add(String.format(
-            "near unloaded chunks: %d entity tick(s) rerun on main, %d more kept on main, "
+            "near unloaded chunks: %d entity or block-entity tick(s) rerun on main, %d more kept on main, "
                 + "%d player tick(s) waited for loading, %d spawn chunk(s) skipped",
             org.texboobcat.tessellate.region.EntityMainThreadRetry.retriedTicks(),
             org.texboobcat.tessellate.region.EntityMainThreadRetry.stickyTicks(),
             org.texboobcat.tessellate.region.CompatibilityTicks.playerTicksDeferredForLoading(),
             org.texboobcat.tessellate.region.ParallelNaturalSpawner.skippedUnloadedChunks()));
         lines.add(String.format(
-            "on main for safety: %d entity tick(s) that read another region's chunk, "
+            "on main for safety: %d tick(s) that read another region's chunk, "
                 + "%d mob re-path pass(es) after worker block changes (%.1f ms)",
             org.texboobcat.tessellate.region.EntityMainThreadRetry.foreignReads(),
             org.texboobcat.tessellate.region.NavigationUpdates.passes(),

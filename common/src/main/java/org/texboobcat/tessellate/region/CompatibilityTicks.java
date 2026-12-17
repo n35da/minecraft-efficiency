@@ -133,7 +133,8 @@ public final class CompatibilityTicks {
     // An entity tick that asked for an unloaded chunk is run again on the main thread by
     // tickEntity; pass the miss up to it unwrapped (vanilla's guard may have wrapped it).
     private static void rethrowEntityChunkMiss(Object subject, Throwable failure) {
-        if (subject instanceof net.minecraft.world.entity.EntityType<?>) {
+        if (subject instanceof net.minecraft.world.entity.EntityType<?>
+                || subject instanceof BlockEntityType<?>) {
             EntityMainThreadRetry.Miss miss = EntityMainThreadRetry.find(failure);
             if (miss != null) {
                 throw miss;
@@ -211,9 +212,18 @@ public final class CompatibilityTicks {
         return true;
     }
 
-    public static void tickBlockEntity(BlockEntityType<?> type, Runnable tick) {
-        runAsSubject(type, tick, failure -> blockEntityTickFailure(
-            BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type).toString(), failure));
+    // retry runs this block entity's tick again on the main thread; it checks that the block
+    // entity is still there and still due to tick.
+    public static void tickBlockEntity(BlockEntityType<?> type, Runnable tick, Runnable retry) {
+        try {
+            runAsSubject(type, tick, failure -> blockEntityTickFailure(
+                BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type).toString(), failure));
+        } catch (EntityMainThreadRetry.Miss miss) {
+            // The tick asked for an unloaded or foreign chunk; run it where that is safe.
+            EntityMainThreadRetry.recordBlockEntity(type, miss);
+            DeferredMainThreadWork.deferGlobal(MainThreadBoundaries.Boundary.MOD_COMPATIBILITY,
+                retry);
+        }
     }
 
     private static final class TickFailure extends RuntimeException {
