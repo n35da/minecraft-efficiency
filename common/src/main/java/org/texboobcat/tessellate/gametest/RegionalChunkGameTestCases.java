@@ -278,9 +278,9 @@ public final class RegionalChunkGameTestCases {
         BlockPos mainPos = regionPos.east();
         BlockPos beaconPos = regionPos.south();
         helper.assertTrue(index != null, "test level has no region index");
-        index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(regionPos));
-        Region region = index.regionForChunk(net.minecraft.world.level.ChunkPos.containing(regionPos));
-        helper.assertTrue(region != null, "test chunk has no region owner");
+        // A freshly placed test chunk joins a region when the next topology update runs,
+        // which is not always before the test's first tick.
+        Region[] owner = new Region[1];
 
         AtomicBoolean regionExecuted = new AtomicBoolean();
         AtomicBoolean regionOwned = new AtomicBoolean();
@@ -290,15 +290,21 @@ public final class RegionalChunkGameTestCases {
         AtomicBoolean entityMainThread = new AtomicBoolean();
         MainThreadBoundaries.Snapshot[] blockEntityBefore = new MainThreadBoundaries.Snapshot[1];
 
-        TessellateApi.executeOnRegion(level, regionPos, () -> {
-            regionOwned.set(TessellateApi.isRegionThread()
-                && TessellateApi.ownsCurrentRegion(level, regionPos));
-            level.setBlockAndUpdate(regionPos, Blocks.EMERALD_BLOCK.defaultBlockState());
-            regionExecuted.set(true);
-        });
-
         helper.startSequence()
+            .thenWaitUntil(() -> {
+                index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(regionPos));
+                owner[0] = index.regionForChunk(
+                    net.minecraft.world.level.ChunkPos.containing(regionPos));
+                helper.assertTrue(owner[0] != null, "test chunk has no region owner");
+            })
+            .thenExecute(() -> TessellateApi.executeOnRegion(level, regionPos, () -> {
+                regionOwned.set(TessellateApi.isRegionThread()
+                    && TessellateApi.ownsCurrentRegion(level, regionPos));
+                level.setBlockAndUpdate(regionPos, Blocks.EMERALD_BLOCK.defaultBlockState());
+                regionExecuted.set(true);
+            }))
             .thenExecuteAfter(5, () -> {
+                Region region = owner[0];
                 helper.assertTrue(regionExecuted.get() && regionOwned.get(),
                     "executeOnRegion ran without the target ownership scope");
                 helper.assertTrue(level.getBlockState(regionPos).is(Blocks.EMERALD_BLOCK),

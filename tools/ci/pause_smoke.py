@@ -100,6 +100,23 @@ def jstack(java, pid, out):
         subprocess.run([exe, "-l", str(pid)], stdout=f, stderr=subprocess.STDOUT, timeout=60)
 
 
+def print_dump(name, dump, console):
+    """Job logs are the only output CI readers can always reach, so print the evidence."""
+    print(f"===== {name}: last console lines =====")
+    lines = console.read_text(errors="replace").splitlines()
+    print("\n".join(lines[-60:]))
+    print(f"===== {name}: thread dump (server, worker and blocked threads) =====")
+    text = dump.read_text(errors="replace") if dump.exists() else "(no dump)"
+    for block in text.split("\n\n"):
+        head = block.splitlines()[0] if block.strip() else ""
+        if any(k in head for k in ("Server thread", "tessellate", "Region", "region",
+                                    "Worker", "Server console", "DestroyJavaVM")) \
+                or "BLOCKED" in block or "WAITING" in block and "Server" in head:
+            print(block[:6000])
+            print()
+    sys.stdout.flush()
+
+
 def server_pid(server):
     # The launcher is the server JVM itself.
     return server.proc.pid
@@ -158,7 +175,8 @@ def run_variant(name, args, base, mods, results):
             for i in range(args.fake_players):
                 server.command(f"player ci_{i} kill", r"ci_%d left" % i, 20)
         time.sleep(10)
-        server.command("forceload remove all", r"(?i)forceload|marked|removed", 60)
+        if not args.keep_loaded:
+            server.command("forceload remove all", r"(?i)forceload|marked|removed", 60)
         pause_rx = r"Server empty for \d+ seconds, pausing"
         server.log.flush()
         paused = re.search(pause_rx, (out / "console.log").read_text(errors="replace"))
@@ -172,13 +190,14 @@ def run_variant(name, args, base, mods, results):
             for n in (1, 2):
                 jstack(args.java, server_pid(server), out / f"threads-{n}.txt")
                 time.sleep(5)
+            print_dump(name, out / "threads-2.txt", out / "console.log")
         else:
             if name != "vanilla":
                 server.command("tessellate regions", r"(?i)region", 30)
             # Several commands in a row while paused, then a manual save.
             ok = True
             for _ in range(5):
-                ok &= server.command("time query daytime", r"The time is", 15) is not None
+                ok &= server.command("list", r"There are 0 of a max", 15) is not None
             checks["answers_repeatedly"] = ok
             checks["save_all"] = server.command(
                 "save-all flush", r"Saved the game", 60) is not None
@@ -239,6 +258,8 @@ def main():
     p.add_argument("--mod-jar", required=True)
     p.add_argument("--extra-mod", action="append", default=[])
     p.add_argument("--fake-players", type=int, default=0)
+    p.add_argument("--keep-loaded", action="store_true",
+                   help="keep the forceloaded area and its mobs loaded through the pause")
     p.add_argument("--mobs", type=int, default=64)
     p.add_argument("--pause-seconds", type=int, default=60)
     p.add_argument("--start-timeout", type=int, default=600)

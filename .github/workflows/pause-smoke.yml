@@ -72,6 +72,17 @@ jobs:
           --extra-mod "$(ls build/carpet/*.jar | head -1)"
           --fake-players 4
           --workdir build/pause-smoke-carpet --results build/pause-smoke-results/carpet
+      - name: Pause with a loaded, busy area and Carpet players
+        if: ${{ !cancelled() }}
+        run: >
+          python3 tools/ci/pause_smoke.py
+          --loader "${{ steps.v.outputs.loader }}"
+          --fabric-api "${{ steps.v.outputs.api }}"
+          --architectury "${{ steps.v.outputs.arch }}"
+          --mod-jar "${{ steps.v.outputs.jar }}"
+          --extra-mod "$(ls build/carpet/*.jar | head -1)"
+          --fake-players 8 --mobs 300 --keep-loaded
+          --workdir build/pause-smoke-loaded --results build/pause-smoke-results/loaded
       - name: Upload results
         if: ${{ always() }}
         uses: actions/upload-artifact@v7
