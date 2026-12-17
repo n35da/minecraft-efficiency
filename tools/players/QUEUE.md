@@ -42,6 +42,8 @@ use and thread count from Task Manager or `Get-Process java | Select CPU,Threads
 
 ### q02-mt5-players
 
+**Superseded by q03: skip q02 if it has not started.**
+
 Why: mt.3's spread-mod crash (DistanceManager set corrupted) came from Carpet fake players
 moving their chunk tickets on a region worker. mt.5 hands player chunk moves and ticket changes
 from workers to the main thread. mt.5 also has mt.4's watchdog, so **skip q01 if it has not
@@ -68,3 +70,27 @@ Send back, besides the usual: for pause, whether the mod run's `console.log` has
 folder whole (if it hung), and the last 120 lines of the mod run's `console.log`. For spread and
 travel, the demoted types with their reasons and the `chunk-tickets` line from
 `tessellate boundaries` (or the boundary table in the report) if present.
+
+### q03-mt6-players
+
+Why: same runs as q02, on mt.6. mt.6 adds to mt.5: a player whose nearby chunks are still loading
+ticks on the main thread for that tick only (mt.3 travel moved every player to the main thread
+for the whole session), and natural spawning skips one attempt instead of going serial when it
+needs an unloaded chunk. The bench also counts bot joins correctly now.
+
+Jar: `gh run download 50069373285 -R n35da/minecraft-efficiency -n tessellate-26.3-6c30e10240f6090f0383c3ff4c4e591d5b458e72 -D tessellate-jar-mt6`
+then `tessellate-jar-mt6\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.6.jar` (MT6_JAR).
+Scripts: this commit or newer (`git -C repo pull`). No new mods.
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT6_JAR> --scenarios pause --variants mod,vanilla --results results\queue\q03
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT6_JAR> --scenarios crowded,travel,spread --variants mod,mod-players-main ^
+  --results results\queue\q03
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT6_JAR> --scenarios network --variants mod --results results\queue\q03
+```
+
+Send back what q02 asks for. For travel and spread also: the demoted types with reasons (expected:
+none), and any "natural spawning" or "falling back" lines.
