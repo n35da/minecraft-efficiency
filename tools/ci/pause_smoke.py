@@ -40,12 +40,12 @@ def fetch_json(url):
 
 
 class Server:
-    def __init__(self, java, cwd, log_path, xmx):
+    def __init__(self, java, cwd, log_path, xmx, jvm_extra=()):
         self.cwd = Path(cwd)
         self.lines = queue.Queue()
         self.log = open(log_path, "w", encoding="utf-8", errors="replace")
         self.proc = subprocess.Popen(
-            [java, f"-Xms{xmx}", f"-Xmx{xmx}", "-Dtessellate.stallSeconds=20",
+            [java, f"-Xms{xmx}", f"-Xmx{xmx}", "-Dtessellate.stallSeconds=20", *jvm_extra,
              "-jar", "fabric-server-launch.jar", "nogui"],
             cwd=self.cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", bufsize=1)
