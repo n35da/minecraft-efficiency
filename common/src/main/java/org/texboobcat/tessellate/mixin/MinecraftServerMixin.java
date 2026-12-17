@@ -6,6 +6,9 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.server.MinecraftServer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.slf4j.Logger;
 import org.texboobcat.tessellate.Config;
 import org.texboobcat.tessellate.region.MainThreadBoundaries;
@@ -18,6 +21,13 @@ public abstract class MinecraftServerMixin {
 
     @Unique
     private static final Logger TESSELLATE$LOGGER = LogUtils.getLogger();
+
+    // Vanilla calls tickServer every 50 ms, paused or not; the stall watchdog watches for gaps.
+    @Inject(method = "tickServer", at = @At("HEAD"))
+    private void tessellate$heartbeat(java.util.function.BooleanSupplier haveTime,
+                                      CallbackInfo ci) {
+        org.texboobcat.tessellate.diag.StallWatchdog.heartbeat();
+    }
 
     @WrapMethod(method = "saveAllChunks")
     private boolean tessellate$runSaveBoundary(boolean suppressLogs, boolean flush, boolean force,

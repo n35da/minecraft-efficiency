@@ -51,11 +51,13 @@ public final class Tessellate {
         });
 
         LifecycleEvent.SERVER_STARTED.register(server -> {
+            org.texboobcat.tessellate.diag.StallWatchdog.start(java.nio.file.Path.of("").toAbsolutePath());
             CompatibilityReporter.setServer(server);
             applyRemoteCompatibilityRules();
         });
 
         LifecycleEvent.SERVER_STOPPED.register(server -> {
+            org.texboobcat.tessellate.diag.StallWatchdog.stop();
             CompatibilityReporter.setServer(null);
             RegionWorkers.stop();
             RegionTracker.reset();

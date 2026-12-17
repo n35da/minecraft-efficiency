@@ -21,6 +21,9 @@ Scenarios:
            walking and breaking blocks. Many independent regions.
   network  Mineflayer bots (default 20) log in, half at the busy base with 300 cows and half
            spread out, and walk around. Tests logins, chunk sending and entity updates.
+  pause    no players, 300 cows at the base, pause-when-empty-seconds=60: waits for the
+           server to pause, then checks it still answers console commands. Other scenarios
+           run with pause-when-empty-seconds=0.
 
 Variants:
   vanilla        no Tessellate jar in mods/
@@ -95,6 +98,7 @@ class Server:
 
     def __init__(self, java, server_dir, launcher, xmx, log_path, extra_jvm=()):
         self.server_dir = server_dir
+        self.started_at = time.time()
         self.log_file = open(log_path, "w", encoding="utf-8")
         args = [java, f"-Xms{xmx}", f"-Xmx{xmx}", *extra_jvm, "-jar", launcher, "nogui"]
         self.log(f"# start: {' '.join(args)}")
@@ -371,7 +375,36 @@ def common_setup(server, log):
     server.command("difficulty normal", wait=0.5)
 
 
+def ensure_loaded(server, x, z, log, timeout=120):
+    """Force-load the chunks around (x, z) and wait until they are loaded.
+
+    Carpet's `player ... spawn` and `positioned over world_surface` both need the chunk loaded;
+    far-away points are not, so they printed "That position is not loaded" and nothing spawned.
+    Returns the forceload area so the caller can release it once a player holds the chunks.
+    """
+    area = f"{x - 16} {z - 16} {x + 15} {z + 15}"
+    server.command(f"forceload add {area}", wait=0.5)
+    end = time.time() + timeout
+    while time.time() < end:
+        out = server.command(f"execute if loaded {x} 64 {z}", wait=1.0)
+        if any("Test passed" in l for l in out):
+            return area
+        time.sleep(1.0)
+    log(f"chunks at {x} {z} still not loaded after {timeout} s")
+    return area
+
+
+def keep_forceload(x, z):
+    bx, bz = BASE
+    return abs(x - bx) <= 48 and abs(z - bz) <= 48
+
+
+def release_loaded(server, area):
+    server.command(f"forceload remove {area}", wait=0.3)
+
+
 def spawn_fake(server, name, x, z, gamemode, tags, log):
+    area = ensure_loaded(server, x, z, log)
     out = server.command(
         f"execute positioned {x} 0 {z} positioned over world_surface run player {name} spawn",
         wait=1.5)
@@ -383,6 +416,10 @@ def spawn_fake(server, name, x, z, gamemode, tags, log):
     server.command(f"gamemode {gamemode} {name}", wait=0.4)
     for tag in tags:
         server.command(f"tag {name} add {tag}", wait=0.3)
+    # The player now keeps its own chunks loaded; drop the temporary ticket unless the area is
+    # one the scenario force-loads on purpose (crowded/network base).
+    if not keep_forceload(x, z):
+        release_loaded(server, area)
 
 
 def rotate(server, name, yaw, pitch=0):
@@ -546,8 +583,75 @@ def viaproxy_options(args, results_dir, log):
                                    "see viaproxy-help.txt")
             log(f"ViaProxy has no option for {key} ({', '.join(names)}); using its default")
             continue
-        chosen += [found, values[key]]
+        chosen.append((found, values[key]))
     return chosen
+
+
+def viaproxy_attempts(args, results_dir, log):
+    """Ways to start ViaProxy, tried in order until one listens on the proxy port.
+
+    ViaProxy 3.5.0 reads CLI values as YAML, so `--backend-version 26.3` arrives as the number
+    26.3 and fails with "Failed to load CLI arguments" (ClassCastException Double -> String).
+    A quoted value is a YAML string. If that is refused too, write the same settings to a
+    config file and start it with `config <file>`.
+    """
+    options = viaproxy_options(args, results_dir, log)
+    def cli_value(name, value):
+        if name.endswith("-version") and re.fullmatch(r"[\d.]+", value):
+            return f'"{value}"'
+        return value
+    cli = ["cli"]
+    for name, value in options:
+        cli += [name, cli_value(name, value)]
+    config_path = args.viaproxy_jar.parent / "bench-viaproxy.yml"
+    config_text = "".join(f'{name.lstrip("-").replace("_", "-")}: "{value}"\n'
+                          for name, value in options)
+    def write_config():
+        config_path.write_text(config_text, encoding="utf-8")
+        return ["config", config_path.name]
+    return [("cli", lambda: cli), ("config-file", write_config)]
+
+
+PAUSE_SECONDS = 60
+PAUSED_RE = re.compile(r"Server empty for \d+ seconds, pausing")
+
+
+def scenario_pause(server, args, log, run_dir):
+    """No players at all, like the network runs whose bots never got in: the server pauses
+    after PAUSE_SECONDS and must keep answering. mt.2 stopped answering here on the PC."""
+    cx, cz = BASE
+    forceload_square(server, cx, cz)
+    time.sleep(3)
+    summon_cows(server, cx, cz, 300)
+    result = {"paused": False, "answers": {}}
+    already = any(PAUSED_RE.search(l) for l in server.history())
+    result["paused"] = already or bool(server.wait_for(PAUSED_RE, timeout=PAUSE_SECONDS + 120))
+    log(f"paused: {result['paused']}")
+    time.sleep(3)
+    checks = [("list", "There are"), ("tick query", "Average time per tick"),
+              ("tessellate regions", "egion"), ("spark tps", "TPS"), ("list", "There are")]
+    for i in range(3):  # the PC benchmark kept sending tick queries while paused
+        checks.insert(2, ("tick query", "Average time per tick"))
+    for n, (cmd, expect) in enumerate(checks):
+        out = server.command(cmd, wait=20.0 if n == 0 else 10.0)
+        ok = any(expect in l for l in out)
+        result["answers"][f"{n}:{cmd}"] = ok
+        if not out:
+            log(f"no answer to `{cmd}` while paused")
+            break
+        time.sleep(5)
+    result["all_answered"] = all(result["answers"].values()) and len(result["answers"]) == len(checks)
+    if not result["all_answered"]:
+        log("waiting 45 s for Tessellate's stall watchdog dump")
+        time.sleep(45)
+    stalls = sorted((args.server_dir / "logs").glob("tessellate-stall-*.txt"))
+    fresh = [p for p in stalls if p.stat().st_mtime >= server.started_at]
+    for p in fresh:
+        shutil.copy2(p, run_dir / p.name)
+    result["stall_dumps"] = [p.name for p in fresh]
+    if fresh:
+        log(f"stall dump(s): {', '.join(result['stall_dumps'])}")
+    return result
 
 
 def wait_for_port(host, port, proc, timeout):
@@ -572,22 +676,32 @@ def scenario_network(server, args, log, results_dir):
     time.sleep(3)
     summon_cows(server, cx, cz, 300)
 
-    via_log = open(results_dir / "viaproxy.log", "w", encoding="utf-8")
-    via_cmd = [args.java, "-jar", str(args.viaproxy_jar), "cli",
-               *viaproxy_options(args, results_dir, log)]
-    log("# viaproxy: " + " ".join(via_cmd))
     via_dir = args.viaproxy_jar.parent
-    via = subprocess.Popen(via_cmd, cwd=via_dir, stdout=via_log, stderr=subprocess.STDOUT)
-    if not wait_for_port("127.0.0.1", args.proxy_port, via, timeout=90):
+    via = None
+    via_log = None
+    failures = []
+    for n, (kind, make_args) in enumerate(viaproxy_attempts(args, results_dir, log), 1):
+        log_path = results_dir / f"viaproxy-{n}-{kind}.log"
+        via_log = open(log_path, "w", encoding="utf-8")
+        via_cmd = [args.java, "-jar", str(args.viaproxy_jar), *make_args()]
+        log(f"# viaproxy ({kind}): " + " ".join(via_cmd))
+        via = subprocess.Popen(via_cmd, cwd=via_dir, stdout=via_log, stderr=subprocess.STDOUT)
+        if wait_for_port("127.0.0.1", args.proxy_port, via, timeout=90):
+            break
         via_log.flush()
-        tail = (results_dir / "viaproxy.log").read_text(encoding="utf-8", errors="replace")
-        tail = "\n".join(tail.splitlines()[-15:])
-        state = "exited" if via.poll() is not None else "is running but not listening"
+        tail = "\n".join(log_path.read_text(encoding="utf-8", errors="replace")
+                         .splitlines()[-15:])
+        state = "exited" if via.poll() is not None else "was not listening after 90 s"
+        failures.append(f"{kind}: ViaProxy {state}. Last lines:\n{tail}")
+        log(f"viaproxy {kind} attempt failed ({state})")
         if via.poll() is None:
             via.kill()
+            via.wait()
         via_log.close()
-        raise RuntimeError(f"ViaProxy {state} on port {args.proxy_port} after 90 s. "
-                           f"Last lines of viaproxy.log:\n{tail}")
+        via = None
+    if via is None:
+        raise RuntimeError("ViaProxy did not start on port "
+                           f"{args.proxy_port}:\n" + "\n\n".join(failures))
     log(f"viaproxy is listening on {args.proxy_port}")
 
     bots_json = results_dir / "bots.json"
@@ -622,8 +736,11 @@ def scenario_network(server, args, log, results_dir):
             k = i // 2
             x = SPREAD_ORIGIN + (k % 4) * SPREAD_SPACING
             z = SPREAD_ORIGIN + ((k // 4) % 4) * SPREAD_SPACING
+        area = None if keep_forceload(x, z) else ensure_loaded(server, x, z, log)
         server.command(f"execute positioned {x} 0 {z} positioned over world_surface "
                        f"run tp {name} ~ ~1 ~", wait=0.4)
+        if area:
+            release_loaded(server, area)
 
     def driver():
         time.sleep(0.5)
@@ -669,7 +786,8 @@ def run_one(args, scenario, variant, run_dir):
     config_backup = apply_players_main(args.server_dir, variant == "mod-players-main")
     props_backup = set_property(args.server_dir, "online-mode", "false")
     # The benchmark has quiet stretches with no players; a paused server measures nothing.
-    set_property(args.server_dir, "pause-when-empty-seconds", "0")
+    set_property(args.server_dir, "pause-when-empty-seconds",
+                 str(PAUSE_SECONDS) if scenario == "pause" else "0")
     crash_dir = args.server_dir / "crash-reports"
     crashes_before = set(crash_dir.glob("*")) if crash_dir.exists() else set()
 
@@ -682,6 +800,9 @@ def run_one(args, scenario, variant, run_dir):
             raise RuntimeError("server did not finish starting in 10 minutes")
         common_setup(server, log)
 
+        if scenario == "pause":
+            summary["pause"] = scenario_pause(server, args, log, run_dir)
+            return summary
         if scenario == "crowded":
             driver, sprint_ok = scenario_crowded(server, args, log)
         elif scenario == "travel":
@@ -777,6 +898,10 @@ def table(rows):
             b = net["bots"]
             note = (f"bots joined {net['joined_on_server']}/{net['requested']}, "
                     f"kicked {b.get('kicked', '?')}, chunks/bot {b.get('chunks_per_bot', '?')}")
+        pz = s.get("pause")
+        if isinstance(pz, dict):
+            note = (f"paused {pz.get('paused')}, answered {pz.get('all_answered')}"
+                    + (f", stall dump {pz['stall_dumps'][0]}" if pz.get("stall_dumps") else ""))
         if s.get("error") or s.get("died"):
             note = (note + " " + (s.get("error") or s.get("died")))[:120]
         lines.append(

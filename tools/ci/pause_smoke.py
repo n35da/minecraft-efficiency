@@ -45,7 +45,8 @@ class Server:
         self.lines = queue.Queue()
         self.log = open(log_path, "w", encoding="utf-8", errors="replace")
         self.proc = subprocess.Popen(
-            [java, f"-Xmx{xmx}", "-jar", "fabric-server-launch.jar", "nogui"],
+            [java, f"-Xms{xmx}", f"-Xmx{xmx}", "-Dtessellate.stallSeconds=20",
+             "-jar", "fabric-server-launch.jar", "nogui"],
             cwd=self.cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", bufsize=1)
         threading.Thread(target=self._read, daemon=True).start()
@@ -186,11 +187,28 @@ def run_variant(name, args, base, mods, results):
         time.sleep(3)
         checks["answers_after_pause"] = server.command(
             "list", r"There are 0 of a max", 30) is not None
+        if checks["answers_after_pause"]:
+            # The PC benchmark sends tick queries every few seconds; do the same for a while.
+            ok = True
+            end = time.time() + args.paused_seconds
+            while ok and time.time() < end:
+                ok = server.command("tick query", r"(?i)average time per tick|tick", 20) is not None
+                time.sleep(5)
+            checks["answers_tick_query_while_paused"] = ok
+            if args.spark:
+                checks["spark_answers"] = server.command(
+                    "spark tps", r"(?i)tps|mspt", 30) is not None
+            checks["answers_after_pause"] = ok
         if not checks["answers_after_pause"]:
             for n in (1, 2):
                 jstack(args.java, server_pid(server), out / f"threads-{n}.txt")
                 time.sleep(5)
+            time.sleep(25)  # give Tessellate's stall watchdog time to write its dump
             print_dump(name, out / "threads-2.txt", out / "console.log")
+            for stall in sorted((work / "logs").glob("tessellate-stall-*.txt")):
+                print(f"===== {name}: {stall.name} =====")
+                print(stall.read_text(errors="replace")[:60000])
+                shutil.copy(stall, out)
         else:
             if name != "vanilla":
                 server.command("tessellate regions", r"(?i)region", 30)
@@ -220,6 +238,18 @@ def run_variant(name, args, base, mods, results):
             shutil.copy(crash, out)
         (out / "result.json").write_text(json.dumps(result, indent=2))
     return result
+
+
+def fetch_spark(args, base):
+    import urllib.parse
+    q = urllib.parse.urlencode({"game_versions": json.dumps([args.mc]),
+                                "loaders": json.dumps(["fabric"])})
+    versions = fetch_json(f"https://api.modrinth.com/v2/project/spark/version?{q}")
+    if not versions:
+        raise RuntimeError(f"no spark build for {args.mc} on Modrinth")
+    f = next(x for x in versions[0]["files"] if x.get("primary")) if any(
+        x.get("primary") for x in versions[0]["files"]) else versions[0]["files"][0]
+    return fetch(f["url"], base / "extra" / f["filename"])
 
 
 def prepare_base(args):
@@ -258,6 +288,9 @@ def main():
     p.add_argument("--mod-jar", required=True)
     p.add_argument("--extra-mod", action="append", default=[])
     p.add_argument("--fake-players", type=int, default=0)
+    p.add_argument("--spark", action="store_true", help="add spark for 26.3 from Modrinth")
+    p.add_argument("--paused-seconds", type=int, default=60,
+                   help="how long to keep sending commands while paused")
     p.add_argument("--keep-loaded", action="store_true",
                    help="keep the forceloaded area and its mobs loaded through the pause")
     p.add_argument("--mobs", type=int, default=64)
@@ -270,6 +303,8 @@ def main():
 
     base, base_mods = prepare_base(args)
     extra = [Path(e) for e in args.extra_mod]
+    if args.spark:
+        extra.append(fetch_spark(args, base))
     results = []
     for name in args.variants.split(","):
         mods = list(base_mods) + extra

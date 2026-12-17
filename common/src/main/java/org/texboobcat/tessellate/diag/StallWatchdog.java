@@ -1,0 +1,180 @@
+package org.texboobcat.tessellate.diag;
+
+import com.mojang.logging.LogUtils;
+import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.lang.management.LockInfo;
+import java.lang.management.ManagementFactory;
+import java.lang.management.MonitorInfo;
+import java.lang.management.ThreadInfo;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+// Writes a thread dump when the server thread stops calling tickServer.
+//
+// Vanilla calls tickServer every 50 ms, also while the server is paused because it is empty,
+// so a long gap means the server thread is stuck inside something. External tools cannot always
+// attach (jstack fails on some Windows setups), so the dump is taken from inside the JVM and
+// written to a file first, before anything goes to the console, in case the console is what is
+// blocked.
+public final class StallWatchdog {
+
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final long STALL_NANOS = Long.getLong("tessellate.stallSeconds", 30L)
+        * 1_000_000_000L;
+
+    private static volatile long lastBeat;
+    private static volatile Thread serverThread;
+    private static volatile Thread watcher;
+    private static volatile boolean reported;
+    private static volatile Path dumpDir = Path.of("logs");
+
+    private StallWatchdog() {
+    }
+
+    // Called from the server thread at the start of every tickServer.
+    public static void heartbeat() {
+        lastBeat = System.nanoTime();
+        if (serverThread == null) {
+            serverThread = Thread.currentThread();
+        }
+        if (reported) {
+            reported = false;
+            LOGGER.info("tessellate: server thread is ticking again");
+        }
+    }
+
+    public static synchronized void start(Path gameDir) {
+        if (STALL_NANOS <= 0 || watcher != null) {
+            return;
+        }
+        dumpDir = gameDir.resolve("logs");
+        lastBeat = 0L;
+        serverThread = null;
+        reported = false;
+        Thread t = new Thread(StallWatchdog::run, "tessellate-stall-watchdog");
+        t.setDaemon(true);
+        watcher = t;
+        t.start();
+    }
+
+    public static synchronized void stop() {
+        Thread t = watcher;
+        watcher = null;
+        if (t != null) {
+            t.interrupt();
+        }
+        serverThread = null;
+    }
+
+    private static void run() {
+        while (watcher == Thread.currentThread()) {
+            try {
+                Thread.sleep(2_000L);
+            } catch (InterruptedException e) {
+                return;
+            }
+            long beat = lastBeat;
+            if (beat == 0L || reported) {
+                continue;
+            }
+            long stalled = System.nanoTime() - beat;
+            if (stalled >= STALL_NANOS) {
+                reported = true;
+                report(stalled / 1_000_000_000L);
+            }
+        }
+    }
+
+    static void report(long seconds) {
+        String dump = dump(seconds);
+        Path file = null;
+        try {
+            Files.createDirectories(dumpDir);
+            file = dumpDir.resolve("tessellate-stall-" + LocalDateTime.now().format(
+                DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + ".txt");
+            Files.writeString(file, dump, StandardCharsets.UTF_8);
+        } catch (IOException | RuntimeException e) {
+            file = null;
+        }
+        LOGGER.warn("tessellate: the server thread has not started a tick for {} s; thread dump "
+            + "written to {}\n{}", seconds, file == null ? "(could not write file)" : file, dump);
+    }
+
+    public static String dump(long seconds) {
+        StringBuilder out = new StringBuilder(32_768);
+        out.append("Tessellate stall report: server thread has not started a tick for ")
+            .append(seconds).append(" s\n\n");
+        Thread server = serverThread;
+        ThreadInfo[] infos;
+        try {
+            infos = ManagementFactory.getThreadMXBean().dumpAllThreads(true, true);
+        } catch (RuntimeException | Error e) {
+            infos = null;
+        }
+        if (infos == null) {
+            Thread.getAllStackTraces().forEach((thread, frames) -> {
+                out.append('"').append(thread.getName()).append("\" ").append(thread.getState())
+                    .append('\n');
+                for (StackTraceElement frame : frames) {
+                    out.append("\tat ").append(frame).append('\n');
+                }
+                out.append('\n');
+            });
+            return out.toString();
+        }
+        // Server thread first, then the region workers, then everything else.
+        java.util.Arrays.sort(infos, java.util.Comparator.comparingInt(info -> rank(info, server)));
+        for (ThreadInfo info : infos) {
+            appendThread(out, info);
+        }
+        long[] deadlocked = ManagementFactory.getThreadMXBean().findDeadlockedThreads();
+        if (deadlocked != null) {
+            out.append("JVM-detected deadlock between thread ids: ")
+                .append(java.util.Arrays.toString(deadlocked)).append('\n');
+        }
+        return out.toString();
+    }
+
+    private static int rank(ThreadInfo info, Thread server) {
+        if (server != null && info.getThreadId() == server.threadId()) {
+            return 0;
+        }
+        return info.getThreadName().startsWith("tessellate-") ? 1 : 2;
+    }
+
+    private static void appendThread(StringBuilder out, ThreadInfo info) {
+        out.append('"').append(info.getThreadName()).append("\" id=").append(info.getThreadId())
+            .append(' ').append(info.getThreadState());
+        if (info.getLockName() != null) {
+            out.append(" on ").append(info.getLockName());
+        }
+        if (info.getLockOwnerName() != null) {
+            out.append(" owned by \"").append(info.getLockOwnerName()).append("\" id=")
+                .append(info.getLockOwnerId());
+        }
+        out.append('\n');
+        StackTraceElement[] frames = info.getStackTrace();
+        MonitorInfo[] monitors = info.getLockedMonitors();
+        for (int i = 0; i < frames.length; i++) {
+            out.append("\tat ").append(frames[i]).append('\n');
+            for (MonitorInfo monitor : monitors) {
+                if (monitor.getLockedStackDepth() == i) {
+                    out.append("\t- locked ").append(monitor).append('\n');
+                }
+            }
+        }
+        LockInfo[] synchronizers = info.getLockedSynchronizers();
+        if (synchronizers.length > 0) {
+            out.append("\tLocked synchronizers:\n");
+            for (LockInfo lock : synchronizers) {
+                out.append("\t- ").append(lock).append('\n');
+            }
+        }
+        out.append('\n');
+    }
+}

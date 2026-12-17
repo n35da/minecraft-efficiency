@@ -60,13 +60,20 @@ cd repo\tools\players\bots
 npm install
 ```
 
+## Which Tessellate jar
+
+Use the mt.3 build (it adds a stall watchdog, see the pause check below). Download it with
+`gh run download <RUN_ID> -R n35da/minecraft-efficiency -n <ARTIFACT> -D tessellate-jar-mt3` and
+use the jar at `tessellate-jar-mt3\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.3.jar`
+(the artifact keeps the `fabric\build\libs\` folders). Below, `<MT3_JAR>` means that path.
+
 ## 3. Smoke run (about 5 minutes)
 
 Checks that the console commands work on this server before the long runs:
 
 ```
 python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
-  --tessellate-jar tessellate-jar-mt2\tessellate-fabric-1.3.0+26.3-mt.2.jar ^
+  --tessellate-jar <MT3_JAR> ^
   --scenarios crowded --variants vanilla --crowd-players 4 --settle 10 --measure 15 --sprint 200 ^
   --results results\players-smoke
 ```
@@ -76,17 +83,38 @@ to `bench_c3` joined, `tick query` lines with "Average time per tick", a sprint 
 no "Unknown or incomplete command" after the Carpet `/player` commands. If commands fail, stop
 and send back the failing lines.
 
+## 3b. No-players pause check (about 4 minutes per variant)
+
+This is the case that hung with mt.2. The new `pause` scenario runs with no players and
+`pause-when-empty-seconds=60` (all other scenarios now use 0), waits for "Server empty for 60
+seconds, pausing", then sends `list`, `tick query` (4 times), `tessellate regions`, `spark tps`
+and `list`, 5 s apart.
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <...> ^
+  --tessellate-jar <MT3_JAR> --scenarios pause --variants vanilla,mod ^
+  --results results\players-pause
+```
+
+The table's notes column says `paused True, answered True` when it works. If a mod run says
+`answered False`, mt.3's stall watchdog will have written a thread dump of its own (no jstack
+needed) to `server\logs\tessellate-stall-<time>.txt`; the script copies it into the run folder.
+Send that file back whole, with the last 80 lines of the run's `console.log`.
+
 ## 4. Full runs
 
 Each run restores the world from `world-backup`, starts the server, adds the load, waits 30 s,
 samples `tick query` every 5 s for 60 s (120 s for bots), runs `tick sprint 1200` where the load
 is tick-driven, collects reports, then stops the server and checks the save.
 
+Run the pause check (3b) first. If the mod hangs there, keep its stall dump and still go on with
+A to C: they run with pausing turned off, so the hang can't stop them.
+
 A. Crowded base, three ways (about 15 minutes):
 
 ```
 python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <...> ^
-  --tessellate-jar tessellate-jar-mt2\tessellate-fabric-1.3.0+26.3-mt.2.jar ^
+  --tessellate-jar <MT3_JAR> ^
   --scenarios crowded --variants vanilla,mod,mod-players-main --results results\players
 ```
 
@@ -108,8 +136,13 @@ python repo\tools\players\players_bench.py ... --scenarios network --variants va
 If any `mod` run in B or C crashed, logged a data race or serial fallback, or demoted
 `minecraft:player`, rerun that scenario with `--variants mod-players-main` as well.
 
+ViaProxy 3.5.0 read `--backend-version 26.3` as a number and refused to start. The script now
+passes the version quoted and, if ViaProxy still refuses, retries with a config file
+(`bench-viaproxy.yml` next to the jar, started with `config bench-viaproxy.yml`). It waits for
+the proxy port before starting the bots and logs each try as `viaproxy-<n>-<kind>.log`.
+
 If the bots can't log in (kicked or errors in `bots.json`, or `joined 0/20`), send back the
-first kick reasons, the last 40 lines of `viaproxy.log` and the last 40 lines of `bots.log`.
+first kick reasons, the last 40 lines of each `viaproxy-*.log` and the last 40 lines of `bots.log`.
 Don't try other bot libraries; we decide that here.
 
 ## What the scenarios do
