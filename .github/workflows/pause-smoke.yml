@@ -1,0 +1,82 @@
+name: Pause smoke test
+
+# Runs a real Fabric 26.3 dedicated server with and without Tessellate, lets it pause
+# because it is empty, and checks that it still answers console commands. When it does
+# not, the job saves thread dumps.
+
+on:
+  push:
+    paths:
+      - 'common/**'
+      - 'fabric/**'
+      - 'tools/ci/**'
+      - '.github/workflows/pause-smoke.yml'
+      - 'gradle.properties'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pause-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pause-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+      - name: Build the Fabric jar
+        run: bash ./gradlew :fabric:build -x test --no-daemon --stacktrace
+      - name: Find versions and jars
+        id: v
+        run: |
+          prop() { grep "^$1=" gradle.properties | cut -d= -f2-; }
+          echo "loader=$(prop fabric_loader_version)" >> "$GITHUB_OUTPUT"
+          echo "api=$(prop fabric_api_version)" >> "$GITHUB_OUTPUT"
+          echo "arch=$(prop architectury_api_version)" >> "$GITHUB_OUTPUT"
+          jar=$(ls fabric/build/libs/*.jar | grep -v -e '-dev' -e '-sources' | head -1)
+          echo "jar=$jar" >> "$GITHUB_OUTPUT"
+          echo "mod jar: $jar"
+      - name: Download Carpet for 26.3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p build/carpet
+          gh release download v26.3 -R gnembon/fabric-carpet -p "*.jar" -D build/carpet
+          ls -la build/carpet
+      - name: Pause with an empty world
+        run: >
+          python3 tools/ci/pause_smoke.py
+          --loader "${{ steps.v.outputs.loader }}"
+          --fabric-api "${{ steps.v.outputs.api }}"
+          --architectury "${{ steps.v.outputs.arch }}"
+          --mod-jar "${{ steps.v.outputs.jar }}"
+          --workdir build/pause-smoke --results build/pause-smoke-results/plain
+      - name: Pause after Carpet fake players leave
+        if: ${{ !cancelled() }}
+        run: >
+          python3 tools/ci/pause_smoke.py
+          --loader "${{ steps.v.outputs.loader }}"
+          --fabric-api "${{ steps.v.outputs.api }}"
+          --architectury "${{ steps.v.outputs.arch }}"
+          --mod-jar "${{ steps.v.outputs.jar }}"
+          --extra-mod "$(ls build/carpet/*.jar | head -1)"
+          --fake-players 4
+          --workdir build/pause-smoke-carpet --results build/pause-smoke-results/carpet
+      - name: Upload results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: pause-smoke-${{ github.sha }}
+          path: build/pause-smoke-results/**
+          if-no-files-found: ignore
+          retention-days: 14

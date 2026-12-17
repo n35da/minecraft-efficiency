@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""Checks that a Fabric 26.3 server keeps answering console commands after it pauses
+because it is empty (pause-when-empty-seconds), with and without Tessellate.
+
+Builds a real server from the Fabric server launcher, drives it through stdin, and when a
+command goes unanswered takes thread dumps with jstack before killing the server.
+Stdlib only. Meant for CI, where Mojang's and Fabric's servers can be reached.
+"""
+import argparse
+import json
+import os
+import queue
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+from pathlib import Path
+
+META = "https://meta.fabricmc.net/v2/versions"
+
+
+def fetch(url, dest):
+    dest = Path(dest)
+    if dest.exists() and dest.stat().st_size > 0:
+        return dest
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    req = urllib.request.Request(url, headers={"User-Agent": "tessellate-ci"})
+    with urllib.request.urlopen(req, timeout=120) as r, open(dest, "wb") as f:
+        shutil.copyfileobj(r, f)
+    return dest
+
+
+def fetch_json(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "tessellate-ci"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.load(r)
+
+
+class Server:
+    def __init__(self, java, cwd, log_path, xmx):
+        self.cwd = Path(cwd)
+        self.lines = queue.Queue()
+        self.log = open(log_path, "w", encoding="utf-8", errors="replace")
+        self.proc = subprocess.Popen(
+            [java, f"-Xmx{xmx}", "-jar", "fabric-server-launch.jar", "nogui"],
+            cwd=self.cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", bufsize=1)
+        threading.Thread(target=self._read, daemon=True).start()
+
+    def _read(self):
+        for line in self.proc.stdout:
+            self.log.write(line)
+            self.log.flush()
+            self.lines.put(line.rstrip("\n"))
+        self.lines.put(None)
+
+    def drain(self):
+        while True:
+            try:
+                self.lines.get_nowait()
+            except queue.Empty:
+                return
+
+    def wait_for(self, pattern, timeout):
+        rx = re.compile(pattern)
+        end = time.time() + timeout
+        while time.time() < end:
+            try:
+                line = self.lines.get(timeout=max(0.1, end - time.time()))
+            except queue.Empty:
+                break
+            if line is None:
+                return None
+            if rx.search(line):
+                return line
+        return None
+
+    def send(self, cmd):
+        self.log.write(f">>> {cmd}\n")
+        self.log.flush()
+        self.proc.stdin.write(cmd + "\n")
+        self.proc.stdin.flush()
+
+    def command(self, cmd, expect, timeout=30):
+        self.drain()
+        self.send(cmd)
+        return self.wait_for(expect, timeout)
+
+    def alive(self):
+        return self.proc.poll() is None
+
+
+def jstack(java, pid, out):
+    tool = Path(java).with_name("jstack")
+    exe = str(tool) if tool.exists() else "jstack"
+    with open(out, "w", encoding="utf-8") as f:
+        subprocess.run([exe, "-l", str(pid)], stdout=f, stderr=subprocess.STDOUT, timeout=60)
+
+
+def server_pid(server):
+    # The launcher is the server JVM itself.
+    return server.proc.pid
+
+
+def run_variant(name, args, base, mods, results):
+    work = Path(args.workdir) / name
+    if work.exists():
+        shutil.rmtree(work)
+    work.mkdir(parents=True)
+    shutil.copy(base / "fabric-server-launch.jar", work)
+    cache = base / "server-cache"
+    for item in ("server.jar", ".fabric", "libraries", "versions"):
+        src = cache / item
+        if src.is_dir():
+            shutil.copytree(src, work / item)
+        elif src.is_file():
+            shutil.copy(src, work / item)
+    (work / "mods").mkdir()
+    for m in mods:
+        shutil.copy(m, work / "mods")
+    (work / "eula.txt").write_text("eula=true\n")
+    (work / "server.properties").write_text("\n".join([
+        "online-mode=false",
+        f"pause-when-empty-seconds={args.pause_seconds}",
+        "view-distance=6",
+        "simulation-distance=6",
+        "level-seed=20260316",
+        "spawn-protection=0",
+        "max-tick-time=-1",
+        "",
+    ]))
+    out = Path(results) / name
+    out.mkdir(parents=True, exist_ok=True)
+    result = {"variant": name, "mods": [Path(m).name for m in mods], "checks": {}}
+    server = Server(args.java, work, out / "console.log", args.xmx)
+    checks = result["checks"]
+    try:
+        checks["started"] = server.wait_for(r"Done \(\d", args.start_timeout) is not None
+        if not checks["started"]:
+            return result
+        checks["answers_before_pause"] = server.command(
+            "list", r"There are 0 of a max", 30) is not None
+        # Give the regions something to do before the pause: load and populate an area,
+        # then release it so the server is empty and idle.
+        server.command("forceload add -64 -64 63 63", r"(?i)marked|forceload|chunks", 60)
+        for i in range(args.mobs):
+            server.send(f"summon cow {(i % 16) * 4 - 32} 100 {(i // 16) * 4 - 32}")
+        if args.fake_players:
+            for i in range(args.fake_players):
+                server.command(f"player ci_{i} spawn at {i * 8} 100 0",
+                               r"ci_%d joined" % i, 20)
+            for i in range(args.fake_players):
+                server.send(f"player ci_{i} move forward")
+            time.sleep(20)
+            for i in range(args.fake_players):
+                server.command(f"player ci_{i} kill", r"ci_%d left" % i, 20)
+        time.sleep(10)
+        server.command("forceload remove all", r"(?i)forceload|marked|removed", 60)
+        pause_rx = r"Server empty for \d+ seconds, pausing"
+        server.log.flush()
+        paused = re.search(pause_rx, (out / "console.log").read_text(errors="replace"))
+        if paused is None:
+            paused = server.wait_for(pause_rx, args.pause_seconds + 120)
+        checks["paused"] = paused is not None
+        time.sleep(3)
+        checks["answers_after_pause"] = server.command(
+            "list", r"There are 0 of a max", 30) is not None
+        if not checks["answers_after_pause"]:
+            for n in (1, 2):
+                jstack(args.java, server_pid(server), out / f"threads-{n}.txt")
+                time.sleep(5)
+        else:
+            if name != "vanilla":
+                server.command("tessellate regions", r"(?i)region", 30)
+            # Several commands in a row while paused, then a manual save.
+            ok = True
+            for _ in range(5):
+                ok &= server.command("time query daytime", r"The time is", 15) is not None
+            checks["answers_repeatedly"] = ok
+            checks["save_all"] = server.command(
+                "save-all flush", r"Saved the game", 60) is not None
+    finally:
+        if server.alive():
+            try:
+                server.send("stop")
+            except OSError:
+                pass
+            try:
+                server.proc.wait(timeout=90)
+            except subprocess.TimeoutExpired:
+                jstack(args.java, server_pid(server), out / "threads-stop.txt")
+                server.proc.kill()
+                server.proc.wait()
+                checks["stopped_cleanly"] = False
+        checks.setdefault("stopped_cleanly", server.proc.returncode == 0)
+        result["exit_code"] = server.proc.returncode
+        for crash in (work / "crash-reports").glob("*.txt") if (work / "crash-reports").exists() else []:
+            shutil.copy(crash, out)
+        (out / "result.json").write_text(json.dumps(result, indent=2))
+    return result
+
+
+def prepare_base(args):
+    base = Path(args.workdir) / "base"
+    base.mkdir(parents=True, exist_ok=True)
+    installer = next(v["version"] for v in fetch_json(f"{META}/installer") if v.get("stable"))
+    fetch(f"{META}/loader/{args.mc}/{args.loader}/{installer}/server/jar",
+          base / "fabric-server-launch.jar")
+    mods = base / "mods"
+    api = args.fabric_api
+    fetch(f"https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{api}/fabric-api-{api}.jar",
+          mods / f"fabric-api-{api}.jar")
+    arch = args.architectury
+    fetch(f"https://maven.architectury.dev/dev/architectury/architectury-fabric/{arch}/"
+          f"architectury-fabric-{arch}.jar", mods / f"architectury-fabric-{arch}.jar")
+    # Let the launcher download the Minecraft server once, then reuse it for each variant.
+    cache = base / "server-cache"
+    if not (cache / "server.jar").exists():
+        cache.mkdir(exist_ok=True)
+        shutil.copy(base / "fabric-server-launch.jar", cache)
+        (cache / "eula.txt").write_text("eula=false\n")
+        subprocess.run([args.java, "-jar", "fabric-server-launch.jar", "nogui"], cwd=cache,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
+    return base, sorted(mods.glob("*.jar"))
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--workdir", default="build/pause-smoke")
+    p.add_argument("--results", default="build/pause-smoke-results")
+    p.add_argument("--java", default=shutil.which("java") or "java")
+    p.add_argument("--mc", default="26.3")
+    p.add_argument("--loader", required=True)
+    p.add_argument("--fabric-api", required=True)
+    p.add_argument("--architectury", required=True)
+    p.add_argument("--mod-jar", required=True)
+    p.add_argument("--extra-mod", action="append", default=[])
+    p.add_argument("--fake-players", type=int, default=0)
+    p.add_argument("--mobs", type=int, default=64)
+    p.add_argument("--pause-seconds", type=int, default=60)
+    p.add_argument("--start-timeout", type=int, default=600)
+    p.add_argument("--xmx", default="3G")
+    p.add_argument("--variants", default="vanilla,mod")
+    args = p.parse_args()
+    args.java = str(Path(args.java).resolve()) if os.sep in args.java else args.java
+
+    base, base_mods = prepare_base(args)
+    extra = [Path(e) for e in args.extra_mod]
+    results = []
+    for name in args.variants.split(","):
+        mods = list(base_mods) + extra
+        if name != "vanilla":
+            mods.append(Path(args.mod_jar))
+        r = run_variant(name, args, base, mods, args.results)
+        print(json.dumps(r, indent=2), flush=True)
+        results.append(r)
+    Path(args.results, "summary.json").write_text(json.dumps(results, indent=2))
+    failed = [r["variant"] for r in results
+              if not all(v for k, v in r["checks"].items())]
+    if failed:
+        print("FAILED: " + ", ".join(failed), flush=True)
+        return 1
+    print("all variants passed", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
