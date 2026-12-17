@@ -145,20 +145,26 @@ def mspt(server, data):
     return line is not None
 
 
-def spawn_player(server, name, x, y, z, dim="minecraft:overworld", mode=None):
+def spawn_player(server, name, x, y, z, dim="minecraft:overworld", mode=None, notes=None):
     """Spawns a Carpet fake player. A name with no Mojang account waits on a failed
-    profile lookup first, so presence is checked directly rather than by the join line."""
+    profile lookup first, so presence is checked directly rather than by the join line,
+    and the command is sent once (a second one can race the first)."""
     cmd = f"player {name} spawn at {x} {y} {z} facing 0 0 in {dim}"
     if mode:
         cmd += f" in {mode}"
-    for _ in range(2):
-        if server.command(cmd, rf"{name} joined", 60) is not None:
+    if server.command(cmd, rf"{name} joined", 60) is not None:
+        return True
+    end = time.time() + 300
+    while time.time() < end:
+        if count(server, f"@a[name={name}]", timeout=15):
             return True
-        end = time.time() + 120
-        while time.time() < end:
-            if count(server, f"@a[name={name}]", timeout=15):
-                return True
-            time.sleep(5)
+        time.sleep(5)
+    if notes is not None:  # what the console said about this player, for the report
+        try:
+            with open(server.log.name, encoding="utf-8", errors="replace") as f:
+                notes[name] = [l.rstrip()[:240] for l in f if name.lower() in l.lower()][-12:]
+        except OSError:
+            pass
     return False
 
 
@@ -336,7 +342,8 @@ def spawn_actors(server, args, data):
     ax, az = ZONES["merge_a"]
     bx, bz = ZONES["merge_b"]
     for name, (x, z) in (("edgeM1", (ax, az)), ("edgeM2", (bx, bz))):
-        if spawn_player(server, name, x, Y + 1, z, mode="spectator"):
+        if spawn_player(server, name, x, Y + 1, z, mode="spectator",
+                        notes=data.setdefault("player_notes", {})):
             actors.append(name)
     for i in range(30):
         server.send(f"summon minecraft:cow {ax - 10 + (i % 6) * 4} {Y + 1} {az - 10 + (i // 6) * 4} "
@@ -1108,7 +1115,7 @@ def summary(r):
             "pregen", "portal_travellers", "end_travellers", "player_through_portal", "movers",
             "respawned", "dragon_before_kill", "dragon_after_kill", "reload", "sprint",
             "datapack_loaded", "datapack_ticks", "score_edgekills", "score_edgezk", "snapshot",
-            "after_restart", "nether_portal_lit", "actors", "datapack_lines")
+            "after_restart", "nether_portal_lit", "actors", "datapack_lines", "player_notes")
     out = {k: r.get(k) for k in keys}
     out["error_lines"] = r.get("error_lines", [])[:15]
     out["exception_lines"] = r.get("exception_lines", [])[:10]
