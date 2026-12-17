@@ -115,6 +115,7 @@ public final class StallWatchdog {
             } catch (InterruptedException e) {
                 return;
             }
+            requestedDump();
             if (reported) {
                 continue;
             }
@@ -133,7 +134,37 @@ public final class StallWatchdog {
         }
     }
 
+    // A test harness asks for a dump by creating this file in the server folder, which works
+    // even when the console is stuck and no external tool can attach to the JVM.
+    private static void requestedDump() {
+        Path parent = dumpDir.getParent();
+        if (parent == null) {
+            return;
+        }
+        Path request = parent.resolve("tessellate-dump-request");
+        if (!Files.exists(request)) {
+            return;
+        }
+        try {
+            Files.deleteIfExists(request);
+        } catch (IOException | RuntimeException ignored) {
+            // Report anyway; the next poll will try to delete it again.
+        }
+        report("a dump was requested with the tessellate-dump-request file");
+    }
+
+    private static String state() {
+        long now = System.nanoTime();
+        long beat = lastBeat;
+        long waiting = consoleWaitingSince;
+        return "server thread last started a tick "
+            + (beat == 0L ? "never" : (now - beat) / 1_000_000L + " ms ago")
+            + "; oldest queued console command "
+            + (waiting == 0L ? "none" : "waiting " + (now - waiting) / 1_000_000L + " ms");
+    }
+
     static void report(String reason) {
+        reason = reason + " (" + state() + ")";
         String dump = dump(reason);
         Path file = null;
         try {

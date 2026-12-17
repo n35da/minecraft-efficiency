@@ -148,6 +148,13 @@ public final class TessellateCommand {
             callbacksReplayed, callbacksDeferred,
             org.texboobcat.tessellate.region.DeferredMainThreadWork.replayedCount(),
             org.texboobcat.tessellate.region.DeferredMainThreadWork.deferredCount()));
+        lines.add(String.format(
+            "near unloaded chunks: %d entity tick(s) rerun on main, %d more kept on main, "
+                + "%d player tick(s) waited for loading, %d spawn chunk(s) skipped",
+            org.texboobcat.tessellate.region.EntityMainThreadRetry.retriedTicks(),
+            org.texboobcat.tessellate.region.EntityMainThreadRetry.stickyTicks(),
+            org.texboobcat.tessellate.region.CompatibilityTicks.playerTicksDeferredForLoading(),
+            org.texboobcat.tessellate.region.ParallelNaturalSpawner.skippedUnloadedChunks()));
     }
 
     private static int sendIndexSummary(List<String> lines, LevelRegionIndex index,

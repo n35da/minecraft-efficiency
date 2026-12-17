@@ -93,6 +93,17 @@ jobs:
           --extra-mod "$(ls build/carpet/*.jar | head -1)"
           --spark --mobs 300 --keep-loaded
           --workdir build/pause-smoke-pc --results build/pause-smoke-results/pc-like
+      - name: Pause like the PC benchmark with as many region workers as the PC
+        if: ${{ !cancelled() && steps.v.outcome == 'success' }}
+        run: >
+          python tools/ci/pause_smoke.py
+          --loader "${{ steps.v.outputs.loader }}"
+          --fabric-api "${{ steps.v.outputs.api }}"
+          --architectury "${{ steps.v.outputs.arch }}"
+          --mod-jar "${{ steps.v.outputs.jar }}"
+          --extra-mod "$(ls build/carpet/*.jar | head -1)"
+          --spark --mobs 300 --keep-loaded --worker-threads 14 --xmx 6G --variants mod
+          --workdir build/pause-smoke-pc14 --results build/pause-smoke-results/pc-like-14-workers
       - name: Upload results
         if: ${{ always() }}
         uses: actions/upload-artifact@v7

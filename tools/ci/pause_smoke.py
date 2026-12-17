@@ -139,6 +139,11 @@ def run_variant(name, args, base, mods, results):
     (work / "mods").mkdir()
     for m in mods:
         shutil.copy(m, work / "mods")
+    if getattr(args, "worker_threads", 0) and name != "vanilla":
+        # The PC has many more cores than a CI runner, so more region workers.
+        (work / "config").mkdir(exist_ok=True)
+        (work / "config" / "tessellate-common.toml").write_text(
+            f"[regions]\nworkerThreads = {args.worker_threads}\n")
     (work / "eula.txt").write_text("eula=true\n")
     (work / "server.properties").write_text("\n".join([
         "online-mode=false",
@@ -300,6 +305,8 @@ def main():
     p.add_argument("--keep-loaded", action="store_true",
                    help="keep the forceloaded area and its mobs loaded through the pause")
     p.add_argument("--mobs", type=int, default=64)
+    p.add_argument("--worker-threads", type=int, default=0,
+                   help="Tessellate region workers for the mod variant (0: its default)")
     p.add_argument("--pause-seconds", type=int, default=60)
     p.add_argument("--start-timeout", type=int, default=600)
     p.add_argument("--xmx", default="3G")

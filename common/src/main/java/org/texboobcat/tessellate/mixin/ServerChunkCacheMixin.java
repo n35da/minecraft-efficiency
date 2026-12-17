@@ -612,6 +612,8 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
         if (load) {
             if (ParallelNaturalSpawner.active()) {
                 throw new ParallelNaturalSpawner.UnloadedChunk(x, z, status);
+            } else if (org.texboobcat.tessellate.region.EntityMainThreadRetry.handles()) {
+                throw org.texboobcat.tessellate.region.EntityMainThreadRetry.miss(x, z, status);
             } else {
                 RegionTracker.reportUnavailableChunk(x, z, status);
             }

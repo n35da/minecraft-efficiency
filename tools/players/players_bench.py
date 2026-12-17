@@ -616,6 +616,66 @@ PAUSE_SECONDS = 60
 PAUSED_RE = re.compile(r"Server empty for \d+ seconds, pausing")
 
 
+# Cheap JVM diagnostics for hangs that jstack cannot attach to: a safepoint that never
+# completes is logged with the threads that did not reach it, and GC pauses are logged. Unknown
+# flags are ignored rather than stopping the JVM.
+DIAG_JVM = ("-XX:+IgnoreUnrecognizedVMOptions", "-XX:+UnlockDiagnosticVMOptions",
+            "-XX:+SafepointTimeout", "-XX:SafepointTimeoutDelay=10000",
+            "-Xlog:safepoint=warning:file=logs/jvm-safepoint.log:uptime",
+            "-Xlog:gc=info:file=logs/jvm-gc.log:uptime")
+
+
+def copy_jvm_logs(server_dir, run_dir):
+    for p in (Path(server_dir) / "logs").glob("jvm-*.log"):
+        try:
+            shutil.copy2(p, run_dir / p.name)
+        except OSError:
+            pass
+
+
+def cpu_sample(pid, gap=10):
+    """CPU time the server used over `gap` seconds, plus its threads' states on Windows."""
+    if os.name == "nt":
+        ps = (f"$p=Get-Process -Id {pid}; $a=$p.TotalProcessorTime.TotalMilliseconds; "
+              f"Start-Sleep -Seconds {gap}; $p.Refresh(); "
+              f"$b=$p.TotalProcessorTime.TotalMilliseconds; "
+              f"\"cpu_ms_in_{gap}s=$([math]::Round($b-$a))\"; \"threads=$($p.Threads.Count)\"; "
+              "$p.Threads | Group-Object ThreadState,WaitReason -NoElement | "
+              "Sort-Object Count -Descending | ForEach-Object { \"$($_.Count) $($_.Name)\" }")
+        try:
+            res = subprocess.run(["powershell", "-NoProfile", "-Command", ps],
+                                 capture_output=True, text=True, timeout=gap + 60,
+                                 encoding="utf-8", errors="replace")
+            return (res.stdout + res.stderr).strip()
+        except (OSError, subprocess.SubprocessError) as e:
+            return f"cpu sample failed: {e}"
+    try:
+        def ticks():
+            with open(f"/proc/{pid}/stat") as f:
+                parts = f.read().rsplit(")", 1)[1].split()
+            return int(parts[11]) + int(parts[12])
+        a = ticks()
+        time.sleep(gap)
+        b = ticks()
+        return f"cpu_ms_in_{gap}s={(b - a) * 1000 // os.sysconf('SC_CLK_TCK')}"
+    except (OSError, ValueError, IndexError) as e:
+        return f"cpu sample failed: {e}"
+
+
+def requested_dump(server_dir, since, log, wait=25):
+    """Asks Tessellate's watchdog for a thread dump through a file; returns the new dump files."""
+    logs = Path(server_dir) / "logs"
+    (Path(server_dir) / "tessellate-dump-request").write_text("dump\n", encoding="utf-8")
+    end = time.time() + wait
+    while time.time() < end:
+        fresh = [p for p in logs.glob("tessellate-stall-*.txt") if p.stat().st_mtime >= since]
+        if fresh:
+            return fresh
+        time.sleep(1)
+    log(f"no dump from Tessellate's watchdog {wait} s after asking through the request file")
+    return []
+
+
 def jstack_dumps(java, pid, run_dir, log, count=2, gap=10):
     """Thread dumps of the server with the JDK's jstack, next to java. Returns the file names."""
     java_path = Path(shutil.which(java) or java)
@@ -668,11 +728,19 @@ def scenario_pause(server, args, log, run_dir):
         time.sleep(5)
     result["all_answered"] = all(result["answers"].values()) and len(result["answers"]) == len(checks)
     if not result["all_answered"]:
-        # Our own thread dumps, in case the watchdog cannot see the problem (for example when
-        # the console reader thread is the one that is stuck and nothing ever reaches the queue).
-        result["thread_dumps"] = jstack_dumps(args.java, server.proc.pid, run_dir, log)
-        log("waiting 45 s for Tessellate's stall watchdog dump")
-        time.sleep(45)
+        # First ask the watchdog inside the JVM for a dump through a file (works when the console
+        # is stuck), then measure CPU, then try jstack, which failed to attach on the PC.
+        asked_at = time.time() - 2
+        requested = requested_dump(args.server_dir, asked_at, log)
+        result["requested_dump"] = [p.name for p in requested]
+        cpu = cpu_sample(server.proc.pid)
+        (run_dir / "cpu.txt").write_text(cpu + "\n", encoding="utf-8")
+        result["cpu"] = cpu.splitlines()[:12]
+        log("cpu while hung: " + " | ".join(result["cpu"]))
+        result["thread_dumps"] = jstack_dumps(args.java, server.proc.pid, run_dir, log, count=1)
+        if not requested:
+            log("waiting 30 s for Tessellate's stall watchdog dump")
+            time.sleep(30)
     stalls = sorted((args.server_dir / "logs").glob("tessellate-stall-*.txt"))
     fresh = [p for p in stalls if p.stat().st_mtime >= server.started_at]
     for p in fresh:
@@ -826,8 +894,11 @@ def run_one(args, scenario, variant, run_dir):
     server = None
     cleanup = None
     try:
+        (args.server_dir / "logs").mkdir(exist_ok=True)
+        for old_log in (args.server_dir / "logs").glob("jvm-*.log"):
+            old_log.unlink()
         server = Server(args.java, args.server_dir, args.launcher, args.xmx,
-                        run_dir / "console.log")
+                        run_dir / "console.log", extra_jvm=DIAG_JVM)
         if not server.wait_for(DONE_RE, timeout=600):
             raise RuntimeError("server did not finish starting in 10 minutes")
         common_setup(server, log)
@@ -891,6 +962,20 @@ def run_one(args, scenario, variant, run_dir):
             and not getattr(server, "killed", False)
             and not any("Exception" in l or "/ERROR]" in l for l in history[save_at:]))
         problems = [l for l in history if PROBLEM_RE.search(l)]
+        # Stack traces of ERROR lines, so a worker failure can be traced to its code.
+        stacks = []
+        for i, l in enumerate(history):
+            if "/ERROR]" not in l:
+                continue
+            block = [l]
+            for nxt in history[i + 1:i + 60]:
+                if nxt.startswith("[") and "]: " in nxt[:40]:
+                    break
+                block.append(nxt)
+            if len(block) > 1:
+                stacks.append("\n".join(block))
+        (run_dir / "error-stacks.txt").write_text("\n\n".join(stacks), encoding="utf-8")
+        summary["error_stacks"] = len(stacks)
         tess_lines = [l for l in history if "tessellate" in l.lower()]
         (run_dir / "problems.txt").write_text("\n".join(problems), encoding="utf-8")
         (run_dir / "tessellate-lines.txt").write_text("\n".join(tess_lines), encoding="utf-8")
@@ -903,6 +988,7 @@ def run_one(args, scenario, variant, run_dir):
         summary["crash_reports"] = new_crashes
         for p in new_crashes:
             shutil.copy2(p, run_dir / Path(p).name)
+        copy_jvm_logs(args.server_dir, run_dir)
         summary["notes"] = notes
         # Put the server back the way it was.
         (args.server_dir / "server.properties").write_text(props_backup, encoding="utf-8")

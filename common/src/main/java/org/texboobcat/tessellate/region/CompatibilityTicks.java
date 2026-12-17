@@ -25,8 +25,24 @@ public final class CompatibilityTicks {
         Runnable tick = () -> runEntityTick(() -> runAsSubject(type, () -> consumer.accept(entity),
             failure -> entityTickFailure(
                 BuiltInRegistries.ENTITY_TYPE.getKey(type).toString(), failure)));
-        if (!deferEntity(type, tick) && !deferPlayerOutsideLoadedChunks(entity, tick)) {
+        if (deferEntity(type, tick) || deferPlayerOutsideLoadedChunks(entity, tick)) {
+            return;
+        }
+        if (RegionWorkers.isWorkerThread() && EntityMainThreadRetry.isSticky(entity)) {
+            DeferredMainThreadWork.deferGlobal(MainThreadBoundaries.Boundary.MOD_COMPATIBILITY, tick);
+            return;
+        }
+        try {
             tick.run();
+        } catch (EntityMainThreadRetry.Miss miss) {
+            // The tick asked for an unloaded chunk; run it again where the chunk can load.
+            EntityMainThreadRetry.record(entity, miss);
+            DeferredMainThreadWork.deferGlobal(MainThreadBoundaries.Boundary.MOD_COMPATIBILITY,
+                () -> {
+                    if (!entity.isRemoved()) {
+                        tick.run();
+                    }
+                });
         }
     }
 
@@ -67,6 +83,10 @@ public final class CompatibilityTicks {
         return PLAYERS_DEFERRED.sum();
     }
 
+    static void resetCounters() {
+        PLAYERS_DEFERRED.reset();
+    }
+
     // Runs one tick with the ticking type recorded on the region binding, so the ownership audit
     // can name it. On a worker, a failure first tries to move just that type to the main thread:
     // the failing entity's tick for this server tick is lost, as it would be if the server had
@@ -91,6 +111,13 @@ public final class CompatibilityTicks {
                                       java.util.function.Function<Throwable, RuntimeException> wrap) {
         if (!RegionWorkers.isWorkerThread()) {
             throwUnchecked(failure);
+        }
+        // An entity tick that asked for an unloaded chunk is run again on the main thread by
+        // tickEntity; pass the miss up to it unwrapped (vanilla's guard may have wrapped it).
+        EntityMainThreadRetry.Miss miss = subject instanceof net.minecraft.world.entity.EntityType<?>
+            ? EntityMainThreadRetry.find(failure) : null;
+        if (miss != null) {
+            throw miss;
         }
         // A failure inside a shared collection is a data race, not a fault of this type. Moving
         // the type to the main thread would replay its tick against the corrupted collection, so

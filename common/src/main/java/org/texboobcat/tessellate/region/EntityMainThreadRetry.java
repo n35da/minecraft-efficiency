@@ -1,0 +1,160 @@
+package org.texboobcat.tessellate.region;
+
+import com.mojang.logging.LogUtils;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import javax.annotation.Nullable;
+import org.slf4j.Logger;
+import org.texboobcat.tessellate.Config;
+import org.texboobcat.tessellate.guard.RegionThreadContext;
+
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.LongAdder;
+
+// An entity ticking on a region worker sometimes reaches for a chunk that is not loaded: a
+// villager walking back to a remembered bed or job site, a mob pathing toward the edge of the
+// loaded area. Vanilla loads the chunk right there on the main thread; a worker cannot, because
+// the main thread is waiting for it.
+//
+// Until mt.6 the whole entity type moved to the main thread for the rest of the session, so one
+// villager at the edge of a village sent every villager on the server to the main thread. Now
+// only that entity moves: its tick is stopped where it asked for the chunk, run again in full on
+// the main thread after the region phase (where the chunk can load as in vanilla), and its
+// next ticks stay on the main thread for a short while, since it will most likely ask again.
+// Other entities of the type keep ticking in parallel.
+//
+// The interrupted tick has already done whatever came before the chunk request, so that one
+// tick of that one entity partly runs twice. That is the same exposure the type demotion had
+// (its failing tick also stopped halfway), and much smaller than ticking the type serially.
+public final class EntityMainThreadRetry {
+
+    private static final Logger LOGGER = LogUtils.getLogger();
+    // How long an entity that asked for an unloaded chunk keeps ticking on the main thread.
+    private static final long STICKY_NANOS = 10_000_000_000L;
+
+    private static final ConcurrentHashMap<Integer, Long> STICKY = new ConcurrentHashMap<>();
+    private static final Set<EntityType<?>> ANNOUNCED = ConcurrentHashMap.newKeySet();
+    private static final LongAdder RETRIED = new LongAdder();
+    private static final LongAdder STICKY_TICKS = new LongAdder();
+
+    private EntityMainThreadRetry() {
+    }
+
+    // Thrown from a worker's chunk lookup when an entity tick asks to load a chunk.
+    public static final class Miss extends RuntimeException {
+        private final int chunkX;
+        private final int chunkZ;
+        private final String status;
+
+        Miss(int chunkX, int chunkZ, Object status, boolean withStack) {
+            super("entity tick needed unloaded chunk [" + chunkX + ", " + chunkZ + "] at status "
+                + status, null, false, withStack);
+            this.chunkX = chunkX;
+            this.chunkZ = chunkZ;
+            this.status = String.valueOf(status);
+        }
+    }
+
+    // True when the chunk lookup is inside an entity tick on a worker, so a Miss can be thrown.
+    public static boolean handles() {
+        return Config.perTypeFallback && RegionWorkers.isWorkerThread()
+            && RegionThreadContext.currentSubject() instanceof EntityType<?>;
+    }
+
+    public static Miss miss(int chunkX, int chunkZ, Object status) {
+        Object subject = RegionThreadContext.currentSubject();
+        // Keep a stack only the first time a type misses, to name the code that asked.
+        boolean withStack = subject instanceof EntityType<?> type && !ANNOUNCED.contains(type);
+        return new Miss(chunkX, chunkZ, status, withStack);
+    }
+
+    @Nullable
+    public static Miss find(@Nullable Throwable failure) {
+        for (Throwable current = failure; current != null; current = current.getCause()) {
+            if (current instanceof Miss miss) {
+                return miss;
+            }
+            if (current.getCause() == current) {
+                break;
+            }
+        }
+        return null;
+    }
+
+    // Worker thread, before ticking: whether this entity still ticks on the main thread.
+    public static boolean isSticky(Entity entity) {
+        if (STICKY.isEmpty()) {
+            return false;
+        }
+        Long until = STICKY.get(entity.getId());
+        if (until == null) {
+            return false;
+        }
+        if (System.nanoTime() - until > 0 || entity.isRemoved()) {
+            STICKY.remove(entity.getId(), until);
+            return false;
+        }
+        STICKY_TICKS.increment();
+        return true;
+    }
+
+    // Worker thread: the entity's tick stopped on a Miss; it will be run again on the main thread.
+    public static void record(Entity entity, Miss miss) {
+        RETRIED.increment();
+        STICKY.put(entity.getId(), System.nanoTime() + STICKY_NANOS);
+        EntityType<?> type = entity.getType();
+        if (ANNOUNCED.add(type)) {
+            LOGGER.info("tessellate: a {} needed unloaded chunk [{}, {}] at status {} ({}); that "
+                    + "entity ticks on the main thread for the next {} s while other {} entities "
+                    + "keep ticking in parallel",
+                BuiltInRegistries.ENTITY_TYPE.getKey(type), miss.chunkX, miss.chunkZ, miss.status,
+                caller(miss), STICKY_NANOS / 1_000_000_000L,
+                BuiltInRegistries.ENTITY_TYPE.getKey(type));
+        }
+    }
+
+    // The first frame outside chunk loading and Tessellate, which names the code that asked.
+    private static String caller(Miss miss) {
+        StackTraceElement[] frames = miss.getStackTrace();
+        if (frames.length == 0) {
+            return "caller unknown";
+        }
+        StringBuilder out = new StringBuilder("asked by ");
+        int shown = 0;
+        for (StackTraceElement frame : frames) {
+            String cls = frame.getClassName();
+            if (cls.startsWith("org.texboobcat.") || cls.startsWith("java.")
+                    || cls.contains("ServerChunkCache") || cls.contains("ChunkSource")
+                    || cls.endsWith("Level") || cls.contains("LevelReader")
+                    || cls.contains("BlockGetter") || cls.contains("CollisionGetter")) {
+                continue;
+            }
+            if (shown > 0) {
+                out.append(" <- ");
+            }
+            out.append(cls.substring(cls.lastIndexOf('.') + 1)).append('.')
+                .append(frame.getMethodName());
+            if (++shown == 3) {
+                break;
+            }
+        }
+        return shown == 0 ? "caller unknown" : out.toString();
+    }
+
+    public static long retriedTicks() {
+        return RETRIED.sum();
+    }
+
+    public static long stickyTicks() {
+        return STICKY_TICKS.sum();
+    }
+
+    public static void reset() {
+        STICKY.clear();
+        ANNOUNCED.clear();
+        RETRIED.reset();
+        STICKY_TICKS.reset();
+    }
+}
