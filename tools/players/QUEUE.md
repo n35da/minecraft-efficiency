@@ -95,3 +95,38 @@ python repo\tools\players\players_bench.py --server-dir server --java <java.exe>
 
 Send back what q02 asks for. For travel and spread also: the demoted types with reasons (expected:
 none), and any "natural spawning" or "falling back" lines.
+
+### q04-mt7-players
+
+Why: mt.7 moves a single entity (not its whole type) to the main thread when it needs an
+unloaded chunk (villagers were moved in every travel and content-mod run), and adds hang
+diagnostics. If q03 has not started, skip q03 and run this instead.
+
+Jar: `gh run download 50077727516 -R n35da/minecraft-efficiency -n tessellate-26.3-4981ead5b7488f3b741354ecd9ba533eb41c3268 -D tessellate-jar-mt7`
+then `tessellate-jar-mt7\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.7.jar` (MT7_JAR).
+Scripts: this commit or newer (`git -C repo pull`); the bench changed (see below). No new mods.
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT7_JAR> --scenarios pause --variants mod --results results\queue\q04
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT7_JAR> --scenarios travel,spread --variants mod,mod-players-main ^
+  --results results\queue\q04
+```
+
+What the bench does now on a pause hang, in order: creates `server\tessellate-dump-request`
+(Tessellate's watchdog then writes `server\logs\tessellate-stall-*.txt`), samples the server's
+CPU for 10 s with PowerShell into `cpu.txt`, then tries jstack once. Every run also starts the
+JVM with a safepoint-timeout log and a GC log (`jvm-safepoint.log`, `jvm-gc.log` in each run
+folder) and writes `error-stacks.txt` with the full stack of every ERROR line.
+
+Send back, besides the usual tables:
+- Pause: the whole `tessellate-stall-*.txt` if one was written (at least the first 80 lines and
+  every thread whose name starts with `Server`, `tessellate-` or `Server console`), all of
+  `cpu.txt`, and all of `jvm-safepoint.log` (it is empty unless a safepoint hung).
+- Travel and spread: the `/tessellate regions` line that starts `near unloaded chunks:`, any
+  INFO line containing `needed unloaded chunk`, the demoted types (expected: none), and the
+  whole `error-stacks.txt` for any run that has one.
+- From q02 (still on disk): the 40 lines after the first `region tick failed on a worker
+  thread` in `results\queue\q02\20261217-085409\spread-mod\console.log` (the `this.path is null`
+  stack), and the same from q03's spread-mod if it happened there too.
