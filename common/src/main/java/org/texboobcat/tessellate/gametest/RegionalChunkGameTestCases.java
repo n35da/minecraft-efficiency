@@ -615,23 +615,30 @@ public final class RegionalChunkGameTestCases {
         helper.assertTrue(sheep.hurtServer(level, level.damageSources().mobAttack(attacker), 1.0F),
             "could not trigger sheep panic");
 
-        helper.runAfterDelay(60, () -> {
-            RegionTracker.quiesceAndDrain();
+        // Panic picks a random target and can circle back, so judge the furthest the sheep got
+        // rather than where it happens to stand on one tick.
+        Runnable cleanup = () -> {
+            sheep.discard();
+            attacker.discard();
+            for (var pos : addedTickets) {
+                level.setChunkForced(pos.x(), pos.z(), false);
+            }
+        };
+        double[] furthest = new double[1];
+        helper.onEachTick(() -> {
             double dx = sheep.getX() - sheepX;
             double dz = sheep.getZ() - sheepZ;
-            try {
-                helper.assertTrue(dx * dx + dz * dz > 0.25,
-                    "damaged sheep did not run panic AI; entityTicks=" + sheep.tickCount
-                        + ", noAI=" + sheep.isNoAi() + ", displacementSquared=" + (dx * dx + dz * dz));
-                helper.succeed();
-            } finally {
-                sheep.discard();
-                attacker.discard();
-                for (var pos : addedTickets) {
-                    level.setChunkForced(pos.x(), pos.z(), false);
-                }
-            }
+            furthest[0] = Math.max(furthest[0], dx * dx + dz * dz);
         });
+        helper.startSequence()
+            .thenWaitUntil(() -> {
+                RegionTracker.quiesceAndDrain();
+                helper.assertTrue(furthest[0] > 0.25,
+                    "damaged sheep did not run panic AI; entityTicks=" + sheep.tickCount
+                        + ", noAI=" + sheep.isNoAi() + ", furthestSquared=" + furthest[0]);
+            })
+            .thenExecute(cleanup)
+            .thenSucceed();
     }
 
     public static void scheduledTickRouterPreservesVanillaContainerSemantics(
