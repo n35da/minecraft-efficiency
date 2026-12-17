@@ -240,5 +240,6 @@ public final class RegionTracker {
         MainThreadBoundaries.reset();
         ParallelNaturalSpawner.reset();
         TypeFallback.reset();
+        SharedStateHandoff.reset();
     }
 }

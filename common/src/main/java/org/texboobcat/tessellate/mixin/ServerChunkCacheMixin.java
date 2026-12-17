@@ -21,6 +21,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -80,12 +81,25 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
 
     @Shadow
     @Final
+    @Mutable
     private java.util.Set<ChunkHolder> chunkHoldersToBroadcast;
 
     @Unique
     private LevelRegionIndex.RegionalChunkWork tessellate$regionalChunkWork =
         new LevelRegionIndex.RegionalChunkWork(region -> { }, () -> { },
             region -> { }, () -> { });
+
+    // ServerChunkCache.blockChanged adds the chunk's holder to this set the first time a block in
+    // it changes. Vanilla's set is not thread-safe, and region workers change blocks in
+    // different chunks at the same time, so concurrent adds could corrupt it the same way they
+    // corrupted ChunkMap's unsaved-chunk set. A concurrent set keeps vanilla's behaviour: holders
+    // have identity equality and the set's order was never defined.
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void tessellate$concurrentBroadcastSet(CallbackInfo ci) {
+        java.util.Set<ChunkHolder> concurrent = java.util.concurrent.ConcurrentHashMap.newKeySet();
+        concurrent.addAll(this.chunkHoldersToBroadcast);
+        this.chunkHoldersToBroadcast = concurrent;
+    }
 
     @Inject(method = "tickChunks()V", at = @At("HEAD"), cancellable = true)
     private void tessellate$replaceWithRegionalChunkTick(CallbackInfo ci) {

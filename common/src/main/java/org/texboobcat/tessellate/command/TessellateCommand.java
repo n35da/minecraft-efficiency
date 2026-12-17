@@ -20,6 +20,7 @@ import org.texboobcat.tessellate.region.Region;
 import org.texboobcat.tessellate.region.RegionSectionPos;
 import org.texboobcat.tessellate.region.RegionTickState;
 import org.texboobcat.tessellate.region.RegionTracker;
+import org.texboobcat.tessellate.region.SharedStateHandoff;
 import org.texboobcat.tessellate.region.TypeFallback;
 import org.texboobcat.tessellate.region.RegionWorkers;
 
@@ -344,14 +345,20 @@ public final class TessellateCommand {
 
     private static int demoted(CommandSourceStack source) {
         int count = TypeFallback.count();
-        if (count == 0) {
-            source.sendSuccess(() -> Component.literal(
-                "tessellate: no entity or block entity types moved to the main thread"), false);
-            return 0;
-        }
         List<String> lines = new ArrayList<>();
-        lines.add(String.format("tessellate: %d type(s) moved to the main thread this session:", count));
-        lines.addAll(TypeFallback.describeAll());
+        if (count == 0) {
+            lines.add("tessellate: no entity or block entity types moved to the main thread");
+        } else {
+            lines.add(String.format("tessellate: %d type(s) moved to the main thread this session:",
+                count));
+            lines.addAll(TypeFallback.describeAll());
+        }
+        lines.add(String.format("  chunk-save marks handed to the main thread: %d",
+            SharedStateHandoff.queuedUnsavedChunks()));
+        long races = SharedStateHandoff.races();
+        lines.add(races == 0 ? "  shared-state races: none"
+            : String.format("  shared-state races: %d (last: %s)", races,
+                SharedStateHandoff.lastRace()));
         sendLines(source, lines);
         return count;
     }

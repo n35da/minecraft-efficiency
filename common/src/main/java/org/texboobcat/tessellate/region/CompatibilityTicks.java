@@ -55,6 +55,16 @@ public final class CompatibilityTicks {
         if (!RegionWorkers.isWorkerThread()) {
             throwUnchecked(failure);
         }
+        // A failure inside a shared collection is a data race, not a fault of this type. Moving
+        // the type to the main thread would replay its tick against the corrupted collection, so
+        // stop parallel ticking instead and let the failure reach the region tick's handler.
+        String race = SharedStateHandoff.describeRace(failure);
+        if (race != null) {
+            SharedStateHandoff.recordRace(race);
+            RegionTracker.degradeToSerial("a region worker hit a likely data race on shared "
+                + "state (" + race + "); the rest of this session ticks serially", failure);
+            throw wrap.apply(failure);
+        }
         if (failure instanceof RuntimeException && TypeFallback.demoteSubject(subject,
                 "tick threw " + failure.getClass().getSimpleName(), failure)) {
             return;

@@ -9,6 +9,7 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -17,6 +18,10 @@ import org.texboobcat.tessellate.Config;
 import org.texboobcat.tessellate.region.LevelRegionIndex;
 import org.texboobcat.tessellate.region.RegionTracker;
 import org.texboobcat.tessellate.region.RegionWorkers;
+import org.texboobcat.tessellate.region.SharedStateHandoff;
+
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 // Feeds entity-ticking status changes to the regionizer as they happen.
 //
@@ -38,6 +43,39 @@ public abstract class ChunkMapMixin {
     @Shadow
     @Final
     ServerLevel level;
+
+    @Shadow
+    @Final
+    private it.unimi.dsi.fastutil.longs.LongSet chunksToEagerlySave;
+
+    // Chunks that region workers marked unsaved, waiting for the main thread to record them.
+    @Unique
+    private final Queue<ChunkPos> tessellate$workerUnsaved = new ConcurrentLinkedQueue<>();
+
+    // LevelChunk.markUnsaved calls this the first time a chunk becomes unsaved, which happens
+    // whenever a block or block entity changes. Vanilla adds the chunk to a plain
+    // LongLinkedOpenHashSet. Two region workers adding at the same moment corrupt that set, and
+    // the next add or the next eager save then throws ArrayIndexOutOfBoundsException. Workers
+    // queue the chunk here instead, and the main thread copies the queue into the set before it
+    // reads the set.
+    @Inject(method = "setChunkUnsaved", at = @At("HEAD"), cancellable = true)
+    private void tessellate$queueWorkerUnsaved(ChunkPos pos, CallbackInfo ci) {
+        if (!RegionWorkers.isWorkerThread()) {
+            return;
+        }
+        this.tessellate$workerUnsaved.add(pos);
+        SharedStateHandoff.recordQueuedUnsavedChunk();
+        ci.cancel();
+    }
+
+    @Inject(method = "saveChunksEagerly", at = @At("HEAD"))
+    private void tessellate$drainWorkerUnsaved(java.util.function.BooleanSupplier hasMoreTime,
+                                             CallbackInfo ci) {
+        ChunkPos pos;
+        while ((pos = this.tessellate$workerUnsaved.poll()) != null) {
+            this.chunksToEagerlySave.add(pos.pack());
+        }
+    }
 
     @Inject(method = "onFullChunkStatusChange", at = @At("HEAD"))
     private void tessellate$trackEntityTicking(ChunkPos chunkPos, FullChunkStatus status, CallbackInfo ci) {

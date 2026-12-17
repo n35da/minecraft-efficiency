@@ -72,6 +72,11 @@ public final class RegionalChunkGameTests {
         RegionalChunkGameTestCases.blockEventRouterPreservesOrderDedupAndMainThreadPackets(helper);
     }
 
+    @GameTest(maxTicks = 100)
+    public void sharedChunkStateSurvivesConcurrentWorkers(GameTestHelper helper) {
+        RegionalChunkGameTestCases.sharedChunkStateSurvivesConcurrentWorkers(helper);
+    }
+
     private static ServerPlayer makeMockPlayer(ServerLevel level, String name) {
         GameProfile profile = new GameProfile(UUID.randomUUID(), name);
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);

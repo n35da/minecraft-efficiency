@@ -15,6 +15,12 @@ public interface ChunkMapInvoker {
     @Invoker("getVisibleChunkIfPresent")
     ChunkHolder tessellate$getVisibleChunkIfPresent(long chunkPos);
 
+    @org.spongepowered.asm.mixin.gen.Accessor("chunksToEagerlySave")
+    it.unimi.dsi.fastutil.longs.LongSet tessellate$getChunksToEagerlySave();
+
+    @Invoker("saveChunksEagerly")
+    void tessellate$saveChunksEagerly(java.util.function.BooleanSupplier hasMoreTime);
+
     @Invoker("anyPlayerCloseEnoughForSpawning")
     boolean tessellate$anyPlayerCloseEnoughForSpawning(ChunkPos chunkPos);
 }

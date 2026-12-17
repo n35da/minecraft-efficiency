@@ -37,6 +37,7 @@ import org.texboobcat.tessellate.region.RegionWorkers;
 import org.texboobcat.tessellate.region.RegionalLevelTicks;
 import org.texboobcat.tessellate.guard.RegionThreadContext;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CountDownLatch;
@@ -791,6 +792,61 @@ public final class RegionalChunkGameTestCases {
     }
 
     @SuppressWarnings("PMD.CyclomaticComplexity")
+    // Region workers changing blocks in different chunks at the same moment used to add to
+    // ChunkMap's unsaved-chunk set and ServerChunkCache's broadcast set together, which corrupted
+    // both (the vault crash). Workers now hand unsaved chunks to the main thread, and the
+    // broadcast set is concurrent.
+    public static void sharedChunkStateSurvivesConcurrentWorkers(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO).above(2);
+        int workers = 4;
+        List<net.minecraft.world.level.chunk.LevelChunk> chunks = new ArrayList<>();
+        List<BlockPos> targets = new ArrayList<>();
+        for (int i = 0; i < workers; i++) {
+            BlockPos target = origin.offset(i * 16, 0, 0);
+            targets.add(target);
+            chunks.add(level.getChunkAt(target));
+        }
+        net.minecraft.server.level.ChunkMap chunkMap = level.getChunkSource().chunkMap;
+        org.texboobcat.tessellate.mixin.ChunkMapInvoker invoker =
+            (org.texboobcat.tessellate.mixin.ChunkMapInvoker) chunkMap;
+        // Copy anything already waiting, so every mark below starts from a saved chunk.
+        invoker.tessellate$saveChunksEagerly(() -> false);
+
+        long queuedBefore = org.texboobcat.tessellate.region.SharedStateHandoff.queuedUnsavedChunks();
+        int rounds = 200;
+        for (int round = 0; round < rounds; round++) {
+            for (net.minecraft.world.level.chunk.LevelChunk chunk : chunks) {
+                chunk.tryMarkSaved();
+            }
+            List<Runnable> tasks = new ArrayList<>();
+            for (int i = 0; i < workers; i++) {
+                net.minecraft.world.level.chunk.LevelChunk chunk = chunks.get(i);
+                BlockPos target = targets.get(i);
+                tasks.add(() -> {
+                    chunk.markUnsaved();
+                    level.getChunkSource().blockChanged(target);
+                });
+            }
+            RegionWorkers.runAllAndWait(tasks);
+        }
+        long queued = org.texboobcat.tessellate.region.SharedStateHandoff.queuedUnsavedChunks()
+            - queuedBefore;
+        helper.assertTrue(queued == (long) workers * rounds,
+            "workers did not hand every unsaved chunk to the main thread: " + queued
+                + " of " + workers * rounds);
+
+        invoker.tessellate$saveChunksEagerly(() -> false);
+        it.unimi.dsi.fastutil.longs.LongSet unsaved = invoker.tessellate$getChunksToEagerlySave();
+        for (net.minecraft.world.level.chunk.LevelChunk chunk : chunks) {
+            helper.assertTrue(unsaved.contains(chunk.getPos().pack()),
+                "unsaved chunk " + chunk.getPos() + " never reached the eager-save set");
+        }
+        helper.assertTrue(org.texboobcat.tessellate.region.SharedStateHandoff.races() == 0,
+            "a shared-state race was reported");
+        helper.succeed();
+    }
+
     private static void findPathsTogether(Mob mob, BlockPos target, CountDownLatch ready,
                                            PathTypeCache cache, ServerLevel level, BlockPos blocked,
                                            BlockPos open, AtomicInteger stateChecks,
