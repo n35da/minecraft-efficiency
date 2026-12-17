@@ -16,5 +16,26 @@ Rules for the PC session:
 
 Entries (newest last):
 
-<!-- No entries yet. The mt.3 rerun from PC-PLAYERS.md is in progress; its results go to
-     pc-results as the first file. -->
+<!-- The mt.3 rerun from PC-PLAYERS.md goes to pc-results first. -->
+
+### q01-mt4-pause
+
+Why: the mt.3 server stopped answering after pausing and its watchdog wrote nothing. mt.4's
+watchdog starts on the first tick, logs "stall watchdog on", and also dumps when a console
+command waits 30 s while the server keeps ticking.
+
+Jar: `gh run download 50056996203 -R n35da/minecraft-efficiency -n tessellate-26.3-b3c3860d82f94db11d6f2c1f20fed36c74f6f2d0 -D tessellate-jar-mt4`
+then `tessellate-jar-mt4\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.4.jar` (MT4_JAR).
+Scripts: commit b3c3860 or newer. No new mods.
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT4_JAR> --scenarios pause --variants mod,vanilla ^
+  --results results\queue\q01
+```
+
+Send back, besides the usual: whether the mod run's `console.log` has the line
+"stall watchdog on"; every `tessellate-stall-*.txt` whole (server\logs and the run folder);
+the last 120 lines of the mod run's `console.log`; and, if it hung, the server process's CPU
+use and thread count from Task Manager or `Get-Process java | Select CPU,Threads`.
+
