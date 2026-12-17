@@ -233,6 +233,12 @@ def run_variant(name, args, base, mods, results):
                 server.proc.wait()
                 checks["stopped_cleanly"] = False
         checks.setdefault("stopped_cleanly", server.proc.returncode == 0)
+        if name != "vanilla":
+            text = (out / "console.log").read_text(errors="replace")
+            checks["watchdog_on"] = "stall watchdog on" in text
+            # A dump in a run that never hung means the watchdog misfires.
+            checks["no_false_stall_dump"] = not checks.get("answers_after_pause", True) or \
+                "tessellate-stall-" not in text
         result["exit_code"] = server.proc.returncode
         for crash in (work / "crash-reports").glob("*.txt") if (work / "crash-reports").exists() else []:
             shutil.copy(crash, out)
