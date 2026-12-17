@@ -89,7 +89,8 @@ python repo\tools\players\players_bench.py --server-dir server --java <java.exe>
   --tessellate-jar <MT6_JAR> --scenarios crowded,travel,spread --variants mod,mod-players-main ^
   --results results\queue\q03
 python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
-  --tessellate-jar <MT6_JAR> --scenarios network --variants mod --results results\queue\q03
+  --tessellate-jar <MT6_JAR> --scenarios network --variants mod ^
+  --viaproxy-jar tools\viaproxy\ViaProxy-3.5.0.jar --results results\queue\q03
 ```
 
 Send back what q02 asks for. For travel and spread also: the demoted types with reasons (expected:
