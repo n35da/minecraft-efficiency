@@ -616,15 +616,19 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
 
         // A requested load would block this worker on the main thread, which is waiting for it.
         if (load) {
-            if (ParallelNaturalSpawner.active()) {
-                throw new ParallelNaturalSpawner.UnloadedChunk(x, z, status);
-            } else if (org.texboobcat.tessellate.region.EntityMainThreadRetry.handles()) {
-                throw org.texboobcat.tessellate.region.EntityMainThreadRetry.miss(x, z, status);
-            } else {
-                RegionTracker.reportUnavailableChunk(x, z, status);
-            }
+            tessellate$refuseLoad(x, z, status);
         }
         return null;
+    }
+
+    @Unique
+    private static void tessellate$refuseLoad(int x, int z, ChunkStatus status) {
+        if (ParallelNaturalSpawner.active()) {
+            throw new ParallelNaturalSpawner.UnloadedChunk(x, z, status);
+        } else if (org.texboobcat.tessellate.region.EntityMainThreadRetry.handles()) {
+            throw org.texboobcat.tessellate.region.EntityMainThreadRetry.miss(x, z, status);
+        }
+        RegionTracker.reportUnavailableChunk(x, z, status);
     }
 
     @Unique
