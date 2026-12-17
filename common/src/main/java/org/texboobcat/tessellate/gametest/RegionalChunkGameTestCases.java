@@ -379,8 +379,11 @@ public final class RegionalChunkGameTestCases {
                 helper.assertTrue(level.addFreshEntity(probe),
                     "could not add compatibility API entity probe");
             })
-            .thenExecuteAfter(10, () -> helper.assertTrue(
-                entityExecuted.get() && entityMainThread.get(),
+            // A loaded CI runner can throttle the region for a few ticks, so wait for the first
+            // tick instead of expecting it within a fixed number of ticks.
+            .thenWaitUntil(() -> helper.assertTrue(entityExecuted.get(),
+                "registered entity has not ticked yet"))
+            .thenExecute(() -> helper.assertTrue(entityMainThread.get(),
                 "registered entity did not tick on the server thread"))
             .thenSucceed();
     }

@@ -24,74 +24,117 @@ import java.time.format.DateTimeFormatter;
 public final class StallWatchdog {
 
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final long STALL_NANOS = Long.getLong("tessellate.stallSeconds", 30L)
+
+    private static volatile long stallNanos = Long.getLong("tessellate.stallSeconds", 30L)
         * 1_000_000_000L;
+    private static volatile long pollMillis = 2_000L;
 
     private static volatile long lastBeat;
+    // When the oldest console command that has not run yet was typed, or 0 when none waits.
+    private static volatile long consoleWaitingSince;
     private static volatile Thread serverThread;
     private static volatile Thread watcher;
     private static volatile boolean reported;
-    private static volatile Path dumpDir = Path.of("logs");
+    private static volatile boolean stopped;
+    private static volatile Path dumpDir = Path.of("logs").toAbsolutePath();
 
     private StallWatchdog() {
     }
 
-    // Called from the server thread at the start of every tickServer.
+    // Called from the server thread at the start of every tickServer, also while paused.
     public static void heartbeat() {
         lastBeat = System.nanoTime();
         if (serverThread == null) {
             serverThread = Thread.currentThread();
         }
-        if (reported) {
+        if (watcher == null && !stopped) {
+            // Do not depend on a lifecycle event having fired: the first tick starts it.
+            start(Path.of("").toAbsolutePath());
+        }
+        if (reported && consoleWaitingSince == 0L) {
             reported = false;
             LOGGER.info("tessellate: server thread is ticking again");
         }
     }
 
+    // Console thread: a command line was queued for the server thread.
+    public static void consoleQueued() {
+        if (consoleWaitingSince == 0L) {
+            consoleWaitingSince = System.nanoTime();
+        }
+    }
+
+    // Server thread: the queued console commands have all run.
+    public static void consoleDrained() {
+        consoleWaitingSince = 0L;
+    }
+
     public static synchronized void start(Path gameDir) {
-        if (STALL_NANOS <= 0 || watcher != null) {
+        if (stallNanos <= 0 || watcher != null) {
             return;
         }
+        stopped = false;
         dumpDir = gameDir.resolve("logs");
-        lastBeat = 0L;
-        serverThread = null;
         reported = false;
         Thread t = new Thread(StallWatchdog::run, "tessellate-stall-watchdog");
         t.setDaemon(true);
         watcher = t;
         t.start();
+        LOGGER.info("tessellate: stall watchdog on; a thread dump goes to {} if the server thread "
+            + "stops ticking or a console command waits for {} s", dumpDir,
+            stallNanos / 1_000_000_000L);
     }
 
     public static synchronized void stop() {
+        stopped = true;
         Thread t = watcher;
         watcher = null;
         if (t != null) {
             t.interrupt();
         }
         serverThread = null;
+        lastBeat = 0L;
+        consoleWaitingSince = 0L;
+    }
+
+    // For tests.
+    static synchronized void configureForTest(long stallMillis, long pollEveryMillis) {
+        stallNanos = stallMillis * 1_000_000L;
+        pollMillis = pollEveryMillis;
+        stopped = false;
+    }
+
+    static boolean running() {
+        return watcher != null;
     }
 
     private static void run() {
         while (watcher == Thread.currentThread()) {
             try {
-                Thread.sleep(2_000L);
+                Thread.sleep(pollMillis);
             } catch (InterruptedException e) {
                 return;
             }
-            long beat = lastBeat;
-            if (beat == 0L || reported) {
+            if (reported) {
                 continue;
             }
-            long stalled = System.nanoTime() - beat;
-            if (stalled >= STALL_NANOS) {
+            long now = System.nanoTime();
+            long beat = lastBeat;
+            long waiting = consoleWaitingSince;
+            if (beat != 0L && now - beat >= stallNanos) {
                 reported = true;
-                report(stalled / 1_000_000_000L);
+                report("the server thread has not started a tick for "
+                    + (now - beat) / 1_000_000_000L + " s");
+            } else if (waiting != 0L && now - waiting >= stallNanos) {
+                reported = true;
+                report("a console command has waited " + (now - waiting) / 1_000_000_000L
+                    + " s for the server thread while it kept ticking");
             }
         }
     }
 
-    static void report(long seconds) {
-        String dump = dump(seconds);
+    static void report(String reason) {
+        String dump = dump(reason);
         Path file = null;
         try {
             Files.createDirectories(dumpDir);
@@ -101,14 +144,13 @@ public final class StallWatchdog {
         } catch (IOException | RuntimeException e) {
             file = null;
         }
-        LOGGER.warn("tessellate: the server thread has not started a tick for {} s; thread dump "
-            + "written to {}\n{}", seconds, file == null ? "(could not write file)" : file, dump);
+        LOGGER.warn("tessellate: {}; thread dump written to {}\n{}", reason,
+            file == null ? "(could not write file)" : file, dump);
     }
 
-    public static String dump(long seconds) {
+    public static String dump(String reason) {
         StringBuilder out = new StringBuilder(32_768);
-        out.append("Tessellate stall report: server thread has not started a tick for ")
-            .append(seconds).append(" s\n\n");
+        out.append("Tessellate stall report: ").append(reason).append("\n\n");
         Thread server = serverThread;
         ThreadInfo[] infos;
         try {
