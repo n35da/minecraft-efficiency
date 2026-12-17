@@ -39,3 +39,32 @@ Send back, besides the usual: whether the mod run's `console.log` has the line
 the last 120 lines of the mod run's `console.log`; and, if it hung, the server process's CPU
 use and thread count from Task Manager or `Get-Process java | Select CPU,Threads`.
 
+
+### q02-mt5-players
+
+Why: mt.3's spread-mod crash (DistanceManager set corrupted) came from Carpet fake players
+moving their chunk tickets on a region worker. mt.5 hands player chunk moves and ticket changes
+from workers to the main thread. mt.5 also has mt.4's watchdog, so **skip q01 if it has not
+started**; this entry covers the pause check too. The script now turns white-list off for each
+run (and puts server.properties back after), and takes its own jstack thread dumps if the
+paused server stops answering.
+
+Jar: `gh run download 50063826365 -R n35da/minecraft-efficiency -n tessellate-26.3-1df4d05b5d90a6ec99a01ac6af450a8945171077 -D tessellate-jar-mt5`
+then `tessellate-jar-mt5\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.5.jar` (MT5_JAR).
+Scripts: this commit or newer (`git -C repo pull`). No new mods.
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT5_JAR> --scenarios pause --variants mod,vanilla --results results\queue\q02
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT5_JAR> --scenarios spread,travel --variants mod,mod-players-main ^
+  --results results\queue\q02
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT5_JAR> --scenarios network --variants vanilla,mod --results results\queue\q02
+```
+
+Send back, besides the usual: for pause, whether the mod run's `console.log` has
+"stall watchdog on", every `tessellate-stall-*.txt` whole, every `threads-*.txt` from the run
+folder whole (if it hung), and the last 120 lines of the mod run's `console.log`. For spread and
+travel, the demoted types with their reasons and the `chunk-tickets` line from
+`tessellate boundaries` (or the boundary table in the report) if present.

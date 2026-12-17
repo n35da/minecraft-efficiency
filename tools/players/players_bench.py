@@ -616,6 +616,32 @@ PAUSE_SECONDS = 60
 PAUSED_RE = re.compile(r"Server empty for \d+ seconds, pausing")
 
 
+def jstack_dumps(java, pid, run_dir, log, count=2, gap=10):
+    """Thread dumps of the server with the JDK's jstack, next to java. Returns the file names."""
+    java_path = Path(shutil.which(java) or java)
+    names = []
+    for exe in ("jstack.exe", "jstack"):
+        tool = java_path.parent / exe
+        if tool.exists():
+            break
+    else:
+        log(f"no jstack next to {java_path}; skipping thread dumps")
+        return names
+    for n in range(1, count + 1):
+        out = run_dir / f"threads-{n}.txt"
+        try:
+            res = subprocess.run([str(tool), "-l", str(pid)], capture_output=True, text=True,
+                                 timeout=60, encoding="utf-8", errors="replace")
+            out.write_text(res.stdout + res.stderr, encoding="utf-8")
+            names.append(out.name)
+            log(f"thread dump {n}: {out.name} ({len(res.stdout.splitlines())} lines)")
+        except (OSError, subprocess.SubprocessError) as e:
+            log(f"thread dump {n} failed: {e}")
+        if n < count:
+            time.sleep(gap)
+    return names
+
+
 def scenario_pause(server, args, log, run_dir):
     """No players at all, like the network runs whose bots never got in: the server pauses
     after PAUSE_SECONDS and must keep answering. mt.2 stopped answering here on the PC."""
@@ -642,6 +668,9 @@ def scenario_pause(server, args, log, run_dir):
         time.sleep(5)
     result["all_answered"] = all(result["answers"].values()) and len(result["answers"]) == len(checks)
     if not result["all_answered"]:
+        # Our own thread dumps, in case the watchdog cannot see the problem (for example when
+        # the console reader thread is the one that is stuck and nothing ever reaches the queue).
+        result["thread_dumps"] = jstack_dumps(args.java, server.proc.pid, run_dir, log)
         log("waiting 45 s for Tessellate's stall watchdog dump")
         time.sleep(45)
     stalls = sorted((args.server_dir / "logs").glob("tessellate-stall-*.txt"))
@@ -785,6 +814,9 @@ def run_one(args, scenario, variant, run_dir):
     summary["mods"] = arrange_mods(args.server_dir, variant, args.tessellate_jar)
     config_backup = apply_players_main(args.server_dir, variant == "mod-players-main")
     props_backup = set_property(args.server_dir, "online-mode", "false")
+    # Bots and fake players are not on any whitelist (26.3 servers default to white-list=true).
+    set_property(args.server_dir, "white-list", "false")
+    set_property(args.server_dir, "enforce-whitelist", "false")
     # The benchmark has quiet stretches with no players; a paused server measures nothing.
     set_property(args.server_dir, "pause-when-empty-seconds",
                  str(PAUSE_SECONDS) if scenario == "pause" else "0")
