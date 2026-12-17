@@ -30,6 +30,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.slf4j.Logger;
 import org.texboobcat.tessellate.Config;
 import org.texboobcat.tessellate.PlatformHooks;
+import org.texboobcat.tessellate.guard.Ownership;
 import org.texboobcat.tessellate.guard.RegionThreadContext;
 import org.texboobcat.tessellate.region.DeferredMainThreadWork;
 import org.texboobcat.tessellate.region.LevelRegionIndex;
@@ -535,6 +536,8 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
     @Nullable
     public ChunkAccess tessellate$getChunkForWorker(int x, int z, ChunkStatus status,
                                                     boolean load) {
+        Ownership.audit(this.level, ChunkPos.pack(x, z), Ownership.Mode.READ,
+            RegionTracker.violations());
         ChunkHolder holder = this.tessellate$getVisibleChunkIfPresent(ChunkPos.pack(x, z));
         if (holder != null) {
             ChunkAccess chunk = holder.getChunkIfPresent(status);

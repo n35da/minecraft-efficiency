@@ -26,6 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.texboobcat.tessellate.Config;
 import org.texboobcat.tessellate.PlatformHooks;
 import org.texboobcat.tessellate.api.TessellateApi;
+import org.texboobcat.tessellate.guard.Ownership;
 import org.texboobcat.tessellate.region.DeferredMainThreadWork;
 import org.texboobcat.tessellate.region.CompatibilityTicks;
 import org.texboobcat.tessellate.region.LevelRegionIndex;
@@ -205,6 +206,43 @@ public abstract class LevelMixin implements LevelRegionIndex.RegionalLevelAccess
             index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(
                 pos.getX() >> 4, pos.getZ() >> 4));
         }
+    }
+
+    // Ownership audit: a region worker writing a block it does not own. Audit and demote modes
+    // only log or demote the offending type; the write itself still happens.
+    @Inject(
+        method = "setBlock(Lnet/minecraft/core/BlockPos;"
+            + "Lnet/minecraft/world/level/block/state/BlockState;II)Z",
+        at = @At("HEAD"))
+    private void tessellate$auditWorkerBlockWrite(BlockPos pos, BlockState state, int flags,
+                                                int recursionLeft,
+                                                CallbackInfoReturnable<Boolean> cir) {
+        tessellate$auditWrite(pos);
+    }
+
+    @Inject(
+        method = "setBlockEntity(Lnet/minecraft/world/level/block/entity/BlockEntity;)V",
+        at = @At("HEAD"), require = 0)
+    private void tessellate$auditWorkerBlockEntitySet(BlockEntity blockEntity, CallbackInfo ci) {
+        if (blockEntity != null) {
+            tessellate$auditWrite(blockEntity.getBlockPos());
+        }
+    }
+
+    @Inject(
+        method = "removeBlockEntity(Lnet/minecraft/core/BlockPos;)V",
+        at = @At("HEAD"), require = 0)
+    private void tessellate$auditWorkerBlockEntityRemove(BlockPos pos, CallbackInfo ci) {
+        tessellate$auditWrite(pos);
+    }
+
+    @Unique
+    private void tessellate$auditWrite(BlockPos pos) {
+        if (pos == null || !RegionWorkers.isWorkerThread()) {
+            return;
+        }
+        Ownership.audit(this, net.minecraft.world.level.ChunkPos.pack(pos.getX() >> 4,
+            pos.getZ() >> 4), Ownership.Mode.WRITE, RegionTracker.violations());
     }
 
     @Inject(method = "addBlockEntityTicker", at = @At("HEAD"), cancellable = true)

@@ -1,7 +1,11 @@
 package org.texboobcat.tessellate.guard;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.texboobcat.tessellate.region.Region;
 import org.texboobcat.tessellate.region.RegionSectionPos;
+
+import javax.annotation.Nullable;
 
 // The thread-ownership assertion layer.
 //
@@ -19,7 +23,172 @@ public final class Ownership {
         WRITE
     }
 
+    // What the world-access audit does when a region worker touches a chunk it should not.
+    //
+    // OFF skips the audit entirely. AUDIT only records and logs, which is the default while the
+    // checks are new and their false-positive rate on real mods is unknown. DEMOTE also moves the
+    // entity or block-entity type that was ticking to the main-thread phase, so the next tick of
+    // that type cannot race. The access itself is never blocked: cancelling a write halfway through
+    // a mod's tick would leave worse state behind than the race it prevents.
+    public enum AuditMode {
+        OFF,
+        AUDIT,
+        DEMOTE;
+
+        public static AuditMode parse(@Nullable String value, AuditMode fallback) {
+            if (value == null) {
+                return fallback;
+            }
+            for (AuditMode mode : values()) {
+                if (mode.name().equalsIgnoreCase(value.strip())) {
+                    return mode;
+                }
+            }
+            return fallback;
+        }
+    }
+
+    // Lets the Minecraft-facing code name and demote a subject without this class depending on
+    // Minecraft types, so the guard stays unit-testable on a plain JVM.
+    public interface SubjectHooks {
+        String describe(Object subject);
+
+        void demote(Object subject, String reason);
+    }
+
+    private static final Logger LOGGER = LoggerFactory.getLogger("tessellate");
+    private static final int READ = 1;
+    private static final int WRITE = 2;
+    // Every violation is counted; only the first few per region tick, then one in SAMPLE_EVERY,
+    // pay for a stack walk to find the call site.
+    private static final int FULLY_SAMPLED = 32;
+    private static final int SAMPLE_EVERY = 64;
+
+    private static volatile AuditMode auditMode = AuditMode.AUDIT;
+    private static volatile SubjectHooks hooks = new SubjectHooks() {
+        @Override
+        public String describe(Object subject) {
+            return String.valueOf(subject);
+        }
+
+        @Override
+        public void demote(Object subject, String reason) {
+        }
+    };
+
     private Ownership() {
+    }
+
+    public static void configureAudit(AuditMode mode) {
+        auditMode = mode == null ? AuditMode.AUDIT : mode;
+    }
+
+    public static AuditMode auditMode() {
+        return auditMode;
+    }
+
+    public static void installSubjectHooks(SubjectHooks subjectHooks) {
+        hooks = java.util.Objects.requireNonNull(subjectHooks, "subjectHooks");
+    }
+
+    // The world-access audit. Called from the chunk, block and block-entity chokepoints on every
+    // access a region worker makes; returns immediately on the main thread.
+    //
+    // Rules, for a worker bound to region R in level L:
+    //
+    // - chunk owned by R -> allowed
+    // - chunk owned by another region -> violation, read or write. Every region is ticking at the
+    //   same time, so even a read sees a half-updated chunk.
+    // - chunk owned by no region (the buffer between regions) -> reads allowed; writes allowed
+    //   one cell beyond R, the spill an entity can make in one tick, and a violation further out
+    // - another level -> reads allowed, because levels tick one after another; writes are a
+    //   violation
+    //
+    // Returns true if the access was within the rules.
+    public static boolean audit(Object level, long chunkPos, Mode mode, ViolationLog log) {
+        RegionThreadContext.Binding binding = RegionThreadContext.currentBinding();
+        if (binding == null) {
+            return true;
+        }
+        AuditMode current = auditMode;
+        if (current == AuditMode.OFF) {
+            return true;
+        }
+        int grant = mode == Mode.WRITE ? WRITE : READ;
+        if (binding.cachedAllows(chunkPos, grant)) {
+            return true;
+        }
+
+        String problem = classify(binding, level, chunkPos, mode);
+        if (problem == null) {
+            binding.cache(chunkPos, grant);
+            return true;
+        }
+        recordAudit(binding, chunkPos, mode, problem, log, current);
+        return false;
+    }
+
+    @Nullable
+    private static String classify(RegionThreadContext.Binding binding, Object level, long chunkPos,
+                                   Mode mode) {
+        Region region = binding.region();
+        Object boundLevel = binding.level();
+        if (boundLevel != null && boundLevel != level) {
+            return mode == Mode.WRITE ? "wrote a chunk in another level" : null;
+        }
+        Region owner = binding.ownerOf(chunkPos);
+        if (owner == region) {
+            return null;
+        }
+        if (owner != null) {
+            return (mode == Mode.WRITE ? "wrote" : "read") + " a chunk owned by region#" + owner.id();
+        }
+        if (mode == Mode.READ) {
+            return null;
+        }
+        long cell = RegionSectionPos.fromChunkLong(chunkPos, region.sectionShift());
+        return ownsNeighbourOf(region, cell) ? null : "wrote an unowned chunk more than one cell away";
+    }
+
+    private static void recordAudit(RegionThreadContext.Binding binding, long chunkPos, Mode mode,
+                                    String problem, ViolationLog log, AuditMode current) {
+        int count = binding.countViolation();
+        Object subject = binding.subject();
+        if (count > FULLY_SAMPLED && count % SAMPLE_EVERY != 0) {
+            log.recordUnsampled();
+            demoteIfAsked(subject, problem, current);
+            return;
+        }
+        int chunkX = (int) chunkPos;
+        int chunkZ = (int) (chunkPos >> 32);
+        String site = callSite();
+        String subjectName = subject == null ? "unknown" : describe(subject);
+        boolean first = log.record(binding.region().id(), binding.levelKey(), chunkX, chunkZ, mode,
+            site, subjectName);
+        if (first) {
+            LOGGER.warn("tessellate audit: region#{} ({}) {} [{}, {}] while ticking {}, at {}",
+                binding.region().id(), binding.levelKey(), problem, chunkX, chunkZ, subjectName,
+                site);
+        }
+        demoteIfAsked(subject, problem, current);
+    }
+
+    private static void demoteIfAsked(@Nullable Object subject, String problem, AuditMode current) {
+        if (current == AuditMode.DEMOTE && subject != null) {
+            try {
+                hooks.demote(subject, "ownership audit: " + problem);
+            } catch (RuntimeException failure) {
+                LOGGER.warn("tessellate audit: could not demote {}", describe(subject), failure);
+            }
+        }
+    }
+
+    private static String describe(Object subject) {
+        try {
+            return hooks.describe(subject);
+        } catch (RuntimeException failure) {
+            return String.valueOf(subject);
+        }
     }
 
     // Returns true if the access is permitted. In degrade mode a violation returns false but does

@@ -35,6 +35,8 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: bash ./gradlew :fabric:runFabricGameTest --no-daemon --stacktrace
       - name: Upload mod JARs
+        # Keep the jar even when a GameTest fails, so it can still be tried by hand.
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         uses: actions/upload-artifact@v7
         with:
           name: tessellate-26.3-${{ github.sha }}

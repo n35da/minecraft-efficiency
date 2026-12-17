@@ -40,7 +40,7 @@ class ConfigTest {
         assertTrue(Config.parallelTicking);
         assertTrue(Config.directWorkerChunkReads);
         assertTrue(Config.parallelNaturalSpawning);
-        assertTrue(Config.asyncRegionLoops);
+        assertFalse(Config.asyncRegionLoops);
         assertEquals(0, Config.workerThreads);
         assertTrue(Config.threadLocalRandom);
         assertFalse(Config.serializeEntityTicks);
@@ -49,14 +49,12 @@ class ConfigTest {
         assertFalse(Config.strictGuard);
         assertFalse(Config.logRegionChanges);
         assertEquals(java.util.List.of(), Config.forceSerialMods);
-        assertEquals(Config.COMPATIBILITY_REPORT_FUNCTION_ENDPOINT,
-            Config.compatibilityReportEndpoint);
-        assertEquals(Config.DEFAULT_COMPATIBILITY_RULES_API_KEY,
-            Config.compatibilityReportApiKey);
-        assertEquals(Config.DEFAULT_COMPATIBILITY_RULES_ENDPOINT,
-            Config.compatibilityRulesEndpoint);
-        assertEquals(Config.DEFAULT_COMPATIBILITY_RULES_API_KEY,
-            Config.compatibilityRulesApiKey);
+        assertEquals("", Config.compatibilityReportEndpoint);
+        assertEquals("", Config.compatibilityReportApiKey);
+        assertEquals("", Config.compatibilityRulesEndpoint);
+        assertEquals("", Config.compatibilityRulesApiKey);
+        assertEquals(org.texboobcat.tessellate.guard.Ownership.AuditMode.AUDIT, Config.ownershipAudit);
+        assertTrue(Config.perTypeFallback);
     }
 
     @Test
@@ -94,12 +92,28 @@ class ConfigTest {
     }
 
     @Test
-    void legacyDirectReportEndpointUsesRateLimitedFunction() {
+    void upstreamEndpointsAreNeverUsed() {
         Config.configureCompatibility(java.util.List.of(),
             Config.LEGACY_COMPATIBILITY_REPORT_ENDPOINT, "public-key");
+        assertEquals("", Config.compatibilityReportEndpoint);
+        assertEquals("", Config.compatibilityReportApiKey);
 
-        assertEquals(Config.COMPATIBILITY_REPORT_FUNCTION_ENDPOINT,
-            Config.compatibilityReportEndpoint);
+        Config.configureCompatibility(java.util.List.of(),
+            Config.COMPATIBILITY_REPORT_FUNCTION_ENDPOINT, Config.DEFAULT_COMPATIBILITY_RULES_API_KEY);
+        assertEquals("", Config.compatibilityReportEndpoint);
+
+        Config.configureCompatibilityRules(Config.DEFAULT_COMPATIBILITY_RULES_ENDPOINT,
+            Config.DEFAULT_COMPATIBILITY_RULES_API_KEY);
+        assertEquals("", Config.compatibilityRulesEndpoint);
+        assertEquals("", Config.compatibilityRulesApiKey);
+    }
+
+    @Test
+    void safetySettingsApplyToOwnership() {
+        Config.configureSafety(org.texboobcat.tessellate.guard.Ownership.AuditMode.DEMOTE, false);
+        assertEquals(org.texboobcat.tessellate.guard.Ownership.AuditMode.DEMOTE,
+            org.texboobcat.tessellate.guard.Ownership.auditMode());
+        assertFalse(Config.perTypeFallback);
     }
 
     @Test

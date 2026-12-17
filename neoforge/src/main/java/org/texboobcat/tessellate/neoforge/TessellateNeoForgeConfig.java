@@ -189,8 +189,11 @@ public final class TessellateNeoForgeConfig {
             "",
             "A busy region keeps its claim and misses only its own next slot. Main-thread entity",
             "loading, packets, commands, chunk-status changes and saves lease only the affected",
-            "region; topology changes block only their merge neighborhood.")
-        .define("regions.asyncRegionLoops", true);
+            "region; topology changes block only their merge neighborhood.",
+            "",
+            "Off by default in this fork: every tick waits for all regions, so mod tick events",
+            "and other main-thread mod code always run while no region is ticking.")
+        .define("regions.asyncRegionLoops", false);
 
     private static final ModConfigSpec.IntValue WORKER_THREADS = BUILDER
         .comment(
@@ -234,25 +237,31 @@ public final class TessellateNeoForgeConfig {
     private static final ModConfigSpec.ConfigValue<String> REPORT_ENDPOINT = BUILDER
         .comment(
             "HTTPS endpoint for structured compatibility reports. Blank disables uploads.",
-            "Use the rate-limited Tessellate Edge Function; direct table writes are disabled.")
-        .define("compatibility.reportEndpoint", Config.COMPATIBILITY_REPORT_FUNCTION_ENDPOINT);
+            "Blank by default: nothing is sent anywhere unless you set your own endpoint.")
+        .define("compatibility.reportEndpoint", Config.DEFAULT_REPORT_ENDPOINT);
 
     private static final ModConfigSpec.ConfigValue<String> REPORT_API_KEY = BUILDER
         .comment("Public/anon API key for the compatibility report endpoint.",
             "Never put a Supabase service-role key here.")
-        .define("compatibility.reportApiKey", Config.DEFAULT_COMPATIBILITY_RULES_API_KEY);
+        .define("compatibility.reportApiKey", Config.DEFAULT_API_KEY);
 
     private static final ModConfigSpec.ConfigValue<String> RULES_ENDPOINT = BUILDER
         .comment(
             "HTTPS endpoint for curated entity compatibility rules.",
             "Blank disables remote rules without enabling or disabling failure reporting.")
-        .define("compatibility.rulesEndpoint",
-            Config.DEFAULT_COMPATIBILITY_RULES_ENDPOINT);
+        .define("compatibility.rulesEndpoint", Config.DEFAULT_RULES_ENDPOINT);
 
     private static final ModConfigSpec.ConfigValue<String> RULES_API_KEY = BUILDER
         .comment("Public/anon API key for the read-only compatibility rules endpoint.",
             "Never put a Supabase service-role key here.")
-        .define("compatibility.rulesApiKey", Config.DEFAULT_COMPATIBILITY_RULES_API_KEY);
+        .define("compatibility.rulesApiKey", Config.DEFAULT_API_KEY);
+
+    private static final ModConfigSpec.BooleanValue PER_TYPE_FALLBACK = BUILDER
+        .comment(
+            "When an entity or block-entity tick fails on a region worker, move only that type to",
+            "the main-thread phase for the rest of the session instead of turning parallel",
+            "ticking off for the whole server.")
+        .define("compatibility.perTypeFallback", Config.DEFAULT_PER_TYPE_FALLBACK);
 
     private static final ModConfigSpec.BooleanValue DIAGNOSE_ENTITY_SECTION_RACES = BUILDER
         .comment(
@@ -270,6 +279,14 @@ public final class TessellateNeoForgeConfig {
     private static final ModConfigSpec.BooleanValue LOG_REGION_CHANGES = BUILDER
         .comment("Log every region create/merge/split/destroy. Very noisy; development only.")
         .define("guard.logRegionChanges", false);
+
+    private static final ModConfigSpec.ConfigValue<String> OWNERSHIP_AUDIT = BUILDER
+        .comment(
+            "World-access audit on region workers: off, audit or demote.",
+            "audit logs block, block-entity and chunk accesses outside the worker's region.",
+            "demote also moves the type that was ticking to the main-thread phase.")
+        .define("guard.ownershipAudit", "audit", value -> value instanceof String string
+            && org.texboobcat.tessellate.guard.Ownership.AuditMode.parse(string, null) != null);
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 
@@ -294,5 +311,8 @@ public final class TessellateNeoForgeConfig {
             FORCE_SERIAL_MODS.get().stream().map(String::valueOf).toList(),
             REPORT_ENDPOINT.get(), REPORT_API_KEY.get());
         Config.configureCompatibilityRules(RULES_ENDPOINT.get(), RULES_API_KEY.get());
+        Config.configureSafety(org.texboobcat.tessellate.guard.Ownership.AuditMode.parse(
+                OWNERSHIP_AUDIT.get(), Config.DEFAULT_OWNERSHIP_AUDIT),
+            PER_TYPE_FALLBACK.get());
     }
 }

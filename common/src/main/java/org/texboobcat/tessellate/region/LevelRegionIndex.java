@@ -374,7 +374,7 @@ public final class LevelRegionIndex implements RegionizerListener {
             ? this.orphans.snapshot()
             : List.of();
 
-        RegionWorkers.runAllAndWait(tasks);
+        runBarrierTasks(tasks, "full region tick");
 
         tickUnownedRegionWork(drains, chunkWork, eventDrain);
         // Custom spawners are main-thread work. The chunk batch leases their player regions
@@ -472,13 +472,34 @@ public final class LevelRegionIndex implements RegionizerListener {
                 tasks.add(() -> tickOneRegion(region, state, consumer));
             }
             this.lastParallelRegions = tasks.size();
-            RegionWorkers.runAllAndWait(tasks);
+            runBarrierTasks(tasks, "entity tick");
             return;
         }
 
         this.lastParallelRegions = 0;
         for (RegionTickState state : ordered) {
             tickOneRegion(this.regionizer.regionForId(state.regionId()), state, consumer);
+        }
+    }
+
+    // Barrier mode: every task has finished by the time runAllAndWait returns, so a failure
+    // can be handled without crashing the server. Failures that could be pinned on one entity or
+    // block entity type were already handled by TypeFallback inside the task; whatever reaches
+    // here could not be attributed, so the whole session falls back to serial ticking.
+    // The regionizer only changes on the main thread between barrier ticks, so workers may read it
+    // then. In async mode the main thread can change it mid-tick, so the audit falls back to the
+    // worker's own region (other regions' chunks then read as unowned).
+    private java.util.function.LongFunction<Region> workerOwnerLookup() {
+        return Config.asyncRegionLoops ? null : this.regionizer::regionForChunkLong;
+    }
+
+    private static void runBarrierTasks(List<Runnable> tasks, String phase) {
+        try {
+            RegionWorkers.runAllAndWait(tasks);
+        } catch (RuntimeException failure) {
+            LOGGER.error("tessellate: a region worker failed during the {}", phase, failure);
+            RegionTracker.degradeToSerial("a region worker failed during the " + phase + ": "
+                + failure, failure);
         }
     }
 
@@ -633,7 +654,7 @@ public final class LevelRegionIndex implements RegionizerListener {
         Region region = run.region();
         region.recordExecutionThread(Thread.currentThread().getName(),
             RegionWorkers.currentWorkerIndex());
-        RegionThreadContext.enter(region, this.levelKey);
+        RegionThreadContext.enter(region, this.levelKey, this.level, workerOwnerLookup());
         long regionStart = System.nanoTime();
         long nonBlockEntityNanos = 0L;
         try {
@@ -697,7 +718,7 @@ public final class LevelRegionIndex implements RegionizerListener {
         if (region != null) {
             region.recordExecutionThread(Thread.currentThread().getName(),
                 RegionWorkers.currentWorkerIndex());
-            RegionThreadContext.enter(region, this.levelKey);
+            RegionThreadContext.enter(region, this.levelKey, this.level, workerOwnerLookup());
         }
         try {
             drainRegionWork(region);
@@ -735,7 +756,7 @@ public final class LevelRegionIndex implements RegionizerListener {
             // skipped outright. LevelTicks leaves whatever it cannot fit queued and retries it,
             // so the region drains at a reduced steady rate instead of in bursts.
             int budget = Math.max(1, fullBudget / Math.max(1, region.tickDivisor()));
-            RegionThreadContext.enter(region, this.levelKey);
+            RegionThreadContext.enter(region, this.levelKey, this.level, workerOwnerLookup());
             try {
                 drainRegionWork(region);
                 body.accept(budget);
@@ -764,7 +785,7 @@ public final class LevelRegionIndex implements RegionizerListener {
 
     public void runPerRegionThenUnbound(Runnable body) {
         for (Region region : this.regionizer.regions()) {
-            RegionThreadContext.enter(region, this.levelKey);
+            RegionThreadContext.enter(region, this.levelKey, this.level, workerOwnerLookup());
             try {
                 drainRegionWork(region);
                 body.run();

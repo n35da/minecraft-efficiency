@@ -6,6 +6,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.texboobcat.tessellate.Config;
 import org.texboobcat.tessellate.api.TessellateApi;
+import org.texboobcat.tessellate.guard.RegionThreadContext;
 
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
@@ -20,19 +21,33 @@ public final class CompatibilityTicks {
     }
 
     public static void tickEntity(Entity entity, Consumer<Entity> consumer) {
+        EntityType<?> type = entity.getType();
         Runnable tick = () -> runEntityTick(() -> {
+            RegionThreadContext.Binding binding = RegionThreadContext.currentBinding();
+            Object previous = binding == null ? null : binding.enterSubject(type);
             try {
                 consumer.accept(entity);
             } catch (RuntimeException | Error failure) {
                 if (RegionWorkers.isWorkerThread()) {
-                    String entityTypeId = BuiltInRegistries.ENTITY_TYPE.getKey(
-                        entity.getType()).toString();
+                    String entityTypeId = BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+                    if (failure instanceof RuntimeException
+                        && TypeFallback.demoteSubject(type, "tick threw "
+                            + failure.getClass().getSimpleName(), failure)) {
+                        // This entity's tick for this server tick is lost, as it would be if
+                        // the server had crashed, but every later tick of the type runs on the
+                        // main thread and the rest of the region keeps ticking.
+                        return;
+                    }
                     throw entityTickFailure(entityTypeId, failure);
                 }
                 throw failure;
+            } finally {
+                if (binding != null) {
+                    binding.exitSubject(previous);
+                }
             }
         });
-        if (!deferEntity(entity.getType(), tick)) {
+        if (!deferEntity(type, tick)) {
             tick.run();
         }
     }
@@ -82,8 +97,8 @@ public final class CompatibilityTicks {
     }
 
     static boolean deferEntity(EntityType<?> type, Runnable tick) {
-        if (!TessellateApi.requiresMainThreadEntityTick(type)
-            || !RegionWorkers.isWorkerThread()) {
+        if (!RegionWorkers.isWorkerThread()
+            || !(TypeFallback.isDemoted(type) || TessellateApi.requiresMainThreadEntityTick(type))) {
             return false;
         }
         DeferredMainThreadWork.deferGlobal(MainThreadBoundaries.Boundary.MOD_COMPATIBILITY, tick);
@@ -91,8 +106,9 @@ public final class CompatibilityTicks {
     }
 
     public static boolean deferBlockEntity(BlockEntityType<?> type, Runnable tick) {
-        if (!TessellateApi.requiresMainThreadBlockEntityTick(type)
-            || !RegionWorkers.isWorkerThread()) {
+        if (!RegionWorkers.isWorkerThread()
+            || !(TypeFallback.isDemoted(type)
+                || TessellateApi.requiresMainThreadBlockEntityTick(type))) {
             return false;
         }
         DeferredMainThreadWork.deferGlobal(MainThreadBoundaries.Boundary.MOD_COMPATIBILITY, tick);
@@ -100,15 +116,26 @@ public final class CompatibilityTicks {
     }
 
     public static void tickBlockEntity(BlockEntityType<?> type, Runnable tick) {
+        RegionThreadContext.Binding binding = RegionThreadContext.currentBinding();
+        Object previous = binding == null ? null : binding.enterSubject(type);
         try {
             tick.run();
         } catch (RuntimeException | Error failure) {
             if (RegionWorkers.isWorkerThread()) {
                 String blockEntityTypeId = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type)
                     .toString();
+                if (failure instanceof RuntimeException
+                    && TypeFallback.demoteSubject(type, "tick threw "
+                        + failure.getClass().getSimpleName(), failure)) {
+                    return;
+                }
                 throw blockEntityTickFailure(blockEntityTypeId, failure);
             }
             throw failure;
+        } finally {
+            if (binding != null) {
+                binding.exitSubject(previous);
+            }
         }
     }
 

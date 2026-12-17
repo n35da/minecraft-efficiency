@@ -22,15 +22,18 @@ public final class ViolationLog {
         private final int chunkZ;
         private final Ownership.Mode mode;
         private final String site;
+        private final String subject;
         private final AtomicLong count = new AtomicLong();
 
-        Entry(int regionId, String levelKey, int chunkX, int chunkZ, Ownership.Mode mode, String site) {
+        Entry(int regionId, String levelKey, int chunkX, int chunkZ, Ownership.Mode mode, String site,
+              String subject) {
             this.regionId = regionId;
             this.levelKey = levelKey;
             this.chunkX = chunkX;
             this.chunkZ = chunkZ;
             this.mode = mode;
             this.site = site;
+            this.subject = subject;
         }
 
         public int regionId() {
@@ -57,6 +60,11 @@ public final class ViolationLog {
             return this.site;
         }
 
+        // The entity or block-entity type being ticked when the violation happened, or "unknown".
+        public String subject() {
+            return this.subject;
+        }
+
         public long count() {
             return this.count.get();
         }
@@ -68,12 +76,37 @@ public final class ViolationLog {
 
     private final Map<String, Entry> bySite = new ConcurrentHashMap<>();
     private final AtomicLong total = new AtomicLong();
+    private final AtomicLong unsampled = new AtomicLong();
 
     public void record(int regionId, String levelKey, int chunkX, int chunkZ, Ownership.Mode mode, String site) {
+        record(regionId, levelKey, chunkX, chunkZ, mode, site, "unknown");
+    }
+
+    // Records one violation. Returns true the first time this site, subject and mode are seen,
+    // so the caller can log a new problem once instead of on every repeat.
+    public boolean record(int regionId, String levelKey, int chunkX, int chunkZ, Ownership.Mode mode,
+                          String site, String subject) {
         this.total.incrementAndGet();
+        boolean[] created = new boolean[1];
+        String key = "unknown".equals(subject) ? site : site + "|" + subject + "|" + mode;
         this.bySite
-            .computeIfAbsent(site, key -> new Entry(regionId, levelKey, chunkX, chunkZ, mode, key))
+            .computeIfAbsent(key, ignored -> {
+                created[0] = true;
+                return new Entry(regionId, levelKey, chunkX, chunkZ, mode, site, subject);
+            })
             .increment();
+        return created[0];
+    }
+
+    // A violation that was counted but not attributed to a call site, because walking the stack
+    // for every repeat of a hot violation would cost more than the tick itself.
+    public void recordUnsampled() {
+        this.total.incrementAndGet();
+        this.unsampled.incrementAndGet();
+    }
+
+    public long unsampled() {
+        return this.unsampled.get();
     }
 
     public long total() {
@@ -94,5 +127,6 @@ public final class ViolationLog {
     public void clear() {
         this.bySite.clear();
         this.total.set(0);
+        this.unsampled.set(0);
     }
 }

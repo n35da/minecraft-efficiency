@@ -218,6 +218,12 @@ public final class RegionTracker {
     // only safe response is to stop ticking in parallel.
     public static void reportUnavailableChunk(int chunkX, int chunkZ, Object status) {
         UNAVAILABLE_CHUNKS.incrementAndGet();
+        Object subject = org.texboobcat.tessellate.guard.RegionThreadContext.currentSubject();
+        if (subject != null && TypeFallback.demoteSubject(subject,
+                "needed unloaded chunk [" + chunkX + ", " + chunkZ + "] at status " + status,
+                null)) {
+            return;
+        }
         degradeToSerial("unloaded_chunk", "a region worker needed chunk [" + chunkX + ", "
             + chunkZ + "] at status " + status + ", which was not loaded. Fetching it would "
             + "have required the main thread.");
@@ -233,5 +239,6 @@ public final class RegionTracker {
         PhaseStats.reset();
         MainThreadBoundaries.reset();
         ParallelNaturalSpawner.reset();
+        TypeFallback.reset();
     }
 }

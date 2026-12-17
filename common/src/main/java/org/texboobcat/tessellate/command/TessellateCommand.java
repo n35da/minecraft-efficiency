@@ -20,6 +20,7 @@ import org.texboobcat.tessellate.region.Region;
 import org.texboobcat.tessellate.region.RegionSectionPos;
 import org.texboobcat.tessellate.region.RegionTickState;
 import org.texboobcat.tessellate.region.RegionTracker;
+import org.texboobcat.tessellate.region.TypeFallback;
 import org.texboobcat.tessellate.region.RegionWorkers;
 
 import java.util.ArrayList;
@@ -65,6 +66,8 @@ public final class TessellateCommand {
                 .executes(ctx -> violations(ctx.getSource()))
                 .then(Commands.literal("clear")
                     .executes(ctx -> clearViolations(ctx.getSource()))))
+            .then(Commands.literal("demoted")
+                .executes(ctx -> demoted(ctx.getSource())))
             .then(Commands.literal("phases")
                 .executes(ctx -> phases(ctx.getSource())))
             .then(Commands.literal("visualize")
@@ -318,7 +321,12 @@ public final class TessellateCommand {
 
         List<String> lines = new ArrayList<>();
         lines.add(String.format(
-            "tessellate: %d violation(s) across %d distinct site(s)", total, log.distinctSites()));
+            "tessellate: %d violation(s) across %d distinct site(s), ownership audit: %s",
+            total, log.distinctSites(), Config.ownershipAudit.name().toLowerCase(java.util.Locale.ROOT)));
+        if (log.unsampled() > 0) {
+            lines.add(String.format("  %d of these were counted without a stack trace (sampled to keep ticks fast)",
+                log.unsampled()));
+        }
 
         int shown = 0;
         for (ViolationLog.Entry entry : log.entries()) {
@@ -326,12 +334,26 @@ public final class TessellateCommand {
                 break;
             }
             lines.add(String.format(
-                "  x%d region#%d %s %s [%d, %d] at %s",
+                "  x%d region#%d %s %s [%d, %d] by %s at %s",
                 entry.count(), entry.regionId(), entry.mode(), entry.levelKey(),
-                entry.chunkX(), entry.chunkZ(), entry.site()));
+                entry.chunkX(), entry.chunkZ(), entry.subject(), entry.site()));
         }
         sendLines(source, lines);
         return (int) Math.min(total, Integer.MAX_VALUE);
+    }
+
+    private static int demoted(CommandSourceStack source) {
+        int count = TypeFallback.count();
+        if (count == 0) {
+            source.sendSuccess(() -> Component.literal(
+                "tessellate: no entity or block entity types moved to the main thread"), false);
+            return 0;
+        }
+        List<String> lines = new ArrayList<>();
+        lines.add(String.format("tessellate: %d type(s) moved to the main thread this session:", count));
+        lines.addAll(TypeFallback.describeAll());
+        sendLines(source, lines);
+        return count;
     }
 
     private static void sendLines(CommandSourceStack source, List<String> lines) {

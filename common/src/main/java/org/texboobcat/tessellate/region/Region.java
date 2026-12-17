@@ -47,6 +47,10 @@ public final class Region {
         return this.id;
     }
 
+    public int sectionShift() {
+        return this.sectionShift;
+    }
+
     public int sectionCount() {
         return this.sections.size();
     }

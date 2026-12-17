@@ -14,6 +14,7 @@ import org.texboobcat.tessellate.region.CompatibilityTicks;
 import org.texboobcat.tessellate.region.ParallelNaturalSpawner;
 import org.texboobcat.tessellate.region.RegionTracker;
 import org.texboobcat.tessellate.region.RegionWorkers;
+import org.texboobcat.tessellate.region.TypeFallback;
 
 import java.util.TreeSet;
 
@@ -31,6 +32,8 @@ public final class Tessellate {
             return;
         }
         initialized = true;
+
+        TypeFallback.installAuditHooks();
 
         if (Platform.getEnvironment() == Env.SERVER) {
             TessellateNetwork.registerServerPayload();
@@ -102,8 +105,10 @@ public final class Tessellate {
         forcedSerialMods.addAll(remoteRules.serialRegionMods());
         if (forcedSerialMods.isEmpty()) {
             RegionWorkers.start();
-            LOGGER.info("tessellate: independent region ticking enabled; the server will fall "
-                + "back to serial ticking for this session on the first unsafe access.");
+            LOGGER.info("tessellate: parallel region ticking enabled ({} mode, ownership audit: {}, "
+                + "per-type fallback: {}).", Config.asyncRegionLoops ? "async" : "wait-for-all-regions",
+                Config.ownershipAudit.name().toLowerCase(java.util.Locale.ROOT),
+                Config.perTypeFallback ? "on" : "off");
         } else {
             RegionTracker.forceSerial("configured compatibility override for loaded mod(s): "
                 + String.join(", ", forcedSerialMods));

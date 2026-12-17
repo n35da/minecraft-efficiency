@@ -1,6 +1,7 @@
 package org.texboobcat.tessellate;
 
 import org.texboobcat.tessellate.api.TessellateApiInternal;
+import org.texboobcat.tessellate.guard.Ownership;
 
 import java.util.List;
 import java.util.Objects;
@@ -29,8 +30,20 @@ public final class Config {
         true, 2, 2, 200,
         true, true, true, true,
         true, 25.0, 45.0, 2.0, 16,
-        true, false, true, true, true, true,
+        true, false, true, true, true, false,
         0, true, false, DEFAULT_MAIN_THREAD_ENTITIES, false, false, false);
+
+    // This fork never sends anything off the machine unless the server owner sets an endpoint.
+    // The upstream project's endpoints stay as named constants only so that a config file written
+    // by upstream Tessellate is recognised and switched off rather than silently honoured.
+    public static final String DEFAULT_REPORT_ENDPOINT = "";
+    public static final String DEFAULT_RULES_ENDPOINT = "";
+    public static final String DEFAULT_API_KEY = "";
+    private static final List<String> UPSTREAM_ENDPOINTS = List.of(
+        DEFAULT_COMPATIBILITY_RULES_ENDPOINT, DEFAULT_COMPATIBILITY_FEATURE_RULES_ENDPOINT,
+        COMPATIBILITY_REPORT_FUNCTION_ENDPOINT, LEGACY_COMPATIBILITY_REPORT_ENDPOINT);
+    public static final Ownership.AuditMode DEFAULT_OWNERSHIP_AUDIT = Ownership.AuditMode.AUDIT;
+    public static final boolean DEFAULT_PER_TYPE_FALLBACK = true;
 
     public static boolean regionsEnabled;
     public static int sectionShift;
@@ -63,6 +76,11 @@ public final class Config {
     public static String compatibilityReportApiKey;
     public static String compatibilityRulesEndpoint;
     public static String compatibilityRulesApiKey;
+    // Item 2: the world-access audit on region workers. See Ownership.AuditMode.
+    public static Ownership.AuditMode ownershipAudit;
+    // Item 3: a worker failure in one entity or block-entity type moves only that type to the
+    // main-thread phase, instead of turning parallel ticking off for the whole session.
+    public static boolean perTypeFallback;
 
     static {
         reset();
@@ -77,10 +95,20 @@ public final class Config {
 
     public static void reset() {
         apply(DEFAULTS);
-        configureCompatibility(List.of(), COMPATIBILITY_REPORT_FUNCTION_ENDPOINT,
-            DEFAULT_COMPATIBILITY_RULES_API_KEY);
-        configureCompatibilityRules(DEFAULT_COMPATIBILITY_RULES_ENDPOINT,
-            DEFAULT_COMPATIBILITY_RULES_API_KEY);
+        configureCompatibility(List.of(), DEFAULT_REPORT_ENDPOINT, DEFAULT_API_KEY);
+        configureCompatibilityRules(DEFAULT_RULES_ENDPOINT, DEFAULT_API_KEY);
+        configureSafety(DEFAULT_OWNERSHIP_AUDIT, DEFAULT_PER_TYPE_FALLBACK);
+    }
+
+    public static void configureSafety(Ownership.AuditMode audit, boolean typeFallback) {
+        ownershipAudit = Objects.requireNonNull(audit, "audit");
+        perTypeFallback = typeFallback;
+        Ownership.configureAudit(audit);
+    }
+
+    // True for an endpoint that belongs to the upstream project's hosted service.
+    public static boolean isUpstreamEndpoint(String endpoint) {
+        return UPSTREAM_ENDPOINTS.contains(endpoint);
     }
 
     public static void configureCompatibility(List<String> serialMods, String reportEndpoint,
@@ -91,14 +119,24 @@ public final class Config {
             .distinct()
             .toList();
         String endpoint = Objects.requireNonNull(reportEndpoint, "reportEndpoint").strip();
-        compatibilityReportEndpoint = LEGACY_COMPATIBILITY_REPORT_ENDPOINT.equals(endpoint)
-            ? COMPATIBILITY_REPORT_FUNCTION_ENDPOINT : endpoint;
-        compatibilityReportApiKey = Objects.requireNonNull(reportApiKey, "reportApiKey").strip();
+        String apiKey = Objects.requireNonNull(reportApiKey, "reportApiKey").strip();
+        if (isUpstreamEndpoint(endpoint)) {
+            endpoint = "";
+            apiKey = "";
+        }
+        compatibilityReportEndpoint = endpoint;
+        compatibilityReportApiKey = apiKey;
     }
 
     public static void configureCompatibilityRules(String endpoint, String apiKey) {
-        compatibilityRulesEndpoint = Objects.requireNonNull(endpoint, "endpoint").strip();
-        compatibilityRulesApiKey = Objects.requireNonNull(apiKey, "apiKey").strip();
+        String rulesEndpoint = Objects.requireNonNull(endpoint, "endpoint").strip();
+        String rulesKey = Objects.requireNonNull(apiKey, "apiKey").strip();
+        if (isUpstreamEndpoint(rulesEndpoint)) {
+            rulesEndpoint = "";
+            rulesKey = "";
+        }
+        compatibilityRulesEndpoint = rulesEndpoint;
+        compatibilityRulesApiKey = rulesKey;
     }
 
     public static void apply(final Values values) {

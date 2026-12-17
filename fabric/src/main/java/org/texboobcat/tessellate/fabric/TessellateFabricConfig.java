@@ -22,14 +22,25 @@ public final class TessellateFabricConfig {
             org.texboobcat.tessellate.Config.configureCompatibility(
                 strings(file, "compatibility.forceSerialMods", List.of()),
                 text(file, "compatibility.reportEndpoint",
-                    org.texboobcat.tessellate.Config.COMPATIBILITY_REPORT_FUNCTION_ENDPOINT),
+                    org.texboobcat.tessellate.Config.DEFAULT_REPORT_ENDPOINT),
                 text(file, "compatibility.reportApiKey",
-                    org.texboobcat.tessellate.Config.DEFAULT_COMPATIBILITY_RULES_API_KEY));
+                    org.texboobcat.tessellate.Config.DEFAULT_API_KEY));
             org.texboobcat.tessellate.Config.configureCompatibilityRules(
                 text(file, "compatibility.rulesEndpoint",
-                    org.texboobcat.tessellate.Config.DEFAULT_COMPATIBILITY_RULES_ENDPOINT),
+                    org.texboobcat.tessellate.Config.DEFAULT_RULES_ENDPOINT),
                 text(file, "compatibility.rulesApiKey",
-                    org.texboobcat.tessellate.Config.DEFAULT_COMPATIBILITY_RULES_API_KEY));
+                    org.texboobcat.tessellate.Config.DEFAULT_API_KEY));
+            // Write back what was actually applied, so a file carrying the upstream project's
+            // reporting endpoints shows them switched off instead of looking active.
+            file.set("compatibility.reportEndpoint",
+                org.texboobcat.tessellate.Config.compatibilityReportEndpoint);
+            file.set("compatibility.reportApiKey",
+                org.texboobcat.tessellate.Config.compatibilityReportApiKey);
+            file.set("compatibility.rulesEndpoint",
+                org.texboobcat.tessellate.Config.compatibilityRulesEndpoint);
+            file.set("compatibility.rulesApiKey",
+                org.texboobcat.tessellate.Config.compatibilityRulesApiKey);
+            readSafety(file);
             file.save();
         }
     }
@@ -55,7 +66,7 @@ public final class TessellateFabricConfig {
             bool(config, "regions.parallelTicking", true),
             bool(config, "regions.directWorkerChunkReads", true),
             bool(config, "regions.parallelNaturalSpawning", true),
-            bool(config, "regions.asyncRegionLoops", true),
+            bool(config, "regions.asyncRegionLoops", false),
             integer(config, "regions.workerThreads", 0, 0, 64),
             bool(config, "regions.threadLocalRandom", true),
             bool(config, "compatibility.serializeEntityTicks", false),
@@ -64,6 +75,19 @@ public final class TessellateFabricConfig {
             bool(config, "guard.diagnoseEntitySectionRaces", false),
             bool(config, "guard.strict", false),
             bool(config, "guard.logRegionChanges", false));
+    }
+
+    static void readSafety(com.electronwill.nightconfig.core.Config config) {
+        String audit = text(config, "guard.ownershipAudit",
+            org.texboobcat.tessellate.Config.DEFAULT_OWNERSHIP_AUDIT.name().toLowerCase(
+                java.util.Locale.ROOT));
+        org.texboobcat.tessellate.guard.Ownership.AuditMode mode =
+            org.texboobcat.tessellate.guard.Ownership.AuditMode.parse(audit,
+                org.texboobcat.tessellate.Config.DEFAULT_OWNERSHIP_AUDIT);
+        config.set("guard.ownershipAudit", mode.name().toLowerCase(java.util.Locale.ROOT));
+        org.texboobcat.tessellate.Config.configureSafety(mode,
+            bool(config, "compatibility.perTypeFallback",
+                org.texboobcat.tessellate.Config.DEFAULT_PER_TYPE_FALLBACK));
     }
 
     private static boolean bool(com.electronwill.nightconfig.core.Config config, String path,
