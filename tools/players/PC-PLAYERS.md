@@ -46,10 +46,11 @@ gh release download -R ViaVersion/ViaProxy -p "ViaProxy-*.jar" -D tools\viaproxy
 tools\jdk-25\bin\java.exe -jar tools\viaproxy\ViaProxy-<version>.jar cli --help
 ```
 
-(Use the real path of the portable Java.) Check that the help lists `--bind-address`,
-`--target-address`, `--target-version` and `--auth-method`, and that 26.3 is an accepted target
-version. Report the exact option names and version string if they differ; the script can take a
-different version string with `--target-version`.
+(Use the real path of the portable Java.) The script reads this help itself and uses whichever
+option names the jar has (`--backend-address`/`--backend-version` in 3.5.0, `--target-*` in older
+releases), and saves it as `viaproxy-help.txt` in the run folder. Check that 26.3 is an accepted
+backend version and report the exact version string if it isn't `26.3`; pass it with
+`--target-version`.
 
 Node and Mineflayer:
 

@@ -508,6 +508,46 @@ def scenario_spread(server, args, log):
     return driver, True
 
 
+# ViaProxy renamed its CLI options over time (3.5.0 uses --backend-address and
+# --backend-version where older releases used --target-*). Read `cli --help` and use whichever
+# name this jar has.
+VIAPROXY_OPTIONS = [
+    ("bind", ("--bind-address", "--bind_address")),
+    ("backend", ("--backend-address", "--target-address", "--server-address")),
+    ("version", ("--backend-version", "--target-version", "--server-version")),
+    ("auth", ("--auth-method",)),
+]
+
+
+def viaproxy_options(args, results_dir, log):
+    help_text = ""
+    try:
+        done = subprocess.run([args.java, "-jar", str(args.viaproxy_jar), "cli", "--help"],
+                              cwd=args.viaproxy_jar.parent, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", timeout=90)
+        help_text = (done.stdout or "") + (done.stderr or "")
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        log(f"ViaProxy cli --help failed: {exc!r}")
+    (results_dir / "viaproxy-help.txt").write_text(help_text, encoding="utf-8")
+    values = {
+        "bind": f"127.0.0.1:{args.proxy_port}",
+        "backend": f"127.0.0.1:{args.server_port}",
+        "version": args.target_version,
+        "auth": "NONE",
+    }
+    chosen = []
+    for key, names in VIAPROXY_OPTIONS:
+        found = next((n for n in names if re.search(re.escape(n) + r"\b", help_text)), None)
+        if found is None:
+            if key in ("backend", "version"):
+                raise RuntimeError(f"ViaProxy cli --help shows none of {names}; "
+                                   "see viaproxy-help.txt")
+            log(f"ViaProxy has no option for {key} ({', '.join(names)}); using its default")
+            continue
+        chosen += [found, values[key]]
+    return chosen
+
+
 def scenario_network(server, args, log, results_dir):
     """Mineflayer bots through ViaProxy. Returns (driver, sprint_ok, cleanup, after)."""
     cx, cz = BASE
@@ -517,10 +557,7 @@ def scenario_network(server, args, log, results_dir):
 
     via_log = open(results_dir / "viaproxy.log", "w", encoding="utf-8")
     via_cmd = [args.java, "-jar", str(args.viaproxy_jar), "cli",
-               "--bind-address", f"127.0.0.1:{args.proxy_port}",
-               "--target-address", f"127.0.0.1:{args.server_port}",
-               "--target-version", args.target_version,
-               "--auth-method", "NONE"]
+               *viaproxy_options(args, results_dir, log)]
     log("# viaproxy: " + " ".join(via_cmd))
     via_dir = args.viaproxy_jar.parent
     via = subprocess.Popen(via_cmd, cwd=via_dir, stdout=via_log, stderr=subprocess.STDOUT)
