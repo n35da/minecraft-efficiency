@@ -19,6 +19,7 @@ public final class MainThreadBoundaries {
         BLOCK_ENTITY_REGISTRATION("block-entity-registration"),
         NATURAL_SPAWN_COMMITS("natural-spawn-commits"),
         CHUNK_PLAYER_BROADCASTS("chunk-player-broadcasts"),
+        CHUNK_TICKETS("chunk-tickets"),
         CUSTOM_SPAWNERS("custom-spawners"),
         MOD_COMPATIBILITY("mod-compatibility"),
         COMMAND_BARRIER("command-barrier"),

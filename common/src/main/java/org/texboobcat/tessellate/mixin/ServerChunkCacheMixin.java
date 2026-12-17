@@ -101,6 +101,50 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
         this.chunkHoldersToBroadcast = concurrent;
     }
 
+    // ServerChunkCache.move updates a player's entity tracking, section and player tickets in
+    // ChunkMap and DistanceManager, none of which is thread-safe. Vanilla calls it from packet
+    // handling on the main thread, but ServerPlayer.tick (camera) and mods' player subclasses
+    // (Carpet's fake players, every 10 ticks) call it from the entity tick, which runs on a
+    // region worker here. Workers hand it to the main thread for the end of the region phase.
+    @Inject(method = "move", at = @At("HEAD"), cancellable = true)
+    private void tessellate$deferWorkerPlayerMove(net.minecraft.server.level.ServerPlayer player,
+                                                CallbackInfo ci) {
+        if (!RegionWorkers.isWorkerThread()) {
+            return;
+        }
+        ServerChunkCache self = (ServerChunkCache) (Object) this;
+        DeferredMainThreadWork.defer(MainThreadBoundaries.Boundary.CHUNK_TICKETS,
+            () -> self.move(player));
+        ci.cancel();
+    }
+
+    // addTicketAndLoadWithRadius adds a ticket and then runs the distance-manager update at once,
+    // so a worker cannot just queue the ticket. The whole call moves to the main thread and the
+    // worker gets a future that completes with the chunks.
+    @Inject(method = "addTicketAndLoadWithRadius", at = @At("HEAD"), cancellable = true)
+    private void tessellate$deferWorkerTicketAndLoad(net.minecraft.server.level.TicketType type,
+            ChunkPos pos, int radius, CallbackInfoReturnable<CompletableFuture<?>> cir) {
+        if (!RegionWorkers.isWorkerThread()) {
+            return;
+        }
+        ServerChunkCache self = (ServerChunkCache) (Object) this;
+        CompletableFuture<Object> result = new CompletableFuture<>();
+        DeferredMainThreadWork.defer(MainThreadBoundaries.Boundary.CHUNK_TICKETS, () -> {
+            try {
+                self.addTicketAndLoadWithRadius(type, pos, radius).whenComplete((value, error) -> {
+                    if (error != null) {
+                        result.completeExceptionally(error);
+                    } else {
+                        result.complete(value);
+                    }
+                });
+            } catch (Throwable error) {
+                result.completeExceptionally(error);
+            }
+        });
+        cir.setReturnValue(result);
+    }
+
     @Inject(method = "tickChunks()V", at = @At("HEAD"), cancellable = true)
     private void tessellate$replaceWithRegionalChunkTick(CallbackInfo ci) {
         LevelRegionIndex index = RegionTracker.index(this.level);

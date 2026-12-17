@@ -19,6 +19,7 @@ import shutil
 import sys
 import time
 import urllib.parse
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -29,6 +30,36 @@ AVG_RE = re.compile(r"Average time per tick: ([\d.]+) ?ms")
 PROBLEM_RE = re.compile(r"likely data race|falling back to serial|DEGRADED|"
                         r"ownership violation", re.I)
 WORKER_EXC_RE = re.compile(r"tessellate-(region|worker)[^\]]*/(ERROR|WARN)\]", re.I)
+
+
+INCOMPAT_START = re.compile(r"Incompatible mods? found|Some of your mods are incompatible")
+MOD_LINE = re.compile(r"^\s*- Mod '[^']*' \(([\w.-]+)\)")
+
+
+def incompatible_block(lines):
+    """The Fabric Loader's explanation of an incompatible mod set, or []."""
+    for i, l in enumerate(lines):
+        if INCOMPAT_START.search(l):
+            block = []
+            for x in lines[i:i + 60]:
+                if x.startswith("\tat ") or "FormattedException" in x and block:
+                    break
+                block.append(x)
+            return block
+    return []
+
+
+def mod_id(jar):
+    try:
+        with zipfile.ZipFile(jar) as z:
+            return json.loads(z.read("fabric.mod.json").decode("utf-8", "replace")).get("id")
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def blamed_mods(block):
+    """Mod ids the loader names as the subject of a problem ("- Mod 'X' (x) requires ...")."""
+    return sorted({m.group(1) for m in (MOD_LINE.match(l) for l in block) if m})
 
 
 def resolve(slug, mc, seen, out, missing, log):
@@ -75,15 +106,22 @@ def drive(server, args, out, name):
     for i in range(args.mobs):
         mob = "cow" if i % 3 else "zombie"
         server.send(f"summon {mob} {(i % 16) * 4 - 32} 100 {(i // 16) * 4 - 32}")
-    joined = 0
+    names = []
     for i in range(args.fake_players):
+        name = f"msmk{i}"
         x, z = (i % 4) * 12 - 24, (i // 4) * 12 - 24
-        if server.command(f"player mod_{i} spawn at {x} 100 {z}", rf"mod_{i} joined", 30):
-            joined += 1
-            server.send(f"player mod_{i} move forward")
-            server.send(f"player mod_{i} turn left")
-            server.send(f"player mod_{i} attack interval 20")
-            server.send(f"player mod_{i} jump interval 30")
+        # Carpet looks the name up first; an unknown name can take a while to fall back to an
+        # offline profile, so wait longer and try once more before counting it as missing.
+        if server.command(f"player {name} spawn at {x} 100 {z}", rf"{name} joined", 60) or \
+                server.command(f"player {name} spawn", rf"{name} joined", 60):
+            names.append(name)
+            server.send(f"player {name} move forward")
+            server.send(f"player {name} turn left")
+            server.send(f"player {name} attack interval 20")
+            server.send(f"player {name} jump interval 30")
+    joined = len(names)
+    data["missing_players"] = [f"msmk{i}" for i in range(args.fake_players)
+                               if f"msmk{i}" not in names]
     checks["fake_players_joined"] = joined == args.fake_players
     data["joined"] = joined
     # A few travellers generate new chunks with the mods' worldgen.
@@ -97,7 +135,7 @@ def drive(server, args, out, name):
         for t in range(travellers):
             dx = (step * 96) if t % 2 == 0 else -(step * 96)
             dz = (step * 96) if t % 4 < 2 else -(step * 96)
-            server.send(f"tp mod_{t} {dx} 180 {dz}")
+            server.send(f"tp {names[t]} {dx} 180 {dz}")
         line = server.command("tick query", r"Average time per tick", 30)
         if line is None:
             answered = False
@@ -117,8 +155,8 @@ def drive(server, args, out, name):
     if name != "vanilla":
         server.command("tessellate regions", r"total: \d+ region", 30)
         server.command("tessellate violations", r"(?i)violation", 30)
-    for i in range(joined):
-        server.command(f"player mod_{i} kill", rf"mod_{i} left", 20)
+    for name in names:
+        server.command(f"player {name} kill", rf"{name} left", 20)
     checks["save_all"] = server.command("save-all flush", r"Saved the game", 180) is not None
     return checks, data
 
@@ -199,8 +237,65 @@ def run_variant(name, args, base, mods, results, label):
             s = sorted(result["mspt"])
             result["mspt_median"] = s[len(s) // 2]
         result["checks"] = checks
+        if not all(checks.values()):
+            print(f"===== {label}/{name}: last console lines =====")
+            print("\n".join(lines[-args.tail:]), flush=True)
+        result["incompatible"] = incompatible_block(lines)
         (out / "result.json").write_text(json.dumps(result, indent=2))
     return result
+
+
+def usable_jars(args, base, base_mods, jars, label):
+    """Drops Modrinth jars the Fabric Loader refuses to load together, so the rest of the set
+    is still tested. Third-party incompatibilities are reported, not counted as failures."""
+    dropped = []
+    for attempt in range(4):
+        work = Path(args.workdir) / f"{label}-preflight"
+        if work.exists():
+            shutil.rmtree(work)
+        work.mkdir(parents=True)
+        shutil.copy(base / "fabric-server-launch.jar", work)
+        cache = base / "server-cache"
+        for item in ("server.jar", ".fabric", "libraries", "versions"):
+            src = cache / item
+            if src.is_dir():
+                shutil.copytree(src, work / item)
+            elif src.is_file():
+                shutil.copy(src, work / item)
+        (work / "mods").mkdir()
+        for m in list(base_mods) + [Path(args.carpet)] + jars:
+            shutil.copy(m, work / "mods")
+        (work / "eula.txt").write_text("eula=true\n")
+        log = work / "preflight.log"
+        server = ps.Server(args.java, work, log, args.xmx)
+        started = server.wait_for(r"Done \(\d|Some of your mods are incompatible|"
+                                  r"Incompatible mods? found", args.start_timeout)
+        if server.alive():
+            server.send("stop")
+            try:
+                server.proc.wait(timeout=120)
+            except ps.subprocess.TimeoutExpired:
+                server.proc.kill()
+                server.proc.wait()
+        server.log.close()
+        lines = log.read_text(errors="replace").splitlines()
+        block = incompatible_block(lines)
+        if not block:
+            if started is None:
+                print(f"== set {label}: preflight did not start; last lines:")
+                print("\n".join(lines[-args.tail:]), flush=True)
+            return jars, dropped
+        print(f"== set {label}: the Fabric Loader refused the set:\n" + "\n".join(block),
+              flush=True)
+        blamed = set(blamed_mods(block))
+        keep = [j for j in jars if mod_id(j) not in blamed]
+        if len(keep) == len(jars):
+            print(f"== set {label}: could not tell which jar to drop", flush=True)
+            return jars, dropped
+        dropped += [f"{Path(j).name} ({mod_id(j)})" for j in jars if j not in keep]
+        print(f"== set {label}: dropping {dropped}", flush=True)
+        jars = keep
+    return jars, dropped
 
 
 def main():
@@ -225,6 +320,7 @@ def main():
     p.add_argument("--start-timeout", type=int, default=900)
     p.add_argument("--xmx", default="5G")
     p.add_argument("--variants", default="vanilla,mod")
+    p.add_argument("--tail", type=int, default=80)
     args = p.parse_args()
     args.java = str(Path(args.java).resolve()) if os.sep in args.java else args.java
     args.pause_seconds = 0
@@ -243,15 +339,19 @@ def main():
         if missing:
             print("  skipped: " + "; ".join(missing))
         sys.stdout.flush()
+        jars, dropped = usable_jars(args, base, base_mods, jars, label)
+        resolution[label]["dropped_for_incompatibility"] = dropped
         for name in args.variants.split(","):
             mods = list(base_mods) + [Path(args.carpet)] + jars
             if name != "vanilla":
                 mods.append(Path(args.mod_jar))
             r = run_variant(name, args, base, mods, args.results, label)
+            r["dropped_for_incompatibility"] = dropped
             summary = {k: r.get(k) for k in ("set", "variant", "checks", "mspt_median", "joined",
-                                              "exit_code", "warn_error_lines",
+                                              "missing_players", "exit_code", "warn_error_lines",
                                               "tessellate_problems", "worker_errors",
-                                              "regions_report")}
+                                              "regions_report", "incompatible",
+                                              "dropped_for_incompatibility")}
             summary["exception_lines"] = r.get("exception_lines", [])[:10]
             print(json.dumps(summary, indent=2), flush=True)
             results.append(r)

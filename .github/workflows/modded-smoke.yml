@@ -31,7 +31,7 @@ env:
   PERF: lithium,ferrite-core,krypton,c2me-fabric,modernfix,scalablelux,noisium
   CONTENT: >-
     terralith,tectonic,yungs-better-dungeons,yungs-better-mineshafts,farmers-delight-refabricated,
-    supplementaries,friends-and-foes,naturalist,waystones,storage-drawers,tech-reborn,
+    supplementaries,friends-and-foes,naturalist,waystones,storagedrawers,techreborn,
     create-fabric,cobblemon,travelersbackpack,immersive-aircraft,croptopia,bclib,betterend,betternether
 
 jobs:
@@ -134,7 +134,7 @@ jobs:
           --fabric-api "${{ steps.v.outputs.api }}"
           --architectury "${{ steps.v.outputs.arch }}"
           --mod-jar "${{ steps.v.outputs.jar }}"
-          --carpet "$CARPET" --profile --variants vanilla,mod,vanilla,mod
+          --carpet "$CARPET" --profile --variants vanilla,mod,mod-w14,vanilla,mod,mod-w14
       - name: Upload results
         if: ${{ always() }}
         uses: actions/upload-artifact@v7

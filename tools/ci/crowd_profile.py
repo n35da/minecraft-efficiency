@@ -124,6 +124,14 @@ def wander(server, names, rng):
                 "run tp @s 0 100 0")
 
 
+_RUNS = collections.Counter()
+
+
+def run_index(results, name):
+    _RUNS[name] += 1
+    return _RUNS[name]
+
+
 def run_variant(name, args, base, mods, results):
     work = Path(args.workdir) / name
     if work.exists():
@@ -145,7 +153,13 @@ def run_variant(name, args, base, mods, results):
         "online-mode=false", "pause-when-empty-seconds=0", "view-distance=6",
         "simulation-distance=6", "level-seed=20260316", "spawn-protection=0",
         "max-tick-time=-1", ""]))
-    out = Path(results) / name
+    # "mod-w14" runs the mod with 14 region workers, like a 16-thread desktop.
+    m = re.search(r"-w(\d+)$", name)
+    if m:
+        (work / "config").mkdir(exist_ok=True)
+        (work / "config" / "tessellate-common.toml").write_text(
+            f"[regions]\nworkerThreads = {int(m.group(1))}\n")
+    out = (Path(results) / f"{name}-{run_index(results, name)}").resolve()
     out.mkdir(parents=True, exist_ok=True)
     rng = random.Random(args.seed)
     extra = ["-XX:FlightRecorderOptions:stackdepth=256"]
@@ -199,7 +213,7 @@ def run_variant(name, args, base, mods, results):
     lines = (out / "console.log").read_text(errors="replace").splitlines()
     result["tessellate_report"] = [l.split("]: ", 1)[-1] for l in lines
                                    if "]: " in l and re.search(
-                                       r"execution:|region|phase|total:|deferred|storage:", l)
+                                       r"execution:|region|phase|total:|deferred|storage:|worker", l)
                                    and ">>>" not in l][-60:]
     if args.profile and rec.exists():
         result["profile"] = summarize_jfr(args.java, rec, out)

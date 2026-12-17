@@ -35,6 +35,7 @@
     "accessor.ServerLevelEntityManagerAccessor",
     "ServerLevelMixin",
     "ServerLevelRedstoneMixin",
+    "TicketStorageMixin",
     "accessor.WalkNodeEvaluatorInvoker",
     "WorldBorderMixin"
   ],
