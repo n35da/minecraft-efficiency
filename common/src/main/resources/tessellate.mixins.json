@@ -26,6 +26,7 @@
     "PacketUtilsMixin",
     "accessor.PersistentEntitySectionManagerAccessor",
     "PersistentEntitySectionManagerMixin",
+    "PlayerListMixin",
     "RaidMixin",
     "RedStoneWireBlockMixin",
     "RedstoneTorchBlockMixin",
