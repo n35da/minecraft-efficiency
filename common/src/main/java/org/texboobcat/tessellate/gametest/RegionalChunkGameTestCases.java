@@ -791,7 +791,6 @@ public final class RegionalChunkGameTestCases {
             .thenSucceed();
     }
 
-    @SuppressWarnings("PMD.CyclomaticComplexity")
     // Region workers changing blocks in different chunks at the same moment used to add to
     // ChunkMap's unsaved-chunk set and ServerChunkCache's broadcast set together, which corrupted
     // both (the vault crash). Workers now hand unsaved chunks to the main thread, and the
@@ -847,6 +846,7 @@ public final class RegionalChunkGameTestCases {
         helper.succeed();
     }
 
+    @SuppressWarnings("PMD.CyclomaticComplexity")
     private static void findPathsTogether(Mob mob, BlockPos target, CountDownLatch ready,
                                            PathTypeCache cache, ServerLevel level, BlockPos blocked,
                                            BlockPos open, AtomicInteger stateChecks,
