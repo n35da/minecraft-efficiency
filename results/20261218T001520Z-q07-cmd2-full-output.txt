@@ -1,0 +1,630 @@
+== data pack format 121
+== 24 mod jar(s): architectury-fabric-22.0.5.jar, fabric-carpet-26.3+v260915.jar, spark-1.10.199-fabric.jar, balm-fabric-26.3-26.3.0.4.jar, bclib-26.302.2.jar, better-end-26.302.2.jar, better-nether-26.302.2.jar, c2me-fabric-mc26.3-0.4.2-alpha.0.126.jar, fabric-api-0.169.4+26.3.jar, FarmersDelight-26.3-3.6.32+refabricated.jar, ferritecore-9.0.0-fabric.jar, ForgeConfigAPIPort-v26.3.1-mc26.3.x-Fabric.jar, friendsandfoes-fabric-5.0.8+mc26.3.jar, krypton-0.3.2.jar, lithium-fabric-0.26.6+mc26.3.jar, lithostitched-2.0.8-fabric-26.3.jar, naturalist-2.0.7-fabric-26.3.jar, ScalableLux-fabric-mc26.3-0.3.0-alpha.0.7-all.jar, shogi-fabric-26.3-26.3.0.3.jar, StorageDrawers-fabric-26.3.0.1.jar, TechReborn-6.2.2.jar, travelersbackpack-fabric-26.3-11.4.8.jar, waystones-fabric-26.3-26.3.0.4.jar, worldweaver-26.302.2.jar
+===== mods-content/vanilla: last console lines =====
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095044)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095045)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095046)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095047)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095048)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095049)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095050)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095051)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095052)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095053)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095054)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095055)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095056)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095057)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095058)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095059)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095060)]
+[18:25:18] [Server thread/INFO]: System chat: Saving the game (this may take a moment!)
+[18:25:18] [Server thread/INFO]: System chat: Saved the game
+>>> stop
+[18:25:18] [Server thread/INFO]: System chat: [@: Added 1 to [edgecb] for #cb (now 54754)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095061)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095062)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095063)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095064)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095065)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095066)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095067)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095068)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095069)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095070)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095071)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095072)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095073)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095074)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095075)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095076)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095077)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095078)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095079)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095080)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095061)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095062)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095063)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095064)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095065)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095066)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095067)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095068)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095069)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095070)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095071)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095072)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095073)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095074)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095075)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095076)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095077)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095078)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095079)]
+[18:25:18] [Server thread/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095080)]
+[18:25:18] [Server thread/INFO]: System chat: Stopping the server
+[18:25:18] [Server thread/INFO]: Stopping server
+[18:25:18] [Server thread/INFO]: Saving players
+[18:25:18] [Server thread/INFO]: Saving worlds
+[18:25:18] [Server thread/INFO]: ServerLevel[world]/minecraft:overworld: waiting for 11068 chunks to unload
+[18:25:18] [Server thread/INFO]: ServerLevel[world]/minecraft:the_end: waiting for 1901 chunks to unload
+[18:25:18] [Server thread/INFO]: ServerLevel[world]/minecraft:the_nether: waiting for 3698 chunks to unload
+[18:25:19] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[18:25:19] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[18:25:19] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[18:25:19] [C2ME Storage #3/INFO]: Storage thread Thread[#138,C2ME Storage #3,8,main] stopped
+[18:25:19] [C2ME Storage #2/INFO]: Storage thread Thread[#132,C2ME Storage #2,8,main] stopped
+[18:25:19] [C2ME Storage #1/INFO]: Storage thread Thread[#131,C2ME Storage #1,8,main] stopped
+[18:25:19] [C2ME Storage #6/INFO]: Storage thread Thread[#144,C2ME Storage #6,8,main] stopped
+[18:25:19] [C2ME Storage #5/INFO]: Storage thread Thread[#143,C2ME Storage #5,8,main] stopped
+[18:25:19] [C2ME Storage #4/INFO]: Storage thread Thread[#142,C2ME Storage #4,8,main] stopped
+[18:25:19] [C2ME Storage #9/INFO]: Storage thread Thread[#147,C2ME Storage #9,8,main] stopped
+[18:25:19] [C2ME Storage #8/INFO]: Storage thread Thread[#146,C2ME Storage #8,8,main] stopped
+[18:25:19] [C2ME Storage #7/INFO]: Storage thread Thread[#145,C2ME Storage #7,8,main] stopped
+{
+  "set": "mods-content",
+  "variant": "vanilla",
+  "checks": {
+    "started": true,
+    "frozen_steps_ran": true,
+    "fake_players_joined": false,
+    "answers_while_busy": true,
+    "grid_pregen_player": false,
+    "entities_survive_unload": true,
+    "reload_answers": true,
+    "answers_after_reload": true,
+    "sprint_completes": true,
+    "save_off_on": true,
+    "save_all": true,
+    "answers_after_commands": true,
+    "save_before_stop": true,
+    "stopped_cleanly": true,
+    "restarted": true,
+    "same_after_restart": true,
+    "answers_after_restart": true,
+    "stopped_cleanly_after_restart": true,
+    "no_crash": true
+  },
+  "mspt_median": 22.8,
+  "mspt_p90": 32.3,
+  "exit_code": 0,
+  "warn_error_lines": 184,
+  "tessellate_problems": [],
+  "worker_errors": [],
+  "regions_report": [],
+  "locate": {
+    "minecraft:overworld minecraft:village_plains": [
+      -144,
+      -1024
+    ],
+    "minecraft:overworld #minecraft:village": [
+      -144,
+      -1024
+    ],
+    "minecraft:overworld minecraft:stronghold": [
+      1856,
+      -288
+    ],
+    "minecraft:overworld minecraft:monument": [
+      880,
+      -1840
+    ],
+    "minecraft:the_nether minecraft:fortress": [
+      -80,
+      -352
+    ],
+    "minecraft:the_nether minecraft:bastion_remnant": [
+      -800,
+      -160
+    ],
+    "minecraft:the_end minecraft:end_city": [
+      -1216,
+      672
+    ]
+  },
+  "frozen_steps": [
+    {
+      "ticks": 20,
+      "stepped": true,
+      "lamp_lit": false,
+      "mid_repeater_on": false,
+      "chest_counts": [
+        0,
+        0,
+        0
+      ],
+      "command_blocks": {
+        "#cb": 20,
+        "#cbnear": 400,
+        "#cbfar": 400
+      }
+    },
+    {
+      "ticks": 40,
+      "stepped": true,
+      "lamp_lit": false,
+      "mid_repeater_on": true,
+      "chest_counts": [
+        0,
+        0,
+        0
+      ],
+      "command_blocks": {
+        "#cb": 60,
+        "#cbnear": 1200,
+        "#cbfar": 1200
+      }
+    },
+    {
+      "ticks": 100,
+      "stepped": true,
+      "lamp_lit": false,
+      "mid_repeater_on": true,
+      "chest_counts": [
+        5,
+        5,
+        5
+      ],
+      "command_blocks": {
+        "#cb": 160,
+        "#cbnear": 3200,
+        "#cbfar": 3200
+      }
+    },
+    {
+      "ticks": 400,
+      "stepped": true,
+      "lamp_lit": false,
+      "mid_repeater_on": true,
+      "chest_counts": [
+        55,
+        55,
+        55
+      ],
+      "command_blocks": {
+        "#cb": 560,
+        "#cbnear": 11200,
+        "#cbfar": 11200
+      }
+    }
+  ],
+  "pregen": {
+    "finished": {},
+    "still_running": [],
+    "seconds": 416
+  },
+  "portal_travellers": {
+    "overworld": 20,
+    "nether": 20
+  },
+  "end_travellers": 10,
+  "player_through_portal": false,
+  "movers": 24,
+  "respawned": false,
+  "dragon_before_kill": 1,
+  "dragon_after_kill": 0,
+  "reload": {
+    "before": 70,
+    "while_unloaded": 0,
+    "after": 70
+  },
+  "sprint": "[18:24:46] [Server thread/INFO]: System chat: Sprint completed with 34 ticks per second, or 29.12 ms per tick",
+  "datapack_loaded": true,
+  "datapack_ticks": 52456,
+  "score_edgekills": 0,
+  "score_edgezk": 0,
+  "snapshot": {
+    "reload": 70,
+    "movers": 24,
+    "end_travellers": 10,
+    "chests": [
+      192,
+      192,
+      192
+    ],
+    "forceloaded": true
+  },
+  "after_restart": {
+    "reload": 70,
+    "movers": 24,
+    "end_travellers": 10,
+    "chests": [
+      192,
+      192,
+      192
+    ],
+    "forceloaded": true
+  },
+  "nether_portal_lit": true,
+  "actors": [
+    "edgeM1",
+    "edgeM2",
+    "edgeP"
+  ],
+  "datapack_lines": [
+    "[18:25:33] [Worker-Main-15/INFO]: Loaded 6 datapack loot addition(s) from 4 file(s) in data/*/wover/loot_addition, targeting 9 loot table(s)",
+    "[17:39:33] [main/INFO]: Found new data pack file/edgepack, loading it automatically",
+    "[17:39:34] [Worker-Main-5/INFO]: Loaded 6 datapack loot addition(s) from 4 file(s) in data/*/wover/loot_addition, targeting 9 loot table(s)",
+    "[18:24:30] [Worker-Main-16/INFO]: Loaded 6 datapack loot addition(s) from 4 file(s) in data/*/wover/loot_addition, targeting 9 loot table(s)"
+  ],
+  "error_lines": [
+    "[17:39:39] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=-1, y=-56, z=26}",
+    "[17:39:39] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=-2, y=-56, z=26}",
+    "[17:39:39] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=0, y=-56, z=26}",
+    "[17:39:39] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=19}",
+    "[17:39:39] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=18}",
+    "[18:11:22] [c2me-worker-1/ERROR]: Failed to rename",
+    "[18:11:22] [c2me-worker-1/ERROR]: Failed to create backup .\\world\\.\\data\\betterend_old.nbt, retrying 0/10",
+    "[18:11:22] [c2me-worker-1/ERROR]: Failed to rename",
+    "[18:11:22] [c2me-worker-1/ERROR]: Failed to replace .\\world\\.\\data\\betterend.nbt with .\\world\\.\\data\\betterend_temp.nbt, retrying 0/10",
+    "[18:11:22] [c2me-worker-1/ERROR]: Failed to rename",
+    "[18:11:22] [c2me-worker-1/ERROR]: Failed to replace .\\world\\.\\data\\betterend.nbt with .\\world\\.\\data\\betterend_temp.nbt, retrying 1/10",
+    "[18:11:22] [c2me-worker-1/ERROR]: Failed to rename",
+    "[18:11:22] [c2me-worker-1/ERROR]: Failed to replace .\\world\\.\\data\\betterend.nbt with .\\world\\.\\data\\betterend_temp.nbt, retrying 2/10",
+    "[18:11:22] [c2me-worker-1/ERROR]: Failed to rename",
+    "[18:11:22] [c2me-worker-1/ERROR]: Failed to replace .\\world\\.\\data\\betterend.nbt with .\\world\\.\\data\\betterend_temp.nbt, retrying 3/10"
+  ],
+  "exception_lines": [
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/edgem1, error=null, errorMessage=Couldn't find any profile with name edgem1, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)",
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/edgem1, error=null, errorMessage=Couldn't find any profile with name edgem1, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)",
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/edgem2, error=null, errorMessage=Couldn't find any profile with name edgem2, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)",
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/edgem2, error=null, errorMessage=Couldn't find any profile with name edgem2, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)",
+    "java.nio.file.NoSuchFileException: .\\world\\.\\data\\betterend.nbt -> .\\world\\.\\data\\betterend_old.nbt",
+    "\tat java.base/sun.nio.fs.WindowsException.translateToIOException(WindowsException.java:85)"
+  ],
+  "worldgen_chunks": {
+    "dimensions\\minecraft\\overworld": 153,
+    "dimensions\\minecraft\\the_end": 247,
+    "dimensions\\minecraft\\the_nether": 189
+  }
+}
+===== mods-content/mod: last console lines =====
+[19:12:54] [tessellate-region-9/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095372)]
+[19:12:54] [tessellate-region-12/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095374)]
+[19:12:54] [tessellate-region-9/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095373)]
+[19:12:54] [tessellate-region-12/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095375)]
+[19:12:54] [tessellate-region-9/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095374)]
+[19:12:54] [tessellate-region-12/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095376)]
+[19:12:54] [tessellate-region-9/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095375)]
+[19:12:54] [tessellate-region-12/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095377)]
+[19:12:54] [tessellate-region-9/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095376)]
+[19:12:54] [tessellate-region-12/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095378)]
+[19:12:54] [tessellate-region-9/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095377)]
+[19:12:54] [tessellate-region-12/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095379)]
+[19:12:54] [tessellate-region-9/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095378)]
+[19:12:54] [tessellate-region-12/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095380)]
+[19:12:54] [tessellate-region-9/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095379)]
+[19:12:54] [tessellate-region-9/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095380)]
+[19:12:54] [Server thread/INFO]: System chat: Saving the game (this may take a moment!)
+[19:12:54] [Server thread/INFO]: System chat: Saved the game
+>>> stop
+[19:12:54] [tessellate-region-3/INFO]: System chat: [@: Added 1 to [edgecb] for #cb (now 54770)]
+[19:12:54] [tessellate-region-3/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095381)]
+[19:12:54] [tessellate-region-7/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095381)]
+[19:12:54] [tessellate-region-3/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095382)]
+[19:12:54] [tessellate-region-7/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095382)]
+[19:12:54] [tessellate-region-3/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095383)]
+[19:12:54] [tessellate-region-7/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095383)]
+[19:12:54] [tessellate-region-3/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095384)]
+[19:12:54] [tessellate-region-7/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095384)]
+[19:12:54] [tessellate-region-3/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095385)]
+[19:12:54] [tessellate-region-7/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095385)]
+[19:12:54] [tessellate-region-3/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095386)]
+[19:12:54] [tessellate-region-7/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095386)]
+[19:12:54] [tessellate-region-3/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095387)]
+[19:12:54] [tessellate-region-7/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095387)]
+[19:12:54] [tessellate-region-3/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095388)]
+[19:12:54] [tessellate-region-7/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095388)]
+[19:12:54] [tessellate-region-3/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095389)]
+[19:12:54] [tessellate-region-7/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095389)]
+[19:12:54] [tessellate-region-3/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095390)]
+[19:12:54] [tessellate-region-7/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095390)]
+[19:12:54] [tessellate-region-3/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095391)]
+[19:12:54] [tessellate-region-7/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095391)]
+[19:12:54] [tessellate-region-3/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095392)]
+[19:12:54] [tessellate-region-7/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095392)]
+[19:12:54] [tessellate-region-3/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095393)]
+[19:12:54] [tessellate-region-7/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095393)]
+[19:12:54] [tessellate-region-3/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095394)]
+[19:12:54] [tessellate-region-7/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095394)]
+[19:12:54] [tessellate-region-3/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095395)]
+[19:12:54] [tessellate-region-7/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095395)]
+[19:12:54] [tessellate-region-3/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095396)]
+[19:12:54] [tessellate-region-7/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095396)]
+[19:12:54] [tessellate-region-3/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095397)]
+[19:12:54] [tessellate-region-3/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095398)]
+[19:12:54] [tessellate-region-7/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095397)]
+[19:12:54] [tessellate-region-3/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095399)]
+[19:12:54] [tessellate-region-3/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbfar (now 1095400)]
+[19:12:54] [tessellate-region-7/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095398)]
+[19:12:54] [tessellate-region-7/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095399)]
+[19:12:54] [tessellate-region-7/INFO]: System chat: [Cow: Added 1 to [edgecb] for #cbnear (now 1095400)]
+[19:12:54] [Server thread/INFO]: System chat: Stopping the server
+[19:12:54] [Server thread/INFO]: Stopping server
+[19:12:54] [Server thread/INFO]: Saving players
+[19:12:54] [Server thread/INFO]: Saving worlds
+[19:12:54] [Server thread/INFO]: ServerLevel[world]/minecraft:overworld: waiting for 11238 chunks to unload
+[19:12:54] [Server thread/INFO]: ServerLevel[world]/minecraft:the_end: waiting for 1874 chunks to unload
+[19:12:54] [Server thread/INFO]: ServerLevel[world]/minecraft:the_nether: waiting for 3698 chunks to unload
+[19:12:55] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[19:12:55] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[19:12:55] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[19:12:55] [C2ME Storage #3/INFO]: Storage thread Thread[#138,C2ME Storage #3,8,main] stopped
+[19:12:55] [C2ME Storage #2/INFO]: Storage thread Thread[#132,C2ME Storage #2,8,main] stopped
+[19:12:55] [C2ME Storage #1/INFO]: Storage thread Thread[#131,C2ME Storage #1,8,main] stopped
+[19:12:55] [C2ME Storage #6/INFO]: Storage thread Thread[#144,C2ME Storage #6,8,main] stopped
+[19:12:55] [C2ME Storage #5/INFO]: Storage thread Thread[#143,C2ME Storage #5,8,main] stopped
+[19:12:55] [C2ME Storage #4/INFO]: Storage thread Thread[#142,C2ME Storage #4,8,main] stopped
+[19:12:55] [C2ME Storage #9/INFO]: Storage thread Thread[#147,C2ME Storage #9,8,main] stopped
+[19:12:55] [C2ME Storage #8/INFO]: Storage thread Thread[#146,C2ME Storage #8,8,main] stopped
+[19:12:55] [C2ME Storage #7/INFO]: Storage thread Thread[#145,C2ME Storage #7,8,main] stopped
+[19:12:55] [Server thread/INFO]: tessellate: shutdown boundary complete; calls=1, main=926.0279 ms, deferred pending=0
+{
+  "set": "mods-content",
+  "variant": "mod",
+  "checks": {
+    "started": true,
+    "frozen_steps_ran": true,
+    "fake_players_joined": false,
+    "answers_while_busy": true,
+    "grid_pregen_player": false,
+    "entities_survive_unload": true,
+    "reload_answers": true,
+    "answers_after_reload": true,
+    "sprint_completes": true,
+    "save_off_on": true,
+    "save_all": true,
+    "answers_after_commands": true,
+    "save_before_stop": true,
+    "stopped_cleanly": true,
+    "restarted": true,
+    "same_after_restart": true,
+    "answers_after_restart": true,
+    "stopped_cleanly_after_restart": true,
+    "no_crash": true,
+    "no_fallback_or_race": true,
+    "no_worker_errors": false,
+    "enabled": true
+  },
+  "mspt_median": 24.2,
+  "mspt_p90": 27.6,
+  "exit_code": 0,
+  "warn_error_lines": 255,
+  "tessellate_problems": [],
+  "worker_errors": [
+    "[18:52:06] [tessellate-region-4/WARN]: tessellate audit: region#4 (minecraft:overworld) wrote a chunk in another level [38, 8] while ticking minecraft:armor_stand, at net.minecraft.world.level.Level.tessellate$auditWrite:13282",
+    "[18:52:06] [tessellate-region-4/WARN]: tessellate audit: region#4 (minecraft:overworld) wrote a chunk in another level [38, 8] while ticking minecraft:zombie, at net.minecraft.world.level.Level.tessellate$auditWrite:13282",
+    "[18:58:37] [tessellate-region-3/WARN]: tessellate audit: region#1 (minecraft:the_nether) wrote a chunk in another level [311, 71] while ticking minecraft:blaze, at net.minecraft.world.level.Level.tessellate$auditWrite:13282"
+  ],
+  "regions_report": [
+    "[19:14:03] [Server thread/INFO]: tessellate: shutdown boundary complete; calls=1, main=372.8775 ms, deferred pending=0",
+    "[19:11:08] [Server thread/INFO]: System chat: execution: staged (barrier) on 14 worker(s), direct chunk reads on",
+    "deferred to main thread: 140806/140806 entity callback(s), 678272/678272 level write(s) replayed",
+    "near unloaded chunks: 1 entity or block-entity tick(s) rerun on main, 0 more kept on main, 0 player tick(s) waited for loading, 27613 spawn chunk(s) skipped",
+    "on main for safety: 1 tick(s) that read another region's chunk, 15192 mob re-path pass(es) after worker block changes (377.9 ms)",
+    "autosave: 0 busy-region attempt(s) deferred",
+    "total: 11 region(s)",
+    ">>> tessellate violations",
+    "[19:11:08] [Server thread/INFO]: System chat: tessellate: 420 violation(s) across 3 distinct site(s), ownership audit: audit",
+    "[19:12:55] [Server thread/INFO]: tessellate: shutdown boundary complete; calls=1, main=926.0279 ms, deferred pending=0"
+  ],
+  "locate": {
+    "minecraft:overworld minecraft:village_plains": [
+      -144,
+      -1024
+    ],
+    "minecraft:overworld #minecraft:village": [
+      -144,
+      -1024
+    ],
+    "minecraft:overworld minecraft:stronghold": [
+      1856,
+      -288
+    ],
+    "minecraft:overworld minecraft:monument": [
+      880,
+      -1840
+    ],
+    "minecraft:the_nether minecraft:fortress": [
+      -80,
+      -352
+    ],
+    "minecraft:the_nether minecraft:bastion_remnant": [
+      -800,
+      -160
+    ],
+    "minecraft:the_end minecraft:end_city": [
+      -1216,
+      672
+    ]
+  },
+  "frozen_steps": [
+    {
+      "ticks": 20,
+      "stepped": true,
+      "lamp_lit": false,
+      "mid_repeater_on": false,
+      "chest_counts": [
+        0,
+        0,
+        0
+      ],
+      "command_blocks": {
+        "#cb": 20,
+        "#cbnear": 400,
+        "#cbfar": 400
+      }
+    },
+    {
+      "ticks": 40,
+      "stepped": true,
+      "lamp_lit": false,
+      "mid_repeater_on": true,
+      "chest_counts": [
+        0,
+        0,
+        0
+      ],
+      "command_blocks": {
+        "#cb": 60,
+        "#cbnear": 1200,
+        "#cbfar": 1200
+      }
+    },
+    {
+      "ticks": 100,
+      "stepped": true,
+      "lamp_lit": false,
+      "mid_repeater_on": true,
+      "chest_counts": [
+        5,
+        5,
+        5
+      ],
+      "command_blocks": {
+        "#cb": 160,
+        "#cbnear": 3200,
+        "#cbfar": 3200
+      }
+    },
+    {
+      "ticks": 400,
+      "stepped": true,
+      "lamp_lit": false,
+      "mid_repeater_on": true,
+      "chest_counts": [
+        55,
+        55,
+        55
+      ],
+      "command_blocks": {
+        "#cb": 560,
+        "#cbnear": 11200,
+        "#cbfar": 11200
+      }
+    }
+  ],
+  "pregen": {
+    "finished": {},
+    "still_running": [],
+    "seconds": 419
+  },
+  "portal_travellers": {
+    "overworld": 20,
+    "nether": 20
+  },
+  "end_travellers": 10,
+  "player_through_portal": false,
+  "movers": 24,
+  "respawned": false,
+  "dragon_before_kill": 1,
+  "dragon_after_kill": 0,
+  "reload": {
+    "before": 70,
+    "while_unloaded": 0,
+    "after": 70
+  },
+  "sprint": "[19:12:22] [Server thread/INFO]: System chat: Sprint completed with 49 ticks per second, or 20.15 ms per tick",
+  "datapack_loaded": true,
+  "datapack_ticks": 52472,
+  "score_edgekills": 0,
+  "score_edgezk": 0,
+  "snapshot": {
+    "reload": 70,
+    "movers": 24,
+    "end_travellers": 10,
+    "chests": [
+      192,
+      192,
+      192
+    ],
+    "forceloaded": true
+  },
+  "after_restart": {
+    "reload": 70,
+    "movers": 24,
+    "end_travellers": 10,
+    "chests": [
+      192,
+      192,
+      192
+    ],
+    "forceloaded": true
+  },
+  "nether_portal_lit": true,
+  "actors": [
+    "edgeM1",
+    "edgeM2",
+    "edgeP"
+  ],
+  "datapack_lines": [
+    "[19:13:09] [Worker-Main-13/INFO]: Loaded 6 datapack loot addition(s) from 4 file(s) in data/*/wover/loot_addition, targeting 9 loot table(s)",
+    "[18:27:10] [main/INFO]: Found new data pack file/edgepack, loading it automatically",
+    "[18:27:11] [Worker-Main-10/INFO]: Loaded 6 datapack loot addition(s) from 4 file(s) in data/*/wover/loot_addition, targeting 9 loot table(s)",
+    "[19:12:10] [Worker-Main-18/INFO]: Loaded 6 datapack loot addition(s) from 4 file(s) in data/*/wover/loot_addition, targeting 9 loot table(s)"
+  ],
+  "error_lines": [
+    "[18:27:17] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=18}",
+    "[18:27:17] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=-1, y=-56, z=26}",
+    "[18:27:17] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=-2, y=-56, z=26}",
+    "[18:27:17] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=0, y=-56, z=26}",
+    "[18:27:17] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=19}",
+    "[18:59:01] [c2me-worker-2/ERROR]: Failed to rename",
+    "[18:59:01] [c2me-worker-2/ERROR]: Failed to replace .\\world\\.\\data\\betterend.nbt with .\\world\\.\\data\\betterend_temp.nbt, retrying 0/10",
+    "[18:59:01] [c2me-worker-2/ERROR]: Failed to rename",
+    "[18:59:01] [c2me-worker-2/ERROR]: Failed to replace .\\world\\.\\data\\betterend.nbt with .\\world\\.\\data\\betterend_temp.nbt, retrying 1/10",
+    "[18:59:01] [c2me-worker-2/ERROR]: Failed to rename",
+    "[18:59:01] [c2me-worker-2/ERROR]: Failed to replace .\\world\\.\\data\\betterend.nbt with .\\world\\.\\data\\betterend_temp.nbt, retrying 2/10",
+    "[18:59:01] [c2me-worker-2/ERROR]: Failed to rename",
+    "[18:59:01] [c2me-worker-2/ERROR]: Failed to replace .\\world\\.\\data\\betterend.nbt with .\\world\\.\\data\\betterend_temp.nbt, retrying 3/10",
+    "[18:59:01] [c2me-worker-2/ERROR]: Failed to rename",
+    "[18:59:01] [c2me-worker-2/ERROR]: Failed to replace .\\world\\.\\data\\betterend.nbt with .\\world\\.\\data\\betterend_temp.nbt, retrying 4/10"
+  ],
+  "exception_lines": [
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/edgem1, error=null, errorMessage=Couldn't find any profile with name edgem1, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)",
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/edgem1, error=null, errorMessage=Couldn't find any profile with name edgem1, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)",
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/edgem2, error=null, errorMessage=Couldn't find any profile with name edgem2, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)",
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/edgem2, error=null, errorMessage=Couldn't find any profile with name edgem2, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)",
+    "java.nio.file.NoSuchFileException: .\\world\\.\\data\\betterend_temp.nbt -> .\\world\\.\\data\\betterend.nbt",
+    "\tat java.base/sun.nio.fs.WindowsException.translateToIOException(WindowsException.java:85)"
+  ],
+  "worldgen_chunks": {
+    "dimensions\\minecraft\\overworld": 153,
+    "dimensions\\minecraft\\the_end": 247,
+    "dimensions\\minecraft\\the_nether": 189
+  }
+}
+== comparison with vanilla
+  mods-content   vanilla: mspt 22.8 (p90 32.3), worldgen match None, differs {}
+      failed: ['fake_players_joined', 'grid_pregen_player']
+  mods-content       mod: mspt 24.2 (p90 27.6), worldgen match 0.5263157894736842, differs {}
+      failed: ['fake_players_joined', 'grid_pregen_player', 'no_worker_errors']
+FAILED: mods-content/vanilla, mods-content/mod
