@@ -280,3 +280,35 @@ python repo\tools\ci\edge_smoke.py --server-dir server --java <java.exe> --xmx <
 Send back the same as q07: the block after `== comparison with vanilla`, each variant's summary
 JSON, crash reports (first 80 lines), every `tessellate-stall-*.txt`, the last 80 console lines
 of any variant with a failed check, and any traceback.
+
+### q09-mt14-edge
+
+Why: q07's first command shows the restart step hanging in both vanilla and the mod, but the
+script printed the first run's console instead of the restart's, and the thread dump came out
+empty. The scripts now print the right console and fall back to `jcmd` for the dump. mt.14 also
+sends server-wide messages from region ticks (advancements, deaths) on the main thread, waits
+until every redstone site ticks before freezing, gives fake players names no real account has
+(`tq_edge*`), and compares world generation only in chunks no player ever ticked. Run it after
+q08 finishes. If q08 has not started, skip q08 and run this entry instead.
+
+Step 1, before the runs (no download, nothing runs): push these files from q07 and q08 if they
+exist, whole, as `results/<UTC>-q09-restart-logs/<entry>-<label>-<variant>-<file>`:
+`results\queue\q07\installed\vanilla\console-restart.log`, the same under `installed\mod`,
+the same two under `results\queue\q08\installed\`, and any `threads-*.txt` beside them.
+
+Jar: `gh run download 50192509385 -R n35da/minecraft-efficiency -n tessellate-26.3-b53443aa6c66be30f52cfaac0be71dcf2375fcca -D tessellate-jar-mt14`
+then `tessellate-jar-mt14\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.14.jar` (MT14_JAR).
+Scripts: commit b53443a or newer (`git -C repo pull` first). No new mods (mods-content from q05
+is reused).
+
+```
+python repo\tools\ci\edge_smoke.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --mod-jar <MT14_JAR> --variants vanilla,mod ^
+  --workdir edge-work\q09 --results results\queue\q09
+python repo\tools\ci\edge_smoke.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --mod-jar <MT14_JAR> --variants vanilla,mod --extra-mods mods-content ^
+  --workdir edge-work\q09-content --results results\queue\q09-content
+```
+
+Send back the same as q08, and for any variant whose restart failed, its `console-restart.log`
+whole.
