@@ -100,11 +100,20 @@ def jstack(java, pid, out):
         tool = Path(java).with_name(name)
         if tool.exists():
             exe = str(tool)
-    with open(out, "w", encoding="utf-8") as f:
-        try:
-            subprocess.run([exe, "-l", str(pid)], stdout=f, stderr=subprocess.STDOUT, timeout=60)
-        except (OSError, subprocess.TimeoutExpired) as e:
-            f.write(f"jstack failed: {e}\n")
+    jcmd = "jcmd"
+    for name in ("jcmd", "jcmd.exe"):
+        tool = Path(java).with_name(name)
+        if tool.exists():
+            jcmd = str(tool)
+    # A JRE has no jstack; jcmd from the PATH (a JDK) can still dump the server.
+    for cmd in ([exe, "-l", str(pid)], [jcmd, str(pid), "Thread.print", "-l"]):
+        with open(out, "w", encoding="utf-8") as f:
+            try:
+                done = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, timeout=60)
+                if done.returncode == 0:
+                    return
+            except (OSError, subprocess.TimeoutExpired) as e:
+                f.write(f"{cmd[0]} failed: {e}\n")
 
 
 def print_dump(name, dump, console):
@@ -114,6 +123,8 @@ def print_dump(name, dump, console):
     print("\n".join(lines[-60:]))
     print(f"===== {name}: thread dump (server, worker and blocked threads) =====")
     text = dump.read_text(errors="replace") if dump.exists() else "(no dump)"
+    if "Server thread" not in text:
+        print(text[:3000])  # the dump failed: say why
     for block in text.split("\n\n"):
         head = block.splitlines()[0] if block.strip() else ""
         if any(k in head for k in ("Server thread", "tessellate", "Region", "region",

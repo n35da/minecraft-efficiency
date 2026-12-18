@@ -801,7 +801,8 @@ def stop(server, args, out, label):
             server.proc.wait(timeout=240)
         except ps.subprocess.TimeoutExpired:
             ps.jstack(args.java, server.proc.pid, out / f"threads-stop-{label}.txt")
-            ps.print_dump(f"{label} stop", out / f"threads-stop-{label}.txt", out / "console.log")
+            ps.print_dump(f"{label} stop", out / f"threads-stop-{label}.txt",
+                          Path(server.log.name))
             server.proc.kill()
             server.proc.wait()
             return False
@@ -813,7 +814,7 @@ def hang_dump(server, args, out, name):
         ps.jstack(args.java, server.proc.pid, out / f"threads-{n}.txt")
         time.sleep(5)
     time.sleep(25)
-    ps.print_dump(name, out / "threads-2.txt", out / "console.log")
+    ps.print_dump(name, out / "threads-2.txt", Path(server.log.name))
 
 
 def first_run(server, args, data, compare, out, name, variant):
