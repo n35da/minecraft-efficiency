@@ -1,0 +1,1 @@
+jstack failed: Command '['D:\\Projects\\minecraft-efficiency-mod\\tools\\jdk25\\jdk-25.0.5.1+2\\bin\\jstack.exe', '-l', '45196']' timed out after 60 seconds
