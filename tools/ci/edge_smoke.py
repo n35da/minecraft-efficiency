@@ -672,8 +672,12 @@ def dim_of(folder):
 def worldgen_hashes(world, radius, keep_out, ticked_near=()):
     """Hashes of the pregenerated chunks, per dimension folder, away from the spawn area and
     from where test players stood (chunks near a player are ticked, so random ticks change
-    them)."""
+    them). A chunk any player ever ticked (InhabitedTime above 0) is left out and counted
+    instead: the busy phase runs for a fixed wall time, so a faster server ticks more and
+    would look like different generation. The End keeps a wider area out for the dragon
+    fight."""
     out = {}
+    inhabited = {}
     lim = radius // 16
     for mca in sorted(world.rglob("*.mca")):
         if mca.parent.name != "region":
@@ -683,14 +687,18 @@ def worldgen_hashes(world, radius, keep_out, ticked_near=()):
         for cx, cz, nbt in region_chunks(mca):
             if not (-lim <= cx < lim and -lim <= cz < lim):
                 continue
-            if abs(cx) <= keep_out and abs(cz) <= keep_out:
+            ko = keep_out + 6 if dim_of(dim) == "minecraft:the_end" else keep_out
+            if abs(cx) <= ko and abs(cz) <= ko:
                 continue
             if any(abs(cx - nx) <= 12 and abs(cz - nz) <= 12 for nx, nz in near):
+                continue
+            if nbt.get("InhabitedTime", 0):
+                inhabited[dim] = inhabited.get(dim, 0) + 1
                 continue
             h = chunk_hash(nbt)
             if h:
                 out.setdefault(dim, {})[f"{cx},{cz}"] = h
-    return out
+    return out, inhabited
 
 
 def worldgen_match(a, b):
@@ -922,7 +930,8 @@ def run_variant(name, args, base, mods, label, datapacks):
             server.log.close()
     result["exit_code"] = server.proc.returncode
     lines = collect_logs(work, out, label, result, name)
-    result["worldgen"] = worldgen_hashes(work / "world", args.pregen_radius, args.keep_out,
+    result["worldgen"], result["worldgen_inhabited"] = worldgen_hashes(
+        work / "world", args.pregen_radius, args.keep_out,
                                          result.get("ticked_near", []))
     result["compare"] = compare
     if result["mspt"]:
@@ -1142,7 +1151,8 @@ def summary(r):
             "respawned", "dragon_before_kill", "dragon_after_kill", "reload", "sprint",
             "datapack_loaded", "datapack_ticks", "score_edgekills", "score_edgezk", "snapshot",
             "after_restart", "nether_portal_lit", "actors", "datapack_lines", "player_notes",
-            "mechanics_ticking_seconds")
+            "mechanics_ticking_seconds", "worldgen_match", "worldgen_per_dim",
+            "worldgen_inhabited")
     out = {k: r.get(k) for k in keys}
     out["error_lines"] = r.get("error_lines", [])[:15]
     out["exception_lines"] = r.get("exception_lines", [])[:10]
