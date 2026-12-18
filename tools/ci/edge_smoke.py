@@ -830,10 +830,13 @@ def stop(server, args, out, label):
         try:
             server.proc.wait(timeout=240)
         except ps.subprocess.TimeoutExpired:
+            request_mod_dump(server)
+            time.sleep(10)
             ps.jstack(args.java, server.proc.pid, out / f"threads-stop-{label}.txt")
             ps.print_dump(f"{label} stop", out / f"threads-stop-{label}.txt",
                           Path(server.log.name))
             machine_state(server)
+            print_mod_dumps(server, f"{label} stop")
             server.proc.kill()
             server.proc.wait()
             return False
@@ -862,13 +865,30 @@ def machine_state(server):
         print(f"machine state unavailable: {e}", flush=True)
 
 
+def request_mod_dump(server):
+    """The mod's own watchdog writes a dump into logs/ when this file appears. It needs no
+    attach, which timed out on the PC in every hang so far."""
+    try:
+        (server.cwd / "tessellate-dump-request").write_text("dump\n", encoding="utf-8")
+    except OSError:
+        pass
+
+
+def print_mod_dumps(server, label):
+    for dump in sorted((server.cwd / "logs").glob("tessellate-stall-*.txt")):
+        print(f"===== {label}: {dump.name} =====")
+        print("\n".join(dump.read_text(errors="replace").splitlines()[:150]), flush=True)
+
+
 def hang_dump(server, args, out, name):
+    request_mod_dump(server)
     for n in (1, 2):
         ps.jstack(args.java, server.proc.pid, out / f"threads-{n}.txt")
         time.sleep(5)
     time.sleep(25)
     ps.print_dump(name, out / "threads-2.txt", Path(server.log.name))
     machine_state(server)
+    print_mod_dumps(server, name)
 
 
 def first_run(server, args, data, compare, out, name, variant):
