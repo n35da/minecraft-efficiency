@@ -224,7 +224,9 @@ def build_repeater_line(server, x0, z, length=32):
 
 def phase_setup(server, args, data):
     server.command("difficulty hard", r"(?i)difficulty", 15)
-    for rule in ("spawn_monsters true", "spawnMonsters true"):
+    # Command blocks otherwise post every run to the console, which buried round 2's logs.
+    for rule in ("spawn_monsters true", "spawnMonsters true", "command_block_output false",
+                 "commandBlockOutput false"):
         server.send(f"gamerule {rule}")
     for name, (x, z) in ZONES.items():
         x1, z1, x2, z2 = zone_box(x, z)
