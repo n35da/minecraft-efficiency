@@ -803,10 +803,33 @@ def stop(server, args, out, label):
             ps.jstack(args.java, server.proc.pid, out / f"threads-stop-{label}.txt")
             ps.print_dump(f"{label} stop", out / f"threads-stop-{label}.txt",
                           Path(server.log.name))
+            machine_state(server)
             server.proc.kill()
             server.proc.wait()
             return False
     return server.proc.returncode == 0
+
+
+def machine_state(server):
+    """GC log tail and free memory: a JVM that ignores commands and jstack alike is usually
+    collecting garbage without end or starved of memory, and the thread dump cannot say so."""
+    gcs = sorted(server.cwd.glob("gc-*.log"), key=lambda f: f.stat().st_mtime)
+    if gcs:
+        print(f"===== {gcs[-1].name}: last lines =====")
+        print("\n".join(gcs[-1].read_text(errors="replace").splitlines()[-25:]))
+    if os.name == "nt":
+        cmd = ["powershell", "-NoProfile", "-Command",
+               "Get-CimInstance Win32_OperatingSystem | Format-List FreePhysicalMemory,"
+               "FreeVirtualMemory,TotalVisibleMemorySize; Get-Process -Id "
+               f"{server.proc.pid} | Format-List CPU,WorkingSet64,PagedMemorySize64"]
+    else:
+        cmd = ["sh", "-c", f"free -m; ps -o pid,stat,pcpu,rss -p {server.proc.pid}"]
+    try:
+        done = ps.subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+        print("===== machine memory and server process =====")
+        print(done.stdout.strip()[:2000], flush=True)
+    except (OSError, ps.subprocess.TimeoutExpired) as e:
+        print(f"machine state unavailable: {e}", flush=True)
 
 
 def hang_dump(server, args, out, name):
@@ -815,6 +838,7 @@ def hang_dump(server, args, out, name):
         time.sleep(5)
     time.sleep(25)
     ps.print_dump(name, out / "threads-2.txt", Path(server.log.name))
+    machine_state(server)
 
 
 def first_run(server, args, data, compare, out, name, variant):
@@ -885,6 +909,8 @@ def collect_logs(work, out, label, result, name):
         shutil.copy(c, out)
         print(f"===== {label}/{name}: {c.name} =====")
         print("\n".join(c.read_text(errors="replace").splitlines()[:80]), flush=True)
+    for gc in work.glob("gc-*.log"):
+        shutil.copy(gc, out)
     checks = result["checks"]
     checks["no_crash"] = not crashes
     problems = [l for l in lines if ms.PROBLEM_RE.search(l) and "no ownership violations" not in l]
@@ -916,14 +942,16 @@ def run_variant(name, args, base, mods, label, datapacks):
     result = {"set": label, "variant": name, "mods": sorted(Path(m).name for m in mods),
               "datapacks": [Path(d).name for d in datapacks], "checks": {}, "mspt": []}
     compare = {}
-    server = ps.Server(args.java, work, out / "console.log", args.xmx)
+    server = ps.Server(args.java, work, out / "console.log", args.xmx,
+                       ["-Xlog:gc:file=gc-first.log:uptime"])
     try:
         ran = first_run(server, args, result, compare, out, f"{label}/{name}", name)
     finally:
         result["checks"]["stopped_cleanly"] = stop(server, args, out, "first")
         server.log.close()
     if ran and result["checks"]["stopped_cleanly"]:
-        server = ps.Server(args.java, work, out / "console-restart.log", args.xmx)
+        server = ps.Server(args.java, work, out / "console-restart.log", args.xmx,
+                           ["-Xlog:gc:file=gc-restart.log:uptime"])
         try:
             second_run(server, args, result, compare, out, f"{label}/{name}")
         finally:
