@@ -653,13 +653,41 @@ def region_chunks(path):
             continue
 
 
+def unpack_container(container, size, min_bits):
+    """The value at each position of a paletted container (4096 blocks or 64 biomes)."""
+    palette = (container or {}).get("palette", [])
+    if not palette:
+        return ()
+    names = [p if isinstance(p, str) else
+             (p.get("Name"), tuple(sorted((p.get("Properties") or {}).items())))
+             for p in palette]
+    data = container.get("data")
+    if len(names) == 1 or not data:
+        return (names[0],) * size
+    bits = max(min_bits, (len(names) - 1).bit_length())
+    per_long = 64 // bits
+    mask = (1 << bits) - 1
+    out = []
+    for word in data:
+        word &= (1 << 64) - 1
+        for i in range(per_long):
+            if len(out) == size:
+                break
+            idx = (word >> (i * bits)) & mask
+            out.append(names[idx] if idx < len(names) else None)
+    return tuple(out)
+
+
 def chunk_hash(nbt):
+    """Hash of what each position holds. The palette's order and packing depend on the order
+    features were placed in, which differs between two vanilla runs, so they are decoded."""
     if nbt.get("Status") not in ("minecraft:full", "full"):
         return None
     h = hashlib.sha1()
     for section in sorted(nbt.get("sections", []), key=lambda s: s.get("Y", 0)):
-        h.update(repr((section.get("Y"), section.get("block_states"),
-                       section.get("biomes"))).encode())
+        blocks = unpack_container(section.get("block_states"), 4096, 4)
+        biomes = unpack_container(section.get("biomes"), 64, 1)
+        h.update(repr((section.get("Y"), blocks, biomes)).encode())
     return h.hexdigest()[:16]
 
 
@@ -1161,7 +1189,8 @@ def report(args, results, resolution):
     print("== comparison with vanilla")
     for r in results:
         print(f"  {r['set']:>10} {r['variant']:>9}: mspt {r.get('mspt_median')} "
-              f"(p90 {r.get('mspt_p90')}), worldgen match {r.get('worldgen_match')}, "
+              f"(p90 {r.get('mspt_p90')}), worldgen match {r.get('worldgen_match')} "
+              f"{json.dumps(r.get('worldgen_per_dim'))}, "
               f"differs {json.dumps(r.get('differs_from_vanilla', {}))}")
         failed_checks = [k for k, v in r["checks"].items() if not v]
         if failed_checks:
