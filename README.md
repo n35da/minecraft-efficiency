@@ -316,6 +316,11 @@ such as `block.hopper`). Each keeps one per-level set or map of trackers that ho
 changes and game events add to from whichever region is ticking; two regions adding at once
 corrupted Lithium's tracker interner in a PC test with hoppers. The rest of Lithium stays on.
 
+Naturalist 2.0.7 adds a plain set of whale and shark body parts to every level and walks it in
+`Level.getEntities`. When a level loads, Tessellate swaps that set for a concurrent one with the
+same contents (logged as `tessellate: made Naturalist's level mob-part set concurrent`); without
+it, a whale on one region worker broke another worker's iteration and ticking fell back to serial.
+
 ---
 
 ## Compatibility
