@@ -349,7 +349,8 @@ def sample_ticks(server, seconds, every=5.0, during=None):
     samples (for scripted movement) with the time left until the next sample."""
     samples = []
     end = time.time() + seconds
-    while time.time() < end:
+    stopped = getattr(during, "stopped", lambda: False)
+    while time.time() < end and not stopped():
         next_at = time.time() + every
         while time.time() < next_at:
             if during:
@@ -850,7 +851,9 @@ def scenario_network(server, args, log, results_dir):
     node_cmd = [args.node, str(HERE / "bots" / "bots.js"),
                 "--host", "127.0.0.1", "--port", str(args.proxy_port),
                 "--count", str(args.bots), "--version", args.bot_version,
-                "--duration", str(args.network_seconds + 60),
+                # Long enough to cover joining, the settle time and the whole measurement;
+                # q12's bots left before sampling ended and pulled its last tenth down.
+                "--duration", str(int(args.network_seconds + args.settle + 120 + args.bots * 3)),
                 "--prefix", "bench_b", "--out", str(bots_json)]
     log("# bots: " + " ".join(node_cmd))
     bots_log = open(results_dir / "bots.log", "w", encoding="utf-8")
@@ -887,6 +890,9 @@ def scenario_network(server, args, log, results_dir):
     def driver():
         time.sleep(0.5)
         server.drain()
+
+    # Samples taken after the bots have gone measure an empty server: stop there.
+    driver.stopped = lambda: bots.poll() is not None
 
     def cleanup():
         try:
