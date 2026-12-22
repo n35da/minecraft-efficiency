@@ -337,3 +337,30 @@ where the restart froze, the whole `console-restart.log`, the GC log, and the pr
 "machine memory and server process" block (it now also lists each thread's state and wait
 reason, which needs no attach). If a freeze happens, also note whether any antivirus or backup
 tool was scanning `edge-work` at the time, if Task Manager or the Windows Security history shows it.
+
+### q11-mt15-content
+
+Why: q09 command 2 crashed with the content mods: hoppers in two regions added to Lithium's
+shared tracker set at the same moment (`LithiumInterner`). mt.15 turns off Lithium's per-level
+tracker systems (entity movement tracking, block tracking, game event dispatch) through
+Lithium's own options, so that set is never used. The crash came only once in five runs with
+the same Lithium jar, so this entry runs the mod three times. Run it after q10.
+
+Jar: `gh run download 51017735592 -R n35da/minecraft-efficiency -n tessellate-26.3-7a942fa72475ea333b66bf05596fa75c533553d5 -D tessellate-jar-mt15`
+then `tessellate-jar-mt15\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.15.jar` (MT15_JAR).
+Scripts: commit 7a942fa or newer (`git -C repo pull` first). No new mods.
+
+```
+python repo\tools\ci\edge_smoke.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --mod-jar <MT15_JAR> --variants vanilla,mod --extra-mods mods-content ^
+  --workdir edge-work\q11 --results results\queue\q11
+python repo\tools\ci\edge_smoke.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --mod-jar <MT15_JAR> --variants mod --extra-mods mods-content --label repeat2 ^
+  --workdir edge-work\q11-r2 --results results\queue\q11-r2
+python repo\tools\ci\edge_smoke.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --mod-jar <MT15_JAR> --variants mod --extra-mods mods-content --label repeat3 ^
+  --workdir edge-work\q11-r3 --results results\queue\q11-r3
+```
+
+Send back the same as q09 for each command, plus every console line that mentions Lithium and
+"disabled" or "option" from the mod variant (Lithium names the options a mod turned off).
