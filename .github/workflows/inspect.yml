@@ -17,17 +17,34 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - name: Naturalist mob-part code
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+      - name: Decompile
+        run: bash ./gradlew :fabric:genSourcesWithVineflower --no-daemon -q || bash ./gradlew genSources --no-daemon -q
+      - name: Print audit targets
         run: |
           set +e
-          q='game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D'
-          url=$(curl -s "https://api.modrinth.com/v2/project/naturalist/version?$q" | jq -r '.[0].files[] | select(.primary) | .url' | head -1)
-          [ -z "$url" ] && url=$(curl -s "https://api.modrinth.com/v2/project/naturalist/version?$q" | jq -r '.[0].files[0].url')
-          echo "jar: $url"; curl -sL "$url" -o nat.jar
-          curl -sL https://repo1.maven.org/maven2/org/vineflower/vineflower/1.11.1/vineflower-1.11.1.jar -o vf.jar
-          mkdir -p nat out && (cd nat && unzip -qo ../nat.jar)
-          unzip -l nat.jar | grep -i "mixin.*Level\|MobPart\|PartEntity\|parts" | head -30
-          for f in $(grep -rl "includeMobParts\|MobPart" nat --include=*.class | head -12); do
-            java -jar vf.jar -dgs=1 "$f" out/ >/dev/null 2>&1
+          mkdir -p src
+          for j in $(find ~/.gradle "$PWD" -name "*sources*.jar" 2>/dev/null | grep -i minecraft); do
+            (cd src && unzip -qo "$j" 'net/minecraft/*' 2>/dev/null)
           done
-          for f in out/*.java; do echo "===== $f"; cat "$f"; done | head -700
+          meth() { f=$(find src -name "$1" | head -1); n=$(grep -n "$2" "$f" | head -1 | cut -d: -f1); if [ -n "$n" ]; then echo "----- $f:$n"; sed -n "${n},$((n+$3))p" "$f"; else echo "----- $1: $2 NOT FOUND"; fi; }
+          meth ServerPlayer.java "ServerPlayer teleport(TeleportTransition" 60
+          meth ThrownEnderpearl.java "void onHit" 60
+          meth ThrownEnderpearl.java "isAllowedToTeleportOwner" 15
+          meth DistanceManager.java "void removePlayer" 15
+          f=$(find src -name ServerWaypointManager.java | head -1); echo "===== $f"; sed -n 1,200p $f
+          meth Entity.java "public void setPosRaw(double" 30
+          meth Entity.java "Entity teleport(TeleportTransition" 10
+          grep -n "aypoint" $(find src -name LivingEntity.java | head -1) | head
+          grep -n "aypoint" $(find src -name Entity.java -path "*world/entity/Entity.java" | head -1) | head
+          meth ServerLevel.java "private void tickPassenger" 30
+          meth ServerLevel.java "public void tickNonPassenger" 25
+          grep -rn "hasScheduledTick\|willTickThisTick" src/net/minecraft/world/level/block | head -20
+          f=$(find src -name OptionalDispenseItemBehavior.java | head -1); sed -n 1,40p $f
+          f=$(find src -name StructureCheck.java | head -1); grep -n "private final\|synchronized" $f
+          grep -n "canSpawnEntitiesInChunk" -A8 $(find src -name ChunkMap.java | head -1) | head -20
+          grep -n "enderPearls" $(find src -name ServerPlayer.java | head -1) | head
+          for f in $(find src -name "SavedDataStorage.java" -o -name "DimensionDataStorage.java"); do echo "== $f"; grep -n "private final\|synchronized" $f; done
+          meth ServerChunkCache.java "public boolean isPositionTicking\|private void tickChunks" 5
