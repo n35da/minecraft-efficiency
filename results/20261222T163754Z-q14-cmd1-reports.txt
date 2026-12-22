@@ -1,0 +1,17 @@
+=== list
+[11:36:45] [Server thread/INFO]: System chat: There are 16 of a max of 20 players online: bench_s0, bench_s1, bench_s2, bench_s3, bench_s4, bench_s5, bench_s6, bench_s7, bench_s8, bench_s9, bench_s10, bench_s11, bench_s12, bench_s13, bench_s14, bench_s15
+
+=== forceload query
+[11:36:47] [Server thread/INFO]: System chat: No force loaded chunks were found in minecraft:overworld
+
+=== spark tps
+[11:36:49] [spark-worker-pool-1-thread-1/INFO]: System chat: [⚡] TPS from last 5s, 10s, 1m, 5m, 15m:
+[11:36:49] [spark-worker-pool-1-thread-1/INFO]: System chat: [⚡]  *20.0, *20.0, *20.0, *20.0, 19.99
+[11:36:49] [spark-worker-pool-1-thread-1/INFO]: System chat: [⚡] 
+[11:36:49] [spark-worker-pool-1-thread-1/INFO]: System chat: [⚡] Tick durations (min/med/95%ile/max ms) from last 10s, 1m:
+[11:36:49] [spark-worker-pool-1-thread-1/INFO]: System chat: [⚡]  38.5/42.6/50.5/65.5;  36.2/41.4/50.8/78.7
+[11:36:49] [spark-worker-pool-1-thread-1/INFO]: System chat: [⚡] 
+[11:36:49] [spark-worker-pool-1-thread-1/INFO]: System chat: [⚡] CPU usage from last 10s, 1m, 15m:
+[11:36:49] [spark-worker-pool-1-thread-1/INFO]: System chat: [⚡]  10%, 12%, 16%  (system)
+[11:36:49] [spark-worker-pool-1-thread-1/INFO]: System chat: [⚡]  6%, 7%, 7%  (process)
+
