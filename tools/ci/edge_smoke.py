@@ -969,6 +969,11 @@ def collect_logs(work, out, label, result, name):
         shutil.copy(gc, out)
     checks = result["checks"]
     checks["no_crash"] = not crashes
+    # Lithium names an option it doesn't know when a mod tries to turn it off.
+    unknown = [l for l in lines if "attempted to override option" in l and "tessellate" in l]
+    if unknown:
+        result["lithium_unknown_options"] = unknown[:10]
+    checks["lithium_options_known"] = not unknown
     problems = [l for l in lines if ms.PROBLEM_RE.search(l) and "no ownership violations" not in l]
     worker_errors = [l for l in lines if ms.WORKER_EXC_RE.search(l)]
     result["tessellate_problems"] = problems[:40]
@@ -1244,7 +1249,7 @@ def summary(r):
             "respawned", "dragon_before_kill", "dragon_after_kill", "reload", "sprint",
             "datapack_loaded", "datapack_ticks", "score_edgekills", "score_edgezk", "snapshot",
             "after_restart", "nether_portal_lit", "actors", "datapack_lines", "player_notes",
-            "mechanics_ticking_seconds", "worldgen_match", "worldgen_per_dim",
+            "mechanics_ticking_seconds", "worldgen_match", "worldgen_per_dim", "lithium_unknown_options",
             "worldgen_inhabited")
     out = {k: r.get(k) for k in keys}
     out["error_lines"] = r.get("error_lines", [])[:15]
