@@ -1,0 +1,10 @@
+36132:
+Exception in thread "main" java.lang.InternalError: Remote thread failed for unknown reason (101)
+	at jdk.attach/sun.tools.attach.VirtualMachineImpl.enqueue(Native Method)
+	at jdk.attach/sun.tools.attach.VirtualMachineImpl.execute(VirtualMachineImpl.java:112)
+	at jdk.attach/sun.tools.attach.HotSpotVirtualMachine.getDefaultProps(HotSpotVirtualMachine.java:373)
+	at jdk.attach/sun.tools.attach.VirtualMachineImpl.<init>(VirtualMachineImpl.java:58)
+	at jdk.attach/sun.tools.attach.AttachProviderImpl.attachVirtualMachine(AttachProviderImpl.java:58)
+	at jdk.attach/com.sun.tools.attach.VirtualMachine.attach(VirtualMachine.java:201)
+	at jdk.jcmd/sun.tools.jcmd.JCmd.executeCommandForPid(JCmd.java:113)
+	at jdk.jcmd/sun.tools.jcmd.JCmd.main(JCmd.java:97)

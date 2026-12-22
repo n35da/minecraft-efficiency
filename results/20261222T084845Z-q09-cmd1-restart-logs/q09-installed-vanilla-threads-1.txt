@@ -1,0 +1,2 @@
+29272:
+D:\Projects\minecraft-efficiency-mod\tools\jdk25\jdk-25.0.5.1+2\bin\jcmd.exe failed: Command '['D:\\Projects\\minecraft-efficiency-mod\\tools\\jdk25\\jdk-25.0.5.1+2\\bin\\jcmd.exe', '29272', 'Thread.print', '-l']' timed out after 60 seconds

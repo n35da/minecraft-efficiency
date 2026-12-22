@@ -1,0 +1,1031 @@
+== data pack format 121
+== 4 mod jar(s): architectury-fabric-22.0.5.jar, fabric-api-0.162.0+26.3.jar, fabric-carpet-26.3+v260915.jar, spark-1.10.199-fabric.jar
+===== installed/vanilla restart: last console lines =====
+	- spark 1.10.199
+	   \-- fabric-permissions-api-v0 0.7.0
+[02:53:58] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/D:/Projects/minecraft-efficiency-mod/edge-work/q09/installed-vanilla/libraries/net/fabricmc/sponge-mixin/0.17.4+mixin.0.8.7/sponge-mixin-0.17.4+mixin.0.8.7.jar Service=Knot/Fabric Env=SERVER
+[02:53:59] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.joml.MemUtil$MemUtilUnsafe (file:/D:/Projects/minecraft-efficiency-mod/edge-work/q09/installed-vanilla/libraries/org/joml/joml/1.10.9/joml-1.10.9.jar)
+WARNING: Please consider reporting this to the maintainers of class org.joml.MemUtil$MemUtilUnsafe
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[02:54:01] [main/WARN]: Method overwrite conflict for getClimateSettings in architectury.mixins.json:BiomeAccessor from mod architectury, previously written by carpet.mixins.Biome_scarpetMixin. Skipping method.
+[02:54:03] [main/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[02:54:04] [Worker-Main-3/INFO]: Loaded 1866 advancements
+[02:54:05] [main/INFO]: Applied 0 biome modifications to 0 of 67 new biomes in 1.056 ms
+[02:54:05] [Server thread/INFO]: Starting background profiler...
+[02:54:05] [Server thread/INFO]: The async-profiler engine is not supported for your os/arch (windows11/amd64), so the built-in Java engine will be used instead.
+[02:54:05] [Server thread/INFO]: Starting minecraft server version 26.3
+[02:54:05] [Server thread/INFO]: Loading properties
+[02:54:05] [Server thread/INFO]: Default game type: SURVIVAL
+[02:54:05] [Server thread/INFO]: Generating keypair
+[02:54:05] [Server thread/INFO]: Starting Minecraft server on *:25565
+[02:54:05] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[02:54:05] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[02:54:05] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[02:54:05] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[02:54:05] [Server thread/INFO]: Preparing level "world"
+[02:54:06] [Server thread/INFO]: Loading 936 persistent chunks...
+[02:54:06] [Server thread/INFO]: Preparing spawn area: 1%
+[02:54:06] [Server thread/INFO]: Preparing spawn area: 3%
+[02:54:07] [Server thread/INFO]: Preparing spawn area: 7%
+[02:54:07] [Server thread/INFO]: Preparing spawn area: 20%
+[02:54:08] [Server thread/INFO]: Preparing spawn area: 45%
+[02:54:08] [Server thread/INFO]: Preparing spawn area: 82%
+[02:54:08] [Server thread/INFO]: Time elapsed: 2611 ms
+[02:54:08] [Server thread/INFO]: Done (3.260s)! For help, type "help"
+[02:54:08] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[02:54:09] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[02:54:09] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+>>> tick freeze
+>>> execute if entity @e[tag=edgereload]
+>>> execute if entity @e[tag=edgemove]
+>>> execute in minecraft:the_end if entity @e[tag=edgeend]
+>>> data get block 4025 201 0 Items[0].count
+>>> data get block 4025 201 0 Items[1].count
+>>> data get block 4025 201 0 Items[2].count
+>>> data get block 4025 201 0 Items[3].count
+>>> data get block 4025 201 8 Items[0].count
+>>> data get block 4025 201 8 Items[1].count
+>>> data get block 4025 201 8 Items[2].count
+>>> data get block 4025 201 8 Items[3].count
+>>> data get block 5025 201 40 Items[0].count
+>>> data get block 5025 201 40 Items[1].count
+>>> data get block 5025 201 40 Items[2].count
+>>> data get block 5025 201 40 Items[3].count
+>>> execute if loaded 4000 200 0
+>>> tick unfreeze
+>>> tick query
+>>> tick query
+>>> tick query
+>>> tick query
+>>> tick query
+>>> tick query
+===== installed/vanilla restart: thread dump (server, worker and blocked threads) =====
+29272:
+D:\Projects\minecraft-efficiency-mod\tools\jdk25\jdk-25.0.5.1+2\bin\jcmd.exe failed: Command '['D:\\Projects\\minecraft-efficiency-mod\\tools\\jdk25\\jdk-25.0.5.1+2\\bin\\jcmd.exe', '29272', 'Thread.print', '-l']' timed out after 60 seconds
+
+===== gc-restart.log: last lines =====
+[0.008s] Using G1
+[1.376s] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 333M->40M(6144M) 8.434ms
+[1.577s] GC(1) Pause Young (Concurrent Start) (Metadata GC Threshold) 114M->44M(6144M) 5.396ms
+[1.578s] GC(2) Concurrent Mark Cycle
+[1.584s] GC(2) Pause Remark 46M->46M(6144M) 1.297ms
+[1.585s] GC(2) Pause Cleanup 46M->46M(6144M) 0.009ms
+[1.590s] GC(2) Concurrent Mark Cycle 12.609ms
+[2.930s] GC(3) Pause Young (Prepare Mixed) (Metadata GC Threshold) 280M->64M(6144M) 7.309ms
+[2.952s] GC(4) Pause Young (Mixed) (Metadata GC Threshold) 72M->67M(6144M) 7.822ms
+[2.973s] GC(5) Pause Young (Concurrent Start) (Metadata GC Threshold) 71M->67M(6144M) 6.453ms
+[2.973s] GC(6) Concurrent Mark Cycle
+[2.980s] GC(6) Pause Remark 69M->69M(6144M) 1.990ms
+[2.982s] GC(6) Pause Cleanup 69M->69M(6144M) 0.012ms
+[2.984s] GC(6) Concurrent Mark Cycle 11.708ms
+[4.810s] GC(7) Pause Young (Concurrent Start) (Metadata GC Threshold) 659M->99M(6144M) 17.735ms
+[4.811s] GC(8) Concurrent Mark Cycle
+[4.826s] GC(8) Pause Remark 101M->101M(6144M) 2.535ms
+[4.826s] GC(8) Pause Cleanup 101M->101M(6144M) 0.011ms
+[4.829s] GC(8) Concurrent Mark Cycle 18.631ms
+[7.247s] GC(9) Pause Young (Concurrent Start) (Metadata GC Threshold) 1359M->149M(6144M) 33.635ms
+[7.247s] GC(10) Concurrent Mark Cycle
+[7.270s] GC(10) Pause Remark 155M->155M(6144M) 4.090ms
+[7.271s] GC(10) Pause Cleanup 155M->155M(6144M) 0.009ms
+[7.273s] GC(10) Concurrent Mark Cycle 26.045ms
+===== machine memory and server process =====
+FreePhysicalMemory     : 42333608
+FreeVirtualMemory      : 34594140
+TotalVisibleMemorySize : 66224572
+
+
+
+
+
+CPU               : 54.46875
+WorkingSet64      : 2811969536
+PagedMemorySize64 : 7011315712
+===== restart stop: last console lines =====
+	   \-- fabric-permissions-api-v0 0.7.0
+[02:53:58] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/D:/Projects/minecraft-efficiency-mod/edge-work/q09/installed-vanilla/libraries/net/fabricmc/sponge-mixin/0.17.4+mixin.0.8.7/sponge-mixin-0.17.4+mixin.0.8.7.jar Service=Knot/Fabric Env=SERVER
+[02:53:59] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.joml.MemUtil$MemUtilUnsafe (file:/D:/Projects/minecraft-efficiency-mod/edge-work/q09/installed-vanilla/libraries/org/joml/joml/1.10.9/joml-1.10.9.jar)
+WARNING: Please consider reporting this to the maintainers of class org.joml.MemUtil$MemUtilUnsafe
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[02:54:01] [main/WARN]: Method overwrite conflict for getClimateSettings in architectury.mixins.json:BiomeAccessor from mod architectury, previously written by carpet.mixins.Biome_scarpetMixin. Skipping method.
+[02:54:03] [main/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[02:54:04] [Worker-Main-3/INFO]: Loaded 1866 advancements
+[02:54:05] [main/INFO]: Applied 0 biome modifications to 0 of 67 new biomes in 1.056 ms
+[02:54:05] [Server thread/INFO]: Starting background profiler...
+[02:54:05] [Server thread/INFO]: The async-profiler engine is not supported for your os/arch (windows11/amd64), so the built-in Java engine will be used instead.
+[02:54:05] [Server thread/INFO]: Starting minecraft server version 26.3
+[02:54:05] [Server thread/INFO]: Loading properties
+[02:54:05] [Server thread/INFO]: Default game type: SURVIVAL
+[02:54:05] [Server thread/INFO]: Generating keypair
+[02:54:05] [Server thread/INFO]: Starting Minecraft server on *:25565
+[02:54:05] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[02:54:05] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[02:54:05] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[02:54:05] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[02:54:05] [Server thread/INFO]: Preparing level "world"
+[02:54:06] [Server thread/INFO]: Loading 936 persistent chunks...
+[02:54:06] [Server thread/INFO]: Preparing spawn area: 1%
+[02:54:06] [Server thread/INFO]: Preparing spawn area: 3%
+[02:54:07] [Server thread/INFO]: Preparing spawn area: 7%
+[02:54:07] [Server thread/INFO]: Preparing spawn area: 20%
+[02:54:08] [Server thread/INFO]: Preparing spawn area: 45%
+[02:54:08] [Server thread/INFO]: Preparing spawn area: 82%
+[02:54:08] [Server thread/INFO]: Time elapsed: 2611 ms
+[02:54:08] [Server thread/INFO]: Done (3.260s)! For help, type "help"
+[02:54:08] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[02:54:09] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[02:54:09] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+>>> tick freeze
+>>> execute if entity @e[tag=edgereload]
+>>> execute if entity @e[tag=edgemove]
+>>> execute in minecraft:the_end if entity @e[tag=edgeend]
+>>> data get block 4025 201 0 Items[0].count
+>>> data get block 4025 201 0 Items[1].count
+>>> data get block 4025 201 0 Items[2].count
+>>> data get block 4025 201 0 Items[3].count
+>>> data get block 4025 201 8 Items[0].count
+>>> data get block 4025 201 8 Items[1].count
+>>> data get block 4025 201 8 Items[2].count
+>>> data get block 4025 201 8 Items[3].count
+>>> data get block 5025 201 40 Items[0].count
+>>> data get block 5025 201 40 Items[1].count
+>>> data get block 5025 201 40 Items[2].count
+>>> data get block 5025 201 40 Items[3].count
+>>> execute if loaded 4000 200 0
+>>> tick unfreeze
+>>> tick query
+>>> tick query
+>>> tick query
+>>> tick query
+>>> tick query
+>>> tick query
+>>> stop
+===== restart stop: thread dump (server, worker and blocked threads) =====
+29272:
+Exception in thread "main" java.lang.InternalError: Remote thread failed for unknown reason (101)
+	at jdk.attach/sun.tools.attach.VirtualMachineImpl.enqueue(Native Method)
+	at jdk.attach/sun.tools.attach.VirtualMachineImpl.execute(VirtualMachineImpl.java:112)
+	at jdk.attach/sun.tools.attach.HotSpotVirtualMachine.getDefaultProps(HotSpotVirtualMachine.java:373)
+	at jdk.attach/sun.tools.attach.VirtualMachineImpl.<init>(VirtualMachineImpl.java:58)
+	at jdk.attach/sun.tools.attach.AttachProviderImpl.attachVirtualMachine(AttachProviderImpl.java:58)
+	at jdk.attach/com.sun.tools.attach.VirtualMachine.attach(VirtualMachine.java:201)
+	at jdk.jcmd/sun.tools.jcmd.JCmd.executeCommandForPid(JCmd.java:113)
+	at jdk.jcmd/sun.tools.jcmd.JCmd.main(JCmd.java:97)
+
+===== gc-restart.log: last lines =====
+[0.008s] Using G1
+[1.376s] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 333M->40M(6144M) 8.434ms
+[1.577s] GC(1) Pause Young (Concurrent Start) (Metadata GC Threshold) 114M->44M(6144M) 5.396ms
+[1.578s] GC(2) Concurrent Mark Cycle
+[1.584s] GC(2) Pause Remark 46M->46M(6144M) 1.297ms
+[1.585s] GC(2) Pause Cleanup 46M->46M(6144M) 0.009ms
+[1.590s] GC(2) Concurrent Mark Cycle 12.609ms
+[2.930s] GC(3) Pause Young (Prepare Mixed) (Metadata GC Threshold) 280M->64M(6144M) 7.309ms
+[2.952s] GC(4) Pause Young (Mixed) (Metadata GC Threshold) 72M->67M(6144M) 7.822ms
+[2.973s] GC(5) Pause Young (Concurrent Start) (Metadata GC Threshold) 71M->67M(6144M) 6.453ms
+[2.973s] GC(6) Concurrent Mark Cycle
+[2.980s] GC(6) Pause Remark 69M->69M(6144M) 1.990ms
+[2.982s] GC(6) Pause Cleanup 69M->69M(6144M) 0.012ms
+[2.984s] GC(6) Concurrent Mark Cycle 11.708ms
+[4.810s] GC(7) Pause Young (Concurrent Start) (Metadata GC Threshold) 659M->99M(6144M) 17.735ms
+[4.811s] GC(8) Concurrent Mark Cycle
+[4.826s] GC(8) Pause Remark 101M->101M(6144M) 2.535ms
+[4.826s] GC(8) Pause Cleanup 101M->101M(6144M) 0.011ms
+[4.829s] GC(8) Concurrent Mark Cycle 18.631ms
+[7.247s] GC(9) Pause Young (Concurrent Start) (Metadata GC Threshold) 1359M->149M(6144M) 33.635ms
+[7.247s] GC(10) Concurrent Mark Cycle
+[7.270s] GC(10) Pause Remark 155M->155M(6144M) 4.090ms
+[7.271s] GC(10) Pause Cleanup 155M->155M(6144M) 0.009ms
+[7.273s] GC(10) Concurrent Mark Cycle 26.045ms
+===== machine memory and server process =====
+FreePhysicalMemory     : 42838292
+FreeVirtualMemory      : 35665376
+TotalVisibleMemorySize : 66224572
+
+
+
+
+
+CPU               : 54.46875
+WorkingSet64      : 2811969536
+PagedMemorySize64 : 7011315712
+===== installed/vanilla: last console lines =====
+>>> save-on
+[02:53:50] [Server thread/INFO]: System chat: Automatic saving is now enabled
+>>> tick query
+[02:53:50] [Server thread/INFO]: System chat: The game is running normally
+[02:53:50] [Server thread/INFO]: System chat: Target tick rate: 20.0 per second.
+Average time per tick: 29.7ms (Target: 50.0ms)
+>>> player tq_edgeF kill
+[02:53:50] [Server thread/INFO]: System chat: Percentiles: P50: 25.4ms P95: 32.5ms P99: 399.2ms. Sample: 100
+>>> player tq_edgeD kill
+>>> player tq_edgeM1 kill
+>>> player tq_edgeM2 kill
+>>> player tq_edgeP kill
+>>> player tq_edgeV kill
+>>> player tq_edgeN kill
+>>> player tq_edgeT kill
+>>> player tq_edgeE kill
+[02:53:50] [Server thread/INFO]: System chat: Can only manipulate existing players
+[02:53:50] [Server thread/INFO]: tq_edgeF lost connection: Killed
+[02:53:50] [Server thread/INFO]: System chat: tq_edgeF left the game
+[02:53:50] [Server thread/INFO]: tq_edgeM1 lost connection: Killed
+[02:53:50] [Server thread/INFO]: System chat: tq_edgeM1 left the game
+[02:53:50] [Server thread/INFO]: tq_edgeM2 lost connection: Killed
+[02:53:50] [Server thread/INFO]: System chat: tq_edgeM2 left the game
+[02:53:50] [Server thread/INFO]: tq_edgeP lost connection: Killed
+[02:53:50] [Server thread/INFO]: System chat: tq_edgeP left the game
+[02:53:50] [Server thread/INFO]: tq_edgeV lost connection: Killed
+[02:53:50] [Server thread/INFO]: System chat: tq_edgeV left the game
+[02:53:50] [Server thread/INFO]: tq_edgeN lost connection: Killed
+[02:53:50] [Server thread/INFO]: System chat: tq_edgeN left the game
+[02:53:50] [Server thread/INFO]: tq_edgeT lost connection: Killed
+[02:53:50] [Server thread/INFO]: System chat: tq_edgeT left the game
+[02:53:50] [Server thread/INFO]: tq_edgeE lost connection: Killed
+[02:53:50] [Server thread/INFO]: System chat: tq_edgeE left the game
+>>> tick freeze
+[02:53:53] [Server thread/INFO]: System chat: The game is frozen
+>>> execute if entity @e[tag=edgereload]
+[02:53:53] [Server thread/INFO]: System chat: Test passed. Count: 70
+>>> execute if entity @e[tag=edgemove]
+[02:53:53] [Server thread/INFO]: System chat: Test passed. Count: 24
+>>> execute in minecraft:the_end if entity @e[tag=edgeend]
+[02:53:53] [Server thread/INFO]: System chat: Test passed. Count: 10
+>>> data get block 4025 201 0 Items[0].count
+[02:53:53] [Server thread/INFO]: System chat: 4025, 201, 0 has the following block data: 64
+>>> data get block 4025 201 0 Items[1].count
+[02:53:53] [Server thread/INFO]: System chat: 4025, 201, 0 has the following block data: 64
+>>> data get block 4025 201 0 Items[2].count
+[02:53:54] [Server thread/INFO]: System chat: 4025, 201, 0 has the following block data: 64
+>>> data get block 4025 201 0 Items[3].count
+[02:53:54] [Server thread/INFO]: System chat: Found no elements matching Items[3]
+>>> data get block 4025 201 8 Items[0].count
+[02:53:54] [Server thread/INFO]: System chat: 4025, 201, 8 has the following block data: 64
+>>> data get block 4025 201 8 Items[1].count
+[02:53:54] [Server thread/INFO]: System chat: 4025, 201, 8 has the following block data: 64
+>>> data get block 4025 201 8 Items[2].count
+[02:53:54] [Server thread/INFO]: System chat: 4025, 201, 8 has the following block data: 64
+>>> data get block 4025 201 8 Items[3].count
+[02:53:54] [Server thread/INFO]: System chat: Found no elements matching Items[3]
+>>> data get block 5025 201 40 Items[0].count
+[02:53:54] [Server thread/INFO]: System chat: 5025, 201, 40 has the following block data: 64
+>>> data get block 5025 201 40 Items[1].count
+[02:53:54] [Server thread/INFO]: System chat: 5025, 201, 40 has the following block data: 64
+>>> data get block 5025 201 40 Items[2].count
+[02:53:54] [Server thread/INFO]: System chat: 5025, 201, 40 has the following block data: 64
+>>> data get block 5025 201 40 Items[3].count
+[02:53:54] [Server thread/INFO]: System chat: Found no elements matching Items[3]
+>>> execute if loaded 4000 200 0
+[02:53:54] [Server thread/INFO]: System chat: Test passed
+>>> tick unfreeze
+[02:53:54] [Server thread/INFO]: System chat: The game is running normally
+>>> save-all flush
+[02:53:54] [Server thread/INFO]: System chat: Saving the game (this may take a moment!)
+[02:53:54] [Server thread/INFO]: System chat: Saved the game
+>>> stop
+[02:53:54] [Server thread/INFO]: System chat: Stopping the server
+[02:53:54] [Server thread/INFO]: Stopping server
+[02:53:54] [Server thread/INFO]: Saving players
+[02:53:54] [Server thread/INFO]: Saving worlds
+[02:53:54] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[02:53:57] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[02:53:57] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+{
+  "set": "installed",
+  "variant": "vanilla",
+  "checks": {
+    "started": true,
+    "frozen_steps_ran": true,
+    "fake_players_joined": true,
+    "answers_while_busy": true,
+    "entities_survive_unload": true,
+    "reload_answers": true,
+    "answers_after_reload": true,
+    "sprint_completes": true,
+    "save_off_on": true,
+    "save_all": true,
+    "answers_after_commands": true,
+    "save_before_stop": true,
+    "stopped_cleanly": true,
+    "restarted": true,
+    "same_after_restart": false,
+    "answers_after_restart": false,
+    "stopped_cleanly_after_restart": false,
+    "no_crash": true
+  },
+  "mspt_median": 34.0,
+  "mspt_p90": 40.7,
+  "exit_code": 1,
+  "warn_error_lines": 34,
+  "tessellate_problems": [],
+  "worker_errors": [],
+  "regions_report": [],
+  "locate": {
+    "minecraft:overworld minecraft:village_plains": [
+      -144,
+      -1024
+    ],
+    "minecraft:overworld #minecraft:village": [
+      -144,
+      -1024
+    ],
+    "minecraft:overworld minecraft:stronghold": [
+      1856,
+      -288
+    ],
+    "minecraft:overworld minecraft:monument": [
+      880,
+      -1840
+    ],
+    "minecraft:the_nether minecraft:fortress": [
+      -80,
+      -352
+    ],
+    "minecraft:the_nether minecraft:bastion_remnant": [
+      -800,
+      -160
+    ],
+    "minecraft:the_end minecraft:end_city": [
+      -1216,
+      672
+    ]
+  },
+  "frozen_steps": [
+    {
+      "ticks": 20,
+      "stepped": true,
+      "lamp_lit": false,
+      "mid_repeater_on": false,
+      "chest_counts": [
+        0,
+        0,
+        0
+      ],
+      "command_blocks": {
+        "#cb": 20,
+        "#cbnear": 400,
+        "#cbfar": 400
+      }
+    },
+    {
+      "ticks": 40,
+      "stepped": true,
+      "lamp_lit": false,
+      "mid_repeater_on": true,
+      "chest_counts": [
+        0,
+        0,
+        0
+      ],
+      "command_blocks": {
+        "#cb": 60,
+        "#cbnear": 1200,
+        "#cbfar": 1200
+      }
+    },
+    {
+      "ticks": 100,
+      "stepped": true,
+      "lamp_lit": false,
+      "mid_repeater_on": true,
+      "chest_counts": [
+        5,
+        5,
+        5
+      ],
+      "command_blocks": {
+        "#cb": 160,
+        "#cbnear": 3200,
+        "#cbfar": 3200
+      }
+    },
+    {
+      "ticks": 400,
+      "stepped": true,
+      "lamp_lit": false,
+      "mid_repeater_on": true,
+      "chest_counts": [
+        55,
+        55,
+        55
+      ],
+      "command_blocks": {
+        "#cb": 560,
+        "#cbnear": 11200,
+        "#cbfar": 11200
+      }
+    }
+  ],
+  "pregen": {
+    "finished": {},
+    "still_running": [],
+    "seconds": 180
+  },
+  "portal_travellers": {
+    "overworld": 20,
+    "nether": 20
+  },
+  "end_travellers": 10,
+  "player_through_portal": true,
+  "movers": 24,
+  "respawned": false,
+  "dragon_before_kill": 1,
+  "dragon_after_kill": 0,
+  "reload": {
+    "before": 70,
+    "while_unloaded": 0,
+    "after": 70
+  },
+  "sprint": "[02:53:22] [Server thread/INFO]: System chat: Sprint completed with 42 ticks per second, or 23.41 ms per tick",
+  "datapack_loaded": true,
+  "datapack_ticks": 8765,
+  "score_edgekills": 1,
+  "score_edgezk": 1,
+  "snapshot": {
+    "reload": 70,
+    "movers": 24,
+    "end_travellers": 10,
+    "chests": [
+      192,
+      192,
+      192
+    ],
+    "forceloaded": true
+  },
+  "after_restart": {
+    "reload": null,
+    "movers": null,
+    "end_travellers": null,
+    "chests": [
+      null,
+      null,
+      null
+    ],
+    "forceloaded": null
+  },
+  "nether_portal_lit": true,
+  "actors": [
+    "tq_edgeF",
+    "tq_edgeD",
+    "tq_edgeM1",
+    "tq_edgeM2",
+    "tq_edgeP",
+    "tq_edgeV",
+    "tq_edgeN",
+    "tq_edgeT",
+    "tq_edgeE"
+  ],
+  "datapack_lines": [
+    "[02:44:31] [main/INFO]: Found new data pack file/edgepack, loading it automatically"
+  ],
+  "player_notes": {},
+  "mechanics_ticking_seconds": 0.1,
+  "worldgen_match": null,
+  "worldgen_per_dim": null,
+  "worldgen_inhabited": {},
+  "error_lines": [],
+  "exception_lines": [
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/tq_edgef, error=null, errorMessage=Couldn't find any profile with name tq_edgef, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)",
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/tq_edged, error=null, errorMessage=Couldn't find any profile with name tq_edged, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)",
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/tq_edged, error=null, errorMessage=Couldn't find any profile with name tq_edged, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)",
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/tq_edgem1, error=null, errorMessage=Couldn't find any profile with name tq_edgem1, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)",
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/tq_edgem1, error=null, errorMessage=Couldn't find any profile with name tq_edgem1, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)"
+  ],
+  "worldgen_chunks": {
+    "dimensions\\minecraft\\overworld": 1311,
+    "dimensions\\minecraft\\the_end": 759,
+    "dimensions\\minecraft\\the_nether": 1036
+  }
+}
+===== installed/mod restart: last console lines =====
+[03:25:37] [main/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[03:25:39] [Worker-Main-11/INFO]: Loaded 1866 advancements
+[03:25:39] [main/INFO]: Applied 0 biome modifications to 0 of 67 new biomes in 1.269 ms
+[03:25:39] [Server thread/INFO]: Starting background profiler...
+[03:25:39] [Server thread/INFO]: The async-profiler engine is not supported for your os/arch (windows11/amd64), so the built-in Java engine will be used instead.
+[03:25:39] [Server thread/INFO]: Starting minecraft server version 26.3
+[03:25:39] [Server thread/INFO]: Loading properties
+[03:25:39] [Server thread/INFO]: Default game type: SURVIVAL
+[03:25:39] [Server thread/INFO]: Generating keypair
+[03:25:39] [Server thread/INFO]: Starting Minecraft server on *:25565
+[03:25:39] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[03:25:39] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[03:25:39] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[03:25:39] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[03:25:39] [Server thread/INFO]: Preparing level "world"
+[03:25:39] [Server thread/INFO]: tessellate: entity id/uuid indexes made concurrent
+[03:25:39] [Server thread/INFO]: tessellate: entity sections sharded by region cell (shift 2)
+[03:25:39] [Server thread/INFO]: tessellate: tracking regions in minecraft:overworld
+[03:25:39] [Server thread/INFO]: tessellate: entity id/uuid indexes made concurrent
+[03:25:39] [Server thread/INFO]: tessellate: entity sections sharded by region cell (shift 2)
+[03:25:39] [Server thread/INFO]: tessellate: tracking regions in minecraft:the_end
+[03:25:39] [Server thread/INFO]: tessellate: entity id/uuid indexes made concurrent
+[03:25:39] [Server thread/INFO]: tessellate: entity sections sharded by region cell (shift 2)
+[03:25:40] [Server thread/INFO]: tessellate: tracking regions in minecraft:the_nether
+[03:25:40] [Server thread/INFO]: Loading 936 persistent chunks...
+[03:25:40] [Server thread/INFO]: Preparing spawn area: 1%
+[03:25:40] [Server thread/INFO]: Preparing spawn area: 3%
+[03:25:41] [Server thread/INFO]: Preparing spawn area: 8%
+[03:25:41] [Server thread/INFO]: Preparing spawn area: 12%
+[03:25:42] [Server thread/INFO]: Preparing spawn area: 28%
+[03:25:42] [Server thread/INFO]: Preparing spawn area: 54%
+[03:25:43] [Server thread/INFO]: Time elapsed: 2937 ms
+[03:25:43] [Server thread/INFO]: Done (3.439s)! For help, type "help"
+[03:25:43] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[03:25:44] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[03:25:44] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+>>> tick freeze
+>>> execute if entity @e[tag=edgereload]
+>>> execute if entity @e[tag=edgemove]
+>>> execute in minecraft:the_end if entity @e[tag=edgeend]
+>>> data get block 4025 201 0 Items[0].count
+>>> data get block 4025 201 0 Items[1].count
+>>> data get block 4025 201 0 Items[2].count
+>>> data get block 4025 201 0 Items[3].count
+>>> data get block 4025 201 8 Items[0].count
+>>> data get block 4025 201 8 Items[1].count
+>>> data get block 4025 201 8 Items[2].count
+>>> data get block 4025 201 8 Items[3].count
+>>> data get block 5025 201 40 Items[0].count
+>>> data get block 5025 201 40 Items[1].count
+>>> data get block 5025 201 40 Items[2].count
+>>> data get block 5025 201 40 Items[3].count
+>>> execute if loaded 4000 200 0
+>>> tick unfreeze
+>>> tick query
+>>> tick query
+>>> tick query
+>>> tick query
+>>> tick query
+>>> tick query
+===== installed/mod restart: thread dump (server, worker and blocked threads) =====
+36132:
+D:\Projects\minecraft-efficiency-mod\tools\jdk25\jdk-25.0.5.1+2\bin\jcmd.exe failed: Command '['D:\\Projects\\minecraft-efficiency-mod\\tools\\jdk25\\jdk-25.0.5.1+2\\bin\\jcmd.exe', '36132', 'Thread.print', '-l']' timed out after 60 seconds
+
+===== gc-restart.log: last lines =====
+[0.014s] Using G1
+[1.658s] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 333M->40M(6144M) 8.827ms
+[1.913s] GC(1) Pause Young (Concurrent Start) (Metadata GC Threshold) 130M->45M(6144M) 6.009ms
+[1.913s] GC(2) Concurrent Mark Cycle
+[1.921s] GC(2) Pause Remark 47M->47M(6144M) 1.454ms
+[1.922s] GC(2) Pause Cleanup 47M->47M(6144M) 0.012ms
+[1.928s] GC(2) Concurrent Mark Cycle 14.344ms
+[3.555s] GC(3) Pause Young (Prepare Mixed) (Metadata GC Threshold) 289M->69M(6144M) 8.817ms
+[3.582s] GC(4) Pause Young (Mixed) (Metadata GC Threshold) 77M->67M(6144M) 8.472ms
+[3.609s] GC(5) Pause Young (Concurrent Start) (Metadata GC Threshold) 71M->68M(6144M) 8.143ms
+[3.609s] GC(6) Concurrent Mark Cycle
+[3.619s] GC(6) Pause Remark 70M->70M(6144M) 2.558ms
+[3.621s] GC(6) Pause Cleanup 70M->70M(6144M) 0.017ms
+[3.625s] GC(6) Concurrent Mark Cycle 15.411ms
+[5.648s] GC(7) Pause Young (Concurrent Start) (Metadata GC Threshold) 660M->106M(6144M) 20.017ms
+[5.648s] GC(8) Concurrent Mark Cycle
+[5.662s] GC(8) Pause Remark 108M->108M(6144M) 2.451ms
+[5.663s] GC(8) Pause Cleanup 108M->108M(6144M) 0.009ms
+[5.666s] GC(8) Concurrent Mark Cycle 17.602ms
+[8.498s] GC(9) Pause Young (Concurrent Start) (Metadata GC Threshold) 1344M->151M(6144M) 33.889ms
+[8.498s] GC(10) Concurrent Mark Cycle
+[8.522s] GC(10) Pause Remark 159M->159M(6144M) 4.104ms
+[8.523s] GC(10) Pause Cleanup 159M->159M(6144M) 0.011ms
+[8.526s] GC(10) Concurrent Mark Cycle 27.909ms
+===== machine memory and server process =====
+FreePhysicalMemory     : 35170984
+FreeVirtualMemory      : 25397308
+TotalVisibleMemorySize : 66224572
+
+
+
+
+
+CPU               : 54.609375
+WorkingSet64      : 2635661312
+PagedMemorySize64 : 6976253952
+===== restart stop: last console lines =====
+[03:25:39] [Worker-Main-11/INFO]: Loaded 1866 advancements
+[03:25:39] [main/INFO]: Applied 0 biome modifications to 0 of 67 new biomes in 1.269 ms
+[03:25:39] [Server thread/INFO]: Starting background profiler...
+[03:25:39] [Server thread/INFO]: The async-profiler engine is not supported for your os/arch (windows11/amd64), so the built-in Java engine will be used instead.
+[03:25:39] [Server thread/INFO]: Starting minecraft server version 26.3
+[03:25:39] [Server thread/INFO]: Loading properties
+[03:25:39] [Server thread/INFO]: Default game type: SURVIVAL
+[03:25:39] [Server thread/INFO]: Generating keypair
+[03:25:39] [Server thread/INFO]: Starting Minecraft server on *:25565
+[03:25:39] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[03:25:39] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[03:25:39] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[03:25:39] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[03:25:39] [Server thread/INFO]: Preparing level "world"
+[03:25:39] [Server thread/INFO]: tessellate: entity id/uuid indexes made concurrent
+[03:25:39] [Server thread/INFO]: tessellate: entity sections sharded by region cell (shift 2)
+[03:25:39] [Server thread/INFO]: tessellate: tracking regions in minecraft:overworld
+[03:25:39] [Server thread/INFO]: tessellate: entity id/uuid indexes made concurrent
+[03:25:39] [Server thread/INFO]: tessellate: entity sections sharded by region cell (shift 2)
+[03:25:39] [Server thread/INFO]: tessellate: tracking regions in minecraft:the_end
+[03:25:39] [Server thread/INFO]: tessellate: entity id/uuid indexes made concurrent
+[03:25:39] [Server thread/INFO]: tessellate: entity sections sharded by region cell (shift 2)
+[03:25:40] [Server thread/INFO]: tessellate: tracking regions in minecraft:the_nether
+[03:25:40] [Server thread/INFO]: Loading 936 persistent chunks...
+[03:25:40] [Server thread/INFO]: Preparing spawn area: 1%
+[03:25:40] [Server thread/INFO]: Preparing spawn area: 3%
+[03:25:41] [Server thread/INFO]: Preparing spawn area: 8%
+[03:25:41] [Server thread/INFO]: Preparing spawn area: 12%
+[03:25:42] [Server thread/INFO]: Preparing spawn area: 28%
+[03:25:42] [Server thread/INFO]: Preparing spawn area: 54%
+[03:25:43] [Server thread/INFO]: Time elapsed: 2937 ms
+[03:25:43] [Server thread/INFO]: Done (3.439s)! For help, type "help"
+[03:25:43] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[03:25:44] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[03:25:44] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+>>> tick freeze
+>>> execute if entity @e[tag=edgereload]
+>>> execute if entity @e[tag=edgemove]
+>>> execute in minecraft:the_end if entity @e[tag=edgeend]
+>>> data get block 4025 201 0 Items[0].count
+>>> data get block 4025 201 0 Items[1].count
+>>> data get block 4025 201 0 Items[2].count
+>>> data get block 4025 201 0 Items[3].count
+>>> data get block 4025 201 8 Items[0].count
+>>> data get block 4025 201 8 Items[1].count
+>>> data get block 4025 201 8 Items[2].count
+>>> data get block 4025 201 8 Items[3].count
+>>> data get block 5025 201 40 Items[0].count
+>>> data get block 5025 201 40 Items[1].count
+>>> data get block 5025 201 40 Items[2].count
+>>> data get block 5025 201 40 Items[3].count
+>>> execute if loaded 4000 200 0
+>>> tick unfreeze
+>>> tick query
+>>> tick query
+>>> tick query
+>>> tick query
+>>> tick query
+>>> tick query
+>>> stop
+===== restart stop: thread dump (server, worker and blocked threads) =====
+36132:
+Exception in thread "main" java.lang.InternalError: Remote thread failed for unknown reason (101)
+	at jdk.attach/sun.tools.attach.VirtualMachineImpl.enqueue(Native Method)
+	at jdk.attach/sun.tools.attach.VirtualMachineImpl.execute(VirtualMachineImpl.java:112)
+	at jdk.attach/sun.tools.attach.HotSpotVirtualMachine.getDefaultProps(HotSpotVirtualMachine.java:373)
+	at jdk.attach/sun.tools.attach.VirtualMachineImpl.<init>(VirtualMachineImpl.java:58)
+	at jdk.attach/sun.tools.attach.AttachProviderImpl.attachVirtualMachine(AttachProviderImpl.java:58)
+	at jdk.attach/com.sun.tools.attach.VirtualMachine.attach(VirtualMachine.java:201)
+	at jdk.jcmd/sun.tools.jcmd.JCmd.executeCommandForPid(JCmd.java:113)
+	at jdk.jcmd/sun.tools.jcmd.JCmd.main(JCmd.java:97)
+
+===== gc-restart.log: last lines =====
+[0.014s] Using G1
+[1.658s] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 333M->40M(6144M) 8.827ms
+[1.913s] GC(1) Pause Young (Concurrent Start) (Metadata GC Threshold) 130M->45M(6144M) 6.009ms
+[1.913s] GC(2) Concurrent Mark Cycle
+[1.921s] GC(2) Pause Remark 47M->47M(6144M) 1.454ms
+[1.922s] GC(2) Pause Cleanup 47M->47M(6144M) 0.012ms
+[1.928s] GC(2) Concurrent Mark Cycle 14.344ms
+[3.555s] GC(3) Pause Young (Prepare Mixed) (Metadata GC Threshold) 289M->69M(6144M) 8.817ms
+[3.582s] GC(4) Pause Young (Mixed) (Metadata GC Threshold) 77M->67M(6144M) 8.472ms
+[3.609s] GC(5) Pause Young (Concurrent Start) (Metadata GC Threshold) 71M->68M(6144M) 8.143ms
+[3.609s] GC(6) Concurrent Mark Cycle
+[3.619s] GC(6) Pause Remark 70M->70M(6144M) 2.558ms
+[3.621s] GC(6) Pause Cleanup 70M->70M(6144M) 0.017ms
+[3.625s] GC(6) Concurrent Mark Cycle 15.411ms
+[5.648s] GC(7) Pause Young (Concurrent Start) (Metadata GC Threshold) 660M->106M(6144M) 20.017ms
+[5.648s] GC(8) Concurrent Mark Cycle
+[5.662s] GC(8) Pause Remark 108M->108M(6144M) 2.451ms
+[5.663s] GC(8) Pause Cleanup 108M->108M(6144M) 0.009ms
+[5.666s] GC(8) Concurrent Mark Cycle 17.602ms
+[8.498s] GC(9) Pause Young (Concurrent Start) (Metadata GC Threshold) 1344M->151M(6144M) 33.889ms
+[8.498s] GC(10) Concurrent Mark Cycle
+[8.522s] GC(10) Pause Remark 159M->159M(6144M) 4.104ms
+[8.523s] GC(10) Pause Cleanup 159M->159M(6144M) 0.011ms
+[8.526s] GC(10) Concurrent Mark Cycle 27.909ms
+===== machine memory and server process =====
+FreePhysicalMemory     : 34545972
+FreeVirtualMemory      : 24756664
+TotalVisibleMemorySize : 66224572
+
+
+
+
+
+CPU               : 54.609375
+WorkingSet64      : 2635661312
+PagedMemorySize64 : 6976253952
+===== installed/mod: last console lines =====
+[03:25:23] [Server thread/INFO]: System chat: Automatic saving is now enabled
+>>> tick query
+[03:25:23] [Server thread/INFO]: System chat: The game is running normally
+[03:25:23] [Server thread/INFO]: System chat: Target tick rate: 20.0 per second.
+Average time per tick: 28.0ms (Target: 50.0ms)
+>>> player tq_edgeF kill
+[03:25:23] [Server thread/INFO]: System chat: Percentiles: P50: 23.9ms P95: 28.3ms P99: 408.0ms. Sample: 100
+>>> player tq_edgeD kill
+>>> player tq_edgeM1 kill
+>>> player tq_edgeM2 kill
+>>> player tq_edgeP kill
+>>> player tq_edgeV kill
+>>> player tq_edgeN kill
+>>> player tq_edgeT kill
+>>> player tq_edgeE kill
+[03:25:23] [Server thread/INFO]: System chat: Can only manipulate existing players
+[03:25:23] [Server thread/INFO]: tq_edgeF lost connection: Killed
+[03:25:23] [Server thread/INFO]: System chat: tq_edgeF left the game
+[03:25:23] [Server thread/INFO]: tq_edgeM1 lost connection: Killed
+[03:25:23] [Server thread/INFO]: System chat: tq_edgeM1 left the game
+[03:25:23] [Server thread/INFO]: tq_edgeM2 lost connection: Killed
+[03:25:23] [Server thread/INFO]: System chat: tq_edgeM2 left the game
+[03:25:23] [Server thread/INFO]: tq_edgeP lost connection: Killed
+[03:25:23] [Server thread/INFO]: System chat: tq_edgeP left the game
+[03:25:23] [Server thread/INFO]: tq_edgeV lost connection: Killed
+[03:25:23] [Server thread/INFO]: System chat: tq_edgeV left the game
+[03:25:23] [Server thread/INFO]: tq_edgeN lost connection: Killed
+[03:25:23] [Server thread/INFO]: System chat: tq_edgeN left the game
+[03:25:23] [Server thread/INFO]: tq_edgeT lost connection: Killed
+[03:25:23] [Server thread/INFO]: System chat: tq_edgeT left the game
+[03:25:23] [Server thread/INFO]: tq_edgeE lost connection: Killed
+[03:25:23] [Server thread/INFO]: System chat: tq_edgeE left the game
+>>> tick freeze
+[03:25:26] [Server thread/INFO]: System chat: The game is frozen
+>>> execute if entity @e[tag=edgereload]
+[03:25:26] [Server thread/INFO]: System chat: Test passed. Count: 70
+>>> execute if entity @e[tag=edgemove]
+[03:25:26] [Server thread/INFO]: System chat: Test passed. Count: 24
+>>> execute in minecraft:the_end if entity @e[tag=edgeend]
+[03:25:26] [Server thread/INFO]: System chat: Test passed. Count: 10
+>>> data get block 4025 201 0 Items[0].count
+[03:25:26] [Server thread/INFO]: System chat: 4025, 201, 0 has the following block data: 64
+>>> data get block 4025 201 0 Items[1].count
+[03:25:26] [Server thread/INFO]: System chat: 4025, 201, 0 has the following block data: 64
+>>> data get block 4025 201 0 Items[2].count
+[03:25:26] [Server thread/INFO]: System chat: 4025, 201, 0 has the following block data: 64
+>>> data get block 4025 201 0 Items[3].count
+[03:25:26] [Server thread/INFO]: System chat: Found no elements matching Items[3]
+>>> data get block 4025 201 8 Items[0].count
+[03:25:26] [Server thread/INFO]: System chat: 4025, 201, 8 has the following block data: 64
+>>> data get block 4025 201 8 Items[1].count
+[03:25:26] [Server thread/INFO]: System chat: 4025, 201, 8 has the following block data: 64
+>>> data get block 4025 201 8 Items[2].count
+[03:25:26] [Server thread/INFO]: System chat: 4025, 201, 8 has the following block data: 64
+>>> data get block 4025 201 8 Items[3].count
+[03:25:26] [Server thread/INFO]: System chat: Found no elements matching Items[3]
+>>> data get block 5025 201 40 Items[0].count
+[03:25:26] [Server thread/INFO]: System chat: 5025, 201, 40 has the following block data: 64
+>>> data get block 5025 201 40 Items[1].count
+[03:25:26] [Server thread/INFO]: System chat: 5025, 201, 40 has the following block data: 64
+>>> data get block 5025 201 40 Items[2].count
+[03:25:26] [Server thread/INFO]: System chat: 5025, 201, 40 has the following block data: 64
+>>> data get block 5025 201 40 Items[3].count
+[03:25:26] [Server thread/INFO]: System chat: Found no elements matching Items[3]
+>>> execute if loaded 4000 200 0
+[03:25:26] [Server thread/INFO]: System chat: Test passed
+>>> tick unfreeze
+[03:25:26] [Server thread/INFO]: System chat: The game is running normally
+>>> save-all flush
+[03:25:27] [Server thread/INFO]: System chat: Saving the game (this may take a moment!)
+[03:25:27] [Server thread/INFO]: System chat: Saved the game
+>>> stop
+[03:25:27] [Server thread/INFO]: System chat: Stopping the server
+[03:25:27] [Server thread/INFO]: Stopping server
+[03:25:27] [Server thread/INFO]: Saving players
+[03:25:27] [Server thread/INFO]: Saving worlds
+[03:25:27] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[03:25:29] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[03:25:29] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[03:25:30] [Server thread/INFO]: tessellate: shutdown boundary complete; calls=1, main=2922.5456 ms, deferred pending=0
+{
+  "set": "installed",
+  "variant": "mod",
+  "checks": {
+    "started": true,
+    "frozen_steps_ran": true,
+    "fake_players_joined": true,
+    "answers_while_busy": true,
+    "entities_survive_unload": true,
+    "reload_answers": true,
+    "answers_after_reload": true,
+    "sprint_completes": true,
+    "save_off_on": true,
+    "save_all": true,
+    "answers_after_commands": true,
+    "save_before_stop": true,
+    "stopped_cleanly": true,
+    "restarted": true,
+    "same_after_restart": false,
+    "answers_after_restart": false,
+    "stopped_cleanly_after_restart": false,
+    "no_crash": true,
+    "no_fallback_or_race": true,
+    "no_worker_errors": true,
+    "enabled": true
+  },
+  "mspt_median": 27.3,
+  "mspt_p90": 46.4,
+  "exit_code": 1,
+  "warn_error_lines": 32,
+  "tessellate_problems": [],
+  "worker_errors": [],
+  "regions_report": [
+    "[03:23:40] [Server thread/INFO]: System chat: execution: staged (barrier) on 14 worker(s), direct chunk reads on",
+    "deferred to main thread: 95597/95597 entity callback(s), 731401/731401 level write(s) replayed",
+    "near unloaded chunks: 3 entity or block-entity tick(s) rerun on main, 578 more kept on main, 28 player tick(s) waited for loading, 0 spawn chunk(s) skipped",
+    "on main for safety: 0 tick(s) that read another region's chunk, 15381 mob re-path pass(es) after worker block changes (336.9 ms)",
+    "autosave: 0 busy-region attempt(s) deferred",
+    "total: 10 region(s)",
+    ">>> tessellate violations",
+    "[03:23:40] [Server thread/INFO]: System chat: tessellate: no ownership violations recorded",
+    "[03:25:30] [Server thread/INFO]: tessellate: shutdown boundary complete; calls=1, main=2922.5456 ms, deferred pending=0"
+  ],
+  "locate": {
+    "minecraft:overworld minecraft:village_plains": [
+      -144,
+      -1024
+    ],
+    "minecraft:overworld #minecraft:village": [
+      -144,
+      -1024
+    ],
+    "minecraft:overworld minecraft:stronghold": [
+      1856,
+      -288
+    ],
+    "minecraft:overworld minecraft:monument": [
+      880,
+      -1840
+    ],
+    "minecraft:the_nether minecraft:fortress": [
+      -80,
+      -352
+    ],
+    "minecraft:the_nether minecraft:bastion_remnant": [
+      -800,
+      -160
+    ],
+    "minecraft:the_end minecraft:end_city": [
+      -1216,
+      672
+    ]
+  },
+  "frozen_steps": [
+    {
+      "ticks": 20,
+      "stepped": true,
+      "lamp_lit": false,
+      "mid_repeater_on": false,
+      "chest_counts": [
+        0,
+        0,
+        0
+      ],
+      "command_blocks": {
+        "#cb": 20,
+        "#cbnear": 400,
+        "#cbfar": 400
+      }
+    },
+    {
+      "ticks": 40,
+      "stepped": true,
+      "lamp_lit": false,
+      "mid_repeater_on": true,
+      "chest_counts": [
+        0,
+        0,
+        0
+      ],
+      "command_blocks": {
+        "#cb": 60,
+        "#cbnear": 1200,
+        "#cbfar": 1200
+      }
+    },
+    {
+      "ticks": 100,
+      "stepped": true,
+      "lamp_lit": false,
+      "mid_repeater_on": true,
+      "chest_counts": [
+        5,
+        5,
+        5
+      ],
+      "command_blocks": {
+        "#cb": 160,
+        "#cbnear": 3200,
+        "#cbfar": 3200
+      }
+    },
+    {
+      "ticks": 400,
+      "stepped": true,
+      "lamp_lit": false,
+      "mid_repeater_on": true,
+      "chest_counts": [
+        55,
+        55,
+        55
+      ],
+      "command_blocks": {
+        "#cb": 560,
+        "#cbnear": 11200,
+        "#cbfar": 11200
+      }
+    }
+  ],
+  "pregen": {
+    "finished": {},
+    "still_running": [],
+    "seconds": 180
+  },
+  "portal_travellers": {
+    "overworld": 20,
+    "nether": 20
+  },
+  "end_travellers": 10,
+  "player_through_portal": true,
+  "movers": 24,
+  "respawned": false,
+  "dragon_before_kill": 1,
+  "dragon_after_kill": 0,
+  "reload": {
+    "before": 70,
+    "while_unloaded": 0,
+    "after": 70
+  },
+  "sprint": "[03:24:55] [Server thread/INFO]: System chat: Sprint completed with 46 ticks per second, or 21.72 ms per tick",
+  "datapack_loaded": true,
+  "datapack_ticks": 8871,
+  "score_edgekills": 2,
+  "score_edgezk": 0,
+  "snapshot": {
+    "reload": 70,
+    "movers": 24,
+    "end_travellers": 10,
+    "chests": [
+      192,
+      192,
+      192
+    ],
+    "forceloaded": true
+  },
+  "after_restart": {
+    "reload": null,
+    "movers": null,
+    "end_travellers": null,
+    "chests": [
+      null,
+      null,
+      null
+    ],
+    "forceloaded": null
+  },
+  "nether_portal_lit": true,
+  "actors": [
+    "tq_edgeF",
+    "tq_edgeD",
+    "tq_edgeM1",
+    "tq_edgeM2",
+    "tq_edgeP",
+    "tq_edgeV",
+    "tq_edgeN",
+    "tq_edgeT",
+    "tq_edgeE"
+  ],
+  "datapack_lines": [
+    "[03:16:03] [main/INFO]: Found new data pack file/edgepack, loading it automatically"
+  ],
+  "player_notes": {},
+  "mechanics_ticking_seconds": 0.0,
+  "worldgen_match": null,
+  "worldgen_per_dim": null,
+  "worldgen_inhabited": {},
+  "error_lines": [],
+  "exception_lines": [
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/tq_edgef, error=null, errorMessage=Couldn't find any profile with name tq_edgef, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)",
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/tq_edged, error=null, errorMessage=Couldn't find any profile with name tq_edged, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)",
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/tq_edged, error=null, errorMessage=Couldn't find any profile with name tq_edged, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)",
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/tq_edgem1, error=null, errorMessage=Couldn't find any profile with name tq_edgem1, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)",
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/tq_edgem1, error=null, errorMessage=Couldn't find any profile with name tq_edgem1, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)"
+  ],
+  "worldgen_chunks": {
+    "dimensions\\minecraft\\overworld": 1311,
+    "dimensions\\minecraft\\the_end": 759,
+    "dimensions\\minecraft\\the_nether": 1036
+  }
+}
+== comparison with vanilla
+   installed   vanilla: mspt 34.0 (p90 40.7), worldgen match None null, differs {}
+      failed: ['same_after_restart', 'answers_after_restart', 'stopped_cleanly_after_restart']
+   installed       mod: mspt 27.3 (p90 46.4), worldgen match 0.8226014166130071 {"dimensions\\minecraft\\overworld": {"common": 1311, "same": 1023, "only_a": 0, "only_b": 0}, "dimensions\\minecraft\\the_end": {"common": 759, "same": 759, "only_a": 0, "only_b": 0}, "dimensions\\minecraft\\the_nether": {"common": 1036, "same": 773, "only_a": 0, "only_b": 0}}, differs {}
+      failed: ['same_after_restart', 'answers_after_restart', 'stopped_cleanly_after_restart']
+FAILED: installed/vanilla, installed/mod
