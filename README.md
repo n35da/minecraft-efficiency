@@ -411,6 +411,13 @@ Tessellate protects the shared state it knows about, but it cannot make unknown 
   and shutdown pass with C2ME installed. Its natural-spawning GameTest fails in both serial and
   parallel regional modes, so that specific test is not counted as passing compatibility coverage.
 - Numbers above are from a synthetic benchmark on one machine. Your server is not this benchmark.
+- **Moonrise can't be installed alongside Tessellate.** Both replace the entity section storage;
+  Fabric refuses to start with both, and says why.
+- **Behaviour-based anti-ransomware can pause the server.** On one Windows test PC, backup software
+  that watches for many small files rewritten in a short time suspended `java.exe` during world
+  saves, with or without Tessellate. The server then looks frozen and can't be attached to. If a
+  save stops dead and every thread shows as suspended, add the server's Java or world folder to
+  that software's exclusions.
 
 ---
 

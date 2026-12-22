@@ -364,3 +364,29 @@ python repo\tools\ci\edge_smoke.py --server-dir server --java <java.exe> --xmx <
 
 Send back the same as q09 for each command, plus every console line that mentions Lithium and
 "disabled" or "option" from the mod variant (Lithium names the options a mod turned off).
+
+### q12-mt15-soak
+
+Why: every run so far lasted minutes. This entry runs mt.15 for longer to look for slowdowns,
+growing memory, or errors that only show up over time: 90 minutes of the spread scenario with the
+content mods, then 30 minutes of the 20 network bots. The bench now reports the average tick time
+of the first and last tenth of a run. Mod only; vanilla numbers from earlier entries are the
+baseline. Run it after q11. If the anti-ransomware software pauses java.exe during an autosave,
+say so and stop the entry rather than calling it a mod failure.
+
+Jar: MT15_JAR from q11. Scripts: commit after bef6337 that adds the first and last tenth
+(`git -C repo pull` first). No new mods.
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT15_JAR> --extra-mods mods-content --scenarios spread --variants mod ^
+  --measure 5400 --results results\queue\q12-soak
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT15_JAR> --scenarios network --variants mod --network-seconds 1800 ^
+  --viaproxy-jar tools\viaproxy\ViaProxy-3.5.0.jar --results results\queue\q12-soak-network
+```
+
+Send back the usual tables, `avg_ms_first_tenth` and `avg_ms_last_tenth`, the `near unloaded
+chunks:` and `on main for safety:` lines, every ERROR or WARN line from a `tessellate-region` or
+`tessellate-worker` thread, the server's heap use at the end of each run if `spark` or the GC log
+shows it, crash reports (first 80 lines) and any `tessellate-stall-*` file whole.

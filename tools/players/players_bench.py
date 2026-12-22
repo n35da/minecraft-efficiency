@@ -369,6 +369,12 @@ def summarize(samples):
         if values:
             out[key + "_mean"] = round(statistics.fmean(values), 2)
             out[key + "_max"] = round(max(values), 2)
+    avg = col("avg_ms")
+    if len(avg) >= 50:
+        # A long run should not slow down: compare its first and last tenth.
+        tenth = len(avg) // 10
+        out["avg_ms_first_tenth"] = round(statistics.fmean(avg[:tenth]), 2)
+        out["avg_ms_last_tenth"] = round(statistics.fmean(avg[-tenth:]), 2)
     if out.get("avg_ms_mean"):
         # At the normal rate the server runs 20 TPS until a tick takes longer than 50 ms.
         out["tps_estimate"] = round(min(20.0, 1000.0 / out["avg_ms_mean"]), 2)
