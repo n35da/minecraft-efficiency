@@ -17,17 +17,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-read-only: true
-      - name: Decompile
-        run: bash ./gradlew :fabric:genSourcesWithVineflower --no-daemon -q || bash ./gradlew genSources --no-daemon -q
-      - name: Print player list broadcasts
+      - name: Naturalist mob-part code
         run: |
           set +e
-          mkdir -p src
-          for j in $(find ~/.gradle "$PWD" -name "*sources*.jar" 2>/dev/null | grep -i minecraft); do
-            (cd src && unzip -qo "$j" 'net/minecraft/server/players/PlayerList.java' 'net/minecraft/server/PlayerAdvancements.java')
+          q='game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D'
+          url=$(curl -s "https://api.modrinth.com/v2/project/naturalist/version?$q" | jq -r '.[0].files[] | select(.primary) | .url' | head -1)
+          [ -z "$url" ] && url=$(curl -s "https://api.modrinth.com/v2/project/naturalist/version?$q" | jq -r '.[0].files[0].url')
+          echo "jar: $url"; curl -sL "$url" -o nat.jar
+          curl -sL https://repo1.maven.org/maven2/org/vineflower/vineflower/1.11.1/vineflower-1.11.1.jar -o vf.jar
+          mkdir -p nat out && (cd nat && unzip -qo ../nat.jar)
+          unzip -l nat.jar | grep -i "mixin.*Level\|MobPart\|PartEntity\|parts" | head -30
+          for f in $(grep -rl "includeMobParts\|MobPart" nat --include=*.class | head -12); do
+            java -jar vf.jar -dgs=1 "$f" out/ >/dev/null 2>&1
           done
-          grep -n "public void broadcast\|public void broadcastSystemMessage\|public void broadcastChatMessage\|private final List<ServerPlayer> players" src/net/minecraft/server/players/PlayerList.java
-          grep -n "broadcastSystemMessage\|public boolean award\|announce" src/net/minecraft/server/PlayerAdvancements.java
+          for f in out/*.java; do echo "===== $f"; cat "$f"; done | head -700
