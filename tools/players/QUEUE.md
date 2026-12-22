@@ -390,3 +390,24 @@ Send back the usual tables, `avg_ms_first_tenth` and `avg_ms_last_tenth`, the `n
 chunks:` and `on main for safety:` lines, every ERROR or WARN line from a `tessellate-region` or
 `tessellate-worker` thread, the server's heap use at the end of each run if `spark` or the GC log
 shows it, crash reports (first 80 lines) and any `tessellate-stall-*` file whole.
+
+### q13-mt16-soak
+
+Why: q12's 90-minute run fell back to serial ticking after 19 minutes. Naturalist keeps one plain
+set of whale and shark body parts per world and walks it in `Level.getEntities`; a whale on one
+region worker changed it while another worker walked it. mt.16 swaps that set for a thread-safe
+one when each world loads (the console says `tessellate: made Naturalist's level mob-part set
+concurrent`). This repeats q12's first command with mt.16. Run it after q12.
+
+Jar: `gh run download 51062582665 -R n35da/minecraft-efficiency -n tessellate-26.3-f92d68cc6264e61aecf5a7445cf90f7f37602e29 -D tessellate-jar-mt16`
+then `tessellate-jar-mt16\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.16.jar` (MT16_JAR).
+Scripts: unchanged since q12. No new mods.
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT16_JAR> --extra-mods mods-content --scenarios spread --variants mod ^
+  --measure 5400 --results results\queue\q13-soak
+```
+
+Send back the same as q12's first command, plus whether the "made Naturalist's level mob-part set
+concurrent" line appears (once per world is expected) and whether the run ever fell back to serial.
