@@ -1,0 +1,341 @@
+Starting net.fabricmc.loader.impl.game.minecraft.BundlerClassPathCapture
+[05:26:43] [main/INFO]: Loading Minecraft 26.3 with Fabric Loader 0.19.5
+[05:26:43] [main/WARN]: Ignoring invalid library path $env:APPDATA\Python\Python314\Scripts
+[05:26:43] [main/INFO]: Mappings not present!
+[05:26:43] [main/WARN]: Warnings were found!
+ - Mod 'Forge Config API Port' (forgeconfigapiport) 26.3.1 recommends any version of modmenu, which is missing!
+	 - You should install any version of modmenu for the optimal experience.
+ - Mod 'Friends&Foes' (friendsandfoes) 5.0.8 recommends any version of yet_another_config_lib_v3, which is missing!
+	 - You should install any version of yet_another_config_lib_v3 for the optimal experience.
+ - Mod 'Friends&Foes' (friendsandfoes) 5.0.8 recommends any version of modmenu, which is missing!
+	 - You should install any version of modmenu for the optimal experience.
+[05:26:43] [main/INFO]: Loading 125 mods:
+	- architectury 22.0.5
+	- balm 26.3.0.4
+	   \-- kuma_api 26.3.0.4
+	- bclib 26.302.2
+	- betterend 26.302.2
+	- betternether 26.302.2
+	- c2me 0.4.2-alpha.0.126+26.3
+	   |-- c2me-base 0.4.2-alpha.0.126+26.3
+	   |-- c2me-fixes-chunkio-threading-issues 0.4.2-alpha.0.126+26.3
+	   |-- c2me-fixes-general-threading-issues 0.4.2-alpha.0.126+26.3
+	   |-- c2me-fixes-worldgen-threading-issues 0.4.2-alpha.0.126+26.3
+	   |-- c2me-fixes-worldgen-vanilla-bugs 0.4.2-alpha.0.126+26.3
+	   |-- c2me-notickvd 0.4.2-alpha.0.126+26.3
+	   |-- c2me-opts-allocs 0.4.2-alpha.0.126+26.3
+	   |-- c2me-opts-chunkio 0.4.2-alpha.0.126+26.3
+	   |-- c2me-opts-math 0.4.2-alpha.0.126+26.3
+	   |-- c2me-opts-natives-math 0.4.2-alpha.0.126+26.3
+	   |-- c2me-opts-scheduling 0.4.2-alpha.0.126+26.3
+	   |-- c2me-opts-worldgen-general 0.4.2-alpha.0.126+26.3
+	   |-- c2me-opts-worldgen-vanilla 0.4.2-alpha.0.126+26.3
+	   |-- c2me-rewrites-chunk-serializer 0.4.2-alpha.0.126+26.3
+	   |-- c2me-rewrites-chunk-system 0.4.2-alpha.0.126+26.3
+	   |-- c2me-rewrites-chunkio 0.4.2-alpha.0.126+26.3
+	   |-- c2me-server-utils 0.4.2-alpha.0.126+26.3
+	   |-- c2me-threading-lighting 0.4.2-alpha.0.126+26.3
+	   |-- com_github_ben-manes_caffeine_caffeine 3.2.1
+	   |-- com_ibm_async_asyncutil 0.1.0
+	   |-- io_reactivex_rxjava3_rxjava 3.1.12
+	   |-- mixinsquared 0.3.7-beta.1
+	   |-- net_objecthunter_exp4j 0.4.8
+	   |-- org_jctools_jctools-core 4.0.5
+	   \-- org_reactivestreams_reactive-streams 1.0.4
+	- carpet 26.3+v260915
+	- fabric-api 0.169.4+26.3
+	   |-- fabric-advancement-api-v1 1.0.4+12f409e25d
+	   |-- fabric-api-base 2.1.1+83db0abb5d
+	   |-- fabric-api-lookup-api-v1 2.0.27+3434d6d95d
+	   |-- fabric-biome-api-v1 20.2.4+423307765d
+	   |-- fabric-block-api-v1 3.1.3+12f409e25d
+	   |-- fabric-block-getter-api-v2 2.0.12+ac417a8a5d
+	   |-- fabric-command-api-v2 3.1.5+12f409e25d
+	   |-- fabric-content-registries-v0 15.0.11+842b7aa45d
+	   |-- fabric-convention-tags-v2 4.10.8+187b64905d
+	   |-- fabric-crash-report-info-v1 1.0.9+fcdff87f5d
+	   |-- fabric-creative-tab-api-v1 5.0.25+12f409e25d
+	   |-- fabric-data-attachment-api-v1 2.2.39+af2d4d095d
+	   |-- fabric-data-generation-api-v1 27.4.7+187b64905d
+	   |-- fabric-debug-api-v1 1.0.8+5af7744b5d
+	   |-- fabric-dimensions-v1 5.1.23+12f409e25d
+	   |-- fabric-entity-events-v1 6.0.7+12f409e25d
+	   |-- fabric-events-interaction-v0 5.3.14+12f409e25d
+	   |-- fabric-game-rule-api-v1 4.0.13+3434d6d95d
+	   |-- fabric-item-api-v1 14.8.4+12f409e25d
+	   |-- fabric-lifecycle-events-v1 4.1.12+12f409e25d
+	   |-- fabric-loot-api-v3 4.0.12+12f409e25d
+	   |-- fabric-menu-api-v1 2.0.35+ed66f0a35d
+	   |-- fabric-message-api-v1 7.1.3+12f409e25d
+	   |-- fabric-mod-protocol-api-v1 1.0.3+35b73b605d
+	   |-- fabric-networking-api-v1 6.4.5+4db312d15d
+	   |-- fabric-object-builder-api-v1 24.1.17+12f409e25d
+	   |-- fabric-particles-v1 5.0.32+12f409e25d
+	   |-- fabric-permission-api-v1 1.0.12+79ffa0b75d
+	   |-- fabric-recipe-api-v1 10.0.16+12f409e25d
+	   |-- fabric-registry-sync-v0 8.0.9+12f409e25d
+	   |-- fabric-rendering-fluids-v1 6.0.9+3434d6d95d
+	   |-- fabric-resource-conditions-api-v1 6.2.3+fd3b1d565d
+	   |-- fabric-resource-loader-v0 3.3.30+4fc5413f5d
+	   |-- fabric-resource-loader-v1 3.1.3+67333dbc5d
+	   |-- fabric-serialization-api-v1 2.0.10+bb0d41e65d
+	   |-- fabric-tag-api-v1 2.1.14+fcdff87f5d
+	   |-- fabric-transfer-api-v1 8.0.30+c8357e785d
+	   \-- fabric-transitive-access-wideners-v1 8.1.19+e2f63d3e5d
+	- fabricloader 0.19.5
+	   \-- mixinextras 0.5.5
+	- farmersdelight 26.3-3.6.32+refabricated
+	- ferritecore 9.0.0
+	- forgeconfigapiport 26.3.1
+	   |-- com_electronwill_night-config_core 3.8.4
+	   \-- com_electronwill_night-config_toml 3.8.4
+	- friendsandfoes 5.0.8
+	- java 25
+	- krypton 0.3.2
+	   \-- com_velocitypowered_velocity-native 3.4.0-SNAPSHOT
+	- lithium 0.26.6+mc26.3
+	- lithostitched 2.0.8
+	   \-- apollib 1.2.4
+	        \-- de_marhali_json5-java 3.0.0
+	- minecraft 26.3
+	- naturalist 2.0.7
+	- scalablelux 0.3.0-alpha.0.7+26.3
+	- shogi 26.3.0.3
+	   \-- shogi_api 26.3.0.3
+	- spark 1.10.199
+	   \-- fabric-permissions-api-v0 0.7.0
+	- storagedrawers 26.3.0.1
+	- techreborn 6.2.2
+	   |-- reborncore 6.2.2
+	   |    \-- team_reborn_energy 5.0.0
+	   \-- team_reborn_energy 5.0.0
+	- tessellate 1.3.0+26.3-mt.15
+	- travelersbackpack 11.4.8
+	- waystones 26.3.0.4
+	- wover 26.302.2
+	   |-- wover-biome 26.302.2
+	   |-- wover-block 26.302.2
+	   |-- wover-common 26.302.2
+	   |-- wover-core 26.302.2
+	   |-- wover-datagen 26.302.2
+	   |-- wover-events 26.302.2
+	   |-- wover-feature 26.302.2
+	   |-- wover-generator 26.302.2
+	   |-- wover-item 26.302.2
+	   |-- wover-loot 26.302.2
+	   |-- wover-math 26.302.2
+	   |-- wover-portal 26.302.2
+	   |-- wover-pottable 26.302.2
+	   |-- wover-preset 26.302.2
+	   |-- wover-recipe 26.302.2
+	   |-- wover-sets 26.302.2
+	   |-- wover-story 26.302.2
+	   |-- wover-structure 26.302.2
+	   |-- wover-surface 26.302.2
+	   |-- wover-tag 26.302.2
+	   |-- wover-test 26.302.2
+	   |-- wover-ui 26.302.2
+	   \-- wunderlib 26.302.0
+[05:26:43] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/D:/Projects/minecraft-efficiency-mod/edge-work/q11/mods-content-mod/libraries/net/fabricmc/sponge-mixin/0.17.4+mixin.0.8.7/sponge-mixin-0.17.4+mixin.0.8.7.jar Service=Knot/Fabric Env=SERVER
+[05:26:43] [main/INFO]: Initializing com.ishland.c2me.base.mixin
+[05:26:43] [main/INFO]: CPU name: AMD Ryzen 7 7800X3D 8-Core Processor           
+[05:26:43] [main/INFO]: Detected 8 available physical CPUs, 16 available logical CPUs
+[05:26:44] [main/INFO]: Detected 8 available physical CPUs, 16 available logical CPUs
+[05:26:44] [main/INFO]: Global Executor Parallelism: 8 configured, 8 evaluated, 8 default evaluated
+[05:26:44] [main/INFO]: Initializing com.ishland.c2me.fixes.chunkio.threading_issues.mixin
+[05:26:44] [main/INFO]: Initializing com.ishland.c2me.fixes.general.threading_issues.mixin
+[05:26:44] [main/INFO]: Initializing com.ishland.c2me.fixes.worldgen.threading_issues.mixin
+[05:26:44] [main/INFO]: Initializing com.ishland.c2me.fixes.worldgen.vanilla_bugs.mixin
+[05:26:44] [main/INFO]: Initializing com.ishland.c2me.notickvd.mixin
+[05:26:44] [main/INFO]: Initializing com.ishland.c2me.opts.allocs.mixin
+[05:26:44] [main/INFO]: Initializing com.ishland.c2me.opts.chunkio.mixin
+[05:26:44] [main/INFO]: Initializing com.ishland.c2me.opts.math.mixin
+[05:26:44] [main/INFO]: Initializing com.ishland.c2me.opts.natives_math.mixin
+[05:26:44] [main/INFO]: Attempting to call native library. If your game crashes right after this point, native acceleration may not be available for your system.
+[05:26:44] [main/INFO]: Detected maximum supported ISA target: ICL_AVX512
+[05:26:44] [main/INFO]: Initializing com.ishland.c2me.opts.scheduling.mixin
+[05:26:44] [main/INFO]: Initializing com.ishland.c2me.opts.worldgen.general.mixin
+[05:26:44] [main/INFO]: Initializing com.ishland.c2me.opts.worldgen.vanilla.mixin
+[05:26:44] [main/INFO]: Initializing com.ishland.c2me.rewrites.chunk_serializer.mixin
+[05:26:44] [main/INFO]: Disabling config ioSystem.gcFreeChunkSerializer: Incompatible with architectury@22.0.5 (*) (defined in c2me)
+[05:26:44] [main/INFO]: Disabling com.ishland.c2me.rewrites.chunk_serializer.mixin
+[05:26:44] [main/INFO]: Initializing com.ishland.c2me.rewrites.chunksystem.mixin
+[05:26:44] [main/INFO]: Initializing com.ishland.c2me.rewrites.chunkio.mixin
+[05:26:44] [main/INFO]: Initializing com.ishland.c2me.server.utils.mixin
+[05:26:44] [main/INFO]: Initializing com.ishland.c2me.threading.lighting.mixin
+[05:26:44] [main/INFO]: Option 'mixin.experimental.entity.block_caching.suffocation' requires 'mixin.util.block_tracking=true' but found 'false'. Setting 'mixin.experimental.entity.block_caching.suffocation=false'.
+[05:26:44] [main/INFO]: Option 'mixin.world.chunk_ticking.random_block_ticking' requires 'mixin.util.block_tracking=true' but found 'false'. Setting 'mixin.world.chunk_ticking.random_block_ticking=false'.
+[05:26:44] [main/INFO]: Option 'mixin.experimental.entity.block_caching.block_support' requires 'mixin.util.block_tracking=true' but found 'false'. Setting 'mixin.experimental.entity.block_caching.block_support=false'.
+[05:26:44] [main/INFO]: Option 'mixin.block.hopper' requires 'mixin.util.entity_movement_tracking=true' but found 'false'. Setting 'mixin.block.hopper=false'.
+[05:26:44] [main/INFO]: Loaded configuration file for Lithium: 170 options available, 6 override(s) found.
+[05:26:44] [main/INFO]: Force-disabling mixin 'alloc.chunk_random.LevelMixin' as rule 'mixin.alloc.chunk_random' (added by mods [tessellate]) disables it and children
+[05:26:44] [main/INFO]: Force-disabling mixin 'alloc.chunk_random.ServerLevelMixin' as rule 'mixin.alloc.chunk_random' (added by mods [tessellate]) disables it and children
+[05:26:44] [main/INFO]: Force-disabling mixin 'entity.inactive_navigations.HappyGhastMixin' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[05:26:44] [main/INFO]: Force-disabling mixin 'entity.inactive_navigations.LivingEntityMixin' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[05:26:44] [main/INFO]: Force-disabling mixin 'entity.inactive_navigations.MobMixin' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[05:26:44] [main/INFO]: Force-disabling mixin 'entity.inactive_navigations.PathNavigationAccess' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[05:26:44] [main/INFO]: Force-disabling mixin 'entity.inactive_navigations.PathNavigationMixin' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[05:26:44] [main/INFO]: Force-disabling mixin 'entity.inactive_navigations.ServerLevel$EntityCallbacksMixin' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[05:26:44] [main/INFO]: Force-disabling mixin 'entity.inactive_navigations.ServerLevelMixin' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[05:26:44] [main/INFO]: Force-disabling mixin 'util.block_tracking.BlockStateBaseMixin' as rule 'mixin.util.block_tracking' (added by mods [tessellate]) disables it and children
+[05:26:44] [main/INFO]: Force-disabling mixin 'util.block_tracking.LevelChunkSection$BlockCounterMixin' as rule 'mixin.util.block_tracking' (added by mods [tessellate]) disables it and children
+[05:26:44] [main/INFO]: Force-disabling mixin 'util.block_tracking.LevelChunkSectionMixin' as rule 'mixin.util.block_tracking' (added by mods [tessellate]) disables it and children
+[05:26:44] [main/INFO]: Force-disabling mixin 'util.entity_movement_tracking.EntitySectionMixin' as rule 'mixin.util.entity_movement_tracking' (added by mods [tessellate]) disables it and children
+[05:26:44] [main/INFO]: Force-disabling mixin 'util.entity_movement_tracking.PersistentEntitySectionManagerAccessor' as rule 'mixin.util.entity_movement_tracking' (added by mods [tessellate]) disables it and children
+[05:26:44] [main/INFO]: Force-disabling mixin 'util.entity_movement_tracking.ServerEntityManagerListenerMixin' as rule 'mixin.util.entity_movement_tracking' (added by mods [tessellate]) disables it and children
+[05:26:44] [main/INFO]: Force-disabling mixin 'util.entity_movement_tracking.ServerLevelAccessor' as rule 'mixin.util.entity_movement_tracking' (added by mods [tessellate]) disables it and children
+[05:26:44] [main/INFO]: Force-disabling mixin 'world.game_events.dispatch.GameEventDispatcherMixin' as rule 'mixin.world.game_events.dispatch' (added by mods [tessellate]) disables it and children
+[05:26:44] [main/INFO]: Force-disabling mixin 'world.game_events.dispatch.LevelChunkMixin' as rule 'mixin.world.game_events.dispatch' (added by mods [tessellate]) disables it and children
+[05:26:44] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.joml.MemUtil$MemUtilUnsafe (file:/D:/Projects/minecraft-efficiency-mod/edge-work/q11/mods-content-mod/libraries/org/joml/joml/1.10.9/joml-1.10.9.jar)
+WARNING: Please consider reporting this to the maintainers of class org.joml.MemUtil$MemUtilUnsafe
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[05:26:46] [main/WARN]: Method overwrite conflict for getClimateSettings in architectury.mixins.json:BiomeAccessor from mod architectury, previously written by carpet.mixins.Biome_scarpetMixin. Skipping method.
+[05:26:46] [main/WARN]: Method overwrite conflict for getClimateSettings in lithostitched.mixins.json:common.BiomeAccessor from mod lithostitched, previously written by carpet.mixins.Biome_scarpetMixin. Skipping method.
+[05:26:49] [main/INFO]: Mod proxy balm:permissions resolved as net.blay09.mods.balm.fabric.platform.compatibility.permissions.internal.FabricPermissionsAPIIntegration@7a526958
+[05:26:50] [main/INFO]: =^..^=    BetterNether for 1.21    =^..^=
+[05:26:51] [main/INFO]: Loaded config farmersdelight-common.json
+[05:26:51] [main/INFO]: Compression will use Java, encryption will use Java
+[05:26:52] [main/INFO]: TechReborn setup done!
+[05:26:52] [main/INFO]: Registered the FluidEffect with Unique ID of minecraft:water for Water (Fluid Amount Required: 81000) with the ID 0
+[05:26:52] [main/INFO]: Registered the FluidEffect with Unique ID of minecraft:lava for Lava (Fluid Amount Required: 81000) with the ID 1
+[05:26:52] [main/INFO]: Registered the FluidEffect with Unique ID of travelersbackpack:potion for block.travelersbackpack.potion_still (Fluid Amount Required: 27000) with the ID 2
+[05:26:52] [main/INFO]: Registered the FluidEffect with Unique ID of minecraft:milk for Air (Fluid Amount Required: 81000) with the ID 3
+[05:26:52] [main/INFO]: Krypton is now accelerating your Minecraft server's networking stack 🚀
+[05:26:52] [main/INFO]: [STDOUT]: Lithium Cached BlockState Flags are disabled!
+[05:26:52] [main/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[05:26:52] [main/INFO]: Running Pre Patchers on .\world\.
+[05:26:52] [main/INFO]: Everything up to date
+[05:26:53] [Worker-Main-7/INFO]: Loaded 6 datapack loot addition(s) from 4 file(s) in data/*/wover/loot_addition, targeting 9 loot table(s)
+[05:26:53] [Worker-Main-7/INFO]: Extended 9 loot table(s) with 14 additional pool(s) in 1ms
+[05:26:53] [Worker-Main-8/INFO]: Added 9 recipes in 23ms
+[05:26:54] [Worker-Main-8/INFO]: Loaded 6760 advancements
+[05:26:54] [main/INFO]: Loaded 1 moobloom variants
+[05:26:54] [main/INFO]: Portal index: 0 portal(s), 0 frame block(s)
+[05:26:54] [main/INFO]: Applied 1455 biome modifications to 110 of 117 new biomes in 23.28 ms
+[05:26:54] [Server thread/INFO]: Starting background profiler...
+[05:26:54] [Server thread/INFO]: The async-profiler engine is not supported for your os/arch (windows11/amd64), so the built-in Java engine will be used instead.
+[05:26:54] [Server thread/INFO]: New compacting rule 4 minecraft:clay_ball = 1 minecraft:clay
+[05:26:54] [Server thread/INFO]: New compacting rule 4 minecraft:snowball = 1 minecraft:snow_block
+[05:26:54] [Server thread/INFO]: New compacting rule 4 minecraft:glowstone_dust = 1 minecraft:glowstone
+[05:26:54] [Server thread/INFO]: New compacting rule 4 minecraft:brick = 1 minecraft:bricks
+[05:26:54] [Server thread/INFO]: New compacting rule 4 minecraft:nether_brick = 1 minecraft:nether_bricks
+[05:26:54] [Server thread/INFO]: New compacting rule 9 minecraft:nether_wart = 1 minecraft:nether_wart_block
+[05:26:54] [Server thread/INFO]: New compacting rule 4 minecraft:quartz = 1 minecraft:quartz_block
+[05:26:54] [Server thread/INFO]: New compacting rule 9 minecraft:melon_slice = 1 minecraft:melon
+[05:26:54] [Server thread/INFO]: New compacting rule 9 minecraft:bamboo = 1 minecraft:bamboo_block
+[05:26:54] [Server thread/INFO]: New compacting rule 4 minecraft:clay_ball = 1 minecraft:clay
+[05:26:54] [Server thread/INFO]: New denied storage item storagedrawers:creative_vending_upgrade
+[05:26:54] [Server thread/INFO]: Adding ore conversions for types: c:storage_blocks, c:ingots, c:nuggets
+[05:26:54] [Server thread/INFO]: Adding ore conversions for materials: aluminum, constantan, steel, uranium, invar, tin, lead, silver, platinum, nickel, osmium, bronze, electrum
+[05:26:54] [Server thread/INFO]: Starting minecraft server version 26.3
+[05:26:54] [Server thread/INFO]: Loading properties
+[05:26:54] [Server thread/INFO]: Default game type: SURVIVAL
+[05:26:54] [Server thread/INFO]: Generating keypair
+[05:26:54] [Server thread/INFO]: Starting Minecraft server on *:25565
+[05:26:54] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[05:26:54] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[05:26:54] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[05:26:54] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[05:26:54] [Server thread/INFO]: Preparing level "world"
+[05:26:54] [Server thread/INFO]: Applied 50 biome modifications and added 26 tags to 33 of 117 biomes in 8.815 ms
+[05:26:54] [Server thread/INFO]: Enforcing safe world random access
+[05:26:54] [Server thread/INFO]: tessellate: entity id/uuid indexes made concurrent
+[05:26:54] [Server thread/INFO]: tessellate: entity sections sharded by region cell (shift 2)
+[05:26:54] [Server thread/INFO]: [STDOUT]: [ScalableLux] Lighting scaling is enabled in externally managed mode
+[05:26:55] [Server thread/INFO]: Using TheSpeedyObjectFactory without Unsafe
+[05:26:55] [Server thread/INFO]: tessellate: tracking regions in minecraft:overworld
+[05:26:55] [Server thread/INFO]: tessellate: entity id/uuid indexes made concurrent
+[05:26:55] [Server thread/INFO]: tessellate: entity sections sharded by region cell (shift 2)
+[05:26:55] [Server thread/INFO]: tessellate: tracking regions in minecraft:the_nether
+[05:26:55] [Server thread/INFO]: tessellate: entity id/uuid indexes made concurrent
+[05:26:55] [Server thread/INFO]: tessellate: entity sections sharded by region cell (shift 2)
+[05:26:55] [Server thread/INFO]: tessellate: tracking regions in minecraft:the_end
+[05:26:55] [Server thread/INFO]: Loading 0 persistent chunks...
+[05:26:55] [Server thread/INFO]: Preparing spawn area: 100%
+[05:26:55] [Server thread/INFO]: Time elapsed: 3 ms
+[05:26:55] [Server thread/INFO]: Done (0.966s)! For help, type "help"
+[05:26:55] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[05:26:55] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[05:26:55] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[05:26:55] [Server thread/INFO]: tessellate: stall watchdog on; a thread dump goes to D:\Projects\minecraft-efficiency-mod\edge-work\q11\mods-content-mod\logs if the server thread stops ticking or a console command waits for 20 s
+[05:26:55] [Server thread/INFO]: tessellate: started 14 region worker thread(s)
+[05:26:55] [Server thread/INFO]: tessellate: parallel region ticking enabled (wait-for-all-regions mode, ownership audit: audit, per-type fallback: on).
+>>> tick freeze
+[05:27:15] [Server thread/INFO]: System chat: The game is frozen
+>>> execute if entity @e[tag=edgereload]
+[05:27:15] [Server thread/INFO]: System chat: Test passed. Count: 70
+>>> execute if entity @e[tag=edgemove]
+[05:27:15] [Server thread/INFO]: System chat: Test passed. Count: 24
+>>> execute in minecraft:the_end if entity @e[tag=edgeend]
+[05:27:15] [Server thread/INFO]: System chat: Test passed. Count: 10
+>>> data get block 4025 201 0 Items[0].count
+[05:27:15] [Server thread/INFO]: System chat: 4025, 201, 0 has the following block data: 64
+>>> data get block 4025 201 0 Items[1].count
+[05:27:15] [Server thread/INFO]: System chat: 4025, 201, 0 has the following block data: 64
+>>> data get block 4025 201 0 Items[2].count
+[05:27:16] [Server thread/INFO]: System chat: 4025, 201, 0 has the following block data: 64
+>>> data get block 4025 201 0 Items[3].count
+[05:27:16] [Server thread/INFO]: System chat: Found no elements matching Items[3]
+>>> data get block 4025 201 8 Items[0].count
+[05:27:16] [Server thread/INFO]: System chat: 4025, 201, 8 has the following block data: 64
+>>> data get block 4025 201 8 Items[1].count
+[05:27:16] [Server thread/INFO]: System chat: 4025, 201, 8 has the following block data: 64
+>>> data get block 4025 201 8 Items[2].count
+[05:27:16] [Server thread/INFO]: System chat: 4025, 201, 8 has the following block data: 64
+>>> data get block 4025 201 8 Items[3].count
+[05:27:16] [Server thread/INFO]: System chat: Found no elements matching Items[3]
+>>> data get block 5025 201 40 Items[0].count
+[05:27:16] [Server thread/INFO]: System chat: 5025, 201, 40 has the following block data: 64
+>>> data get block 5025 201 40 Items[1].count
+[05:27:16] [Server thread/INFO]: System chat: 5025, 201, 40 has the following block data: 64
+>>> data get block 5025 201 40 Items[2].count
+[05:27:16] [Server thread/INFO]: System chat: 5025, 201, 40 has the following block data: 64
+>>> data get block 5025 201 40 Items[3].count
+[05:27:16] [Server thread/INFO]: System chat: Found no elements matching Items[3]
+>>> execute if loaded 4000 200 0
+[05:27:16] [Server thread/INFO]: System chat: Test passed
+>>> tick unfreeze
+[05:27:16] [Server thread/INFO]: System chat: The game is running normally
+>>> tick query
+[05:27:16] [Server thread/INFO]: System chat: The game is running normally
+[05:27:16] [Server thread/INFO]: System chat: Target tick rate: 20.0 per second.
+Average time per tick: 3.3ms (Target: 50.0ms)
+[05:27:16] [Server thread/INFO]: System chat: Percentiles: P50: 3.4ms P95: 4.7ms P99: 6.5ms. Sample: 100
+>>> tick query
+[05:27:21] [Server thread/INFO]: System chat: The game is running normally
+[05:27:21] [Server thread/INFO]: System chat: Target tick rate: 20.0 per second.
+Average time per tick: 3.7ms (Target: 50.0ms)
+[05:27:21] [Server thread/INFO]: System chat: Percentiles: P50: 3.4ms P95: 5.5ms P99: 9.1ms. Sample: 100
+>>> tick query
+[05:27:26] [Server thread/INFO]: System chat: The game is running normally
+[05:27:26] [Server thread/INFO]: System chat: Target tick rate: 20.0 per second.
+Average time per tick: 3.6ms (Target: 50.0ms)
+[05:27:26] [Server thread/INFO]: System chat: Percentiles: P50: 3.5ms P95: 5.9ms P99: 7.6ms. Sample: 100
+>>> tick query
+[05:27:31] [Server thread/INFO]: System chat: The game is running normally
+[05:27:31] [Server thread/INFO]: System chat: Target tick rate: 20.0 per second.
+Average time per tick: 3.3ms (Target: 50.0ms)
+[05:27:31] [Server thread/INFO]: System chat: Percentiles: P50: 3.2ms P95: 4.8ms P99: 6.5ms. Sample: 100
+>>> tick query
+[05:27:36] [Server thread/INFO]: System chat: The game is running normally
+[05:27:36] [Server thread/INFO]: System chat: Target tick rate: 20.0 per second.
+Average time per tick: 3.4ms (Target: 50.0ms)
+[05:27:36] [Server thread/INFO]: System chat: Percentiles: P50: 3.2ms P95: 4.8ms P99: 5.6ms. Sample: 100
+>>> tick query
+[05:27:41] [Server thread/INFO]: System chat: The game is running normally
+[05:27:41] [Server thread/INFO]: System chat: Target tick rate: 20.0 per second.
+Average time per tick: 3.7ms (Target: 50.0ms)
+[05:27:41] [Server thread/INFO]: System chat: Percentiles: P50: 3.3ms P95: 5.9ms P99: 8.4ms. Sample: 100
+>>> stop
+[05:27:46] [Server thread/INFO]: System chat: Stopping the server
+[05:27:46] [Server thread/INFO]: Stopping server
+[05:27:46] [Server thread/INFO]: Saving players
+[05:27:46] [Server thread/INFO]: Saving worlds
+[05:27:46] [Server thread/INFO]: ServerLevel[world]/minecraft:overworld: waiting for 7394 chunks to unload
+[05:27:46] [Server thread/INFO]: ServerLevel[world]/minecraft:the_nether: waiting for 668 chunks to unload
+[05:27:46] [Server thread/INFO]: ServerLevel[world]/minecraft:the_end: waiting for 900 chunks to unload
+[05:27:47] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[05:27:47] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[05:27:47] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
