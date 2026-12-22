@@ -1,0 +1,93 @@
+=== list
+[12:08:54] [Server thread/INFO]: System chat: There are 20 of a max of 20 players online: bench_b9, bench_b3, bench_b18, bench_b17, bench_b8, bench_b2, bench_b5, bench_b15, bench_b14, bench_b0, bench_b7, bench_b10, bench_b16, bench_b11, bench_b12, bench_b6, bench_b13, bench_b1, bench_b4, bench_b19
+[12:08:55] [Server thread/INFO]: Player bench_b0 standing on air - force-sending blocks below
+[12:08:55] [Server thread/INFO]: Player bench_b17 standing on air - force-sending blocks below
+
+=== forceload query
+[12:08:56] [Server thread/INFO]: System chat: 16 force loaded chunks were found in minecraft:overworld at: [0, 0], [1, 0], [2, 0], [3, 0], [0, 1], [1, 1], [2, 1], [3, 1], [0, 2], [1, 2], [2, 2], [3, 2], [0, 3], [1, 3], [2, 3], [3, 3]
+
+=== tessellate regions
+[12:08:58] [Server thread/INFO]: System chat: execution: staged (barrier) on 14 worker(s), direct chunk reads on
+storage: shardEntityStorage=true, 3 storage(s), 64 shard(s)
+deferred to main thread: 45439/45439 entity callback(s), 635859/635859 level write(s) replayed
+near unloaded chunks: 1 entity or block-entity tick(s) rerun on main, 19 more kept on main, 0 player tick(s) waited for loading, 0 spawn chunk(s) skipped
+on main for safety: 0 tick(s) that read another region's chunk, 8942 mob re-path pass(es) after worker block changes (407.8 ms)
+autosave: 0 busy-region attempt(s) deferred
+minecraft:overworld: 1 region(s), 855 ticking chunk(s), update 0.000 ms, verify 0.049 ms (peak 38.706, drift 0)
+  sectionShift=2 (4x4 chunks), mergeRadius=2, merges=1, splits=16
+  entities: scoped=true, 5.275 ms total, 0 orphan(s), 0 misplaced (repaired)
+  blockentities: scoped=true, 0.011 ms grouping, 123 orphan(s)
+  throttle: on, budget floor 25.0 ms, 0 region(s) throttled
+  parallel: 1 region(s) dispatched, 0 still busy (skipped), 0 unavailable-chunk miss(es)
+  region#2: 62 section(s), 757 entity(s) 5.053 ms, 154 blockentity(s) 0.045 ms, 1/1 rate (20.0 TPS), near [0, 0], last Server thread
+minecraft:the_end: 0 region(s), 0 ticking chunk(s), update 0.000 ms, verify 0.001 ms (peak 0.019, drift 0)
+  sectionShift=2 (4x4 chunks), mergeRadius=2, merges=0, splits=0
+  entities: scoped=true, 0.002 ms total, 0 orphan(s), 0 misplaced (repaired)
+  blockentities: scoped=true, 0.001 ms grouping, 0 orphan(s)
+  throttle: on, budget floor 25.0 ms, 0 region(s) throttled
+  parallel: 0 region(s) dispatched, 0 still busy (skipped), 0 unavailable-chunk miss(es)
+minecraft:the_nether: 0 region(s), 0 ticking chunk(s), update 0.000 ms, verify 0.000 ms (peak 0.004, drift 0)
+  sectionShift=2 (4x4 chunks), mergeRadius=2, merges=0, splits=0
+  entities: scoped=true, 0.001 ms total, 0 orphan(s), 0 misplaced (repaired)
+  blockentities: scoped=true, 0.000 ms grouping, 0 orphan(s)
+  throttle: on, budget floor 25.0 ms, 0 region(s) throttled
+  parallel: 0 region(s) dispatched, 0 still busy (skipped), 0 unavailable-chunk miss(es)
+total: 1 region(s)
+[12:08:58] [Server thread/INFO]: Player bench_b8 standing on air - force-sending blocks below
+[12:08:58] [Server thread/INFO]: Player bench_b15 standing on air - force-sending blocks below
+[12:08:59] [Server thread/INFO]: Player bench_b19 standing on air - force-sending blocks below
+
+=== tessellate phases
+[12:09:00] [Server thread/INFO]: System chat: scheduled: worker 86822/3933.048 ms, main 286532/1677.955 ms, peak 11, active 0, wait 0.000 ms, failures 0
+scheduled-blocks: worker 43411/1561.977 ms, main 143266/693.201 ms, peak 6, active 0, wait 0.000 ms, failures 0
+scheduled-fluids: worker 43411/2346.887 ms, main 143266/959.070 ms, peak 10, active 0, wait 0.000 ms, failures 0
+chunks: worker 21198571/27464.697 ms, main 22735907/20377.794 ms, peak 11, active 0, wait 0.000 ms, failures 0
+spawning: worker 10427791/18071.375 ms, main 12052236/15968.367 ms, peak 11, active 0, wait 0.000 ms, failures 0
+entities: worker 43411/125672.239 ms, main 28147/143631.020 ms, peak 11, active 0, wait 0.000 ms, failures 0
+block-entities: worker 43411/2354.103 ms, main 67118/2545.202 ms, peak 4, active 0, wait 0.000 ms, failures 0
+pathfinding: worker 57302/6477.693 ms, main 69598/14614.820 ms, peak 3, active 0, wait 0.000 ms, failures 0
+deferred-commits: worker 0/0.000 ms, main 681310/1189.125 ms, peak 1, active 0, wait 0.000 ms, failures 0
+boundary entity-lifecycle: queued 58092, replayed 58092, direct 0, pending 0, main 532.692 ms, failures 0/0, balanced=true, last minecraft:overworld#region2
+boundary teleport-dimension: queued 9, replayed 9, direct 0, pending 0, main 0.207 ms, failures 0/0, balanced=true, last minecraft:overworld#region2
+boundary cross-region-writes: queued 481976, replayed 481976, direct 0, pending 0, main 595.646 ms, failures 0/0, balanced=true, last minecraft:overworld#region2
+boundary natural-spawn-commits: queued 9442, replayed 9442, direct 0, pending 0, main 30.514 ms, failures 0/0, balanced=true, last minecraft:overworld#region2
+boundary chunk-player-broadcasts: queued 131771, replayed 131771, direct 186677, pending 0, main 4386.416 ms, failures 0/0, balanced=true, last minecraft:the_nether#unowned
+boundary custom-spawners: queued 0, replayed 0, direct 115119, pending 0, main 98.975 ms, failures 0/0, balanced=true, last minecraft:the_nether#global
+boundary mod-compatibility: queued 20, replayed 20, direct 0, pending 0, main 4.968 ms, failures 0/0, balanced=true, last minecraft:overworld#region2
+boundary command-barrier: queued 0, replayed 0, direct 643, pending 0, main 4775.938 ms, failures 0/0, balanced=true, last global/main
+boundary save-barrier: queued 0, replayed 0, direct 7, pending 0, main 180.404 ms, failures 0/0, balanced=true, last global/main
+boundary topology-barrier: queued 0, replayed 0, direct 794, pending 0, main 54.683 ms, failures 0/0, balanced=true, last minecraft:overworld#global
+deferred queues: 0 pending, peak 6092; parallel=true, unavailable chunks=0
+block-event queues: 0 pending, peak 0
+spawn reservations: 9442 committed + 0 rolled back / 9442 reserved, 9422 rejected, 0 pending (peak 3), cap violations 0, failures 0; parallel
+[12:09:00] [Server thread/INFO]: Player bench_b2 standing on air - force-sending blocks below
+[12:09:01] [Server thread/INFO]: Player bench_b9 standing on air - force-sending blocks below
+[12:09:01] [Server thread/INFO]: Player bench_b5 standing on air - force-sending blocks below
+[12:09:02] [Server thread/INFO]: Player bench_b13 standing on air - force-sending blocks below
+
+=== tessellate violations
+[12:09:02] [Server thread/INFO]: System chat: tessellate: no ownership violations recorded
+[12:09:02] [Server thread/INFO]: Player bench_b6 standing on air - force-sending blocks below
+[12:09:03] [Server thread/INFO]: Player bench_b11 standing on air - force-sending blocks below
+
+=== tessellate demoted
+[12:09:04] [Server thread/INFO]: System chat: tessellate: no entity or block entity types moved to the main thread
+  chunk-save marks handed to the main thread: 13409
+  shared-state races: none
+[12:09:05] [Server thread/INFO]: Player bench_b7 standing on air - force-sending blocks below
+[12:09:05] [Server thread/INFO]: System chat: bench_b6 drowned
+
+=== spark tps
+[12:09:06] [spark-worker-pool-1-thread-1/INFO]: System chat: [⚡] TPS from last 5s, 10s, 1m, 5m, 15m:
+[12:09:06] [spark-worker-pool-1-thread-1/INFO]: System chat: [⚡]  *20.0, 20.0, 20.0, *20.0, *20.0
+[12:09:06] [spark-worker-pool-1-thread-1/INFO]: System chat: [⚡] 
+[12:09:06] [spark-worker-pool-1-thread-1/INFO]: System chat: [⚡] Tick durations (min/med/95%ile/max ms) from last 10s, 1m:
+[12:09:06] [spark-worker-pool-1-thread-1/INFO]: System chat: [⚡]  9.9/11.5/14.2/16.8;  9.3/12.1/15.0/21.2
+[12:09:06] [spark-worker-pool-1-thread-1/INFO]: System chat: [⚡] 
+[12:09:06] [spark-worker-pool-1-thread-1/INFO]: System chat: [⚡] CPU usage from last 10s, 1m, 15m:
+[12:09:06] [spark-worker-pool-1-thread-1/INFO]: System chat: [⚡]  15%, 16%, 16%  (system)
+[12:09:06] [spark-worker-pool-1-thread-1/INFO]: System chat: [⚡]  4%, 4%, 4%  (process)
+[12:09:06] [Server thread/INFO]: Player bench_b3 standing on air - force-sending blocks below
+[12:09:07] [Server thread/INFO]: Player bench_b0 standing on air - force-sending blocks below
+[12:09:08] [Server thread/INFO]: Player bench_b8 standing on air - force-sending blocks below
+
