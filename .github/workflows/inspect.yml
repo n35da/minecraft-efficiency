@@ -30,21 +30,10 @@ jobs:
             (cd src && unzip -qo "$j" 'net/minecraft/*' 2>/dev/null)
           done
           meth() { f=$(find src -name "$1" | head -1); n=$(grep -n "$2" "$f" | head -1 | cut -d: -f1); if [ -n "$n" ]; then echo "----- $f:$n"; sed -n "${n},$((n+$3))p" "$f"; else echo "----- $1: $2 NOT FOUND"; fi; }
-          meth ServerPlayer.java "ServerPlayer teleport(TeleportTransition" 60
-          meth ThrownEnderpearl.java "void onHit" 60
-          meth ThrownEnderpearl.java "isAllowedToTeleportOwner" 15
-          meth DistanceManager.java "void removePlayer" 15
-          f=$(find src -name ServerWaypointManager.java | head -1); echo "===== $f"; sed -n 1,200p $f
-          meth Entity.java "public void setPosRaw(double" 30
-          meth Entity.java "Entity teleport(TeleportTransition" 10
-          grep -n "aypoint" $(find src -name LivingEntity.java | head -1) | head
-          grep -n "aypoint" $(find src -name Entity.java -path "*world/entity/Entity.java" | head -1) | head
-          meth ServerLevel.java "private void tickPassenger" 30
-          meth ServerLevel.java "public void tickNonPassenger" 25
-          grep -rn "hasScheduledTick\|willTickThisTick" src/net/minecraft/world/level/block | head -20
-          f=$(find src -name OptionalDispenseItemBehavior.java | head -1); sed -n 1,40p $f
-          f=$(find src -name StructureCheck.java | head -1); grep -n "private final\|synchronized" $f
-          grep -n "canSpawnEntitiesInChunk" -A8 $(find src -name ChunkMap.java | head -1) | head -20
-          grep -n "enderPearls" $(find src -name ServerPlayer.java | head -1) | head
-          for f in $(find src -name "SavedDataStorage.java" -o -name "DimensionDataStorage.java"); do echo "== $f"; grep -n "private final\|synchronized" $f; done
-          meth ServerChunkCache.java "public boolean isPositionTicking\|private void tickChunks" 5
+          SP=src/net/minecraft/server/level/ServerPlayer.java; EN=src/net/minecraft/world/entity/Entity.java
+          n=$(grep -n "public ServerPlayer teleport(" $SP | head -1 | cut -d: -f1); echo "----- ServerPlayer.teleport $n"; sed -n "${n},$((n+70))p" $SP
+          echo "----- SP 470-500"; sed -n 470,500p $SP
+          n=$(grep -n "public void setPosRaw(" $EN | head -1 | cut -d: -f1); echo "----- Entity.setPosRaw $n"; sed -n "${n},$((n+30))p" $EN
+          grep -n "public .*Entity teleport(" -A6 $EN | head -10
+          f=src/net/minecraft/world/level/block/TripWireBlock.java; n=$(grep -n "void entityInside" $f | cut -d: -f1); sed -n "${n},$((n+20))p" $f
+          grep -n "isTransmittingWaypoint\|isReceivingWaypoints" -A4 src/net/minecraft/world/entity/LivingEntity.java $SP | head -30
