@@ -1,0 +1,695 @@
+== data pack format 121
+== 24 mod jar(s): architectury-fabric-22.0.5.jar, fabric-carpet-26.3+v260915.jar, spark-1.10.199-fabric.jar, balm-fabric-26.3-26.3.0.4.jar, bclib-26.302.2.jar, better-end-26.302.2.jar, better-nether-26.302.2.jar, c2me-fabric-mc26.3-0.4.2-alpha.0.126.jar, fabric-api-0.169.4+26.3.jar, FarmersDelight-26.3-3.6.32+refabricated.jar, ferritecore-9.0.0-fabric.jar, ForgeConfigAPIPort-v26.3.1-mc26.3.x-Fabric.jar, friendsandfoes-fabric-5.0.8+mc26.3.jar, krypton-0.3.2.jar, lithium-fabric-0.26.6+mc26.3.jar, lithostitched-2.0.8-fabric-26.3.jar, naturalist-2.0.7-fabric-26.3.jar, ScalableLux-fabric-mc26.3-0.3.0-alpha.0.7-all.jar, shogi-fabric-26.3-26.3.0.3.jar, StorageDrawers-fabric-26.3.0.1.jar, TechReborn-6.2.2.jar, travelersbackpack-fabric-26.3-11.4.8.jar, waystones-fabric-26.3-26.3.0.4.jar, worldweaver-26.302.2.jar
+{
+  "set": "mods-content",
+  "variant": "vanilla",
+  "checks": {
+    "started": true,
+    "frozen_steps_ran": true,
+    "fake_players_joined": true,
+    "answers_while_busy": true,
+    "entities_survive_unload": true,
+    "reload_answers": true,
+    "answers_after_reload": true,
+    "sprint_completes": true,
+    "save_off_on": true,
+    "save_all": true,
+    "answers_after_commands": true,
+    "save_before_stop": true,
+    "stopped_cleanly": true,
+    "restarted": true,
+    "same_after_restart": true,
+    "answers_after_restart": true,
+    "stopped_cleanly_after_restart": true,
+    "no_crash": true
+  },
+  "mspt_median": 37.7,
+  "mspt_p90": 70.0,
+  "exit_code": 0,
+  "warn_error_lines": 167,
+  "tessellate_problems": [],
+  "worker_errors": [],
+  "regions_report": [],
+  "locate": {
+    "minecraft:overworld minecraft:village_plains": [
+      -144,
+      -1024
+    ],
+    "minecraft:overworld #minecraft:village": [
+      -144,
+      -1024
+    ],
+    "minecraft:overworld minecraft:stronghold": [
+      1856,
+      -288
+    ],
+    "minecraft:overworld minecraft:monument": [
+      880,
+      -1840
+    ],
+    "minecraft:the_nether minecraft:fortress": [
+      -80,
+      -352
+    ],
+    "minecraft:the_nether minecraft:bastion_remnant": [
+      -800,
+      -160
+    ],
+    "minecraft:the_end minecraft:end_city": [
+      -1216,
+      672
+    ]
+  },
+  "frozen_steps": [
+    {
+      "ticks": 20,
+      "stepped": true,
+      "lamp_lit": false,
+      "mid_repeater_on": false,
+      "chest_counts": [
+        0,
+        0,
+        0
+      ],
+      "command_blocks": {
+        "#cb": 20,
+        "#cbnear": 400,
+        "#cbfar": 400
+      }
+    },
+    {
+      "ticks": 40,
+      "stepped": true,
+      "lamp_lit": false,
+      "mid_repeater_on": true,
+      "chest_counts": [
+        0,
+        0,
+        0
+      ],
+      "command_blocks": {
+        "#cb": 60,
+        "#cbnear": 1200,
+        "#cbfar": 1200
+      }
+    },
+    {
+      "ticks": 100,
+      "stepped": true,
+      "lamp_lit": false,
+      "mid_repeater_on": true,
+      "chest_counts": [
+        5,
+        5,
+        5
+      ],
+      "command_blocks": {
+        "#cb": 160,
+        "#cbnear": 3200,
+        "#cbfar": 3200
+      }
+    },
+    {
+      "ticks": 400,
+      "stepped": true,
+      "lamp_lit": false,
+      "mid_repeater_on": true,
+      "chest_counts": [
+        55,
+        55,
+        55
+      ],
+      "command_blocks": {
+        "#cb": 560,
+        "#cbnear": 11200,
+        "#cbfar": 11200
+      }
+    }
+  ],
+  "pregen": {
+    "finished": {},
+    "still_running": [],
+    "seconds": 181
+  },
+  "portal_travellers": {
+    "overworld": 20,
+    "nether": 20
+  },
+  "end_travellers": 10,
+  "player_through_portal": true,
+  "movers": 24,
+  "respawned": false,
+  "dragon_before_kill": 1,
+  "dragon_after_kill": 0,
+  "reload": {
+    "before": 70,
+    "while_unloaded": 0,
+    "after": 70
+  },
+  "sprint": "[03:57:09] [Server thread/INFO]: System chat: Sprint completed with 33 ticks per second, or 29.59 ms per tick",
+  "datapack_loaded": true,
+  "datapack_ticks": 8633,
+  "score_edgekills": 0,
+  "score_edgezk": 0,
+  "snapshot": {
+    "reload": 70,
+    "movers": 24,
+    "end_travellers": 10,
+    "chests": [
+      192,
+      192,
+      192
+    ],
+    "forceloaded": true
+  },
+  "after_restart": {
+    "reload": 70,
+    "movers": 24,
+    "end_travellers": 10,
+    "chests": [
+      192,
+      192,
+      192
+    ],
+    "forceloaded": true
+  },
+  "nether_portal_lit": true,
+  "actors": [
+    "tq_edgeF",
+    "tq_edgeD",
+    "tq_edgeM1",
+    "tq_edgeM2",
+    "tq_edgeP",
+    "tq_edgeV",
+    "tq_edgeN",
+    "tq_edgeT",
+    "tq_edgeE"
+  ],
+  "datapack_lines": [
+    "[03:57:58] [Worker-Main-15/INFO]: Loaded 6 datapack loot addition(s) from 4 file(s) in data/*/wover/loot_addition, targeting 9 loot table(s)",
+    "[03:48:01] [main/INFO]: Found new data pack file/edgepack, loading it automatically",
+    "[03:48:02] [Worker-Main-2/INFO]: Loaded 6 datapack loot addition(s) from 4 file(s) in data/*/wover/loot_addition, targeting 9 loot table(s)",
+    "[03:56:53] [Worker-Main-30/INFO]: Loaded 6 datapack loot addition(s) from 4 file(s) in data/*/wover/loot_addition, targeting 9 loot table(s)"
+  ],
+  "player_notes": {},
+  "mechanics_ticking_seconds": 0.1,
+  "worldgen_match": null,
+  "worldgen_per_dim": null,
+  "worldgen_inhabited": {},
+  "error_lines": [
+    "[03:48:13] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=-1, y=-56, z=26}",
+    "[03:48:13] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=-2, y=-56, z=26}",
+    "[03:48:13] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=0, y=-56, z=26}",
+    "[03:48:13] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=19}",
+    "[03:48:13] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=18}",
+    "[03:49:49] [c2me-worker-1/ERROR]: Failed to rename",
+    "[03:49:49] [c2me-worker-1/ERROR]: Failed to replace .\\world\\.\\data\\betterend.nbt with .\\world\\.\\data\\betterend_temp.nbt, retrying 0/10",
+    "[03:49:49] [c2me-worker-1/ERROR]: Failed to rename",
+    "[03:49:49] [c2me-worker-1/ERROR]: Failed to replace .\\world\\.\\data\\betterend.nbt with .\\world\\.\\data\\betterend_temp.nbt, retrying 1/10",
+    "[03:49:49] [c2me-worker-1/ERROR]: Failed to rename",
+    "[03:49:49] [c2me-worker-1/ERROR]: Failed to replace .\\world\\.\\data\\betterend.nbt with .\\world\\.\\data\\betterend_temp.nbt, retrying 2/10",
+    "[03:49:49] [c2me-worker-1/ERROR]: Failed to rename",
+    "[03:49:49] [c2me-worker-1/ERROR]: Failed to replace .\\world\\.\\data\\betterend.nbt with .\\world\\.\\data\\betterend_temp.nbt, retrying 3/10",
+    "[03:49:49] [c2me-worker-1/ERROR]: Failed to rename",
+    "[03:49:49] [c2me-worker-1/ERROR]: Failed to replace .\\world\\.\\data\\betterend.nbt with .\\world\\.\\data\\betterend_temp.nbt, retrying 4/10"
+  ],
+  "exception_lines": [
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/tq_edgef, error=null, errorMessage=Couldn't find any profile with name tq_edgef, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)",
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/tq_edged, error=null, errorMessage=Couldn't find any profile with name tq_edged, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)",
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/tq_edged, error=null, errorMessage=Couldn't find any profile with name tq_edged, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)",
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/tq_edgem1, error=null, errorMessage=Couldn't find any profile with name tq_edgem1, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)",
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/tq_edgem1, error=null, errorMessage=Couldn't find any profile with name tq_edgem1, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)"
+  ],
+  "worldgen_chunks": {
+    "dimensions\\minecraft\\overworld": 1311,
+    "dimensions\\minecraft\\the_end": 759,
+    "dimensions\\minecraft\\the_nether": 1036
+  }
+}
+===== mods-content/mod: last console lines =====
+[04:01:20] [Server thread/INFO]: ServerLevel[world]/minecraft:overworld: waiting for 574 chunks to unload
+[04:01:20] [Server thread/INFO]: ServerLevel[world]/minecraft:the_nether: waiting for 1932 chunks to unload
+[04:01:22] [Server thread/INFO]: ServerLevel[world]/minecraft:overworld: waiting for 2521 chunks to unload
+[04:01:22] [Server thread/INFO]: ServerLevel[world]/minecraft:the_nether: waiting for 783 chunks to unload
+[04:01:24] [Server thread/INFO]: 
+Task trace for thread "c2me-worker-3" Id=74 (obtained on a best-effort basis)
+    Upgrading chunk [418, 60] to minecraft:empty in world minecraft:overworld (249.9 ├Ä┬╝s elapsed)
+Task trace for thread "c2me-worker-7" Id=78 (obtained on a best-effort basis)
+    Upgrading chunk [410, 64] to minecraft:empty in world minecraft:overworld (604.9 ├Ä┬╝s elapsed)
+Task trace for thread "c2me-worker-4" Id=75 (obtained on a best-effort basis)
+    Upgrading chunk [406, 64] to minecraft:empty in world minecraft:overworld (1.086 ms elapsed)
+Task trace for thread "c2me-worker-6" Id=77 (obtained on a best-effort basis)
+    Upgrading chunk [408, 64] to minecraft:empty in world minecraft:overworld (933.3 ├Ä┬╝s elapsed)
+Task trace for thread "c2me-worker-0" Id=71 (obtained on a best-effort basis)
+    Upgrading chunk [411, 64] to minecraft:empty in world minecraft:overworld (597.6 ├Ä┬╝s elapsed)
+Task trace for thread "c2me-worker-1" Id=72 (obtained on a best-effort basis)
+    Upgrading chunk [407, 64] to minecraft:empty in world minecraft:overworld (868.1 ├Ä┬╝s elapsed)
+
+[04:01:24] [Server thread/INFO]: ServerLevel[world]/minecraft:overworld: waiting for 2208 chunks to unload
+[04:01:24] [Server thread/INFO]: ServerLevel[world]/minecraft:the_nether: waiting for 289 chunks to unload
+[04:01:26] [Server thread/INFO]: ServerLevel[world]/minecraft:overworld: waiting for 3388 chunks to unload
+[04:01:29] [Server thread/INFO]: 
+Task trace for thread "c2me-worker-7" Id=78 (obtained on a best-effort basis)
+    Upgrading chunk [371, 72] to minecraft:features in world minecraft:overworld (808.5 ├Ä┬╝s elapsed)
+Task trace for thread "c2me-worker-4" Id=75 (obtained on a best-effort basis)
+    Upgrading chunk [378, 73] to minecraft:features in world minecraft:overworld (2.072 ms elapsed)
+Task trace for thread "c2me-worker-2" Id=73 (obtained on a best-effort basis)
+    Upgrading chunk [403, 81] to minecraft:empty in world minecraft:overworld (42.20 ├Ä┬╝s elapsed)
+
+[04:01:29] [Server thread/INFO]: ServerLevel[world]/minecraft:overworld: waiting for 2361 chunks to unload
+[04:01:31] [Server thread/INFO]: 
+Task trace for thread "c2me-worker-3" Id=74 (obtained on a best-effort basis)
+    Upgrading chunk [-15, -76] to minecraft:terrain in world minecraft:overworld (6.434 ms elapsed)
+Task trace for thread "c2me-worker-4" Id=75 (obtained on a best-effort basis)
+    Upgrading chunk [-16, -76] to minecraft:terrain in world minecraft:overworld (5.911 ms elapsed)
+Task trace for thread "c2me-worker-5" Id=76 (obtained on a best-effort basis)
+    Upgrading chunk [-18, -76] to minecraft:terrain in world minecraft:overworld (7.750 ms elapsed)
+Task trace for thread "c2me-worker-6" Id=77 (obtained on a best-effort basis)
+    Upgrading chunk [-20, -74] to minecraft:terrain in world minecraft:overworld (1.558 ms elapsed)
+Task trace for thread "c2me-worker-0" Id=71 (obtained on a best-effort basis)
+    Upgrading chunk [-20, -58] to minecraft:features in world minecraft:overworld (3.350 ms elapsed)
+Task trace for thread "c2me-worker-2" Id=73 (obtained on a best-effort basis)
+    Upgrading chunk [2, -71] to minecraft:features in world minecraft:overworld (1.836 ms elapsed)
+Task trace for thread "c2me-worker-1" Id=72 (obtained on a best-effort basis)
+    Upgrading chunk [-17, -76] to minecraft:terrain in world minecraft:overworld (5.042 ms elapsed)
+
+[04:01:31] [Server thread/INFO]: ServerLevel[world]/minecraft:overworld: waiting for 1787 chunks to unload
+[04:01:32] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[04:01:32] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[04:01:32] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[04:01:33] [C2ME Storage #3/INFO]: Storage thread Thread[#139,C2ME Storage #3,8,main] stopped
+[04:01:33] [C2ME Storage #2/INFO]: Storage thread Thread[#133,C2ME Storage #2,8,main] stopped
+[04:01:33] [C2ME Storage #1/INFO]: Storage thread Thread[#132,C2ME Storage #1,8,main] stopped
+[04:01:33] [C2ME Storage #6/INFO]: Storage thread Thread[#145,C2ME Storage #6,8,main] stopped
+[04:01:33] [C2ME Storage #5/INFO]: Storage thread Thread[#144,C2ME Storage #5,8,main] stopped
+[04:01:33] [C2ME Storage #4/INFO]: Storage thread Thread[#143,C2ME Storage #4,8,main] stopped
+[04:01:33] [C2ME Storage #9/INFO]: Storage thread Thread[#148,C2ME Storage #9,8,main] stopped
+[04:01:33] [C2ME Storage #8/INFO]: Storage thread Thread[#147,C2ME Storage #8,8,main] stopped
+[04:01:33] [C2ME Storage #7/INFO]: Storage thread Thread[#146,C2ME Storage #7,8,main] stopped
+[04:01:33] [Server thread/INFO]: tessellate: shutdown boundary complete; calls=1, main=18442.2159 ms, deferred pending=0
+===== mods-content/mod: thread dump (server, worker and blocked threads) =====
+32676:
+com.sun.tools.attach.AttachNotSupportedException: Access is denied
+	at jdk.attach/sun.tools.attach.VirtualMachineImpl.<init>(VirtualMachineImpl.java:66)
+	at jdk.attach/sun.tools.attach.AttachProviderImpl.attachVirtualMachine(AttachProviderImpl.java:58)
+	at jdk.attach/com.sun.tools.attach.VirtualMachine.attach(VirtualMachine.java:201)
+	at jdk.jcmd/sun.tools.jcmd.JCmd.executeCommandForPid(JCmd.java:113)
+	at jdk.jcmd/sun.tools.jcmd.JCmd.main(JCmd.java:97)
+
+===== gc-first.log: last lines =====
+[31.268s] GC(14) Concurrent Mark Cycle
+[31.462s] GC(14) Pause Remark 714M->714M(6144M) 17.502ms
+[31.618s] GC(14) Pause Cleanup 752M->752M(6144M) 0.059ms
+[31.622s] GC(14) Concurrent Mark Cycle 353.854ms
+[36.740s] GC(15) Pause Young (Prepare Mixed) (G1 Evacuation Pause) 4288M->852M(6144M) 47.554ms
+[73.616s] GC(16) Pause Young (Concurrent Start) (CodeCache GC Threshold) 3984M->976M(6144M) 54.109ms
+[73.616s] GC(17) Concurrent Mark Cycle
+[74.318s] GC(17) Pause Remark 1200M->1200M(6144M) 24.368ms
+[74.444s] GC(17) Pause Cleanup 1292M->1292M(6144M) 0.058ms
+[74.447s] GC(17) Concurrent Mark Cycle 831.811ms
+[81.051s] GC(18) Pause Young (Prepare Mixed) (G1 Evacuation Pause) 4339M->1168M(6144M) 77.258ms
+[85.525s] GC(19) Pause Young (Mixed) (G1 Evacuation Pause) 4532M->1206M(6144M) 46.319ms
+[87.215s] GC(20) Pause Young (Normal) (G1 Evacuation Pause) (Evacuation Failure: Pinned) 4638M->1136M(6144M) 22.469ms
+[88.401s] GC(21) Pause Young (Normal) (G1 Evacuation Pause) (Evacuation Failure: Pinned) 4720M->1179M(6144M) 18.361ms
+[89.826s] GC(22) Pause Young (Normal) (G1 Evacuation Pause) (Evacuation Failure: Pinned) 4715M->1187M(6144M) 23.752ms
+[91.447s] GC(23) Pause Young (Normal) (G1 Evacuation Pause) 4715M->1179M(6144M) 21.350ms
+[93.128s] GC(24) Pause Young (Normal) (G1 Evacuation Pause) (Evacuation Failure: Pinned) 4707M->1219M(6144M) 26.776ms
+[94.528s] GC(25) Pause Young (Normal) (G1 Evacuation Pause) (Evacuation Failure: Pinned) 4711M->1191M(6144M) 18.543ms
+[95.669s] GC(26) Pause Young (Normal) (G1 Evacuation Pause) 4711M->1191M(6144M) 23.044ms
+[97.074s] GC(27) Pause Young (Normal) (G1 Evacuation Pause) (Evacuation Failure: Pinned) 4707M->1185M(6144M) 21.319ms
+[98.336s] GC(28) Pause Young (Normal) (G1 Evacuation Pause) (Evacuation Failure: Pinned) 4713M->1203M(6144M) 21.438ms
+[99.528s] GC(29) Pause Young (Normal) (G1 Evacuation Pause) (Evacuation Failure: Pinned) 4711M->1219M(6144M) 25.139ms
+[100.631s] GC(30) Pause Young (Normal) (G1 Evacuation Pause) 4719M->1229M(6144M) 24.665ms
+[101.919s] GC(31) Pause Young (Normal) (G1 Evacuation Pause) (Evacuation Failure: Pinned) 4709M->1213M(6144M) 23.751ms
+[102.870s] GC(32) Pause Young (Normal) (G1 Evacuation Pause) 4717M->1199M(6144M) 23.531ms
+===== machine memory and server process =====
+FreePhysicalMemory     : 36664492
+FreeVirtualMemory      : 29021132
+TotalVisibleMemorySize : 66224572
+===== mods-content/mod: crash-2026-12-22_04.01.14-server.txt =====
+---- Minecraft Crash Report ----
+// Surprise! Haha. Well, this is awkward.
+
+Time: 2026-12-22 04:01:14
+Description: Ticking block entity
+
+java.lang.ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 65
+	at knot//it.unimi.dsi.fastutil.objects.ObjectOpenHashSet.rehash(ObjectOpenHashSet.java:854)
+	at knot//it.unimi.dsi.fastutil.objects.ObjectOpenHashSet.addOrGet(ObjectOpenHashSet.java:406)
+	at knot//net.caffeinemc.mods.lithium.common.util.deduplication.LithiumInterner.getCanonical(LithiumInterner.java:10)
+	at knot//net.caffeinemc.mods.lithium.common.tracking.entity.SectionedInventoryEntityMovementTracker.registerAt(SectionedInventoryEntityMovementTracker.java:23)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.initExtractInventoryTracker(HopperBlockEntity.java:1155)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.lithium$getExtractEntityInventory(HopperBlockEntity.java:878)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.redirect$cib000$lithium$getExtractInventory(HopperBlockEntity.java:642)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.suckInItems(HopperBlockEntity.java:221)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.lambda$pushItemsTick$0(HopperBlockEntity.java:109)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.tryMoveItems(HopperBlockEntity.java:125)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.pushItemsTick(HopperBlockEntity.java:109)
+	at knot//net.minecraft.world.level.chunk.LevelChunk$BoundTickingBlockEntity.tick(LevelChunk.java:773)
+	at knot//net.minecraft.world.level.chunk.LevelChunk$RebindableTickingBlockEntityWrapper.tick(LevelChunk.java:827)
+	at knot//net.minecraft.world.level.Level.tessellate$tickBlockEntity(Level.java:13381)
+	at knot//net.minecraft.world.level.Level.tessellate$tickRegionalBlockEntities(Level.java:13355)
+	at knot//org.texboobcat.tessellate.region.LevelRegionIndex.finishUnownedEntityPhase(LevelRegionIndex.java:443)
+	at knot//org.texboobcat.tessellate.region.LevelRegionIndex.tickFullRegions(LevelRegionIndex.java:386)
+	at knot//org.texboobcat.tessellate.region.LevelRegionIndex.tickEntitiesByRegion(LevelRegionIndex.java:285)
+	at knot//net.minecraft.server.level.ServerLevel.redirect$dgc000$tessellate$tickEntitiesByRegion(ServerLevel.java:12838)
+	at knot//net.minecraft.server.level.ServerLevel.tick(ServerLevel.java:427)
+	at knot//net.minecraft.server.MinecraftServer.tickChildren(MinecraftServer.java:1116)
+	at knot//net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:980)
+	at knot//net.minecraft.server.dedicated.DedicatedServer.tickServer(DedicatedServer.java:278)
+	at knot//net.minecraft.server.MinecraftServer.processPacketsAndTick(MinecraftServer.java:1013)
+	at knot//net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:752)
+	at knot//net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:310)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- Head --
+Thread: Server thread
+Stacktrace:
+	at knot//it.unimi.dsi.fastutil.objects.ObjectOpenHashSet.rehash(ObjectOpenHashSet.java:854)
+	at knot//it.unimi.dsi.fastutil.objects.ObjectOpenHashSet.addOrGet(ObjectOpenHashSet.java:406)
+	at knot//net.caffeinemc.mods.lithium.common.util.deduplication.LithiumInterner.getCanonical(LithiumInterner.java:10)
+	at knot//net.caffeinemc.mods.lithium.common.tracking.entity.SectionedInventoryEntityMovementTracker.registerAt(SectionedInventoryEntityMovementTracker.java:23)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.initExtractInventoryTracker(HopperBlockEntity.java:1155)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.lithium$getExtractEntityInventory(HopperBlockEntity.java:878)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.redirect$cib000$lithium$getExtractInventory(HopperBlockEntity.java:642)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.suckInItems(HopperBlockEntity.java:221)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.lambda$pushItemsTick$0(HopperBlockEntity.java:109)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.tryMoveItems(HopperBlockEntity.java:125)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.pushItemsTick(HopperBlockEntity.java:109)
+	at knot//net.minecraft.world.level.chunk.LevelChunk$BoundTickingBlockEntity.tick(LevelChunk.java:773)
+	at knot//net.minecraft.world.level.chunk.LevelChunk$RebindableTickingBlockEntityWrapper.tick(LevelChunk.java:827)
+	at knot//net.minecraft.world.level.Level.tessellate$tickBlockEntity(Level.java:13381)
+	at knot//net.minecraft.world.level.Level.tessellate$tickRegionalBlockEntities(Level.java:13355)
+	at knot//org.texboobcat.tessellate.region.LevelRegionIndex.finishUnownedEntityPhase(LevelRegionIndex.java:443)
+	at knot//org.texboobcat.tessellate.region.LevelRegionIndex.tickFullRegions(LevelRegionIndex.java:386)
+	at knot//org.texboobcat.tessellate.region.LevelRegionIndex.tickEntitiesByRegion(LevelRegionIndex.java:285)
+	at knot//net.minecraft.server.level.ServerLevel.redirect$dgc000$tessellate$tickEntitiesByRegion(ServerLevel.java:12838)
+
+-- Block entity being ticked --
+Details:
+	Name: minecraft:hopper // net.minecraft.world.level.block.entity.HopperBlockEntity
+	Cached block: Block{minecraft:hopper}[enabled=true,facing=down]
+	Actual block: Block{minecraft:hopper}[enabled=true,facing=down]
+	Block location: World: (6590,-17,893), Section: (at 14,15,13 in 411,-2,55; chunk contains blocks 6576,-64,880 to 6591,319,895), Region: (12,1; contains chunks 384,32 to 415,63, blocks 6144,-64,512 to 6655,319,1023)
+Stacktrace:
+	at knot//net.minecraft.world.level.chunk.LevelChunk$BoundTickingBlockEntity.tick(LevelChunk.java:773)
+	at knot//net.minecraft.world.level.chunk.LevelChunk$RebindableTickingBlockEntityWrapper.tick(LevelChunk.java:827)
+	at knot//net.minecraft.world.level.Level.tessellate$tickBlockEntity(Level.java:13381)
+	at knot//net.minecraft.world.level.Level.tessellate$tickRegionalBlockEntities(Level.java:13355)
+	at knot//org.texboobcat.tessellate.region.LevelRegionIndex.finishUnownedEntityPhase(LevelRegionIndex.java:443)
+	at knot//org.texboobcat.tessellate.region.LevelRegionIndex.tickFullRegions(LevelRegionIndex.java:386)
+	at knot//org.texboobcat.tessellate.region.LevelRegionIndex.tickEntitiesByRegion(LevelRegionIndex.java:285)
+	at knot//net.minecraft.server.level.ServerLevel.redirect$dgc000$tessellate$tickEntitiesByRegion(ServerLevel.java:12838)
+	at knot//net.minecraft.server.level.ServerLevel.tick(ServerLevel.java:427)
+	at knot//net.minecraft.server.MinecraftServer.tickChildren(MinecraftServer.java:1116)
+	at knot//net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:980)
+===== mods-content/mod: last console lines =====
+[04:01:15] [/ERROR]: Failed to load chunk 250,0
+java.lang.ArrayIndexOutOfBoundsException
+[04:01:15] [Server thread/ERROR]: Error downgrading chunk [251, 0] to "deferred"
+java.lang.ArrayIndexOutOfBoundsException
+[04:01:15] [/ERROR]: Failed to load chunk 251,0
+java.lang.ArrayIndexOutOfBoundsException
+[04:01:15] [Server thread/ERROR]: Error downgrading chunk [314, 2] to "deferred"
+java.lang.ArrayIndexOutOfBoundsException
+[04:01:15] [/ERROR]: Failed to load chunk 314,2
+java.lang.ArrayIndexOutOfBoundsException
+[04:01:15] [IO-Worker-10/ERROR]: Negative index in crash report handler (0/4)
+[04:01:15] [IO-Worker-10/INFO]: Saved details to debug\chunk-world-2026-12-22_04.01.15-server.txt
+[04:01:15] [IO-Worker-10/ERROR]: Negative index in crash report handler (0/4)
+[04:01:15] [IO-Worker-10/INFO]: Saved details to debug\chunk-world-2026-12-22_04.01.15-server.txt
+[04:01:15] [IO-Worker-10/ERROR]: Negative index in crash report handler (0/4)
+[04:01:15] [IO-Worker-10/INFO]: Saved details to debug\chunk-world-2026-12-22_04.01.15-server.txt
+[04:01:16] [Server thread/INFO]: ServerLevel[world]/minecraft:overworld: waiting for 743 chunks to unload
+[04:01:16] [Server thread/INFO]: ServerLevel[world]/minecraft:the_nether: waiting for 1060 chunks to unload
+[04:01:18] [Server thread/INFO]: ServerLevel[world]/minecraft:overworld: waiting for 2589 chunks to unload
+[04:01:18] [Server thread/INFO]: ServerLevel[world]/minecraft:the_nether: waiting for 1004 chunks to unload
+[04:01:20] [Server thread/INFO]: ServerLevel[world]/minecraft:overworld: waiting for 574 chunks to unload
+[04:01:20] [Server thread/INFO]: ServerLevel[world]/minecraft:the_nether: waiting for 1932 chunks to unload
+[04:01:22] [Server thread/INFO]: ServerLevel[world]/minecraft:overworld: waiting for 2521 chunks to unload
+[04:01:22] [Server thread/INFO]: ServerLevel[world]/minecraft:the_nether: waiting for 783 chunks to unload
+[04:01:24] [Server thread/INFO]: 
+Task trace for thread "c2me-worker-3" Id=74 (obtained on a best-effort basis)
+    Upgrading chunk [418, 60] to minecraft:empty in world minecraft:overworld (249.9 ├Ä┬╝s elapsed)
+Task trace for thread "c2me-worker-7" Id=78 (obtained on a best-effort basis)
+    Upgrading chunk [410, 64] to minecraft:empty in world minecraft:overworld (604.9 ├Ä┬╝s elapsed)
+Task trace for thread "c2me-worker-4" Id=75 (obtained on a best-effort basis)
+    Upgrading chunk [406, 64] to minecraft:empty in world minecraft:overworld (1.086 ms elapsed)
+Task trace for thread "c2me-worker-6" Id=77 (obtained on a best-effort basis)
+    Upgrading chunk [408, 64] to minecraft:empty in world minecraft:overworld (933.3 ├Ä┬╝s elapsed)
+Task trace for thread "c2me-worker-0" Id=71 (obtained on a best-effort basis)
+    Upgrading chunk [411, 64] to minecraft:empty in world minecraft:overworld (597.6 ├Ä┬╝s elapsed)
+Task trace for thread "c2me-worker-1" Id=72 (obtained on a best-effort basis)
+    Upgrading chunk [407, 64] to minecraft:empty in world minecraft:overworld (868.1 ├Ä┬╝s elapsed)
+
+[04:01:24] [Server thread/INFO]: ServerLevel[world]/minecraft:overworld: waiting for 2208 chunks to unload
+[04:01:24] [Server thread/INFO]: ServerLevel[world]/minecraft:the_nether: waiting for 289 chunks to unload
+[04:01:26] [Server thread/INFO]: ServerLevel[world]/minecraft:overworld: waiting for 3388 chunks to unload
+[04:01:29] [Server thread/INFO]: 
+Task trace for thread "c2me-worker-7" Id=78 (obtained on a best-effort basis)
+    Upgrading chunk [371, 72] to minecraft:features in world minecraft:overworld (808.5 ├Ä┬╝s elapsed)
+Task trace for thread "c2me-worker-4" Id=75 (obtained on a best-effort basis)
+    Upgrading chunk [378, 73] to minecraft:features in world minecraft:overworld (2.072 ms elapsed)
+Task trace for thread "c2me-worker-2" Id=73 (obtained on a best-effort basis)
+    Upgrading chunk [403, 81] to minecraft:empty in world minecraft:overworld (42.20 ├Ä┬╝s elapsed)
+
+[04:01:29] [Server thread/INFO]: ServerLevel[world]/minecraft:overworld: waiting for 2361 chunks to unload
+[04:01:31] [Server thread/INFO]: 
+Task trace for thread "c2me-worker-3" Id=74 (obtained on a best-effort basis)
+    Upgrading chunk [-15, -76] to minecraft:terrain in world minecraft:overworld (6.434 ms elapsed)
+Task trace for thread "c2me-worker-4" Id=75 (obtained on a best-effort basis)
+    Upgrading chunk [-16, -76] to minecraft:terrain in world minecraft:overworld (5.911 ms elapsed)
+Task trace for thread "c2me-worker-5" Id=76 (obtained on a best-effort basis)
+    Upgrading chunk [-18, -76] to minecraft:terrain in world minecraft:overworld (7.750 ms elapsed)
+Task trace for thread "c2me-worker-6" Id=77 (obtained on a best-effort basis)
+    Upgrading chunk [-20, -74] to minecraft:terrain in world minecraft:overworld (1.558 ms elapsed)
+Task trace for thread "c2me-worker-0" Id=71 (obtained on a best-effort basis)
+    Upgrading chunk [-20, -58] to minecraft:features in world minecraft:overworld (3.350 ms elapsed)
+Task trace for thread "c2me-worker-2" Id=73 (obtained on a best-effort basis)
+    Upgrading chunk [2, -71] to minecraft:features in world minecraft:overworld (1.836 ms elapsed)
+Task trace for thread "c2me-worker-1" Id=72 (obtained on a best-effort basis)
+    Upgrading chunk [-17, -76] to minecraft:terrain in world minecraft:overworld (5.042 ms elapsed)
+
+[04:01:31] [Server thread/INFO]: ServerLevel[world]/minecraft:overworld: waiting for 1787 chunks to unload
+[04:01:32] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[04:01:32] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[04:01:32] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[04:01:33] [C2ME Storage #3/INFO]: Storage thread Thread[#139,C2ME Storage #3,8,main] stopped
+[04:01:33] [C2ME Storage #2/INFO]: Storage thread Thread[#133,C2ME Storage #2,8,main] stopped
+[04:01:33] [C2ME Storage #1/INFO]: Storage thread Thread[#132,C2ME Storage #1,8,main] stopped
+[04:01:33] [C2ME Storage #6/INFO]: Storage thread Thread[#145,C2ME Storage #6,8,main] stopped
+[04:01:33] [C2ME Storage #5/INFO]: Storage thread Thread[#144,C2ME Storage #5,8,main] stopped
+[04:01:33] [C2ME Storage #4/INFO]: Storage thread Thread[#143,C2ME Storage #4,8,main] stopped
+[04:01:33] [C2ME Storage #9/INFO]: Storage thread Thread[#148,C2ME Storage #9,8,main] stopped
+[04:01:33] [C2ME Storage #8/INFO]: Storage thread Thread[#147,C2ME Storage #8,8,main] stopped
+[04:01:33] [C2ME Storage #7/INFO]: Storage thread Thread[#146,C2ME Storage #7,8,main] stopped
+[04:01:33] [Server thread/INFO]: tessellate: shutdown boundary complete; calls=1, main=18442.2159 ms, deferred pending=0
+{
+  "set": "mods-content",
+  "variant": "mod",
+  "checks": {
+    "started": true,
+    "frozen_steps_ran": true,
+    "fake_players_joined": true,
+    "answers_while_busy": false,
+    "stopped_cleanly": true,
+    "no_crash": false,
+    "no_fallback_or_race": true,
+    "no_worker_errors": true,
+    "enabled": true
+  },
+  "mspt_median": 106.1,
+  "mspt_p90": 106.1,
+  "exit_code": 0,
+  "warn_error_lines": 41,
+  "tessellate_problems": [],
+  "worker_errors": [],
+  "regions_report": [
+    "[04:01:15] [Server thread/ERROR]: Error downgrading chunk [250, 0] to \"deferred\"",
+    "[04:01:15] [Server thread/ERROR]: Error downgrading chunk [251, 0] to \"deferred\"",
+    "[04:01:15] [Server thread/ERROR]: Error downgrading chunk [314, 2] to \"deferred\"",
+    "[04:01:33] [Server thread/INFO]: tessellate: shutdown boundary complete; calls=1, main=18442.2159 ms, deferred pending=0"
+  ],
+  "locate": {
+    "minecraft:overworld minecraft:village_plains": [
+      -144,
+      -1024
+    ],
+    "minecraft:overworld #minecraft:village": [
+      -144,
+      -1024
+    ],
+    "minecraft:overworld minecraft:stronghold": [
+      1856,
+      -288
+    ],
+    "minecraft:overworld minecraft:monument": [
+      880,
+      -1840
+    ],
+    "minecraft:the_nether minecraft:fortress": [
+      -80,
+      -352
+    ],
+    "minecraft:the_nether minecraft:bastion_remnant": [
+      -800,
+      -160
+    ],
+    "minecraft:the_end minecraft:end_city": [
+      -1216,
+      672
+    ]
+  },
+  "frozen_steps": [
+    {
+      "ticks": 20,
+      "stepped": true,
+      "lamp_lit": false,
+      "mid_repeater_on": false,
+      "chest_counts": [
+        0,
+        0,
+        0
+      ],
+      "command_blocks": {
+        "#cb": 20,
+        "#cbnear": 400,
+        "#cbfar": 400
+      }
+    },
+    {
+      "ticks": 40,
+      "stepped": true,
+      "lamp_lit": false,
+      "mid_repeater_on": true,
+      "chest_counts": [
+        0,
+        0,
+        0
+      ],
+      "command_blocks": {
+        "#cb": 60,
+        "#cbnear": 1200,
+        "#cbfar": 1200
+      }
+    },
+    {
+      "ticks": 100,
+      "stepped": true,
+      "lamp_lit": false,
+      "mid_repeater_on": true,
+      "chest_counts": [
+        5,
+        5,
+        5
+      ],
+      "command_blocks": {
+        "#cb": 160,
+        "#cbnear": 3200,
+        "#cbfar": 3200
+      }
+    },
+    {
+      "ticks": 400,
+      "stepped": true,
+      "lamp_lit": false,
+      "mid_repeater_on": true,
+      "chest_counts": [
+        55,
+        55,
+        55
+      ],
+      "command_blocks": {
+        "#cb": 560,
+        "#cbnear": 11200,
+        "#cbfar": 11200
+      }
+    }
+  ],
+  "pregen": {
+    "finished": {},
+    "still_running": [],
+    "seconds": 25
+  },
+  "portal_travellers": null,
+  "end_travellers": null,
+  "player_through_portal": null,
+  "movers": null,
+  "respawned": null,
+  "dragon_before_kill": null,
+  "dragon_after_kill": null,
+  "reload": null,
+  "sprint": null,
+  "datapack_loaded": true,
+  "datapack_ticks": null,
+  "score_edgekills": null,
+  "score_edgezk": null,
+  "snapshot": null,
+  "after_restart": null,
+  "nether_portal_lit": true,
+  "actors": [
+    "tq_edgeF",
+    "tq_edgeD",
+    "tq_edgeM1",
+    "tq_edgeM2",
+    "tq_edgeP",
+    "tq_edgeV",
+    "tq_edgeN",
+    "tq_edgeT"
+  ],
+  "datapack_lines": [
+    "[04:00:06] [main/INFO]: Found new data pack file/edgepack, loading it automatically",
+    "[04:00:07] [Worker-Main-1/INFO]: Loaded 6 datapack loot addition(s) from 4 file(s) in data/*/wover/loot_addition, targeting 9 loot table(s)"
+  ],
+  "player_notes": {},
+  "mechanics_ticking_seconds": 0.1,
+  "worldgen_match": null,
+  "worldgen_per_dim": null,
+  "worldgen_inhabited": {},
+  "error_lines": [
+    "[04:00:16] [c2me-worker-0/ERROR]: Block-attached entity at invalid position: BlockPos{x=-1, y=-56, z=26}",
+    "[04:00:16] [c2me-worker-0/ERROR]: Block-attached entity at invalid position: BlockPos{x=-2, y=-56, z=26}",
+    "[04:00:16] [c2me-worker-0/ERROR]: Block-attached entity at invalid position: BlockPos{x=0, y=-56, z=26}",
+    "[04:00:16] [c2me-worker-0/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=19}",
+    "[04:00:16] [c2me-worker-0/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=18}",
+    "[04:01:14] [Server thread/ERROR]: Encountered an unexpected exception",
+    "[04:01:14] [Server thread/ERROR]: This crash report has been saved to: D:\\Projects\\minecraft-efficiency-mod\\edge-work\\q09-content\\mods-content-mod\\crash-reports\\crash-2026-12-22_04.01.14-server.txt",
+    "[04:01:15] [Server thread/ERROR]: Error downgrading chunk [250, 0] to \"deferred\"",
+    "[04:01:15] [/ERROR]: Failed to load chunk 250,0",
+    "[04:01:15] [Server thread/ERROR]: Error downgrading chunk [251, 0] to \"deferred\"",
+    "[04:01:15] [/ERROR]: Failed to load chunk 251,0",
+    "[04:01:15] [Server thread/ERROR]: Error downgrading chunk [314, 2] to \"deferred\"",
+    "[04:01:15] [/ERROR]: Failed to load chunk 314,2",
+    "[04:01:15] [IO-Worker-10/ERROR]: Negative index in crash report handler (0/4)",
+    "[04:01:15] [IO-Worker-10/ERROR]: Negative index in crash report handler (0/4)"
+  ],
+  "exception_lines": [
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/tq_edgef, error=null, errorMessage=Couldn't find any profile with name tq_edgef, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)",
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/tq_edged, error=null, errorMessage=Couldn't find any profile with name tq_edged, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)",
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/tq_edged, error=null, errorMessage=Couldn't find any profile with name tq_edged, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)",
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/tq_edgem1, error=null, errorMessage=Couldn't find any profile with name tq_edgem1, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)",
+    "MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/tq_edgem1, error=null, errorMessage=Couldn't find any profile with name tq_edgem1, details=null]]",
+    "\tat knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)"
+  ],
+  "worldgen_chunks": {
+    "dimensions\\minecraft\\overworld": 1
+  }
+}
+== comparison with vanilla
+  mods-content   vanilla: mspt 37.7 (p90 70.0), worldgen match None null, differs {}
+  mods-content       mod: mspt 106.1 (p90 106.1), worldgen match 1.0 {"dimensions\\minecraft\\overworld": {"common": 1, "same": 1, "only_a": 1310, "only_b": 0}, "dimensions\\minecraft\\the_end": {"common": 0, "same": 0, "only_a": 759, "only_b": 0}, "dimensions\\minecraft\\the_nether": {"common": 0, "same": 0, "only_a": 1036, "only_b": 0}}, differs {}
+      failed: ['answers_while_busy', 'no_crash']
+FAILED: mods-content/mod

@@ -1,0 +1,80 @@
+---- Minecraft Crash Report ----
+// Surprise! Haha. Well, this is awkward.
+
+Time: 2026-12-22 04:01:14
+Description: Ticking block entity
+
+java.lang.ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 65
+	at knot//it.unimi.dsi.fastutil.objects.ObjectOpenHashSet.rehash(ObjectOpenHashSet.java:854)
+	at knot//it.unimi.dsi.fastutil.objects.ObjectOpenHashSet.addOrGet(ObjectOpenHashSet.java:406)
+	at knot//net.caffeinemc.mods.lithium.common.util.deduplication.LithiumInterner.getCanonical(LithiumInterner.java:10)
+	at knot//net.caffeinemc.mods.lithium.common.tracking.entity.SectionedInventoryEntityMovementTracker.registerAt(SectionedInventoryEntityMovementTracker.java:23)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.initExtractInventoryTracker(HopperBlockEntity.java:1155)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.lithium$getExtractEntityInventory(HopperBlockEntity.java:878)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.redirect$cib000$lithium$getExtractInventory(HopperBlockEntity.java:642)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.suckInItems(HopperBlockEntity.java:221)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.lambda$pushItemsTick$0(HopperBlockEntity.java:109)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.tryMoveItems(HopperBlockEntity.java:125)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.pushItemsTick(HopperBlockEntity.java:109)
+	at knot//net.minecraft.world.level.chunk.LevelChunk$BoundTickingBlockEntity.tick(LevelChunk.java:773)
+	at knot//net.minecraft.world.level.chunk.LevelChunk$RebindableTickingBlockEntityWrapper.tick(LevelChunk.java:827)
+	at knot//net.minecraft.world.level.Level.tessellate$tickBlockEntity(Level.java:13381)
+	at knot//net.minecraft.world.level.Level.tessellate$tickRegionalBlockEntities(Level.java:13355)
+	at knot//org.texboobcat.tessellate.region.LevelRegionIndex.finishUnownedEntityPhase(LevelRegionIndex.java:443)
+	at knot//org.texboobcat.tessellate.region.LevelRegionIndex.tickFullRegions(LevelRegionIndex.java:386)
+	at knot//org.texboobcat.tessellate.region.LevelRegionIndex.tickEntitiesByRegion(LevelRegionIndex.java:285)
+	at knot//net.minecraft.server.level.ServerLevel.redirect$dgc000$tessellate$tickEntitiesByRegion(ServerLevel.java:12838)
+	at knot//net.minecraft.server.level.ServerLevel.tick(ServerLevel.java:427)
+	at knot//net.minecraft.server.MinecraftServer.tickChildren(MinecraftServer.java:1116)
+	at knot//net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:980)
+	at knot//net.minecraft.server.dedicated.DedicatedServer.tickServer(DedicatedServer.java:278)
+	at knot//net.minecraft.server.MinecraftServer.processPacketsAndTick(MinecraftServer.java:1013)
+	at knot//net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:752)
+	at knot//net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:310)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- Head --
+Thread: Server thread
+Stacktrace:
+	at knot//it.unimi.dsi.fastutil.objects.ObjectOpenHashSet.rehash(ObjectOpenHashSet.java:854)
+	at knot//it.unimi.dsi.fastutil.objects.ObjectOpenHashSet.addOrGet(ObjectOpenHashSet.java:406)
+	at knot//net.caffeinemc.mods.lithium.common.util.deduplication.LithiumInterner.getCanonical(LithiumInterner.java:10)
+	at knot//net.caffeinemc.mods.lithium.common.tracking.entity.SectionedInventoryEntityMovementTracker.registerAt(SectionedInventoryEntityMovementTracker.java:23)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.initExtractInventoryTracker(HopperBlockEntity.java:1155)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.lithium$getExtractEntityInventory(HopperBlockEntity.java:878)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.redirect$cib000$lithium$getExtractInventory(HopperBlockEntity.java:642)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.suckInItems(HopperBlockEntity.java:221)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.lambda$pushItemsTick$0(HopperBlockEntity.java:109)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.tryMoveItems(HopperBlockEntity.java:125)
+	at knot//net.minecraft.world.level.block.entity.HopperBlockEntity.pushItemsTick(HopperBlockEntity.java:109)
+	at knot//net.minecraft.world.level.chunk.LevelChunk$BoundTickingBlockEntity.tick(LevelChunk.java:773)
+	at knot//net.minecraft.world.level.chunk.LevelChunk$RebindableTickingBlockEntityWrapper.tick(LevelChunk.java:827)
+	at knot//net.minecraft.world.level.Level.tessellate$tickBlockEntity(Level.java:13381)
+	at knot//net.minecraft.world.level.Level.tessellate$tickRegionalBlockEntities(Level.java:13355)
+	at knot//org.texboobcat.tessellate.region.LevelRegionIndex.finishUnownedEntityPhase(LevelRegionIndex.java:443)
+	at knot//org.texboobcat.tessellate.region.LevelRegionIndex.tickFullRegions(LevelRegionIndex.java:386)
+	at knot//org.texboobcat.tessellate.region.LevelRegionIndex.tickEntitiesByRegion(LevelRegionIndex.java:285)
+	at knot//net.minecraft.server.level.ServerLevel.redirect$dgc000$tessellate$tickEntitiesByRegion(ServerLevel.java:12838)
+
+-- Block entity being ticked --
+Details:
+	Name: minecraft:hopper // net.minecraft.world.level.block.entity.HopperBlockEntity
+	Cached block: Block{minecraft:hopper}[enabled=true,facing=down]
+	Actual block: Block{minecraft:hopper}[enabled=true,facing=down]
+	Block location: World: (6590,-17,893), Section: (at 14,15,13 in 411,-2,55; chunk contains blocks 6576,-64,880 to 6591,319,895), Region: (12,1; contains chunks 384,32 to 415,63, blocks 6144,-64,512 to 6655,319,1023)
+Stacktrace:
+	at knot//net.minecraft.world.level.chunk.LevelChunk$BoundTickingBlockEntity.tick(LevelChunk.java:773)
+	at knot//net.minecraft.world.level.chunk.LevelChunk$RebindableTickingBlockEntityWrapper.tick(LevelChunk.java:827)
+	at knot//net.minecraft.world.level.Level.tessellate$tickBlockEntity(Level.java:13381)
+	at knot//net.minecraft.world.level.Level.tessellate$tickRegionalBlockEntities(Level.java:13355)
+	at knot//org.texboobcat.tessellate.region.LevelRegionIndex.finishUnownedEntityPhase(LevelRegionIndex.java:443)
+	at knot//org.texboobcat.tessellate.region.LevelRegionIndex.tickFullRegions(LevelRegionIndex.java:386)
+	at knot//org.texboobcat.tessellate.region.LevelRegionIndex.tickEntitiesByRegion(LevelRegionIndex.java:285)
+	at knot//net.minecraft.server.level.ServerLevel.redirect$dgc000$tessellate$tickEntitiesByRegion(ServerLevel.java:12838)
+	at knot//net.minecraft.server.level.ServerLevel.tick(ServerLevel.java:427)
+	at knot//net.minecraft.server.MinecraftServer.tickChildren(MinecraftServer.java:1116)
+	at knot//net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:980)
