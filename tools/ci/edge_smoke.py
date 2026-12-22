@@ -375,7 +375,8 @@ def spawn_actors(server, args, data):
             actors.append(name)
     for i in range(30):
         server.send(f"summon minecraft:cow {ax - 10 + (i % 6) * 4} {Y + 1} {az - 10 + (i // 6) * 4} "
-                    "{Tags:[\"edgemove\"]}")
+                    # Invulnerable: in round 3 a content mod's mobs killed 28 of vanilla's 30.
+                    "{Tags:[\"edgemove\"],Invulnerable:1b,PersistenceRequired:1b}")
     px, pz = ZONES["portal"]
     if spawn_player(server, "tq_edgeP", px - 20, Y + 1, pz - 20):
         armour(server, "tq_edgeP")
