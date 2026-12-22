@@ -1,0 +1,28 @@
+[06:15:33] [main/WARN]: Ignoring invalid library path $env:APPDATA\Python\Python314\Scripts
+[06:15:33] [main/WARN]: Warnings were found!
+[06:15:38] [main/WARN]: Method overwrite conflict for getClimateSettings in architectury.mixins.json:BiomeAccessor from mod architectury, previously written by carpet.mixins.Biome_scarpetMixin. Skipping method.
+[06:15:38] [main/WARN]: Method overwrite conflict for getClimateSettings in lithostitched.mixins.json:common.BiomeAccessor from mod lithostitched, previously written by carpet.mixins.Biome_scarpetMixin. Skipping method.
+[06:15:44] [main/WARN]: Applying Fixes on Level
+[06:15:46] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[06:15:46] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[06:15:46] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[06:15:46] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[06:16:50] [c2me-worker-1/ERROR]: Block-attached entity at invalid position: BlockPos{x=-1, y=-56, z=26}
+[06:16:50] [c2me-worker-1/ERROR]: Block-attached entity at invalid position: BlockPos{x=-2, y=-56, z=26}
+[06:16:50] [c2me-worker-1/ERROR]: Block-attached entity at invalid position: BlockPos{x=0, y=-56, z=26}
+[06:16:50] [c2me-worker-1/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=19}
+[06:16:50] [c2me-worker-1/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=18}
+[06:35:02] [tessellate-region-1/ERROR]: tessellate: falling back to serial region ticking for this session: a region worker hit a likely data race on shared state (ConcurrentModificationException in java.util.HashMap$HashIterator.nextNode, called from net.minecraft.world.level.Level.handler$dcc000$naturalist$includeMobParts); the rest of this session ticks serially
+net.minecraft.ReportedException: Ticking entity
+Caused by: java.util.ConcurrentModificationException
+[06:35:02] [tessellate-region-1/ERROR]: tessellate: compatibility candidate: mod=naturalist, frame=knot//com.crispytwig.naturalist.world.entity.MobPart.pushEntities(MobPart.java:69)
+[06:35:02] [Server thread/ERROR]: tessellate: region tick failed on a worker thread
+Caused by: net.minecraft.ReportedException: Ticking entity
+Caused by: java.util.ConcurrentModificationException
+[06:35:02] [Server thread/ERROR]: tessellate: compatibility candidate: mod=naturalist, frame=knot//com.crispytwig.naturalist.world.entity.MobPart.pushEntities(MobPart.java:69)
+[06:35:02] [Server thread/ERROR]: tessellate: a region worker failed during the full region tick
+java.lang.IllegalStateException: region tick failed on a worker thread
+Caused by: net.minecraft.ReportedException: Ticking entity
+Caused by: java.util.ConcurrentModificationException
+[07:49:40] [Server thread/INFO]: System chat: execution: serial - DEGRADED: a region worker hit a likely data race on shared state (ConcurrentModificationException in java.util.HashMap$HashIterator.nextNode, called from net.minecraft.world.level.Level.handler$dcc000$naturalist$includeMobParts); the rest of this session ticks serially
+  shared-state races: 1 (last: ConcurrentModificationException in java.util.HashMap$HashIterator.nextNode, called from net.minecraft.world.level.Level.handler$dcc000$naturalist$includeMobParts)
