@@ -310,6 +310,12 @@ supported mod override metadata. They keep mutable state shared by independent r
 Tessellate supplies worker-local random state and an atomic path-type cache, while entity block
 caching falls back to Lithium's regular collision path.
 
+On Fabric it also disables `util.entity_movement_tracking`, `util.block_tracking` and
+`world.game_events.dispatch` (and, through Lithium's own dependencies, the options built on them,
+such as `block.hopper`). Each keeps one per-level set or map of trackers that hoppers, block
+changes and game events add to from whichever region is ticking; two regions adding at once
+corrupted Lithium's tracker interner in a PC test with hoppers. The rest of Lithium stays on.
+
 ---
 
 ## Compatibility

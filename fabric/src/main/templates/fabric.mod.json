@@ -38,7 +38,10 @@
     "lithium:options": {
       "mixin.alloc.chunk_random": false,
       "mixin.entity.inactive_navigations": false,
-      "mixin.experimental.entity.block_caching": false
+      "mixin.experimental.entity.block_caching": false,
+      "mixin.util.entity_movement_tracking": false,
+      "mixin.util.block_tracking": false,
+      "mixin.world.game_events.dispatch": false
     }
   }
 }
