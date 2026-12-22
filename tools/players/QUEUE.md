@@ -411,3 +411,26 @@ python repo\tools\players\players_bench.py --server-dir server --java <java.exe>
 
 Send back the same as q12's first command, plus whether the "made Naturalist's level mob-part set
 concurrent" line appears (once per world is expected) and whether the run ever fell back to serial.
+
+### q14-baselines
+
+Why: q13 ran mt.16 for 90 minutes with the content mods and stayed parallel throughout (20.5 ms
+a tick on average). The only vanilla number to compare it with is q05's short run, so this runs
+vanilla for the same 90 minutes, and repeats q12's 30-minute network run on mt.16 with the fixed
+bot timing (the bots now stay for the whole measurement). Run it after q13.
+
+Jar: MT16_JAR from q13. Scripts: commit d98919e or newer (`git -C repo pull` first). No new mods.
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT16_JAR> --extra-mods mods-content --scenarios spread --variants vanilla ^
+  --measure 5400 --results results\queue\q14-vanilla-soak
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT16_JAR> --scenarios network --variants mod --network-seconds 1800 ^
+  --viaproxy-jar tools\viaproxy\ViaProxy-3.5.0.jar --results results\queue\q14-network
+```
+
+Send back the same as q12 and q13: the tables, the first and last tenth, ten-minute blocks, heap
+after young collections, and any ERROR or WARN lines. For the vanilla run, also say whether the
+`Failed to fetch mob spawner entity` line from q13 appears, which shows whether it comes from C2ME
+alone.
