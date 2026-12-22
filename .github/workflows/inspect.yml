@@ -31,9 +31,5 @@ jobs:
           done
           meth() { f=$(find src -name "$1" | head -1); n=$(grep -n "$2" "$f" | head -1 | cut -d: -f1); if [ -n "$n" ]; then echo "----- $f:$n"; sed -n "${n},$((n+$3))p" "$f"; else echo "----- $1: $2 NOT FOUND"; fi; }
           SP=src/net/minecraft/server/level/ServerPlayer.java; EN=src/net/minecraft/world/entity/Entity.java
-          n=$(grep -n "public ServerPlayer teleport(" $SP | head -1 | cut -d: -f1); echo "----- ServerPlayer.teleport $n"; sed -n "${n},$((n+70))p" $SP
-          echo "----- SP 470-500"; sed -n 470,500p $SP
-          n=$(grep -n "public void setPosRaw(" $EN | head -1 | cut -d: -f1); echo "----- Entity.setPosRaw $n"; sed -n "${n},$((n+30))p" $EN
-          grep -n "public .*Entity teleport(" -A6 $EN | head -10
-          f=src/net/minecraft/world/level/block/TripWireBlock.java; n=$(grep -n "void entityInside" $f | cut -d: -f1); sed -n "${n},$((n+20))p" $f
-          grep -n "isTransmittingWaypoint\|isReceivingWaypoints" -A4 src/net/minecraft/world/entity/LivingEntity.java $SP | head -30
+          n=$(grep -n "ServerPlayer teleport(final TeleportTransition" $SP | head -1 | cut -d: -f1); echo "----- ServerPlayer.teleport $n"; sed -n "${n},$((n+75))p" $SP
+          n=$(grep -n "void setPosRaw(final double" $EN | head -1 | cut -d: -f1); echo "----- Entity.setPosRaw $n"; sed -n "${n},$((n+32))p" $EN
