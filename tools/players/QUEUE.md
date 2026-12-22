@@ -312,3 +312,28 @@ python repo\tools\ci\edge_smoke.py --server-dir server --java <java.exe> --xmx <
 
 Send back the same as q08, and for any variant whose restart failed, its `console-restart.log`
 whole.
+
+### q10-restart-freeze
+
+Why: q09 command 1 shows the restart freeze in vanilla and the mod alike, 6 of 6 times on the
+PC (never in CI on Linux): right after `Done`, during the first `Saving chunks`, the whole JVM
+stops using CPU, the GC log stops, and attach fails. Memory is fine. This entry tries two
+causes, vanilla only, with no Tessellate jar: spark's background profiler, and the synced chunk
+writes (`sync-chunk-writes`, which flushes every region file write to disk). Run it after q09
+command 2 finishes. Nothing to download. Scripts: commit after fa19a9a that adds `--drop-mods`
+(`git -C repo pull` first). Each command takes about 35 minutes.
+
+```
+python repo\tools\ci\edge_smoke.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --mod-jar <MT14_JAR> --variants vanilla --drop-mods spark --label nospark ^
+  --workdir edge-work\q10-nospark --results results\queue\q10-nospark
+python repo\tools\ci\edge_smoke.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --mod-jar <MT14_JAR> --variants vanilla --property sync-chunk-writes=false --label nosync ^
+  --workdir edge-work\q10-nosync --results results\queue\q10-nosync
+```
+
+Send back for each command: the block after `== comparison with vanilla`, the summary JSON, and,
+where the restart froze, the whole `console-restart.log`, the GC log, and the printed
+"machine memory and server process" block (it now also lists each thread's state and wait
+reason, which needs no attach). If a freeze happens, also note whether any antivirus or backup
+tool was scanning `edge-work` at the time, if Task Manager or the Windows Security history shows it.

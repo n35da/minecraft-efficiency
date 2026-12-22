@@ -808,7 +808,7 @@ def new_work(args, base, mods, label, name, datapacks):
         "online-mode=false", "pause-when-empty-seconds=0", "view-distance=8",
         "simulation-distance=8", f"level-seed={args.seed}", "spawn-protection=0",
         "max-tick-time=-1", "difficulty=hard", "allow-nether=true", "enable-command-block=true",
-        ""]))
+        *getattr(args, "property", []), ""]))
     if getattr(args, "worker_threads", 0) and "mod" in name:
         (work / "config").mkdir(exist_ok=True)
         (work / "config" / "tessellate-common.toml").write_text(
@@ -854,9 +854,14 @@ def machine_state(server):
         cmd = ["powershell", "-NoProfile", "-Command",
                "Get-CimInstance Win32_OperatingSystem | Format-List FreePhysicalMemory,"
                "FreeVirtualMemory,TotalVisibleMemorySize; Get-Process -Id "
-               f"{server.proc.pid} | Format-List CPU,WorkingSet64,PagedMemorySize64"]
+               f"{server.proc.pid} | Format-List CPU,WorkingSet64,PagedMemorySize64; "
+               # Without attach, the OS still says what each thread waits on: Suspended
+               # means something paused the whole process, Executive or UserRequest a wait.
+               f"(Get-Process -Id {server.proc.pid}).Threads | Group-Object ThreadState,"
+               "WaitReason | Sort-Object Count -Descending | Format-Table Count,Name -AutoSize"]
     else:
-        cmd = ["sh", "-c", f"free -m; ps -o pid,stat,pcpu,rss -p {server.proc.pid}"]
+        cmd = ["sh", "-c", f"free -m; ps -o pid,stat,pcpu,rss -p {server.proc.pid}; "
+               f"cut -d' ' -f3 /proc/{server.proc.pid}/task/*/stat | sort | uniq -c"]
     try:
         done = ps.subprocess.run(cmd, capture_output=True, text=True, timeout=60)
         print("===== machine memory and server process =====")
@@ -1069,6 +1074,11 @@ def main():
                    "are copied into each variant; nothing is downloaded")
     p.add_argument("--extra-mods", help="with --server-dir: a folder of jars added to both "
                    "variants (a fabric-api jar there replaces the server's)")
+    p.add_argument("--drop-mods", default="", help="with --server-dir: file-name prefixes of "
+                   "the server's mods to leave out, comma separated")
+    p.add_argument("--label", help="with --server-dir: the set's name in the results")
+    p.add_argument("--property", action="append", default=[],
+                   help="extra server.properties line, key=value (later lines win)")
     p.add_argument("--chunky-jar", help="with --server-dir: a Chunky jar for pregeneration")
     p.add_argument("--worker-threads", type=int, default=0,
                    help="Tessellate region workers for the mod variants (0: its default)")
@@ -1177,7 +1187,9 @@ def main_installed(args):
     args.files_from = sd
     args.pack_format = data_pack_format(sd)
     print(f"== data pack format {args.pack_format}", flush=True)
-    mods = [m for m in sorted((sd / "mods").glob("*.jar")) if not m.name.lower().startswith("tessellate")]
+    drop = tuple(d.strip().lower() for d in args.drop_mods.split(",") if d.strip())
+    mods = [m for m in sorted((sd / "mods").glob("*.jar"))
+            if not m.name.lower().startswith(("tessellate",) + drop)]
     if args.extra_mods:
         extra = sorted(Path(args.extra_mods).glob("*.jar"))
         if any(e.name.lower().startswith("fabric-api") for e in extra):
@@ -1188,7 +1200,7 @@ def main_installed(args):
     args.chunky = Path(args.chunky_jar) if args.chunky_jar else None
     if args.chunky:
         mods.append(args.chunky)
-    label = "installed" if not args.extra_mods else Path(args.extra_mods).name
+    label = args.label or ("installed" if not args.extra_mods else Path(args.extra_mods).name)
     print(f"== {len(mods)} mod jar(s): " + ", ".join(m.name for m in mods), flush=True)
     results = []
     for name in args.variants.split(","):
