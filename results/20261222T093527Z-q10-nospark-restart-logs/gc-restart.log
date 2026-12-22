@@ -1,0 +1,24 @@
+[0.011s] Using G1
+[1.558s] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 333M->38M(6144M) 9.995ms
+[1.788s] GC(1) Pause Young (Concurrent Start) (Metadata GC Threshold) 118M->43M(6144M) 6.033ms
+[1.788s] GC(2) Concurrent Mark Cycle
+[1.796s] GC(2) Pause Remark 45M->45M(6144M) 1.205ms
+[1.796s] GC(2) Pause Cleanup 45M->45M(6144M) 0.009ms
+[1.802s] GC(2) Concurrent Mark Cycle 13.288ms
+[3.410s] GC(3) Pause Young (Prepare Mixed) (Metadata GC Threshold) 279M->65M(6144M) 8.829ms
+[3.437s] GC(4) Pause Young (Mixed) (Metadata GC Threshold) 73M->65M(6144M) 8.102ms
+[3.462s] GC(5) Pause Young (Concurrent Start) (Metadata GC Threshold) 69M->67M(6144M) 6.803ms
+[3.462s] GC(6) Concurrent Mark Cycle
+[3.471s] GC(6) Pause Remark 69M->69M(6144M) 2.630ms
+[3.472s] GC(6) Pause Cleanup 69M->69M(6144M) 0.012ms
+[3.475s] GC(6) Concurrent Mark Cycle 13.213ms
+[5.440s] GC(7) Pause Young (Concurrent Start) (Metadata GC Threshold) 657M->98M(6144M) 19.221ms
+[5.441s] GC(8) Concurrent Mark Cycle
+[5.455s] GC(8) Pause Remark 100M->100M(6144M) 2.612ms
+[5.456s] GC(8) Pause Cleanup 100M->100M(6144M) 0.014ms
+[5.459s] GC(8) Concurrent Mark Cycle 18.301ms
+[8.495s] GC(9) Pause Young (Concurrent Start) (Metadata GC Threshold) 1342M->147M(6144M) 33.377ms
+[8.495s] GC(10) Concurrent Mark Cycle
+[8.518s] GC(10) Pause Remark 161M->161M(6144M) 3.889ms
+[8.518s] GC(10) Pause Cleanup 163M->163M(6144M) 0.011ms
+[8.522s] GC(10) Concurrent Mark Cycle 26.523ms
