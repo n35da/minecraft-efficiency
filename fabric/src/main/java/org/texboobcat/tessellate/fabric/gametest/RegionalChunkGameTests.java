@@ -75,7 +75,45 @@ public final class RegionalChunkGameTests {
         }
         helper.assertTrue(failures.isEmpty(), "lookup cache writes failed: " + failures);
         helper.assertTrue(keep.size() == 8 * 400, "every cache was created");
+        helper.assertTrue(registerWaitsForLock(level), "the lock is not around fabric_registerCache");
         helper.succeed();
+    }
+
+    // Holds Tessellate's lock and checks that a register on another thread waits for it, which
+    // shows the wrapper applied (it is optional, so a missing target would pass silently).
+    private static boolean registerWaitsForLock(ServerLevel level) {
+        Object lock;
+        try {
+            java.lang.reflect.Field field = ServerLevel.class.getDeclaredField(
+                "tessellate$lookupCacheLock");
+            field.setAccessible(true);
+            lock = field.get(level);
+        } catch (ReflectiveOperationException e) {
+            return false;
+        }
+        Thread other = new Thread(() -> net.fabricmc.fabric.api.lookup.v1.block.BlockApiCache.create(
+            net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED, level,
+            new net.minecraft.core.BlockPos(31_000, 64, 31_000)), "tessellate-lookup-lock-test");
+        boolean blocked = false;
+        synchronized (lock) {
+            other.start();
+            for (int i = 0; i < 200 && !blocked; i++) {
+                blocked = other.getState() == Thread.State.BLOCKED;
+                Thread.onSpinWait();
+                try {
+                    Thread.sleep(5);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+        }
+        try {
+            other.join(5_000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        return blocked;
     }
 
     @GameTest(maxTicks = 100)
