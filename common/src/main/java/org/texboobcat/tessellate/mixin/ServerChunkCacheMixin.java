@@ -307,9 +307,23 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
 
         boolean mobSpawning = this.level.getGameRules().get(GameRules.SPAWN_MOBS);
 
-        for (LevelChunk chunk : chunks) {
-            tessellate$tickChunk(chunk, spawnState, eligibleChunks, inhabitedDelta, randomTickSpeed,
-                periodicSpawnTick, spawnMobs, mobSpawning);
+        // One clock read per list, not per chunk (E4): per-chunk timing cost two clock reads and
+        // three shared atomic updates for each of thousands of chunks a tick.
+        long start = PhaseStats.begin(PhaseStats.Phase.CHUNK_TICKS);
+        int ticked = 0;
+        try {
+            for (LevelChunk chunk : chunks) {
+                if (tessellate$tickChunk(chunk, spawnState, eligibleChunks, inhabitedDelta,
+                        randomTickSpeed, periodicSpawnTick, spawnMobs, mobSpawning)) {
+                    ticked++;
+                }
+            }
+        } catch (Throwable failure) {
+            PhaseStats.failed(PhaseStats.Phase.CHUNK_TICKS);
+            throw failure;
+        } finally {
+            PhaseStats.end(PhaseStats.Phase.CHUNK_TICKS, start);
+            PhaseStats.addCalls(PhaseStats.Phase.CHUNK_TICKS, ticked - 1L);
         }
     }
 
@@ -328,24 +342,29 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
         return chunks;
     }
 
+    // Returns true if the chunk's blocks were ticked.
     @Unique
-    private void tessellate$tickChunk(LevelChunk chunk, NaturalSpawner.SpawnState spawnState,
+    private boolean tessellate$tickChunk(LevelChunk chunk, NaturalSpawner.SpawnState spawnState,
             LongSet eligibleChunks, long inhabitedDelta, int randomTickSpeed,
             boolean periodicSpawnTick, boolean spawnMobs, boolean mobSpawning) {
         ChunkPos pos = chunk.getPos();
+        boolean entityTicking = this.distanceManager.inEntityTickingRange(pos.pack());
         if (eligibleChunks.contains(pos.pack())) {
             chunk.incrementInhabitedTime();
-            if (this.distanceManager.inEntityTickingRange(pos.pack())) {
+            if (entityTicking) {
                 this.level.tickThunder(chunk);
             }
-            if (this.level.canSpawnEntitiesInChunk(pos)) {
+            // The cheap checks first (E5): the visibility lookup is only needed when spawning.
+            if (spawnMobs && mobSpawning && spawnState != null
+                    && this.level.canSpawnEntitiesInChunk(pos)) {
                 tessellate$spawnMobs(chunk, pos, spawnState, periodicSpawnTick, spawnMobs, mobSpawning);
             }
         }
-        if (this.distanceManager.inEntityTickingRange(pos.pack())) {
-            PhaseStats.measure(PhaseStats.Phase.CHUNK_TICKS,
-                () -> this.level.tickChunk(chunk, randomTickSpeed));
+        if (entityTicking) {
+            this.level.tickChunk(chunk, randomTickSpeed);
+            return true;
         }
+        return false;
     }
 
     @Unique
@@ -410,6 +429,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
         return () -> {
             RegionThreadContext.enter(region, index.levelKey(), index.level(),
                 index.ownerLookup());
+            long start = PhaseStats.begin(PhaseStats.Phase.NATURAL_SPAWNING);
             try {
                 for (LevelChunk chunk : chunks) {
                     tessellate$spawnForChunkParallel(chunk, spawnState, parallelState,
@@ -417,8 +437,11 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
                 }
             } catch (Throwable failure) {
                 ParallelNaturalSpawner.failed();
+                PhaseStats.failed(PhaseStats.Phase.NATURAL_SPAWNING);
                 failures.add(failure);
             } finally {
+                PhaseStats.end(PhaseStats.Phase.NATURAL_SPAWNING, start);
+                PhaseStats.addCalls(PhaseStats.Phase.NATURAL_SPAWNING, chunks.size() - 1L);
                 RegionThreadContext.exit();
             }
         };
@@ -428,14 +451,21 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
     private void tessellate$spawnUnowned(List<LevelChunk> unowned,
             NaturalSpawner.SpawnState spawnState, ParallelNaturalSpawner.State parallelState,
             LongSet eligibleChunks, boolean periodicSpawnTick, Queue<Throwable> failures) {
+        long start = PhaseStats.begin(PhaseStats.Phase.NATURAL_SPAWNING);
+        int count = 0;
         try {
             for (LevelChunk chunk : tessellate$spawnChunks(unowned, null, -1, eligibleChunks)) {
+                count++;
                 tessellate$spawnForChunkParallel(chunk, spawnState, parallelState,
                     periodicSpawnTick);
             }
         } catch (Throwable failure) {
             ParallelNaturalSpawner.failed();
+            PhaseStats.failed(PhaseStats.Phase.NATURAL_SPAWNING);
             failures.add(failure);
+        } finally {
+            PhaseStats.end(PhaseStats.Phase.NATURAL_SPAWNING, start);
+            PhaseStats.addCalls(PhaseStats.Phase.NATURAL_SPAWNING, count - 1L);
         }
     }
 
@@ -486,7 +516,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
                                                 boolean periodicSpawnTick) {
         try {
             ParallelNaturalSpawner.run(parallelState,
-                () -> tessellate$spawnForChunk(chunk, spawnState, periodicSpawnTick));
+                () -> tessellate$spawnForChunkUnmeasured(chunk, spawnState, periodicSpawnTick));
         } catch (ParallelNaturalSpawner.UnloadedChunk skipped) {
             ParallelNaturalSpawner.recordSkippedChunk();
         }
@@ -527,12 +557,20 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
     @Unique
     private void tessellate$spawnForChunk(LevelChunk chunk, NaturalSpawner.SpawnState spawnState,
                                        boolean periodicSpawnTick) {
+        PhaseStats.measure(PhaseStats.Phase.NATURAL_SPAWNING,
+            () -> tessellate$spawnForChunkUnmeasured(chunk, spawnState, periodicSpawnTick));
+    }
+
+    // The spawn task measures its whole list once (E4).
+    @Unique
+    private void tessellate$spawnForChunkUnmeasured(LevelChunk chunk,
+            NaturalSpawner.SpawnState spawnState, boolean periodicSpawnTick) {
         if (!this.level.canSpawnEntitiesInChunk(chunk.getPos())) {
             return;
         }
-        PhaseStats.measure(PhaseStats.Phase.NATURAL_SPAWNING,
-            () -> NaturalSpawner.spawnForChunk(this.level, chunk, spawnState,
-                NaturalSpawner.getFilteredSpawningCategories(spawnState, this.spawnEnemies, periodicSpawnTick)));
+        NaturalSpawner.spawnForChunk(this.level, chunk, spawnState,
+            NaturalSpawner.getFilteredSpawningCategories(spawnState, this.spawnEnemies,
+                periodicSpawnTick));
     }
 
     @Unique

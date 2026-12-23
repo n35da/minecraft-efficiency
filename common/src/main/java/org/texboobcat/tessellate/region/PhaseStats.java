@@ -82,6 +82,20 @@ public final class PhaseStats {
         }
     }
 
+    // A batch measured with one begin/end that stood for `extra` more calls than the one begin
+    // counted, so call counts in reports keep meaning "items processed".
+    public static void addCalls(Phase phase, long extra) {
+        if (extra <= 0) {
+            return;
+        }
+        Counter counter = counter(phase);
+        if (Thread.currentThread() instanceof WorkerMarker) {
+            counter.workerCalls.add(extra);
+        } else {
+            counter.mainCalls.add(extra);
+        }
+    }
+
     public static void addWait(Phase phase, long nanos) {
         counter(phase).waitNanos.add(Math.max(0L, nanos));
     }

@@ -189,8 +189,7 @@ public abstract class ServerLevelMixin {
         }
         ServerLevel self = (ServerLevel) (Object) this;
         org.texboobcat.tessellate.region.DeferredMainThreadWork.defer(
-            org.texboobcat.tessellate.region.MainThreadBoundaries.Boundary
-                .CHUNK_PLAYER_BROADCASTS,
+            org.texboobcat.tessellate.region.MainThreadBoundaries.Boundary.WORLD_SOUNDS,
             () -> self.playSeededSound(except, x, y, z, sound, source, volume, pitch, seed));
         ci.cancel();
     }

@@ -19,6 +19,9 @@ public final class MainThreadBoundaries {
         BLOCK_ENTITY_REGISTRATION("block-entity-registration"),
         NATURAL_SPAWN_COMMITS("natural-spawn-commits"),
         CHUNK_PLAYER_BROADCASTS("chunk-player-broadcasts"),
+        // Sounds a worker played, replayed on the main thread. Counted apart from the chunk
+        // broadcasts so the two costs can be told apart (E3).
+        WORLD_SOUNDS("world-sounds"),
         CHUNK_TICKETS("chunk-tickets"),
         CUSTOM_SPAWNERS("custom-spawners"),
         MOD_COMPATIBILITY("mod-compatibility"),
