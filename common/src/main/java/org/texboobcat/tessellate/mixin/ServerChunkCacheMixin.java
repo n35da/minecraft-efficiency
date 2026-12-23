@@ -609,6 +609,21 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
     // way vanilla's broadcastChangedChunks does: only holders that recorded a change are visited
     // (P2). Before, every ticking chunk's holder was looked up every tick. Main thread, after the
     // region has finished.
+    // A loaded chunk that does not tick records changes only when a mod (C2ME's no-tick view
+    // distance) lets it; send those too, as such a mod would through vanilla's broadcast, which
+    // this path replaces (review-mt21 R1).
+    @Unique
+    private static void tessellate$sendChanges(ChunkHolder holder) {
+        LevelChunk chunk = holder.getTickingChunk();
+        if (chunk == null) {
+            chunk = holder.getFullChunkFuture().getNow(ChunkHolder.UNLOADED_LEVEL_CHUNK)
+                .orElse(null);
+        }
+        if (chunk != null) {
+            holder.broadcastChanges(chunk);
+        }
+    }
+
     @Unique
     private void tessellate$broadcastChanged(LevelRegionIndex index, @Nullable Region region,
                                            String source) {
@@ -628,17 +643,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
                         continue;
                     }
                     holders.remove();
-                    // A loaded chunk that does not tick records changes only when a mod (C2ME's
-                    // no-tick view distance) lets it; send those too, as such a mod would through
-                    // vanilla's broadcast, which this path replaces (review-mt21 R1).
-                    LevelChunk chunk = holder.getTickingChunk();
-                    if (chunk == null) {
-                        chunk = holder.getFullChunkFuture().getNow(ChunkHolder.UNLOADED_LEVEL_CHUNK)
-                            .orElse(null);
-                    }
-                    if (chunk != null) {
-                        holder.broadcastChanges(chunk);
-                    }
+                    tessellate$sendChanges(holder);
                 }
             }
         );
