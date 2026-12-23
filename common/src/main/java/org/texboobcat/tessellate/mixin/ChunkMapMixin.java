@@ -84,11 +84,7 @@ public abstract class ChunkMapMixin {
         if (RegionWorkers.isWorkerThread()) {
             // The region map only changes on the main thread. Vanilla never sends a status change
             // from a worker; if a mod does, the map is updated after the region phase.
-            if (TESSELLATE$STATUS_WARNED.compareAndSet(false, true)) {
-                org.slf4j.LoggerFactory.getLogger(ChunkMapMixin.class).warn(
-                    "tessellate: a chunk status change arrived on a region worker; the region "
-                        + "map is updated after the region phase", new Throwable("caller"));
-            }
+            RegionTracker.warnStatusChangeOnWorker();
             net.minecraft.server.level.ServerLevel level = this.level;
             org.texboobcat.tessellate.region.DeferredMainThreadWork.deferGlobal(
                 org.texboobcat.tessellate.region.MainThreadBoundaries.Boundary.CHUNK_TICKETS,
@@ -97,10 +93,6 @@ public abstract class ChunkMapMixin {
         }
         RegionTracker.onChunkStatusChange(this.level, pos, ticking);
     }
-
-    @org.spongepowered.asm.mixin.Unique
-    private static final java.util.concurrent.atomic.AtomicBoolean TESSELLATE$STATUS_WARNED =
-        new java.util.concurrent.atomic.AtomicBoolean();
 
     // Autosave is opportunistic. If the candidate's region is still finishing an asynchronous
     // tick, retry it later instead of turning autosave into a main-thread wait.

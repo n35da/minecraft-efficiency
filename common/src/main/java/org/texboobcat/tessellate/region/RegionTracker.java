@@ -130,6 +130,17 @@ public final class RegionTracker {
         return shuttingDown;
     }
 
+    private static final java.util.concurrent.atomic.AtomicBoolean STATUS_WARNED =
+        new java.util.concurrent.atomic.AtomicBoolean();
+
+    // Vanilla never sends a chunk status change from a worker; if a mod does, say so once.
+    public static void warnStatusChangeOnWorker() {
+        if (STATUS_WARNED.compareAndSet(false, true)) {
+            LOGGER.warn("tessellate: a chunk status change arrived on a region worker; the region "
+                + "map is updated after the region phase", new Throwable("caller"));
+        }
+    }
+
     public static void beginShutdown() {
         shuttingDown = true;
     }
