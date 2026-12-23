@@ -37,6 +37,8 @@ import java.util.UUID;
 // the region benchmark checks before measuring anything.
 public final class TessellateCommand {
 
+    private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
+
     private static final int MAX_REGIONS_SHOWN = 8;
     private static final int MAX_VIOLATION_SITES_SHOWN = 10;
     private static final Set<UUID> VISUALIZERS = new HashSet<>();
@@ -102,6 +104,7 @@ public final class TessellateCommand {
         }
 
         lines.add("total: " + totalRegions + " region(s)");
+        lines.add("throttled region-ticks since start: " + RegionTracker.throttledRegionTicks());
         sendLines(source, lines);
         return totalRegions;
     }
@@ -146,6 +149,8 @@ public final class TessellateCommand {
         }
         for (String throttle = RegionTracker.takeThrottleNotice(); throttle != null;
              throttle = RegionTracker.takeThrottleNotice()) {
+            // Also to the log: an admin reading it later, or a test, has no other record.
+            LOGGER.info("{}", throttle);
             tellOperators(server, throttle);
         }
         String notice = RegionTracker.takeSerialNotice();

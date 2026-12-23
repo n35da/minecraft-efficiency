@@ -210,6 +210,15 @@ def build_hopper_chain(server, x0, z, length=17):
     return x0 + length, y, z
 
 
+def throttled_ticks(server, variant):
+    """The mod's count of region ticks that ran throttled so far; None without the mod."""
+    if "mod" not in variant:
+        return None
+    line = server.command("tessellate regions", r"throttled region-ticks since start: \d+", 30)
+    m = re.search(r"since start: (\d+)", line or "")
+    return int(m.group(1)) if m else None
+
+
 def chain_total(server, end_x, y, z, length=17):
     """Items held by one hopper chain from build_hopper_chain, given its end chest."""
     x0 = end_x - length
@@ -916,7 +925,9 @@ def first_run(server, args, data, compare, out, name, variant):
     if not checks["started"]:
         return False
     phase_setup(server, args, data)
+    data["throttled_before_steps"] = throttled_ticks(server, variant)
     phase_frozen_mechanics(server, args, data, compare)
+    data["throttled_after_steps"] = throttled_ticks(server, variant)
     phase_locate(server, args, data, compare)
     pregen = start_pregen(server, args, data)
     actors = spawn_actors(server, args, data)
@@ -941,6 +952,9 @@ def first_run(server, args, data, compare, out, name, variant):
     time.sleep(3)
     server.command("tick freeze", r"(?i)frozen|freeze", 15)
     data["snapshot"] = snapshot(server, data)
+    # A throttled region ticks its hoppers at a fraction of the rate, so a chain there can be
+    # behind vanilla's when the snapshot is taken. This says whether that happened.
+    data["throttled_at_snapshot"] = throttled_ticks(server, variant)
     server.command("tick unfreeze", r"(?i)unfrozen|running|freeze", 15)
     checks["save_before_stop"] = server.command("save-all flush", r"Saved the game", 300) is not None
     return True

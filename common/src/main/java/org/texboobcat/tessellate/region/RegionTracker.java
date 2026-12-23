@@ -48,6 +48,21 @@ public final class RegionTracker {
     private static final java.util.Queue<String> THROTTLE_NOTICES =
         new java.util.concurrent.ConcurrentLinkedQueue<>();
 
+    // Region ticks that ran throttled (divisor above 1), since the server started. Shown by
+    // /tessellate regions so a slow hopper chain or farm can be traced to the throttle.
+    private static final java.util.concurrent.atomic.AtomicLong THROTTLED_REGION_TICKS =
+        new java.util.concurrent.atomic.AtomicLong();
+
+    static void countThrottled(long regions) {
+        if (regions > 0) {
+            THROTTLED_REGION_TICKS.addAndGet(regions);
+        }
+    }
+
+    public static long throttledRegionTicks() {
+        return THROTTLED_REGION_TICKS.get();
+    }
+
     static void queueThrottleNotice(String notice) {
         if (THROTTLE_NOTICES.size() < 32) {
             THROTTLE_NOTICES.add(notice);
@@ -406,6 +421,7 @@ public final class RegionTracker {
 
     public static void reset() {
         INDEXES.clear();
+        THROTTLED_REGION_TICKS.set(0L);
         REGION_PHASE_NANOS.clear();
         VIOLATIONS.clear();
         parallelAllowed = true;

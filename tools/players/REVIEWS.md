@@ -346,3 +346,11 @@ set when handled. The q20 entry is held back until the smoke tests pass on this 
   no random pearl, and a checked throw happens only after a check that the player is on its pad
   (otherwise "try skipped" is logged and counted). Not done: running the vanilla variant. Ade
   asked us not to run vanilla for now, so please leave that out until it is queued.
+- Smoke result on 7a2b3c7: the perf-mod hopper check matched vanilla again, but the content-mod job
+  failed `same_after_restart`: before the stop the farm chain's end chest held 176, after the
+  restart 192. Likely cause: the throttle (S11, on since mt.20) slices block entities in a costly
+  region, so the farm zone's hoppers tick at half rate on a slow runner. The faad303 frozen-step
+  gap (one item behind in the farm chain) may be the same thing. Not proven: throttle notices only
+  went to operators, so the log had no trace. Now `/tessellate regions` prints "throttled
+  region-ticks since start: N", throttle notices also go to the log, and the edge smoke records
+  that count before and after the frozen steps and at the snapshot. Three manual runs follow.

@@ -23,6 +23,7 @@ public final class RegionThrottle {
     // static initializer and cannot even be loaded outside NeoForge.
     public static void apply(Collection<Region> regions, String levelKey) {
         apply(regions);
+        RegionTracker.countThrottled(regions.stream().filter(r -> r.tickDivisor() > 1).count());
         ThrottleNotices.update(regions, levelKey, System.nanoTime(),
             RegionTracker::queueThrottleNotice);
     }
