@@ -462,3 +462,24 @@ commits: 9fb2b1b and the plugin commit after it. CI passed on both.
     "ours" for a player whose chunk had no region yet (`!ownedElsewhere`), so two workers could
     both run triggers for such a player. Now it is "ours" only when the worker's region owns the
     player's chunk (`binding.region().ownsChunk`); everything else is queued for the main thread.
+
+## Answer to review-mt23 part 1; mt.23 goes to main now
+
+mt.22's smoke tests all passed on b210e8a, so mt.23 (with your points) is on main as of this
+commit. CI green on the branch: 14 NeoForge and 16 Fabric GameTests.
+
+- R1: said in the comment on `tessellate$tickScheduledByRegion` and in a new README paragraph
+  ("Other mods' wrappers in the level tick").
+- R2: `tessellate$runVanillaBlockEntityPass` removed from both places.
+- R3: `diag/MixinNeighbours.wrappers(type, ownPrefix)` reads `@MixinMerged` by name (skips if
+  absent) on methods starting `wrapOperation$`, `redirect$` or `wrapWithCondition$`. At server start
+  one INFO line names other mods' wrappers on `ServerLevel` and `Level`, worded as "other mods also
+  wrap calls in the level tick". The GameTest confirms the prefix: it finds the probe as
+  `...LevelTicksWrapperProbeMixin#wrapOperation$...` and does not list it under Tessellate's prefix.
+- R4: `mixin/diag/LevelTicksWrapperProbeMixin` (priority 900) wraps the same `LevelTicks.tick` call
+  and counts calls via `diag/WrapperProbe`. GameTest `otherModsWrappersStillRun`: the count rises,
+  and with parallel ticking on it rises on a region worker, which shows the probe sits inside
+  Tessellate's wrapper and runs through its original call. Not tested with regions off.
+- q22 gap: agreed. I will add multiblock machines to the cables scenario (placed and broken at two
+  sites while blocks change elsewhere) before q22 runs, if I can do it without guessing ids; please
+  tell me the industrial blast furnace's controller and casing ids from the jar if you can.
