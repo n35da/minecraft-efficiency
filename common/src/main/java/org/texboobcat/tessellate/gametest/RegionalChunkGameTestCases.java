@@ -1065,7 +1065,9 @@ public final class RegionalChunkGameTestCases {
 
         // An unopened loot chest broken on a worker: the block entity goes at once and the
         // items drop on the main thread, with no rerun.
-        BlockPos chestPos = start.offset(4, 0, 0);
+        // Kept inside this test's own space, and its drops are removed again, so neighbouring
+        // tests see none of it.
+        BlockPos chestPos = start.above(3);
         level.setBlockAndUpdate(chestPos, Blocks.CHEST.defaultBlockState());
         if (level.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
             chest.setLootTable(net.minecraft.resources.ResourceKey.create(
@@ -1087,9 +1089,11 @@ public final class RegionalChunkGameTestCases {
             RegionTracker.quiesceAndDrain();
             helper.assertTrue(level.getBlockEntity(chestPos) == null,
                 "breaking an unopened chest on a worker left its block entity");
-            helper.assertTrue(!level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
-                    new AABB(chestPos).inflate(2.0)).isEmpty(),
+            List<net.minecraft.world.entity.item.ItemEntity> drops = level.getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class, new AABB(chestPos).inflate(3.0));
+            helper.assertTrue(!drops.isEmpty(),
                 "the unopened chest's loot did not drop on the main thread");
+            drops.forEach(Entity::discard);
         }
 
         // Scheduled-tick questions from a worker get an answer and leave multithreading on.
