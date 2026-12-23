@@ -2,7 +2,6 @@ package org.texboobcat.tessellate.mixin;
 
 import net.minecraft.advancements.triggers.SimpleCriterionTrigger;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.ChunkPos;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -47,8 +46,10 @@ public abstract class SimpleCriterionTriggerMixin {
         if (binding == null || binding.level() != player.level()) {
             return false;
         }
-        return !binding.ownedElsewhere(ChunkPos.pack(
+        // Only a player in a chunk this region owns. A player in no region yet (just moved) is
+        // not "ours" either: two workers could both claim it and write its progress at once.
+        return binding.region().ownsChunk(
             net.minecraft.core.SectionPos.blockToSectionCoord(player.getBlockX()),
-            net.minecraft.core.SectionPos.blockToSectionCoord(player.getBlockZ())));
+            net.minecraft.core.SectionPos.blockToSectionCoord(player.getBlockZ()));
     }
 }
