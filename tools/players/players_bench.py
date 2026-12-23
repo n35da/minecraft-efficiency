@@ -94,6 +94,7 @@ TRAVEL_STEP = 20                # blocks per move
 TRAVEL_INTERVAL = 0.5           # seconds between moves: 40 blocks/s
 HAZARD_POINTS = [(-2250, -2250), (-750, -2250), (750, -2250), (2250, -2250)]
 HAZARD_CLOCK_Y = 200            # observer clocks float in the air, clear of terrain
+HAZARD_PLATFORM_Y = 180         # the riders' walled platform, also above the terrain
 
 
 class ServerDied(Exception):
@@ -614,73 +615,102 @@ def scenario_hazards(server, args, log):
 
     # Observer clocks every 8 blocks from 24 to 208 blocks east of each player. The player's
     # region ends somewhere along the line, so clocks sit inside the region, at its edge and in
-    # the unowned buffer. Clocks in chunks that are not loaded are simply not placed.
+    # the unowned buffer. Each clock drives a piston (a block event) pushing a stone back and
+    # forth. Clocks in chunks that are not loaded are simply not placed.
     placed = 0
     for (x, z) in HAZARD_POINTS:
         for k in range(24):
             ox = x + 24 + k * 8
+            y = HAZARD_CLOCK_Y
             out_a = server.command(
-                f"setblock {ox} {HAZARD_CLOCK_Y} {z + 4} minecraft:observer[facing=east]",
-                wait=0.1)
+                f"setblock {ox} {y} {z + 4} minecraft:observer[facing=east]", wait=0.1)
             server.command(
-                f"setblock {ox + 1} {HAZARD_CLOCK_Y} {z + 4} minecraft:observer[facing=west]",
-                wait=0.1)
+                f"setblock {ox + 1} {y} {z + 4} minecraft:observer[facing=west]", wait=0.1)
+            server.command(f"setblock {ox - 2} {y} {z + 4} minecraft:stone", wait=0.05)
+            server.command(f"setblock {ox - 1} {y} {z + 4} minecraft:piston[facing=west]",
+                           wait=0.05)
             if not console_failed(out_a):
                 placed += 1
     log(f"hazards: {placed} observer clocks placed")
 
     pearl_throwers = [names[0], names[3]]
     riders = [names[1], names[2]]
+    # Riders go to a 49x49 stone platform walled with barriers, high above the terrain, so the
+    # pushed carts roll freely across several chunks. The carts are invulnerable.
     for i, name in enumerate(riders):
+        x, z = HAZARD_POINTS[1 + i]
+        py = HAZARD_PLATFORM_Y
+        server.command(f"fill {x - 24} {py} {z - 24} {x + 24} {py} {z + 24} minecraft:stone",
+                       wait=0.5)
+        server.command(f"fill {x - 24} {py + 1} {z - 24} {x + 24} {py + 1} {z + 24} "
+                       f"minecraft:barrier hollow", wait=0.5)
+        server.command(f"tp {name} {x} {py + 1} {z}", wait=0.5)
         tag = f"bench_ride{i}"
-        server.command(f"execute at {name} run summon minecraft:minecart ~ ~ ~ "
-                       f"{{Tags:[\"{tag}\"]}}", wait=0.5)
+        server.command(f"summon minecraft:minecart {x} {py + 1} {z} "
+                       f"{{Tags:[\"{tag}\"],Invulnerable:1b}}", wait=0.5)
         out = server.command(f"ride {name} mount @e[type=minecraft:minecart,tag={tag},limit=1]",
                              wait=0.5)
         if console_failed(out):
             log(f"hazards: {name} could not mount its minecart: {out[-2:]}")
 
-    state = {"next_pearl": time.time(), "next_push": time.time(), "round": 0}
+    # Pearl steps that must wait a moment: a fake player throws on its next tick, so the move
+    # that should happen while the pearl flies is sent about a second later.
+    state = {"next_pearl": time.time(), "next_push": time.time(), "round": 0, "later": []}
+
+    def later(delay, command):
+        state["later"].append((time.time() + delay, command))
+
+    def throw(name, up=False):
+        if up:
+            server.send(f"player {name} look up")
+        else:
+            server.send(f"execute as {name} at @s run player {name} look at "
+                        f"~{rng.randint(-12, 12)} ~4 ~{rng.randint(-12, 12)}")
+        server.send(f"player {name} use once")
 
     def tick():
         now = time.time()
+        due = [c for t, c in state["later"] if t <= now]
+        if due:
+            state["later"] = [(t, c) for t, c in state["later"] if t > now]
+            for command in due:
+                server.send(command)
+            server.drain()
         if now >= state["next_pearl"]:
             state["round"] += 1
             for name in pearl_throwers:
                 server.send(f"item replace entity {name} weapon.mainhand with "
                             f"minecraft:ender_pearl 16")
-            # Every tenth round the first thrower throws straight up and goes to the Nether
-            # before the pearl lands, so the pearl teleports it across dimensions.
+            others = list(pearl_throwers)
             if state["round"] % 10 == 0:
+                # The first thrower goes back to its overworld point, throws straight up and is
+                # moved to the Nether while the pearl flies, so the pearl brings it back across
+                # dimensions.
                 x, z = HAZARD_POINTS[0]
-                server.send(f"player {names[0]} look up")
-                server.send(f"player {names[0]} use once")
-                server.send(f"execute in minecraft:the_nether run tp {names[0]} "
-                            f"{x // 8} 100 {z // 8}")
-                others = pearl_throwers[1:]
-            elif state["round"] % 7 == 0:
+                server.send(f"execute in minecraft:overworld positioned {x} 0 {z} "
+                            f"positioned over world_surface run tp {names[0]} ~ ~ ~")
+                later(1.0, f"player {names[0]} look up")
+                later(1.0, f"player {names[0]} use once")
+                later(2.0, f"execute in minecraft:the_nether run tp {names[0]} "
+                           f"{x // 8} 100 {z // 8}")
+                others.remove(names[0])
+            if state["round"] % 7 == 0:
                 # The second thrower throws, then moves to another hazard point (another region)
-                # before the pearl lands, so the pearl moves its owner between regions.
+                # while the pearl flies, so the pearl moves its owner between regions.
                 x, z = HAZARD_POINTS[2]
-                server.send(f"execute as {names[3]} at @s run player {names[3]} look at "
-                            f"~{rng.randint(-12, 12)} ~4 ~{rng.randint(-12, 12)}")
-                server.send(f"player {names[3]} use once")
-                server.send(f"execute positioned {x + 6} 0 {z + 6} positioned over world_surface "
-                            f"run tp {names[3]} ~ ~ ~")
-                others = pearl_throwers[:1]
-            else:
-                others = pearl_throwers
+                throw(names[3], up=True)
+                later(1.0, f"execute positioned {x + 6} 0 {z + 6} positioned over world_surface "
+                           f"run tp {names[3]} ~ ~ ~")
+                others.remove(names[3])
             for name in others:
-                server.send(f"execute as {name} at @s run player {name} look at "
-                            f"~{rng.randint(-12, 12)} ~4 ~{rng.randint(-12, 12)}")
-                server.send(f"player {name} use once")
+                throw(name)
             state["next_pearl"] = now + 3.0
             server.drain()
         if now >= state["next_push"]:
             for i in range(len(riders)):
                 angle = rng.uniform(0, 6.283)
-                dx = round(0.8 * math.cos(angle), 3)
-                dz = round(0.8 * math.sin(angle), 3)
+                dx = round(1.2 * math.cos(angle), 3)
+                dz = round(1.2 * math.sin(angle), 3)
                 server.send(f"execute as @e[type=minecraft:minecart,tag=bench_ride{i}] run "
                             f"data merge entity @s {{Motion:[{dx}d,0.0d,{dz}d]}}")
             state["next_push"] = now + 2.0

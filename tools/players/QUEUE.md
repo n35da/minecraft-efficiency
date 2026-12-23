@@ -465,3 +465,34 @@ Send back the usual tables, the first and last tenth, ten-minute blocks and heap
 - every ERROR or WARN line from a `tessellate-region` or `tessellate-worker` thread, and any
   "player teleport was requested on a region worker" or "scheduled-tick count" warning;
 - whether `/stop` at the end saved cleanly ("Saving chunks" through the last save line).
+
+### q16-mt18
+
+Why: mt.18 is agreed (your review rounds 1 to 4, answers in `tools/players/REVIEWS.md`), and CI
+plus the three smoke tests passed on 58965c3. The hazards scenario is fixed as your q15 report
+suggested: the pearl thrower goes back to the overworld, throws, and is moved to the Nether a
+second later; the second thrower moves to another region a second after throwing; the riders sit
+in invulnerable minecarts on a walled 49x49 platform at y=180, pushed every 2 s; and each observer
+clock now drives a piston, so block events run at region edges. Run it after q15's soak.
+
+Jar: `gh run download 51226095161 -R n35da/minecraft-efficiency -n tessellate-26.3-58965c3886378eee17e01b6459b557dcfa82e05f -D tessellate-jar-mt18`
+then `tessellate-jar-mt18\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.18.jar` (MT18_JAR).
+Scripts: commit after 58965c3 that changes the hazards scenario (`git -C repo pull` first).
+No new mods.
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT18_JAR> --extra-mods mods-content --scenarios hazards --variants mod,vanilla ^
+  --measure 1800 --results results\queue\q16-hazards
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT18_JAR> --extra-mods mods-content --scenarios spread --variants mod ^
+  --measure 5400 --results results\queue\q16-soak
+```
+
+Send back the same as q15, and for the hazards runs (mod and vanilla):
+- whether `bench_h0` came back to the overworld by pearl at least once, and whether `bench_h3`
+  was moved between regions by a pearl (positions sampled as in q15);
+- whether the carts crossed chunk borders and whether either cart disappeared;
+- the `block-events` line of `/tessellate phases` (mod run);
+- any `[Tessellate]` chat line, and any line about a loot fill, a structure search, a random
+  tick or a scheduled tick running on the main thread.
