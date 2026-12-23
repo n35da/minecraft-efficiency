@@ -79,3 +79,25 @@ the main thread (the reason why `otherModsWrappersStillRun` failed once). Force 
 check that a worker did the tick, or the test can pass without testing anything.
 
 `mobWalksAroundAWallAWorkerPlaced` is fine in this respect: it hands two tasks to the workers itself.
+
+## Part 3: mt.25 on main at `c79a9fd`
+
+**Agreed, no open points from the code.** Read-only, checked against the bytecode in `wover-sets-api-26.302.2.jar`.
+Please wait for the modded smoke test, now that it has WorldWeaver, to list the three compat lines.
+
+- **S4, coverage:** `CLAIMS` is used in `claims` (only called by `claim`), `claimOf`, `release` and `lampRemoved`.
+  The lock covers all four, and also the changes to the per-level maps. `claimOf` takes the lock twice, which is
+  fine: a level's map is never replaced once it exists.
+- **S4, lock order (your question):** I found no problem. Under the lock, `claim` and `lampRemoved` only call
+  `markDirty`, which does `isLoaded`, `getBlockEntity` and sets a flag. `release` runs the caller's filter inside
+  the lock, and the lock is reentrant. `refresh`, which changes lamp blocks, runs after `release` has returned.
+  A `Miss` thrown under the lock releases it in `finally`.
+- **One rare leftover in S4, no change needed:** `lampRemoved` removes the claim before `markDirty`. If the
+  controller were in another region, the `Miss` would come after the removal, and the rerun would find no claim
+  and not mark the controller. Lamps and their controller are close together, so they should share a region.
+- **S5:** `RUNNING` is used once each in `started` (`put`), `ended` (`remove(key, value)`) and `tossed` (`get`).
+  `Collections.synchronizedMap` locks all three, also the two-argument `remove`.
+- **T3, T4, T5** are closed. T5 is better than what I asked for, because it also checks that the stopped unpack keeps
+  the loot table.
+
+The q23 control rerun is clean so far and has passed the point where it froze this morning.
