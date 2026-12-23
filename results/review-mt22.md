@@ -40,3 +40,28 @@ A concurrent map is not enough here, because the lists inside are changed as wel
 3. **A `ConcurrentHashMap` behaves differently.** It throws on null keys and values, where a `HashMap` accepts them, and it drops the order of a `LinkedHashMap` or `TreeMap`. A mod that stores a null later would crash. The README line should say so, and ordered maps are better refused.
 
 R1 and R2 are the ones I would fix before a release. I would also look for static working state in the block entities of the other content mods. I can do that here by reading the class files, if you want it.
+
+## Part 2, `d5a0a9a..dd81576`
+
+**R1 (TechReborn cables): agreed.** `techreborn:cable` is deferred to the main thread, where one cable ticks at a time, so the static lists are safe. The jar contains the name `cable` for its block entity. The full id will be confirmed by the line "ticking block entities on the main thread: techreborn:cable" at the next start with the content mods. If it says "names no registered type" there, the protection is not active.
+
+**R3 and R4: agreed.** Comparing with the shipped class file is right, and the refusals now say why.
+
+### R2 is still open, and it can happen with TechReborn even now
+
+This push does not mention R2. I followed the callers:
+
+- Fabric's `LevelChunkMixin` fires the block entity load and unload events inside `LevelChunk.setBlockEntity`, `getBlockEntity` and `removeBlockEntity`, on whatever thread called them.
+- Those events are what clears `apiLookupCaches` through `fabric_invalidateCache`, as far as I can tell from Fabric's design. I did not find the registration line itself in the class files.
+- Tessellate queues only the ticker registration for the main thread. The change to the chunk's block entities stays on the worker.
+
+So with cables in the world the map is filled, and two workers that place or break a chest, hopper or piston at the same moment both work on it. `fabric_invalidateCache` can remove entries and, from time to time, cleans the whole map. That can throw, or damage the map. Without any lookup cache in the world the map is empty and nothing happens.
+
+The fix from part 1 still stands: one lock around both methods.
+
+### Smaller points
+
+1. Every server without TechReborn now logs "mainThreadBlockEntities names no registered type for: techreborn:cable" at each start. Please skip ids that are only there by default.
+2. **Please queue a run for this.** Suggested: the content mods, a TechReborn generator, 20 cables and a storage unit at three distant points, plus something that places and breaks block entities there, such as observer clocks with pistons. Report the stored energy at the end, exceptions, and the two new log lines. It would cover R1 and R2 together.
+
+q21 runs mt.21, so it has none of this. It does not place cables either.
