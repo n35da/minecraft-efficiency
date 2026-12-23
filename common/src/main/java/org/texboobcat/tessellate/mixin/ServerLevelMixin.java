@@ -1,5 +1,6 @@
 package org.texboobcat.tessellate.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.core.Holder;
@@ -24,7 +25,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.texboobcat.tessellate.Config;
@@ -110,27 +110,29 @@ public abstract class ServerLevelMixin {
 
     // Keep vanilla's recursion flag per worker. The main thread retains the original field so
     // entity lifecycle callbacks preserve their vanilla diagnostics.
-    @Redirect(
+    @WrapOperation(
         method = "sendBlockUpdated",
         at = @At(
             value = "FIELD",
             target = "Lnet/minecraft/server/level/ServerLevel;isUpdatingNavigations:Z",
             opcode = Opcodes.GETFIELD))
-    private boolean tessellate$getNavigationUpdateFlag(ServerLevel level) {
+    private boolean tessellate$getNavigationUpdateFlag(ServerLevel level,
+                                                       Operation<Boolean> original) {
         return RegionWorkers.isWorkerThread()
             ? this.tessellate$updatingNavigations.get()
-            : this.isUpdatingNavigations;
+            : original.call(level);
     }
 
-    @Redirect(
+    @WrapOperation(
         method = "sendBlockUpdated",
         at = @At(
             value = "FIELD",
             target = "Lnet/minecraft/server/level/ServerLevel;isUpdatingNavigations:Z",
             opcode = Opcodes.PUTFIELD))
-    private void tessellate$setNavigationUpdateFlag(ServerLevel level, boolean updating) {
+    private void tessellate$setNavigationUpdateFlag(ServerLevel level, boolean updating,
+                                                    Operation<Void> original) {
         if (!RegionWorkers.isWorkerThread()) {
-            this.isUpdatingNavigations = updating;
+            original.call(level, updating);
         } else if (updating) {
             this.tessellate$updatingNavigations.set(Boolean.TRUE);
         } else {
@@ -246,40 +248,42 @@ public abstract class ServerLevelMixin {
     // instance. Each region gets its own maxAllowedTicks budget rather than sharing one
     // level-wide budget, so a region saturating the cap can no longer starve the others.
     @SuppressWarnings({"rawtypes", "unchecked"})
-    @Redirect(
+    // Every branch drains through the original call (S14), so another mod wrapping the same
+    // call still runs, once per drain.
+    @WrapOperation(
         method = "tick",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/world/ticks/LevelTicks;tick(JILjava/util/function/BiConsumer;)V"))
     private void tessellate$tickScheduledByRegion(LevelTicks ticks, long gameTime, int maxAllowedTicks,
-                                               BiConsumer ticker) {
+                                               BiConsumer ticker, Operation<Void> original) {
         LevelRegionIndex index = Config.scopedScheduledTicks
             ? RegionTracker.index((ServerLevel) (Object) this)
             : null;
         if (index == null) {
-            tessellate$measureScheduled(ticks, gameTime, maxAllowedTicks, ticker);
+            tessellate$measureScheduled(ticks, gameTime, maxAllowedTicks, ticker, original);
             return;
         }
         if (index.usesFullRegionTick()) {
             index.captureScheduledDrain(
-                budget -> tessellate$measureScheduled(ticks, gameTime, budget, ticker),
+                budget -> tessellate$measureScheduled(ticks, gameTime, budget, ticker, original),
                 maxAllowedTicks);
             return;
         }
         index.runPerRegionThenUnbound(
-            budget -> tessellate$measureScheduled(ticks, gameTime, budget, ticker),
+            budget -> tessellate$measureScheduled(ticks, gameTime, budget, ticker, original),
             maxAllowedTicks);
     }
 
     @Unique
     @SuppressWarnings({"rawtypes", "unchecked"})
     private void tessellate$measureScheduled(LevelTicks ticks, long gameTime, int budget,
-                                          BiConsumer ticker) {
+                                          BiConsumer ticker, Operation<Void> original) {
         PhaseStats.Phase domain = ticks == this.blockTicks
             ? PhaseStats.Phase.SCHEDULED_BLOCK_TICKS
             : PhaseStats.Phase.SCHEDULED_FLUID_TICKS;
         PhaseStats.measure(PhaseStats.Phase.SCHEDULED_TICKS,
-            () -> PhaseStats.measure(domain, () -> ticks.tick(gameTime, budget, ticker)));
+            () -> PhaseStats.measure(domain, () -> original.call(ticks, gameTime, budget, ticker)));
     }
 
     @WrapMethod(method = "runBlockEvents")
@@ -322,17 +326,17 @@ public abstract class ServerLevelMixin {
         index.blockEvents().clearArea(area);
     }
 
-    @Redirect(
+    @WrapOperation(
         method = "tick",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/server/level/ServerLevel;tickBlockEntities()V"))
-    private void tessellate$skipVanillaBlockEntityPass(ServerLevel level) {
+    private void tessellate$skipVanillaBlockEntityPass(ServerLevel level, Operation<Void> original) {
         LevelRegionIndex index = RegionTracker.index(level);
         // A worker can degrade the *next* tick to serial. The envelope already ran this tick,
         // so key this decision to execution, not the now-disabled parallel gate.
         if (index == null || !index.fullRegionTickExecuted()) {
-            ((LevelRegionIndex.RegionalLevelAccess) level).tessellate$runVanillaBlockEntityPass();
+            PhaseStats.measure(PhaseStats.Phase.BLOCK_ENTITIES, () -> original.call(level));
         }
     }
 
@@ -345,12 +349,13 @@ public abstract class ServerLevelMixin {
         }
     }
 
-    @Redirect(
+    @WrapOperation(
         method = "tick",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/world/level/entity/EntityTickList;forEach(Ljava/util/function/Consumer;)V"))
-    private void tessellate$tickEntitiesByRegion(EntityTickList tickList, Consumer<Entity> consumer) {
+    private void tessellate$tickEntitiesByRegion(EntityTickList tickList, Consumer<Entity> consumer,
+                                                 Operation<Void> original) {
         if (Config.regionsEnabled && Config.scopedEntityTicking) {
             LevelRegionIndex index = RegionTracker.index((ServerLevel) (Object) this);
             if (index != null) {
@@ -358,7 +363,7 @@ public abstract class ServerLevelMixin {
                 return;
             }
         }
-        PhaseStats.measure(PhaseStats.Phase.ENTITIES, () -> tickList.forEach(consumer));
+        PhaseStats.measure(PhaseStats.Phase.ENTITIES, () -> original.call(tickList, consumer));
     }
 
     // A rider ticks inside its vehicle's tick; give its own type the blame for its own failures.

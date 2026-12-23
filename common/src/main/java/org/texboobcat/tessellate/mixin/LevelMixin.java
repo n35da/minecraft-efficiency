@@ -1,5 +1,7 @@
 package org.texboobcat.tessellate.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
@@ -20,7 +22,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.texboobcat.tessellate.Config;
@@ -124,15 +125,16 @@ public abstract class LevelMixin implements LevelRegionIndex.RegionalLevelAccess
 
     // hasChunkAt checks tickets, which can precede FULL availability. Probe both comparator
     // reads without loading, including the unguarded read behind a conductor.
-    @Redirect(
+    @WrapOperation(
         method = "updateNeighbourForOutputSignal",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/world/level/Level;getBlockState(Lnet/minecraft/core/BlockPos;)"
                 + "Lnet/minecraft/world/level/block/state/BlockState;"))
-    private BlockState tessellate$skipUnloadedOutputSignalChunk(Level level, BlockPos pos) {
+    private BlockState tessellate$skipUnloadedOutputSignalChunk(Level level, BlockPos pos,
+                                                                Operation<BlockState> original) {
         if (!RegionWorkers.isWorkerThread()) {
-            return level.getBlockState(pos);
+            return original.call(level, pos);
         }
         ChunkAccess chunk = level.getChunkSource().getChunk(
             pos.getX() >> 4, pos.getZ() >> 4, ChunkStatus.FULL, false);
@@ -380,12 +382,13 @@ public abstract class LevelMixin implements LevelRegionIndex.RegionalLevelAccess
             (net.minecraft.world.level.Level) (Object) this, maxChained);
     }
 
-    @Redirect(
+    @WrapOperation(
         method = "tickBlockEntities",
         at = @At(
             value = "INVOKE",
             target = "Ljava/util/List;iterator()Ljava/util/Iterator;"))
-    private Iterator<TickingBlockEntity> tessellate$orderTickersByRegion(List<TickingBlockEntity> tickers) {
+    private Iterator<TickingBlockEntity> tessellate$orderTickersByRegion(List<TickingBlockEntity> tickers,
+            Operation<Iterator<TickingBlockEntity>> original) {
         if (Config.regionsEnabled && Config.scopedBlockEntityTicking
             && (Object) this instanceof ServerLevel serverLevel) {
             LevelRegionIndex index = RegionTracker.index(serverLevel);
@@ -393,6 +396,6 @@ public abstract class LevelMixin implements LevelRegionIndex.RegionalLevelAccess
                 return index.orderBlockEntityTickers(tickers);
             }
         }
-        return tickers.iterator();
+        return original.call(tickers);
     }
 }
