@@ -35,3 +35,31 @@ Read-only, with vanilla's navigation classes checked in bytecode. CI for `f1f0db
 One test to add when convenient, from the plan: a mob whose path is blocked by a block placed on a worker walks around it.
 
 q17 is noted and will run after q16, on the `8e2e204` build it names.
+
+## Part 3, E8 taken out (`f1f0dbd..f3f15ee`): safe, but E8 did not cause the test failure
+
+Taking E8 out is harmless. The failing test is flaky, though, so it can fail again without E8. I read code and CI logs only.
+
+**E8 could not change the result.** `RegionTickState.tryClaim()` is the only thing that marks a region as in flight, and its only caller is the async path (`LevelRegionIndex`, line 561). In barrier mode, which the game tests use, the full check therefore always returns true, exactly as the shortcut did.
+
+**The same failure happened without E8.** Each run below stopped with "distant players do not own separate regions on tick 4802":
+
+| Commit | CI attempt | Code | Loader |
+|---|---|---|---|
+| `1ef0a7c` | 1 | mt.5 (`pc-results` branch) | Fabric |
+| `5265bc5` | 1 | mt.5 (`pc-results` branch) | NeoForge |
+| `739b59b` | 2 | mt.18 | Fabric |
+| `f1f0dbd` | 1 | mt.19 with E8 | Fabric |
+| `f1f0dbd` | 2 | mt.19 with E8 | NeoForge |
+
+**Likely cause, not proven: the test runs out of real time.** `GameTestServerMixin` slows the test server to 20 ticks per second only in async mode. In barrier mode the 4,800 ticks were used up in 6.3 to 12.0 seconds in these five failures. In 55 passing server runs, the time from the second player joining to the end of all tests was 1.1 to 9.4 seconds. Loading chunks 2,048 blocks away takes real time, so a slow CI machine can use up the ticks first. A real fault in region splitting or chunk reloading is not ruled out.
+
+Suggestions, in this order:
+
+1. Add to the failure message: `topologyStage`, both players' positions, both region ids, and whether each player's chunk is loaded. The next failure then shows which case it is.
+2. Pace the test server in barrier mode too, or give this test a limit in real time.
+3. Put E8 back after that, if the q17 profile shows that the check costs anything.
+
+`compatibilityApiRunsOnLiveOwners` ("registered entity has not ticked yet on tick 202") failed on NeoForge in five other runs: `595de51`, `5dc411b`, `66676f6`, `ce94b50`, and `739b59b` attempt 1. It may have the same cause.
+
+CI on the `pc-results` branch builds the mt.5 code in that branch, so its result says nothing about the current build.
