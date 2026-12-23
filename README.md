@@ -246,7 +246,7 @@ diagnostics.
 | `compatibility.mainThreadEntities` | `["creaturefeature:toadstool"]` | entity types forced onto the main thread until their mods adopt the compatibility API |
 | `compatibility.mainThreadBlockEntities` | `["techreborn:cable"]` | block entity types forced onto the main thread, for mods whose block entities share working state between regions (TechReborn's cables) |
 | `compatibility.forceSerialMods` | `[]` | loaded mod IDs that force serial region ticking for the session |
-| `compatibility.concurrentLevelFields` | `[]` | level fields a mod adds and changes from entities, by exact name (as the log names them); each Set or Map becomes concurrent when the level loads |
+| `compatibility.concurrentLevelFields` | `[]` | level fields a mod adds and changes from entities, by exact name (as the log names them); each Set or unordered Map becomes concurrent when the level loads (ordered ones, and ones holding null, are left as they are) |
 | `compatibility.rulesEndpoint` | Tessellate's public rules table | curated compatibility restrictions; blank disables remote rules |
 | `compatibility.rulesApiKey` | public key | read-only rules key; never use a service-role key |
 | `compatibility.reportEndpoint` | Tessellate's report service | sends structured failure reports; blank opts out |
