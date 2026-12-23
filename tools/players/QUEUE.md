@@ -616,3 +616,25 @@ python repo\tools\players\players_bench.py --server-dir server --java <java.exe>
 Send back the same as q18: average, p95, p99, sprint, PC load, the phase and boundary tables side by
 side, any audit demotion lines ("moved ... type ... ownership audit") from the mt.21 run, and any
 "Tessellate is ticking ... at ... normal speed" lines (mt.21 now logs throttle notices).
+
+### q21-hazards-mt21
+
+Why: your q19 report. 22 pearl checks were undecided, most likely because a random pearl pulled
+the player away again. The script now holds random throws while a player's check runs and in the
+round before, and throws a checked pearl only when the player is on its pad (otherwise it logs
+"hazards: ... try skipped, ... was not on its pad"). Run it after q20, mod only, on mt.21 with the
+throttle limit (e23c11c). Vanilla stays out until Ade agrees to it. Set
+`ownershipAudit = "demote"` (standing note).
+
+Jar: `gh run download 51314891908 -R n35da/minecraft-efficiency -n tessellate-26.3-e23c11c18cb8a37f065b6e32f72cd4edb75d8b86 -D tessellate-jar-mt21b`
+then `tessellate-jar-mt21b\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.21.jar` (MT21B_JAR).
+Scripts: the commit that adds this entry or newer. No new mods.
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT21B_JAR> --extra-mods mods-content --scenarios hazards --variants mod ^
+  --measure 1800 --results results\queue\q21-hazards
+```
+
+Send back the same as q19, the counts of the skipped tries, and any throttle lines. If pearls still
+fail to bring a player back, say which of your sampled positions show it.
