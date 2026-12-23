@@ -702,7 +702,9 @@ public final class RegionalChunkGameTestCases {
         RegionWorkers.runAllAndWait(List.of(() -> {
             RegionThreadContext.enter(region, index.levelKey(), level, index.ownerLookup());
             try {
-                net.minecraft.advancements.CriteriaTriggers.LOCATION.trigger(here);
+                ((org.texboobcat.tessellate.mixin.SimpleCriterionTriggerInvoker)
+                    net.minecraft.advancements.triggers.CriteriaTriggers.LOCATION)
+                    .tessellate$trigger(here, instance -> true);
             } finally {
                 RegionThreadContext.exit();
             }
@@ -714,7 +716,9 @@ public final class RegionalChunkGameTestCases {
         RegionWorkers.runAllAndWait(List.of(() -> {
             RegionThreadContext.enter(region, index.levelKey(), level, index.ownerLookup());
             try {
-                net.minecraft.advancements.CriteriaTriggers.LOCATION.trigger(away);
+                ((org.texboobcat.tessellate.mixin.SimpleCriterionTriggerInvoker)
+                    net.minecraft.advancements.triggers.CriteriaTriggers.LOCATION)
+                    .tessellate$trigger(away, instance -> true);
             } finally {
                 RegionThreadContext.exit();
             }
