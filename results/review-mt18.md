@@ -96,3 +96,26 @@ So this also happened before mt.18, and my first review understated that. It aff
 **Villager offers:** `AbstractVillager.getOffers` has the same order (it stores an empty list, then fills it) and can meet the same chunk lookup. It is rare in vanilla. A guard when `offers` is null can wait for mt.19.
 
 If R1 is fixed this way, I agree with mt.18 and have no further points.
+
+## Round 3 (`fdd68cb..cc7225b`)
+
+The two guards are implemented as I proposed, and a hopper on an unopened chest is now safe. The `CI` workflow passed; the three smoke tests were still running. **My proposal missed one case, which has to be covered before the soak.**
+
+### R1b. Breaking an unopened container now stops halfway (medium)
+
+- **Where:** `mixin/RandomizableContainerMixin.java` and `mixin/ContainerEntityMixin.java`, when the container is being removed instead of read.
+- **Problem:** `LevelChunk.setBlockState` writes the new block first and calls `BlockEntity.preRemoveSideEffects` afterwards. That calls `Containers.dropContents`, then `getItem`, then `unpackLootTable`, where the guard now throws. The chest block is already gone, so a rerun does not drop its contents, and `removeBlockEntity` is never reached.
+- **TNT is worse:** `PrimedTnt.tick` calls `discard()` before `explode()`. Our rerun is skipped for a removed entity, so the rest of the explosion is lost as well.
+- **When:** TNT, a creeper or another tick on a worker destroys an unopened loot chest or barrel, for example in a dungeon or village. Before round 2 this only affected containers with an explorer map. Now it affects every unopened loot container.
+- **Chest minecarts and chest boats:** `remove` also calls `Containers.dropContents`, before the entity is removed. The container keeps its loot, but the tick that destroyed it still stops halfway.
+
+**Fix:** queue the drop instead of stopping the tick. Nobody reads the result of a drop, so this is safe.
+
+- In `Containers.dropContents(Level, BlockPos, Container)` and `dropContents(Level, Entity, Container)`, at the head: if `EntityMainThreadRetry.handles()` is true and the container still has a loot table (`RandomizableContainer.getLootTable()` or `ContainerEntity.getContainerLootTable()`), call `DeferredMainThreadWork.deferGlobal` with the same call and cancel.
+- The queued call still works after the removal: the block entity or entity object keeps its level, position and loot table. Pass `pos.immutable()`.
+- A chest minecart can queue two drops, from `destroy` and from `remove`. The first empties the container, so the second drops nothing, as in vanilla.
+- The queued item must run at shutdown too, so it must not be marked as a tick rerun. `deferGlobal` already does that.
+
+**Test:** on a worker, inside an entity subject, set an unopened loot chest to air. Expect no `Miss`, the block entity gone at once, and the items on the ground after the drain. A second case with primed TNT next to the chest would cover the explosion.
+
+With R1b fixed, I agree with mt.18. This is the last point; I found nothing else in this diff.
