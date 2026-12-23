@@ -53,7 +53,7 @@ class ConfigTest {
         assertEquals("", Config.compatibilityReportApiKey);
         assertEquals("", Config.compatibilityRulesEndpoint);
         assertEquals("", Config.compatibilityRulesApiKey);
-        assertEquals(org.texboobcat.tessellate.guard.Ownership.AuditMode.AUDIT, Config.ownershipAudit);
+        assertEquals(org.texboobcat.tessellate.guard.Ownership.AuditMode.DEMOTE, Config.ownershipAudit);
         assertTrue(Config.perTypeFallback);
     }
 
