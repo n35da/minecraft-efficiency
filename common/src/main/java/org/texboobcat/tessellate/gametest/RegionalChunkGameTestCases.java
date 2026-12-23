@@ -228,7 +228,9 @@ public final class RegionalChunkGameTestCases {
     }
 
     // E7: a block placed by a worker across a walking mob's path marks the path for a delayed
-    // re-path; the mob's next navigation tick finds a way around the wall and reaches its goal.
+    // re-path; the mob's next navigation tick finds a new path around the wall. The test checks
+    // the new path, not the arrival: a pig with no goals stands still for good once vanilla's
+    // stuck detection stops it (review-mt24 T6).
     public static void mobWalksAroundAWallAWorkerPlaced(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         LevelRegionIndex index = RegionTracker.index(level);
@@ -250,6 +252,7 @@ public final class RegionalChunkGameTestCases {
         Mob mob = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.PIG,
             new BlockPos(1, 1, 2));
         boolean[] walled = new boolean[1];
+        net.minecraft.world.level.pathfinder.Path[] before = new net.minecraft.world.level.pathfinder.Path[1];
         helper.startSequence()
             .thenWaitUntil(() -> helper.assertTrue(mob.onGround() && mob.getNavigation().moveTo(
                     goal.getX() + 0.5, goal.getY(), goal.getZ() + 0.5, 1.0),
@@ -257,6 +260,7 @@ public final class RegionalChunkGameTestCases {
             .thenWaitUntil(() -> helper.assertTrue(mob.getX() > helper.absolutePos(
                     new BlockPos(2, 0, 0)).getX(), "the mob has not started walking"))
             .thenExecute(() -> {
+                before[0] = mob.getNavigation().getPath();
                 RegionWorkers.runAllAndWait(List.of(() -> {
                     RegionThreadContext.enter(region, index.levelKey(), level, index.ownerLookup());
                     try {
@@ -274,14 +278,23 @@ public final class RegionalChunkGameTestCases {
                 }, () -> { }));
                 helper.assertTrue(walled[0], "the worker did not place the wall");
             })
-            .thenWaitUntil(() -> {
-                helper.assertTrue(mob.blockPosition().distManhattan(goal) <= 1,
-                    "the mob has not walked around the wall to the goal: at "
-                        + mob.blockPosition() + ", goal " + goal);
-                helper.assertTrue(RegionTracker.parallelAllowed(),
-                    "parallel ticking stopped: " + RegionTracker.degradeReason());
-            })
+            .thenWaitUntil(() -> assertPathAvoidsWall(helper, mob, before[0]))
             .thenSucceed();
+    }
+
+    private static void assertPathAvoidsWall(GameTestHelper helper, Mob mob,
+            net.minecraft.world.level.pathfinder.Path before) {
+        net.minecraft.world.level.pathfinder.Path path = mob.getNavigation().getPath();
+        helper.assertTrue(path != null && path != before,
+            "the mob has no new path since the wall: " + path);
+        for (int n = 0; n < path.getNodeCount(); n++) {
+            BlockPos local = helper.relativePos(path.getNodePos(n));
+            boolean inWall = local.getX() == 4 && local.getZ() <= 2
+                && local.getY() >= 1 && local.getY() <= 2;
+            helper.assertTrue(!inWall, "the new path still goes through the wall at " + local);
+        }
+        helper.assertTrue(RegionTracker.parallelAllowed(),
+            "parallel ticking stopped: " + RegionTracker.degradeReason());
     }
 
     private static void assertForeignSearchStops(GameTestHelper helper, ServerLevel level,
