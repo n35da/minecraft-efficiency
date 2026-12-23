@@ -71,3 +71,27 @@ I read the new tests against the code they check:
 - **Other-level trigger (S12):** agreed. The mixin compares levels first, so the trigger for the player in the Nether is queued whatever that player's position is.
 - **Own-player trigger:** right, with one small risk. `ownedElsewhere` compares `Region` objects, and `region` is looked up at the top of `auditFixesRouteWorkToTheMainThread`, before several mock players join, teleport and leave. If a merge or split replaces that object in between, the test fails with "a trigger for the worker's own player was queued" although the mod is right. I have not seen this happen. Looking the region up again inside `assertOtherLevelCriteriaWait`, after `here` has teleported, removes the risk.
 - **Dispensers (S15):** agreed. Each task waits for the other, so they must be on two workers. That needs at least two worker threads, which the CI machines have.
+
+## Part 4, `2b4b43c..b71cddc`
+
+### `b48d044` (criteria test): agreed
+
+`PlayerTrigger.trigger(player)` in 26.3 is exactly `trigger(player, instance -> true)`, so going through the invoker tests the same path. Looking the region up again (part 3) is still only a suggestion.
+
+### `b71cddc` (mob cap test): the wider clear will probably not fix it; the test counts the wrong monsters
+
+My saved logs hold two of these failures, 74 (run 51244322192) and 73 (run 51270382081). Both are in region 0 and both ended at the time limit, tick 4802, so the count was still above 70 when the time ran out. That does not look like a few leftovers.
+
+**Why leftovers are unlikely:** once player b is back at the second place, any non-persistent monster more than 128 blocks from player a is removed by vanilla's `Mob.checkDespawn` on its next tick. Those outside the old 128-block box are all that far away.
+
+**What I think happens:** the cap and the test count different areas.
+
+- Vanilla's per-player cap, and `ParallelNaturalSpawner.playersNear`, count a monster only if the **centre of its chunk** is within 128 blocks of the player. That is a circle.
+- The test counts every `Monster` in a **square** of 128 blocks each way.
+- A monster in a chunk at the edge can be within 128 blocks of the player, so it is not removed, while its chunk's centre is further away, so it is not counted against the 70. Packs drift over that line when they spawn. The region can then be full at 70 with a few more standing at the edge.
+
+**Check:** `review-mt20-capsim.py` simulates one player with a strict cap of 70 and vanilla's distances. In 60 runs the test's square held 72 monsters at the median and 85 at most, and was above 70 in 77% of ticks. In 1 of 60 runs it never came down to 70 in 3,700 ticks. It is a rough model (guessed spawn success rate, simple walking, no terrain), so take the direction from it and not the exact rates. The test passes most of the time because it needs only one tick at 70 or below.
+
+**Suggested fix:** count only what the cap counts: monsters that are not persistent and whose chunk centre is less than 128 blocks from the player (the rule in `playersNear`, or vanilla's `ChunkMap.playerIsCloseEnoughForSpawning`). Keep the limit at 70. The `capViolations` check already covers the mod's own accounting, and the new message is useful either way. The wider clear does no harm.
+
+This is a fault in the test. Nothing here points to the mod spawning too many monsters.
