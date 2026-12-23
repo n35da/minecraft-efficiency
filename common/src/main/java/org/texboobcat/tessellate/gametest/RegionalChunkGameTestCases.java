@@ -442,6 +442,11 @@ public final class RegionalChunkGameTestCases {
                     cropPositions[1].getY() + 2.0, cropPositions[1].getZ() + 0.5,
                     Set.of(), 0.0F, 0.0F, false);
                 level.getChunkSource().move(players[1]);
+                // While merged, the two players shared one region with a two-player mob cap, so
+                // more than one player's worth of monsters may stand here. Clear them, so the
+                // check after the split sees only what one player's cap allows.
+                level.getEntitiesOfClass(Monster.class,
+                    new AABB(cropPositions[0]).inflate(128.0, 64.0, 128.0)).forEach(Monster::discard);
                 topologyStage[0] = 2;
                 helper.fail("merged topology passed; waiting for the split and reload");
             }
@@ -449,18 +454,7 @@ public final class RegionalChunkGameTestCases {
             Region first = index.regionForChunk(players[0].chunkPosition());
             Region second = index.regionForChunk(players[1].chunkPosition());
             helper.assertTrue(first != null && second != null && first != second,
-                "distant players do not own separate regions: stage=" + topologyStage[0]
-                    + ", positions=" + players[0].blockPosition() + " and "
-                    + players[1].blockPosition()
-                    + ", regions=" + (first == null ? "none" : first.id()) + " and "
-                    + (second == null ? "none" : second.id())
-                    + ", chunks loaded=" + level.hasChunk(players[0].chunkPosition().x(),
-                        players[0].chunkPosition().z())
-                    + " and " + level.hasChunk(players[1].chunkPosition().x(),
-                        players[1].chunkPosition().z())
-                    + ", pending topology=" + index.hasPendingTopology()
-                    + ", " + playerState(level, players[0]) + ", " + playerState(level, players[1])
-                    + ", ownerless=" + index.orphanSummary());
+                splitFailure(level, index, players, first, second, topologyStage[0]));
             for (int currentLocation = 0; currentLocation < cropPositions.length;
                  currentLocation++) {
                 BlockPos activeCrop = cropPositions[currentLocation];
@@ -538,9 +532,25 @@ public final class RegionalChunkGameTestCases {
         });
     }
 
+    private static String splitFailure(ServerLevel level, LevelRegionIndex index,
+            ServerPlayer[] players, Region first, Region second, int stage) {
+        return "distant players do not own separate regions: stage=" + stage
+            + ", regions=" + regionId(first) + " and " + regionId(second)
+            + ", pending topology=" + index.hasPendingTopology()
+            + ", " + playerState(level, players[0]) + ", " + playerState(level, players[1])
+            + ", ownerless=" + index.orphanSummary();
+    }
+
+    private static String regionId(Region region) {
+        return region == null ? "none" : Integer.toString(region.id());
+    }
+
     private static String playerState(ServerLevel level, ServerPlayer player) {
         long chunk = player.chunkPosition().pack();
-        return player.getScoreboardName() + "{removed=" + player.isRemoved()
+        return player.getScoreboardName() + "{at=" + player.blockPosition().toShortString()
+            + ", chunkLoaded=" + level.hasChunk(player.chunkPosition().x(),
+                player.chunkPosition().z())
+            + ", removed=" + player.isRemoved()
             + ", inLevel=" + (level.getEntity(player.getId()) == player)
             + ", lastSection=" + player.getLastSectionPos()
             + ", ticking=" + level.getChunkSource().isPositionTicking(chunk)

@@ -148,3 +148,10 @@ finish on the final commit before queueing any mt.19 run.
   chunk holder's ticket level without a new accessor, so I left it out for now. A new manual
   workflow, `GameTest repeat`, runs each loader's GameTests 10 times side by side; I start it on
   this commit.
+- Repeat run 1 (20 copies on the part 6 commit): 19 passed. The one failure was a different
+  check in the same test: "regional hostile mob cap exceeded ... in region 0: 74" on NeoForge.
+  I think that is the test: while the players are merged, region 0 spawns under a two-player
+  cap, and those monsters are still there after the split. The test now clears them at the split,
+  as it already does after stage 0. The split failure itself did not happen in those 20. CI on
+  the part 6 commit failed PMD (no local Java 25 to see which rule); the message now lives in a
+  helper.
