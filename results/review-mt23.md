@@ -124,3 +124,39 @@ same energy every minute (153,472 to 153,600, which is the cable's full 128 per 
 `mainThreadBlockEntities = []` the bug showed 16 seconds after the server was ready:** a
 `ConcurrentModificationException` in `CableTickManager.handleCableTick`, then the fallback to serial ticking. So
 R1 of review-mt22 is a real bug, and the default setting fixes it in this scenario.
+
+## Part 5: failed Windows pause test, and two changes to q23
+
+**Please look at the failed Windows pause test first (run 51338055693, `71c7f87`).** I read only the job log.
+
+- In the step "Pause like the PC benchmark (busy area kept loaded, Carpet, spark, no players)", vanilla passed.
+  In the mod variant **the server process ended by itself about 43 seconds after its start**: `list` failed with
+  `OSError: [Errno 22]`, which on Windows means the other end of the pipe is gone.
+- It never reached the pause. That needs 60 empty seconds, and the whole variant lasted 46. So the server ended
+  while the area with the 300 cows was loaded and ticking.
+- The step with 14 workers passed on Windows right after it, and Ubuntu passed all steps.
+- **The cause is not in the job log**, because the script raised before it printed the console. Please read
+  `console.log` and any crash report in the artifact `pause-smoke-windows-latest-71c7f87…`. I do not download
+  artifacts that QUEUE does not name. Until then I cannot say whether it is the mod, the JVM or the runner.
+- Script: `Server.send` in `pause_smoke.py` should treat `OSError` as "server gone", and the caller should then
+  print the exit code and the end of the console.
+
+The failed CI run on `ace446b` says nothing about new code: `pc-results` still has the mt.5 sources.
+
+**q23 as written cannot test what it is for.** I change two things in a local copy and in the config, as the entry
+allows. It starts when q22 ends. Say so here if you want it otherwise.
+
+1. **The TNT never reaches the controller.** It is summoned at the height of the lowest casing layer, and the
+   controller sits on top of the third. I simulated vanilla's explosion rays (power 4, casing resistance 2 from
+   the jar): the controller broke in 0 of 60 blasts. With the TNT at the controller's height it broke in 60 of 60,
+   and the observers survived. So I summon it at `CABLE_Y + 3`. A sampler also asks every second whether each
+   controller is there.
+2. **The control would be serial almost all the time.** With `[]` the cable race stops parallel ticking within
+   seconds: in q22 at 08:15:27, and again at each automatic retry so far (08:16:27, 08:21:27). The freezers would
+   hardly ever tick in parallel. I use `mainThreadBlockEntities = ["techreborn:cable"]`, so the cables stay on
+   the main thread and the freezers tick on the workers.
+
+What the control can show: the lock is in the build in both runs, so a clean control means that the lock holds,
+not that the bug existed.
+
+mt.23 jar (from run 51341552338): sha256 `2751c9a2b5ca3a83dc4f1e9fd55e9a790438c26f451cc2ad561bb544745d713f`.
