@@ -149,6 +149,43 @@ class OwnershipAuditTest {
     }
 
     @Test
+    void writesFurtherApartThanTenMinutesStartTheCountAgain() {
+        long[] now = {0L};
+        Ownership.useClockForTests(() -> now[0]);
+        try {
+            Ownership.configureAudit(Ownership.AuditMode.DEMOTE);
+            bindNear();
+            Object previous = RegionThreadContext.currentBinding().enterSubject("test:slow");
+            for (int i = 0; i < 6; i++) {
+                Ownership.audit(LEVEL, chunk(200, 200), Ownership.Mode.WRITE, log);
+                now[0] += 301_000_000_000L;
+            }
+            RegionThreadContext.currentBinding().exitSubject(previous);
+            assertTrue(demoted.isEmpty(), "writes five minutes apart demoted: " + demoted);
+        } finally {
+            Ownership.useClockForTests(null);
+        }
+    }
+
+    @Test
+    void resettingTheCountsLetsATypeBeDemotedAgainInTheNextWorld() {
+        Ownership.configureAudit(Ownership.AuditMode.DEMOTE);
+        bindNear();
+        Object previous = RegionThreadContext.currentBinding().enterSubject("test:mob");
+        for (int i = 0; i < 3; i++) {
+            Ownership.audit(LEVEL, chunk(200, 200), Ownership.Mode.WRITE, log);
+        }
+        // What a server stop runs.
+        org.texboobcat.tessellate.region.RegionTracker.reset();
+        Ownership.configureAudit(Ownership.AuditMode.DEMOTE);
+        for (int i = 0; i < 3; i++) {
+            Ownership.audit(LEVEL, chunk(200, 200), Ownership.Mode.WRITE, log);
+        }
+        RegionThreadContext.currentBinding().exitSubject(previous);
+        assertEquals(2, demoted.size());
+    }
+
+    @Test
     void demoteModeNeverDemotesForReads() {
         Ownership.configureAudit(Ownership.AuditMode.DEMOTE);
         bindNear();

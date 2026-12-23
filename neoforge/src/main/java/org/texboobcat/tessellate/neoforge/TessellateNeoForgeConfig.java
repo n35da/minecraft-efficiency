@@ -284,8 +284,8 @@ public final class TessellateNeoForgeConfig {
         .comment(
             "World-access audit on region workers: off, audit or demote.",
             "audit logs block, block-entity and chunk accesses outside the worker's region.",
-            "demote also moves a type to the main-thread phase after it has written into",
-            "another region's chunks three times.")
+            "demote also moves a type to the main-thread phase after three such writes",
+            "within ten minutes (another region's chunk, another level, or a far unowned chunk).")
         .define("guard.ownershipAudit", "demote", value -> value instanceof String string
             && org.texboobcat.tessellate.guard.Ownership.AuditMode.parse(string, null) != null);
 

@@ -423,6 +423,7 @@ public final class RegionTracker {
         MainThreadBoundaries.reset();
         ParallelNaturalSpawner.reset();
         TypeFallback.reset();
+        org.texboobcat.tessellate.guard.Ownership.resetWriteCounts();
         EntityMainThreadRetry.reset();
         NavigationUpdates.reset();
         CompatibilityTicks.resetCounters();

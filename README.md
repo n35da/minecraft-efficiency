@@ -242,12 +242,17 @@ diagnostics.
 | `regions.asyncRegionLoops` | `true` | independent per-region loops without a per-tick barrier |
 | `regions.scopedScheduledTicks` | `true` | region-own block/fluid schedulers; false uses one serial fallback child |
 | `regions.scopedBlockEvents` | `true` | region-own block-event callbacks; false uses the serial fallback queue |
+| `guard.ownershipAudit` | `demote` | `off`, `audit` (log only) or `demote`: a type that writes outside its region three times within ten minutes moves to the main-thread phase for the session |
 | `compatibility.mainThreadEntities` | `["creaturefeature:toadstool"]` | entity types forced onto the main thread until their mods adopt the compatibility API |
 | `compatibility.forceSerialMods` | `[]` | loaded mod IDs that force serial region ticking for the session |
 | `compatibility.rulesEndpoint` | Tessellate's public rules table | curated compatibility restrictions; blank disables remote rules |
 | `compatibility.rulesApiKey` | public key | read-only rules key; never use a service-role key |
 | `compatibility.reportEndpoint` | Tessellate's report service | sends structured failure reports; blank opts out |
 | `compatibility.reportApiKey` | public key | report-service key; blank opts out; never use a service-role key |
+
+Upgrading from mt.19 or earlier: config files written by those builds hold
+`ownershipAudit = "audit"`, the old default, and keep it. To get the new behaviour, set
+`ownershipAudit = "demote"` in `config/tessellate-common.toml`.
 
 To return to serial regional ticking while diagnosing a mod conflict:
 

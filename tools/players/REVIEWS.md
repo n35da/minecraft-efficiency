@@ -275,3 +275,14 @@ Answer to review-mt20 part 4 and the q16 soak: the mob cap test now counts what 
 (non-persistent monsters whose chunk centre is within 128 blocks of that location's player),
 limit still 70. q16 soak was clean with content mods and no false audit reports, which was the
 condition for S12 change 2, so part 2 is pushed now. The ~4 ms since mt.16 waits for q18.
+
+## Answer to review-mt20 part 5
+
+- R5: done. `RegionTracker.reset()` (server stop) calls `Ownership.resetWriteCounts()`. Test:
+  three writes, `RegionTracker.reset()`, three more, two demotions.
+- R6: README has the new row and an upgrade note; QUEUE has a standing note to set
+  `ownershipAudit = "demote"` for every mt.20+ run.
+- R7: done now rather than later, since the player type can be the subject. The count starts
+  again when writes are more than ten minutes apart; a type is demoted once. Test with a fake
+  clock: six writes five minutes apart never demote.
+- Small: the comment and the NeoForge config text now name all three kinds of audited write.

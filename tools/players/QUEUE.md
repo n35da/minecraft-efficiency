@@ -579,3 +579,10 @@ Send back the usual tables, the counts of each pearl-check line, whether the car
 borders (sample their positions as before) and whether any cart disappeared, the
 `teleport-dimension` and `block-events` boundary lines, and every WARN or ERROR line from a
 region or worker thread.
+
+### Standing note for mt.20 and later runs
+
+mt.20 changes the default of `ownershipAudit` to `"demote"`, but your server's
+`config\tessellate-common.toml` still holds `ownershipAudit = "audit"` from earlier builds (your
+review-mt20 R6). For every run of mt.20 or later, set it to `ownershipAudit = "demote"` first,
+and say in the report that you did. Runs of mt.19 or earlier keep `"audit"`.

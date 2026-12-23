@@ -27,7 +27,8 @@ public final class Ownership {
     //
     // OFF skips the audit entirely. AUDIT only records and logs. DEMOTE, the default (S12 change
     // 2), also moves the entity or block-entity type that was ticking to the main-thread phase once
-    // it has written into another region's chunks three times, so its later ticks cannot race.
+    // it has made three audited writes within ten minutes (into another region's chunk, another
+    // level, or an unowned chunk more than one cell away), so its later ticks cannot race.
     // Reads never demote: one harmless write or read should not slow a mod down for the session. The access itself is never blocked: cancelling a write halfway through
     // a mod's tick would leave worse state behind than the race it prevents.
     public enum AuditMode {
@@ -68,9 +69,39 @@ public final class Ownership {
 
     // DEMOTE moves a type after this many audited writes into another region, counted per type.
     static final int DEMOTE_AFTER_WRITES = 3;
-    private static final java.util.concurrent.ConcurrentHashMap<String,
-        java.util.concurrent.atomic.AtomicInteger> WRITES_BY_SUBJECT =
-        new java.util.concurrent.ConcurrentHashMap<>();
+    // Writes further apart than this start the count again, so stray writes spread over a server
+    // that stays up for weeks do not add up to a demotion (review-mt20 R7).
+    static final long WRITE_WINDOW_NANOS = 600_000_000_000L;
+    private static final java.util.concurrent.ConcurrentHashMap<String, WriteCount>
+        WRITES_BY_SUBJECT = new java.util.concurrent.ConcurrentHashMap<>();
+    private static volatile java.util.function.LongSupplier clock = System::nanoTime;
+
+    private static final class WriteCount {
+        private int count;
+        private long first;
+        private boolean demoted;
+
+        // True on the write that should demote: the third within the window, once.
+        synchronized boolean add(long now) {
+            if (this.demoted) {
+                return false;
+            }
+            if (this.count == 0 || now - this.first > WRITE_WINDOW_NANOS) {
+                this.count = 0;
+                this.first = now;
+            }
+            this.count++;
+            if (this.count >= DEMOTE_AFTER_WRITES) {
+                this.demoted = true;
+                return true;
+            }
+            return false;
+        }
+    }
+
+    static void useClockForTests(java.util.function.LongSupplier testClock) {
+        clock = testClock == null ? System::nanoTime : testClock;
+    }
     private static volatile SubjectHooks hooks = new SubjectHooks() {
         @Override
         public String describe(Object subject) {
@@ -203,9 +234,8 @@ public final class Ownership {
         if (current != AuditMode.DEMOTE || subject == null || mode != Mode.WRITE) {
             return;
         }
-        int writes = WRITES_BY_SUBJECT.computeIfAbsent(describe(subject),
-            key -> new java.util.concurrent.atomic.AtomicInteger()).incrementAndGet();
-        if (writes == DEMOTE_AFTER_WRITES) {
+        if (WRITES_BY_SUBJECT.computeIfAbsent(describe(subject), key -> new WriteCount())
+                .add(clock.getAsLong())) {
             try {
                 hooks.demote(subject, "ownership audit: " + problem);
             } catch (RuntimeException failure) {
