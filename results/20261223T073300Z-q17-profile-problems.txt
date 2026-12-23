@@ -1,0 +1,14 @@
+[02:06:51] [main/WARN]: Ignoring invalid library path $env:APPDATA\Python\Python314\Scripts
+[02:06:51] [main/WARN]: Warnings were found!
+[02:06:54] [main/WARN]: Method overwrite conflict for getClimateSettings in architectury.mixins.json:BiomeAccessor from mod architectury, previously written by carpet.mixins.Biome_scarpetMixin. Skipping method.
+[02:06:54] [main/WARN]: Method overwrite conflict for getClimateSettings in lithostitched.mixins.json:common.BiomeAccessor from mod lithostitched, previously written by carpet.mixins.Biome_scarpetMixin. Skipping method.
+[02:07:01] [main/WARN]: Applying Fixes on Level
+[02:07:02] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[02:07:02] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[02:07:02] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[02:07:02] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[02:08:07] [c2me-worker-5/ERROR]: Block-attached entity at invalid position: BlockPos{x=-1, y=-56, z=26}
+[02:08:07] [c2me-worker-5/ERROR]: Block-attached entity at invalid position: BlockPos{x=-2, y=-56, z=26}
+[02:08:07] [c2me-worker-5/ERROR]: Block-attached entity at invalid position: BlockPos{x=0, y=-56, z=26}
+[02:08:07] [c2me-worker-5/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=19}
+[02:08:07] [c2me-worker-5/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=18}

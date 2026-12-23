@@ -122,3 +122,5 @@ A type that had only one or two writes in world 1 has the opposite problem: it i
 **R7 (note, no change needed now): the count never expires.** On a server that stays up for weeks, three stray writes spread over that time demote the type for the rest of the session. `minecraft:player` counts as a type like any other, so a mod item that writes far away from its user three times moves every player's tick to the main thread. That is safe but slow, and the log line names only the player type. If this ever shows up, counting only writes within the last few minutes would fix it.
 
 Small: the comment on `AuditMode` and the config text say "another region's chunks". The count also includes writes into another level and into unowned chunks more than one cell away.
+
+The q17 profile is in `20261223T073300Z-q17-profile.md`. P1 and P2 there are the two speed fixes I would do first, about 6 ms per tick together.
