@@ -134,6 +134,12 @@ public final class RegionTracker {
         shuttingDown = true;
     }
 
+    // A new server is starting in the same game (single-player): a stop that threw before the
+    // stopped event must not leave the flag set, or every rerun would be dropped.
+    public static void serverStarting() {
+        shuttingDown = false;
+    }
+
     // Commands, saves and shutdown all need the same consistent-world boundary.
     public static void quiesceAndDrain() {
         if (RegionWorkers.anyTaskInFlight()) {

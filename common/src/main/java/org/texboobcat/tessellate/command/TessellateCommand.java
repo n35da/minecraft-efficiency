@@ -117,8 +117,15 @@ public final class TessellateCommand {
     }
 
     private static int parallelResume(CommandSourceStack source) {
+        boolean spawningWasSerial =
+            !org.texboobcat.tessellate.region.ParallelNaturalSpawner.parallelAllowed();
         boolean spawning = org.texboobcat.tessellate.region.ParallelNaturalSpawner.resumeParallel();
         String refused = RegionTracker.resumeParallel();
+        if (refused != null && RegionTracker.parallelAllowed() && spawningWasSerial && spawning) {
+            source.sendSuccess(() -> Component.literal(
+                "tessellate: parallel natural spawning resumed"), true);
+            return 1;
+        }
         String spawningNote = spawning ? "" : " Natural spawning stays serial: "
             + org.texboobcat.tessellate.region.ParallelNaturalSpawner.degradeReason() + ".";
         if (refused != null) {

@@ -31,3 +31,17 @@ All seven items were taken. Commit c476db3, plus the bench change after it.
   not give; S9's cell rule work in mt.18 adds a helper for that, and the test comes with it.
 - hazards scenario: added a pearl whose owner moves to another region before it lands. A ridden
   minecart through a portal is not covered yet.
+
+## review-mt17 (round 2, pc-results 88ed0e1)
+
+All five items were taken.
+
+- R8: both shutdown wrappers catch every `Throwable` from the drain, log it and still call
+  vanilla. Both drains treat `StackOverflowError` like any failed item.
+- R9: whole-tick reruns now go through `DeferredMainThreadWork.deferTickRerun`, which marks the
+  item. Only marked items are dropped at shutdown; `TessellateApi.executeOnMainThread` work runs.
+- R10: `SERVER_STARTING` clears the shutdown flag.
+- R11: the caller walk skips the helper classes too.
+- R12: resume answers with success when only natural spawning was resumed.
+- Tests: the shutdown drain test now has a `StackOverflowError` item and an API item; a sort
+  test checks the caller.

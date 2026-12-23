@@ -8,8 +8,11 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 // for all region work; region-scoped tasks wait only for their owner.
 public final class DeferredMainThreadWork {
 
+    // rerun marks a whole entity or block-entity tick queued again for the main thread. Those
+    // are the only items a stopping server can drop: nothing ticks again after shutdown.
     private record Deferred(MainThreadBoundaries.Boundary boundary, String levelKey,
-                            int regionId, String source, Runnable work, boolean global) {
+                            int regionId, String source, Runnable work, boolean global,
+                            boolean rerun) {
         boolean ready() {
             return (!this.global || !RegionWorkers.anyTaskInFlight())
                 && (this.levelKey == null || RegionTracker.regionIdle(this.levelKey, this.regionId));
@@ -51,15 +54,25 @@ public final class DeferredMainThreadWork {
         defer(boundary, work, true);
     }
 
+    // A whole tick that has to run on the main thread instead of a worker.
+    public static void deferTickRerun(Runnable tick) {
+        defer(MainThreadBoundaries.Boundary.MOD_COMPATIBILITY, tick, true, true);
+    }
+
     private static void defer(MainThreadBoundaries.Boundary boundary, Runnable work,
                               boolean global) {
+        defer(boundary, work, global, false);
+    }
+
+    private static void defer(MainThreadBoundaries.Boundary boundary, Runnable work,
+                              boolean global, boolean rerun) {
         org.texboobcat.tessellate.guard.RegionThreadContext.Binding binding =
             org.texboobcat.tessellate.guard.RegionThreadContext.currentBinding();
         String levelKey = binding == null ? null : binding.levelKey();
         int regionId = binding == null ? -1 : binding.region().id();
         enqueue(boundary, levelKey, regionId,
             binding == null ? "global/main"
-                : MainThreadBoundaries.source(levelKey, regionId), work, global);
+                : MainThreadBoundaries.source(levelKey, regionId), work, global, rerun);
     }
 
     public static void deferForRegion(String levelKey, int regionId, Runnable work) {
@@ -70,14 +83,15 @@ public final class DeferredMainThreadWork {
     public static void deferForRegion(MainThreadBoundaries.Boundary boundary, String levelKey,
                                       int regionId, Runnable work) {
         enqueue(boundary, levelKey, regionId,
-            MainThreadBoundaries.source(levelKey, regionId), work, false);
+            MainThreadBoundaries.source(levelKey, regionId), work, false, false);
     }
 
     private static void enqueue(MainThreadBoundaries.Boundary boundary, String levelKey,
-                                int regionId, String source, Runnable work, boolean global) {
+                                int regionId, String source, Runnable work, boolean global,
+                                boolean rerun) {
         int outstanding = OUTSTANDING.incrementAndGet();
         PEAK_OUTSTANDING.accumulateAndGet(outstanding, Math::max);
-        PENDING.add(new Deferred(boundary, levelKey, regionId, source, work, global));
+        PENDING.add(new Deferred(boundary, levelKey, regionId, source, work, global, rerun));
         if (global) {
             GLOBAL_OUTSTANDING.incrementAndGet();
         }
@@ -151,16 +165,14 @@ public final class DeferredMainThreadWork {
     // other item runs on its own: a failure is logged and the next item runs, so the save that
     // follows is always reached.
     private static void replayDuringShutdown(Deferred item) {
-        if (item.boundary() == MainThreadBoundaries.Boundary.MOD_COMPATIBILITY) {
+        if (item.rerun()) {
             SKIPPED_AT_SHUTDOWN.increment();
             return;
         }
         try {
             MainThreadBoundaries.replay(item.boundary(), item.source(), item.work());
             replayed++;
-        } catch (VirtualMachineError fatal) {
-            throw fatal;
-        } catch (RuntimeException | Error failure) {
+        } catch (StackOverflowError | RuntimeException | LinkageError failure) {
             if (FAILED_AT_SHUTDOWN.incrementAndGet() <= 10) {
                 LOGGER.error("tessellate: a queued {} item from {} failed while the server was "
                     + "stopping; skipping it so the world still saves", item.boundary().label(),

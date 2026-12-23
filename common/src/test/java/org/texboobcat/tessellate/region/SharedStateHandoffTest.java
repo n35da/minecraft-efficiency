@@ -170,4 +170,15 @@ class SharedStateHandoffTest {
         assertNull(SharedStateHandoff.classifyRace(failure));
         assertFalse(SharedStateHandoff.collectionClass("java.util.Arrays"));
     }
+
+    @Test
+    void sortFailuresKeepTheirOwnCaller() {
+        Throwable failure = thrownAt(new java.util.ConcurrentModificationException(),
+            "java.util.ArrayList.sort",
+            "java.util.Arrays.sort",
+            "java.util.ArrayList.sort",
+            "com.example.FirstMod.tick");
+        assertEquals("com.example.FirstMod.tick",
+            SharedStateHandoff.classifyRace(failure).caller());
+    }
 }

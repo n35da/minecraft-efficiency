@@ -124,7 +124,7 @@ public final class DeferredEntityCallbacks {
                     () -> PhaseStats.measure(PhaseStats.Phase.DEFERRED_COMMITS,
                         () -> this.replay(callbacks, replay)));
                 this.replayedCount++;
-            } catch (RuntimeException | LinkageError failure) {
+            } catch (RuntimeException | LinkageError | StackOverflowError failure) {
                 // While the server stops, one failing callback must not keep the world from saving.
                 if (!RegionTracker.shuttingDown()) {
                     throw failure;

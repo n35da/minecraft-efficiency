@@ -51,14 +51,20 @@ class RegionTrackerModeTest {
         DeferredMainThreadWork.defer(writes, () -> {
             throw new IllegalStateException("second fails");
         });
-        DeferredMainThreadWork.defer(MainThreadBoundaries.Boundary.MOD_COMPATIBILITY,
-            () -> ran.add("rerun"));
+        DeferredMainThreadWork.deferTickRerun(() -> ran.add("rerun"));
+        DeferredMainThreadWork.defer(writes, () -> {
+            throw new StackOverflowError("endless neighbour updates");
+        });
+        org.texboobcat.tessellate.api.TessellateApi.executeOnMainThread(() -> ran.add("mod"));
         DeferredMainThreadWork.defer(writes, () -> ran.add("third"));
         RegionTracker.beginShutdown();
         DeferredMainThreadWork.drain();
-        assertTrue(ran.equals(java.util.List.of("third")), ran.toString());
-        assertTrue(DeferredMainThreadWork.failedAtShutdown() == 2);
+        assertTrue(ran.equals(java.util.List.of("mod", "third")), ran.toString());
+        assertTrue(DeferredMainThreadWork.failedAtShutdown() == 3);
         assertTrue(DeferredMainThreadWork.skippedAtShutdown() == 1);
         assertTrue(DeferredMainThreadWork.pendingCount() == 0);
+
+        RegionTracker.serverStarting();
+        assertFalse(RegionTracker.shuttingDown());
     }
 }

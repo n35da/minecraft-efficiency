@@ -31,8 +31,7 @@ public final class CompatibilityTicks {
         if (RegionWorkers.isWorkerThread()
                 && (mainThreadOnly(entity) || EntityMainThreadRetry.isSticky(entity)
                     || passengerNeedsMainThread(entity))) {
-            DeferredMainThreadWork.deferGlobal(MainThreadBoundaries.Boundary.MOD_COMPATIBILITY,
-                () -> {
+            DeferredMainThreadWork.deferTickRerun(() -> {
                     if (!entity.isRemoved()) {
                         tick.run();
                     }
@@ -44,8 +43,7 @@ public final class CompatibilityTicks {
         } catch (EntityMainThreadRetry.Miss miss) {
             // The tick asked for an unloaded chunk; run it again where the chunk can load.
             EntityMainThreadRetry.record(entity, miss);
-            DeferredMainThreadWork.deferGlobal(MainThreadBoundaries.Boundary.MOD_COMPATIBILITY,
-                () -> {
+            DeferredMainThreadWork.deferTickRerun(() -> {
                     if (!entity.isRemoved()) {
                         tick.run();
                     }
@@ -105,7 +103,7 @@ public final class CompatibilityTicks {
             return false;
         }
         PLAYERS_DEFERRED.increment();
-        DeferredMainThreadWork.deferGlobal(MainThreadBoundaries.Boundary.MOD_COMPATIBILITY, tick);
+        DeferredMainThreadWork.deferTickRerun(tick);
         return true;
     }
 
@@ -274,7 +272,7 @@ public final class CompatibilityTicks {
             || !(TypeFallback.isDemoted(type) || TessellateApi.requiresMainThreadEntityTick(type))) {
             return false;
         }
-        DeferredMainThreadWork.deferGlobal(MainThreadBoundaries.Boundary.MOD_COMPATIBILITY, tick);
+        DeferredMainThreadWork.deferTickRerun(tick);
         return true;
     }
 
@@ -284,7 +282,7 @@ public final class CompatibilityTicks {
                 || TessellateApi.requiresMainThreadBlockEntityTick(type))) {
             return false;
         }
-        DeferredMainThreadWork.deferGlobal(MainThreadBoundaries.Boundary.MOD_COMPATIBILITY, tick);
+        DeferredMainThreadWork.deferTickRerun(tick);
         return true;
     }
 
@@ -297,8 +295,7 @@ public final class CompatibilityTicks {
         } catch (EntityMainThreadRetry.Miss miss) {
             // The tick asked for an unloaded or foreign chunk; run it where that is safe.
             EntityMainThreadRetry.recordBlockEntity(type, miss);
-            DeferredMainThreadWork.deferGlobal(MainThreadBoundaries.Boundary.MOD_COMPATIBILITY,
-                retry);
+            DeferredMainThreadWork.deferTickRerun(retry);
         }
     }
 

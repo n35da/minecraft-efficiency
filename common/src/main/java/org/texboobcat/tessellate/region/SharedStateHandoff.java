@@ -126,7 +126,9 @@ public final class SharedStateHandoff {
             return null;
         }
         StackTraceElement thrower = trace[index];
-        while (index < trace.length && collectionClass(trace[index].getClassName())) {
+        // Helpers inside the collection (Arrays.sort under List.sort) are part of it too, so two
+        // unrelated callers of a sort are not taken for one shared caller.
+        while (index < trace.length && collectionOrHelper(trace[index].getClassName())) {
             index++;
         }
         String caller = index < trace.length ? frame(trace[index]) : "unknown";
@@ -158,6 +160,10 @@ public final class SharedStateHandoff {
         String caller = callerIndex < trace.length ? frame(trace[callerIndex]) : "unknown";
         return new Race("multiple threads accessed a vanilla container, detected in "
             + frame(trace[index]) + ", called from " + caller, true, caller);
+    }
+
+    private static boolean collectionOrHelper(String className) {
+        return collectionClass(className) || HELPERS.contains(className);
     }
 
     private static int skipHelpers(StackTraceElement[] trace, int from) {

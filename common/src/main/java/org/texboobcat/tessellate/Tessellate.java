@@ -50,6 +50,8 @@ public final class Tessellate {
             TessellateCommand.tickVisualization(serverLevel);
         });
 
+        LifecycleEvent.SERVER_STARTING.register(server -> RegionTracker.serverStarting());
+
         LifecycleEvent.SERVER_STARTED.register(server -> {
             org.texboobcat.tessellate.diag.StallWatchdog.start(java.nio.file.Path.of("").toAbsolutePath());
             CompatibilityReporter.setServer(server);

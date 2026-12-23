@@ -39,19 +39,27 @@ public abstract class MinecraftServerMixin {
         if (Config.regionsEnabled && !RegionWorkers.isWorkerThread()) {
             return MainThreadBoundaries.call(MainThreadBoundaries.Boundary.SAVE_BARRIER,
                 "global/main", () -> {
-                    try {
+                    if (RegionTracker.shuttingDown()) {
+                        tessellate$drainWhileStopping();
+                    } else {
                         RegionTracker.quiesceAndDrain();
-                    } catch (RuntimeException failure) {
-                        if (!RegionTracker.shuttingDown()) {
-                            throw failure;
-                        }
-                        TESSELLATE$LOGGER.error("tessellate: draining queued work failed while "
-                            + "stopping; saving anyway", failure);
                     }
                     return original.call(suppressLogs, flush, force);
                 });
         }
         return original.call(suppressLogs, flush, force);
+    }
+
+    // Vanilla's save must still run, whatever the drain throws, out-of-memory included: it is
+    // what keeps players and chunks. Vanilla also tries to save after such an error.
+    @Unique
+    private static void tessellate$drainWhileStopping() {
+        try {
+            RegionTracker.quiesceAndDrain();
+        } catch (Throwable failure) {
+            TESSELLATE$LOGGER.error("tessellate: draining queued work failed while stopping; "
+                + "saving anyway", failure);
+        }
     }
 
     @WrapMethod(method = "stopServer")
@@ -60,13 +68,7 @@ public abstract class MinecraftServerMixin {
             RegionTracker.beginShutdown();
             MainThreadBoundaries.measure(MainThreadBoundaries.Boundary.SHUTDOWN_BARRIER,
                 "global/main", () -> {
-                    try {
-                        RegionTracker.quiesceAndDrain();
-                    } catch (RuntimeException failure) {
-                        // Vanilla's save must still run; it is what keeps players and chunks.
-                        TESSELLATE$LOGGER.error("tessellate: draining queued work failed while "
-                            + "stopping; saving anyway", failure);
-                    }
+                    tessellate$drainWhileStopping();
                     original.call();
                 });
             MainThreadBoundaries.Snapshot shutdown = MainThreadBoundaries.snapshot(
