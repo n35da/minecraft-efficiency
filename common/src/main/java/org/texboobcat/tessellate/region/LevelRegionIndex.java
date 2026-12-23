@@ -384,7 +384,8 @@ public final class LevelRegionIndex implements RegionizerListener {
             : List.of();
 
         long phaseStart = System.nanoTime();
-        RegionWorkers.runAllAndWaitOrDegrade(tasks, "full region tick");
+        PhaseStats.measure(PhaseStats.Phase.REGION_WAIT,
+            () -> RegionWorkers.runAllAndWaitOrDegrade(tasks, "full region tick"));
         RegionTracker.recordRegionPhase(this, System.nanoTime() - phaseStart);
 
         tickUnownedRegionWork(drains, chunkWork, eventDrain);

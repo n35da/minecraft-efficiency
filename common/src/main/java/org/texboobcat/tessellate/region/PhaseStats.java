@@ -22,7 +22,12 @@ public final class PhaseStats {
         ENTITIES("entities"),
         BLOCK_ENTITIES("block-entities"),
         PATHFINDING("pathfinding"),
-        DEFERRED_COMMITS("deferred-commits");
+        DEFERRED_COMMITS("deferred-commits"),
+        // Main thread: building the natural-spawn state (vanilla's and the parallel snapshot).
+        SPAWN_STATE("spawn-state"),
+        // Main thread: waiting for every region of the full region tick (barrier mode); the
+        // slowest region decides it.
+        REGION_WAIT("region-wait");
 
         private final String label;
 
