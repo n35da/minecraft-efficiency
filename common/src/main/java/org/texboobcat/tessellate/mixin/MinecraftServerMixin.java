@@ -28,8 +28,11 @@ public abstract class MinecraftServerMixin {
                                       CallbackInfo ci) {
         org.texboobcat.tessellate.diag.StallWatchdog.heartbeat();
         if (Config.regionsEnabled) {
-            org.texboobcat.tessellate.command.TessellateCommand.notifyOperators(
-                (MinecraftServer) (Object) this);
+            MinecraftServer server = (MinecraftServer) (Object) this;
+            org.texboobcat.tessellate.command.TessellateCommand.notifyOperators(server);
+            if (server.getTickCount() % 200 == 0) {
+                org.texboobcat.tessellate.region.EntityMainThreadRetry.pruneExpired();
+            }
         }
     }
 

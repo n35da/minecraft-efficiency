@@ -334,7 +334,8 @@ public abstract class LevelMixin implements LevelRegionIndex.RegionalLevelAccess
         BlockEntity blockEntity = RegionWorkers.isWorkerThread()
             || TessellateApi.hasMainThreadBlockEntityTypes() ? level.getBlockEntity(pos) : null;
         if (blockEntity != null && CompatibilityTicks.deferBlockEntity(
-                blockEntity.getType(), () -> tessellate$tickBlockEntity(level, ticker, pos))) {
+                blockEntity.getType(), level, pos,
+                () -> tessellate$tickBlockEntity(level, ticker, pos))) {
             return;
         }
         if (!ticker.isRemoved() && level.tickRateManager().runsNormally()
@@ -342,8 +343,8 @@ public abstract class LevelMixin implements LevelRegionIndex.RegionalLevelAccess
             if (blockEntity == null) {
                 ticker.tick();
             } else {
-                CompatibilityTicks.tickBlockEntity(blockEntity.getType(), ticker::tick,
-                    () -> tessellate$tickBlockEntity(level, ticker, pos));
+                CompatibilityTicks.tickBlockEntity(blockEntity.getType(), level, pos,
+                    ticker::tick, () -> tessellate$tickBlockEntity(level, ticker, pos));
             }
         }
     }

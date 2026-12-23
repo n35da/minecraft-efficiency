@@ -18,7 +18,7 @@ Published versions are also available on [CurseForge](https://www.curseforge.com
 | Several distant bases are busy | Runs their regions concurrently |
 | One region exceeds the server budget | Reduces only that region's simulation rate |
 | Two regions become close enough to interact | Merges them before they tick |
-| A worker reaches unsafe shared state | Falls back to serial ticking, tells operators in chat; `/tessellate parallel resume` tries again |
+| A worker reaches unsafe shared state | Falls back to serial ticking and tells operators in chat; tries again after 1, 5 and 15 minutes, then stays serial until `/tessellate parallel resume` |
 
 This works best when players or forced-loaded areas are spread out. One dense base, mob farm, or
 machine cluster is still one region, so Tessellate cannot split that work across several cores. It also
@@ -301,8 +301,9 @@ Use `compatibility.forceSerialMods` only when the failure cannot be isolated to 
 - `/tessellate regions`: region map, per-region cost and tick rate, execution mode
 - `/tessellate phases`: worker/main calls, time, overlap, lock wait, failures and deferred queue depth
 - `/tessellate violations`: thread-ownership violations recorded (should be empty)
-- `/tessellate parallel`: whether ticking is multithreaded, and why not; `/tessellate parallel resume`
-  switches it back on after an incident (not after a configured compatibility override)
+- `/tessellate parallel`: whether ticking and natural spawning are multithreaded, and why not;
+  `/tessellate parallel resume` switches them back on after an incident (not after a configured
+  compatibility override)
 - `/tessellate visualize`: stable region map plus GPU-rendered perimeter curtains; `T#` is the
   pooled worker that most recently ran the region
 

@@ -397,17 +397,19 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
             if (chunks.isEmpty()) {
                 continue;
             }
-            tasks.add(tessellate$spawnTask(region, index.levelKey(), chunks, spawnState,
+            tasks.add(tessellate$spawnTask(region, index, chunks, spawnState,
                 parallelState, periodicSpawnTick, failures));
         }
     }
 
     @Unique
-    private Runnable tessellate$spawnTask(Region region, String levelKey, List<LevelChunk> chunks,
+    private Runnable tessellate$spawnTask(Region region, LevelRegionIndex index,
+            List<LevelChunk> chunks,
             NaturalSpawner.SpawnState spawnState, ParallelNaturalSpawner.State parallelState,
             boolean periodicSpawnTick, Queue<Throwable> failures) {
         return () -> {
-            RegionThreadContext.enter(region, levelKey);
+            RegionThreadContext.enter(region, index.levelKey(), index.level(),
+                index.ownerLookup());
             try {
                 for (LevelChunk chunk : chunks) {
                     tessellate$spawnForChunkParallel(chunk, spawnState, parallelState,

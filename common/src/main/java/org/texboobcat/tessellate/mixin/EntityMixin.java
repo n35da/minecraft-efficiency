@@ -67,12 +67,35 @@ public abstract class EntityMixin {
         cir.setReturnValue(true);
     }
 
+    // Default barrier mode only: the destination's cell is the worker's region's own or next to
+    // it, in the level the worker is ticking.
+    @org.spongepowered.asm.mixin.Unique
+    private static boolean tessellate$staysInRegion(Entity entity, double x, double z) {
+        if (org.texboobcat.tessellate.Config.asyncRegionLoops) {
+            return false;
+        }
+        org.texboobcat.tessellate.guard.RegionThreadContext.Binding binding =
+            org.texboobcat.tessellate.guard.RegionThreadContext.currentBinding();
+        if (binding == null || binding.level() != entity.level()) {
+            return false;
+        }
+        org.texboobcat.tessellate.region.Region region = binding.region();
+        int shift = 4 + region.sectionShift();
+        return region.ownsSectionOrNeighbour(net.minecraft.util.Mth.floor(x) >> shift,
+            net.minecraft.util.Mth.floor(z) >> shift);
+    }
+
     @Inject(method = "teleportTo(DDD)V", at = @At("HEAD"), cancellable = true)
     private void tessellate$deferLocalTeleport(double x, double y, double z, CallbackInfo ci) {
         if (!RegionWorkers.isWorkerThread()) {
             return;
         }
         Entity self = (Entity) (Object) this;
+        if (tessellate$staysInRegion(self, x, z)) {
+            // A short hop inside the worker's own region (enderman, shulker, a pet catching up)
+            // is an ordinary move, and ordinary moves already run on workers.
+            return;
+        }
         DeferredMainThreadWork.defer(MainThreadBoundaries.Boundary.TELEPORT_DIMENSION,
             () -> self.teleportTo(x, y, z));
         ci.cancel();

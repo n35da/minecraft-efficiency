@@ -146,9 +146,16 @@ public final class RegionalBlockEvents {
             return;
         }
         boolean[] handled = {false};
-        PhaseStats.measure(PhaseStats.Phase.BLOCK_EVENTS,
-            () -> handled[0] = state.triggerEvent(this.level, event.pos(),
-                event.paramA(), event.paramB()));
+        // A Miss reruns the event on the main thread, as the piston branch above does.
+        CompatibilityTicks.runBlockWork("block event", event.block(),
+            () -> PhaseStats.measure(PhaseStats.Phase.BLOCK_EVENTS,
+                () -> handled[0] = state.triggerEvent(this.level, event.pos(),
+                    event.paramA(), event.paramB())),
+            () -> {
+                List<BlockEventData> retry = new ArrayList<>();
+                process(event, queueId, retry);
+                retry.forEach(this::add);
+            });
         if (handled[0]) {
             broadcast(event);
         }

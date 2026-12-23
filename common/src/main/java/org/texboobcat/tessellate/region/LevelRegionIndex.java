@@ -152,6 +152,12 @@ public final class LevelRegionIndex implements RegionizerListener {
         this.blockEvents = new RegionalBlockEvents(level, this);
     }
 
+    // The owner lookup workers of this level use for the ownership audit; null in async mode.
+    @javax.annotation.Nullable
+    public java.util.function.LongFunction<Region> ownerLookup() {
+        return this.ownerLookup;
+    }
+
     public ServerLevel level() {
         return this.level;
     }
@@ -290,7 +296,8 @@ public final class LevelRegionIndex implements RegionizerListener {
         boolean canParallelise = Config.parallelTickingConfigured()
             && RegionTracker.parallelAllowed()
             && RegionWorkers.isRunning();
-        this.regionWork.dispatch(this.regionizer.regions(), this.levelKey,
+        this.regionWork.dispatch(this.regionizer.regions(), this.levelKey, this.level,
+            this.ownerLookup,
             pos -> this.regionizer.regionForChunk(pos.getX() >> 4, pos.getZ() >> 4),
             canParallelise);
         List<RegionTickState> ordered = new ArrayList<>(this.states.size());

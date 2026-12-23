@@ -76,6 +76,19 @@ public final class Region {
         return this.sections.contains(section);
     }
 
+    // The cell or one of its eight neighbours belongs to this region. Cells of different regions
+    // are at least three apart, so no other region can be writing such a cell.
+    public boolean ownsSectionOrNeighbour(int sectionX, int sectionZ) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (ownsSection(RegionSectionPos.pack(sectionX + dx, sectionZ + dz))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     public boolean ownsChunk(int chunkX, int chunkZ) {
         return this.sections.contains(RegionSectionPos.fromChunk(chunkX, chunkZ, this.sectionShift));
     }

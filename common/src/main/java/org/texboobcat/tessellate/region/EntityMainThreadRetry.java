@@ -36,6 +36,14 @@ public final class EntityMainThreadRetry {
     private static final long STICKY_NANOS = 10_000_000_000L;
 
     private static final ConcurrentHashMap<Integer, Long> STICKY = new ConcurrentHashMap<>();
+    // Block entities that stopped on a Miss, by level and position. A block entity at a region
+    // edge would otherwise partly run twice on every tick; now it ticks on the main thread for
+    // the same 10 s as an entity does.
+    private record BlockKey(Object level, long pos) {
+    }
+
+    private static final ConcurrentHashMap<BlockKey, Long> STICKY_BLOCKS =
+        new ConcurrentHashMap<>();
     private static final Set<Object> ANNOUNCED = ConcurrentHashMap.newKeySet();
     private static final LongAdder RETRIED = new LongAdder();
     private static final LongAdder STICKY_TICKS = new LongAdder();
@@ -61,14 +69,30 @@ public final class EntityMainThreadRetry {
         }
     }
 
-    // True when the chunk lookup is inside an entity or block-entity tick on a worker, so a Miss
-    // can be thrown and that one tick rerun on the main thread.
+    // The subject of a scheduled block or fluid tick, a random tick or a block event, so those
+    // can be rerun on the main thread like entity ticks. kind names the work for the log.
+    public record BlockSubject(String kind, Object type) {
+    }
+
+    // True when the chunk lookup is inside an entity, block-entity or block tick on a worker, so
+    // a Miss can be thrown and that one tick rerun on the main thread.
     public static boolean handles() {
         if (!Config.perTypeFallback || !RegionWorkers.isWorkerThread()) {
             return false;
         }
         Object subject = RegionThreadContext.currentSubject();
-        return subject instanceof EntityType<?> || subject instanceof BlockEntityType<?>;
+        return subject instanceof EntityType<?> || subject instanceof BlockEntityType<?>
+            || subject instanceof BlockSubject;
+    }
+
+    // Worker thread: a block tick stopped on a Miss; it reruns on the main thread.
+    public static void recordBlock(BlockSubject subject, Miss miss) {
+        RETRIED.increment();
+        if (ANNOUNCED.add(subject)) {
+            LOGGER.info("tessellate: a {} of {} needed {} [{}, {}] ({}); that one ran on the main "
+                    + "thread while the rest keep running in parallel", subject.kind(),
+                subject.type(), miss.need, miss.chunkX, miss.chunkZ, caller(miss));
+        }
     }
 
     public static Miss miss(int chunkX, int chunkZ, Object status) {
@@ -129,6 +153,44 @@ public final class EntityMainThreadRetry {
                 caller(miss), STICKY_NANOS / 1_000_000_000L,
                 BuiltInRegistries.ENTITY_TYPE.getKey(type));
         }
+    }
+
+    // Worker thread, before a block entity ticks: whether it still ticks on the main thread.
+    public static boolean isSticky(Object level, net.minecraft.core.BlockPos pos) {
+        if (STICKY_BLOCKS.isEmpty()) {
+            return false;
+        }
+        BlockKey key = new BlockKey(level, pos.asLong());
+        Long until = STICKY_BLOCKS.get(key);
+        if (until == null) {
+            return false;
+        }
+        if (System.nanoTime() - until > 0) {
+            STICKY_BLOCKS.remove(key, until);
+            return false;
+        }
+        STICKY_TICKS.increment();
+        return true;
+    }
+
+    // Worker thread: the block entity at pos stopped on a Miss; it reruns on the main thread and
+    // keeps ticking there for a while.
+    public static void recordBlockEntity(BlockEntityType<?> type, Object level,
+                                         net.minecraft.core.BlockPos pos, Miss miss) {
+        recordBlockEntity(type, miss);
+        STICKY_BLOCKS.put(new BlockKey(level, pos.asLong()), System.nanoTime() + STICKY_NANOS);
+    }
+
+    // Main thread, now and then: forget expired entries, so entities and block entities that
+    // never ask again do not stay in the maps (and keep their level reachable) for the session.
+    public static void pruneExpired() {
+        long now = System.nanoTime();
+        STICKY.values().removeIf(until -> now - until > 0);
+        STICKY_BLOCKS.values().removeIf(until -> now - until > 0);
+    }
+
+    static int stickyEntries() {
+        return STICKY.size() + STICKY_BLOCKS.size();
     }
 
     // Worker thread: a block entity's tick stopped on a Miss; this one tick reruns on the main
@@ -198,6 +260,7 @@ public final class EntityMainThreadRetry {
 
     public static void reset() {
         STICKY.clear();
+        STICKY_BLOCKS.clear();
         ANNOUNCED.clear();
         RETRIED.reset();
         STICKY_TICKS.reset();

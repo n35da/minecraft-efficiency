@@ -208,7 +208,8 @@ public final class CompatibilityTicks {
     // tickEntity; pass the miss up to it unwrapped (vanilla's guard may have wrapped it).
     private static void rethrowEntityChunkMiss(Object subject, Throwable failure) {
         if (subject instanceof net.minecraft.world.entity.EntityType<?>
-                || subject instanceof BlockEntityType<?>) {
+                || subject instanceof BlockEntityType<?>
+                || subject instanceof EntityMainThreadRetry.BlockSubject) {
             EntityMainThreadRetry.Miss miss = EntityMainThreadRetry.find(failure);
             if (miss != null) {
                 throw miss;
@@ -284,6 +285,55 @@ public final class CompatibilityTicks {
         }
         DeferredMainThreadWork.deferTickRerun(tick);
         return true;
+    }
+
+    // Also defers a block entity that recently had to rerun on the main thread (S7).
+    public static boolean deferBlockEntity(BlockEntityType<?> type, Object level,
+                                           net.minecraft.core.BlockPos pos, Runnable tick) {
+        if (deferBlockEntity(type, tick)) {
+            return true;
+        }
+        if (RegionWorkers.isWorkerThread() && EntityMainThreadRetry.isSticky(level, pos)) {
+            DeferredMainThreadWork.deferTickRerun(tick);
+            return true;
+        }
+        return false;
+    }
+
+    public static void tickBlockEntity(BlockEntityType<?> type, Object level,
+                                       net.minecraft.core.BlockPos pos, Runnable tick,
+                                       Runnable retry) {
+        try {
+            runAsSubject(type, tick, failure -> blockEntityTickFailure(
+                BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type).toString(), failure));
+        } catch (EntityMainThreadRetry.Miss miss) {
+            EntityMainThreadRetry.recordBlockEntity(type, level, pos, miss);
+            DeferredMainThreadWork.deferTickRerun(retry);
+        }
+    }
+
+    // A scheduled block or fluid tick, a random tick or a block event. On a worker, a Miss (the
+    // work asked for an unloaded chunk or one another region is ticking) reruns it on the main
+    // thread instead of stopping parallel ticking. retry must check again that the block is
+    // still the one the work was for. Other failures go on as before.
+    public static void runBlockWork(String kind, Object type, Runnable work, Runnable retry) {
+        if (!RegionWorkers.isWorkerThread()) {
+            work.run();
+            return;
+        }
+        EntityMainThreadRetry.BlockSubject subject = new EntityMainThreadRetry.BlockSubject(kind,
+            type);
+        try {
+            runAsSubject(subject, work, CompatibilityTicks::asRuntime);
+        } catch (EntityMainThreadRetry.Miss miss) {
+            EntityMainThreadRetry.recordBlock(subject, miss);
+            DeferredMainThreadWork.deferTickRerun(retry);
+        }
+    }
+
+    private static RuntimeException asRuntime(Throwable failure) {
+        return failure instanceof RuntimeException runtime ? runtime
+            : new IllegalStateException(failure);
     }
 
     // retry runs this block entity's tick again on the main thread; it checks that the block

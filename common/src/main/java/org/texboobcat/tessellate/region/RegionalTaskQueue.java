@@ -45,13 +45,22 @@ final class RegionalTaskQueue {
 
     void dispatch(Collection<Region> regions, String levelKey,
                   Function<BlockPos, Region> ownerAt, boolean parallel) {
+        dispatch(regions, levelKey, null, null, ownerAt, parallel);
+    }
+
+    // level and ownerOf let the ownership audit see this work's reads and writes, as it does
+    // for the rest of a region's tick.
+    void dispatch(Collection<Region> regions, String levelKey,
+                  @javax.annotation.Nullable Object level,
+                  @javax.annotation.Nullable java.util.function.LongFunction<Region> ownerOf,
+                  Function<BlockPos, Region> ownerAt, boolean parallel) {
         if (this.pending.isEmpty()) {
             return;
         }
         List<Runnable> tasks = new ArrayList<>(regions.size());
         for (Region region : regions) {
             tasks.add(() -> {
-                RegionThreadContext.enter(region, levelKey);
+                RegionThreadContext.enter(region, levelKey, level, ownerOf);
                 try {
                     drain(region, ownerAt);
                 } finally {

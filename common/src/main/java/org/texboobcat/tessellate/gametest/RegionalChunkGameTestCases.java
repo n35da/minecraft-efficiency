@@ -44,6 +44,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiFunction;
 
 // Checks the vanilla systems moved into the regional chunk task.
@@ -1023,6 +1024,44 @@ public final class RegionalChunkGameTestCases {
             "locator bar changes on workers were not queued: " + writesQueued);
         RegionTracker.quiesceAndDrain();
         level.getServer().getPlayerList().remove(player);
+
+        // mt.18: a short teleport inside the worker's own region happens at once; block work
+        // that needs the main thread reruns there; a worker never waits for the main thread.
+        Entity hopper = net.minecraft.world.entity.EntityTypes.ARMOR_STAND.create(level,
+            net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        helper.assertTrue(hopper != null, "could not create an armor stand");
+        hopper.setPos(start.getX() + 0.5, start.getY(), start.getZ() + 0.5);
+        level.addFreshEntity(hopper);
+        double hopX = hopper.getX() + 2.0;
+        RegionWorkers.runAllAndWait(List.of(() -> {
+            RegionThreadContext.enter(region, index.levelKey(), level, index.ownerLookup());
+            try {
+                hopper.teleportTo(hopX, hopper.getY(), hopper.getZ());
+            } finally {
+                RegionThreadContext.exit();
+            }
+        }, () -> { }));
+        helper.assertTrue(Math.abs(hopper.getX() - hopX) < 1.0E-6,
+            "a short teleport inside the region waited for the main thread");
+        hopper.discard();
+
+        AtomicReference<Thread> blockRetry = new AtomicReference<>();
+        RegionWorkers.runAllAndWait(List.of(bound.apply(
+            () -> org.texboobcat.tessellate.region.CompatibilityTicks.runBlockWork(
+                "scheduled tick", Blocks.STONE, () -> {
+                    throw org.texboobcat.tessellate.region.EntityMainThreadRetry.foreign(0, 0);
+                }, () -> blockRetry.set(Thread.currentThread()))), () -> { }));
+        helper.assertTrue(blockRetry.get() == null, "a block tick rerun ran on a worker");
+        RegionTracker.quiesceAndDrain();
+        helper.assertTrue(blockRetry.get() == main,
+            "a block tick that needed the main thread did not rerun there");
+
+        AtomicBoolean waited = new AtomicBoolean();
+        RegionWorkers.runAllAndWait(List.of(bound.apply(
+            () -> level.getServer().executeBlocking(() -> waited.set(true))), () -> { }));
+        helper.assertTrue(!waited.get(), "a worker's main-thread task ran before the drain");
+        RegionTracker.quiesceAndDrain();
+        helper.assertTrue(waited.get(), "a worker's main-thread task was lost");
 
         // Scheduled-tick questions from a worker get an answer and leave multithreading on.
         BlockPos remote = start.offset(16 * 640, 0, 0);

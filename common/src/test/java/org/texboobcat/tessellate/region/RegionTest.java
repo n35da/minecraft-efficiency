@@ -69,4 +69,13 @@ class RegionTest {
         assertEquals("tessellate-region-7", r.lastThreadName());
         assertEquals(7, r.lastWorkerIndex());
     }
+
+    @org.junit.jupiter.api.Test
+    void ownsSectionOrNeighbourCoversTheEightCellsAround() {
+        Region region = new Region(1, 2);
+        region.addSection(RegionSectionPos.pack(10, 10));
+        org.junit.jupiter.api.Assertions.assertTrue(region.ownsSectionOrNeighbour(10, 10));
+        org.junit.jupiter.api.Assertions.assertTrue(region.ownsSectionOrNeighbour(11, 9));
+        org.junit.jupiter.api.Assertions.assertFalse(region.ownsSectionOrNeighbour(12, 10));
+    }
 }

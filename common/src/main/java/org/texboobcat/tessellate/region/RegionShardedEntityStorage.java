@@ -320,11 +320,15 @@ public final class RegionShardedEntityStorage<T extends EntityAccess> extends En
         }
 
         AbortTracker<T> tracker = new AbortTracker<>(consumer);
+        org.texboobcat.tessellate.guard.RegionThreadContext.Binding binding = workerBinding();
         for (int cellX = minCellX; cellX <= maxCellX; cellX++) {
             for (int cellZ = minCellZ; cellZ <= maxCellZ; cellZ++) {
                 EntitySectionStorage<T> shard = current.get(RegionSectionPos.pack(cellX, cellZ));
                 if (shard == null) {
                     continue;
+                }
+                if (binding != null) {
+                    checkWorkerRead(binding, cellX, cellZ);
                 }
                 // Limit the traversal, not the entity filter: the caller's consumer still holds
                 // the original box. Besides avoiding repeated out-of-shard AVL walks, this lets
@@ -346,6 +350,64 @@ public final class RegionShardedEntityStorage<T extends EntityAccess> extends En
                 }
             }
         }
+    }
+
+    // The binding of a worker searching this level's entities, or null when no check is needed:
+    // the main thread, an unbound worker, or a worker of another level (levels tick one after
+    // another, so their entities are not being changed).
+    @Nullable
+    private org.texboobcat.tessellate.guard.RegionThreadContext.Binding workerBinding() {
+        if (!RegionWorkers.isWorkerThread()) {
+            return null;
+        }
+        org.texboobcat.tessellate.guard.RegionThreadContext.Binding binding =
+            org.texboobcat.tessellate.guard.RegionThreadContext.currentBinding();
+        LevelRegionIndex bound = this.index;
+        if (binding == null || bound == null || binding.level() != bound.level()) {
+            return null;
+        }
+        return binding;
+    }
+
+    // A large entity search from a worker may reach cells another region is ticking right now.
+    // A cell is safe when the worker's region owns it or a cell next to it: cells of different
+    // regions are at least three apart, so such a cell cannot be written by another region.
+    // Otherwise, if another region owns the cell or a cell next to it, the calling tick reruns
+    // on the main thread; outside an entity or block-entity tick the read is recorded in the
+    // ownership audit. Results stay vanilla's either way.
+    private void checkWorkerRead(org.texboobcat.tessellate.guard.RegionThreadContext.Binding binding,
+                                 int cellX, int cellZ) {
+        Region region = binding.region();
+        if (region.ownsSectionOrNeighbour(cellX, cellZ)) {
+            return;
+        }
+        long foreignChunk = foreignChunkNear(binding, cellX, cellZ);
+        if (foreignChunk == Long.MIN_VALUE) {
+            return;
+        }
+        int chunkX = (int) foreignChunk;
+        int chunkZ = (int) (foreignChunk >> 32);
+        if (EntityMainThreadRetry.handles()) {
+            throw EntityMainThreadRetry.foreign(chunkX, chunkZ);
+        }
+        org.texboobcat.tessellate.guard.Ownership.audit(binding.level(), foreignChunk,
+            org.texboobcat.tessellate.guard.Ownership.Mode.READ, RegionTracker.violations());
+    }
+
+    // The first chunk of the cell or a neighbouring cell that another region owns, or
+    // Long.MIN_VALUE if none does.
+    private long foreignChunkNear(org.texboobcat.tessellate.guard.RegionThreadContext.Binding binding,
+                                  int cellX, int cellZ) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                long chunk = net.minecraft.world.level.ChunkPos.pack(
+                    (cellX + dx) << this.sectionShift, (cellZ + dz) << this.sectionShift);
+                if (binding.ownedElsewhere(chunk)) {
+                    return chunk;
+                }
+            }
+        }
+        return Long.MIN_VALUE;
     }
 
     // Propagates an abort across the shard fan-out.

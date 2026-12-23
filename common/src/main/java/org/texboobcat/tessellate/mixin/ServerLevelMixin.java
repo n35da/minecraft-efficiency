@@ -369,4 +369,51 @@ public abstract class ServerLevelMixin {
         org.texboobcat.tessellate.region.CompatibilityTicks.tickPassenger(passenger,
             () -> original.call(vehicle, passenger));
     }
+
+    // Scheduled block and fluid ticks, and random ticks, that ask for an unloaded or foreign
+    // chunk rerun on the main thread instead of stopping parallel ticking. Vanilla's tickBlock
+    // and tickFluid start by checking the block is still there, so a late rerun is safe.
+    @WrapMethod(method = "tickBlock")
+    private void tessellate$tickBlockWithRetry(net.minecraft.core.BlockPos pos, Block type,
+                                               Operation<Void> original) {
+        org.texboobcat.tessellate.region.CompatibilityTicks.runBlockWork("scheduled tick", type,
+            () -> original.call(pos, type), () -> original.call(pos, type));
+    }
+
+    @WrapMethod(method = "tickFluid")
+    private void tessellate$tickFluidWithRetry(net.minecraft.core.BlockPos pos, Fluid type,
+                                               Operation<Void> original) {
+        org.texboobcat.tessellate.region.CompatibilityTicks.runBlockWork("scheduled tick", type,
+            () -> original.call(pos, type), () -> original.call(pos, type));
+    }
+
+    // Random ticks rerun only if the block is unchanged when the main thread gets to them.
+    // require = 0: a mod that rewrites random ticking (Lithium can) simply leaves this out.
+    @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "tickChunk",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;"
+            + "randomTick(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;"
+            + "Lnet/minecraft/util/RandomSource;)V"), require = 0)
+    private void tessellate$randomTickWithRetry(net.minecraft.world.level.block.state.BlockState state,
+                                                ServerLevel level, net.minecraft.core.BlockPos pos,
+                                                net.minecraft.util.RandomSource random,
+                                                Operation<Void> original) {
+        net.minecraft.core.BlockPos fixed = pos.immutable();
+        org.texboobcat.tessellate.region.CompatibilityTicks.runBlockWork("random tick",
+            state.getBlock(), () -> original.call(state, level, fixed, random), () -> {
+                if (level.getBlockState(fixed) == state) {
+                    original.call(state, level, fixed, level.getRandom());
+                }
+            });
+    }
+
+    // A structure search (dolphins looking for treasure, exploration map loot) reads and fills
+    // the level's structure cache, a set of plain maps. Inside a tick on a worker, that tick
+    // reruns on the main thread before the search starts.
+    @Inject(method = "findNearestMapStructure", at = @At("HEAD"))
+    private void tessellate$structureSearchOnMain(CallbackInfoReturnable<?> cir) {
+        if (org.texboobcat.tessellate.region.EntityMainThreadRetry.handles()) {
+            throw org.texboobcat.tessellate.region.EntityMainThreadRetry.mainThreadOnly(0, 0,
+                "a structure search,");
+        }
+    }
 }

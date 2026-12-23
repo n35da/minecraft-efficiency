@@ -67,4 +67,33 @@ class RegionTrackerModeTest {
         RegionTracker.serverStarting();
         assertFalse(RegionTracker.shuttingDown());
     }
+
+    @Test
+    void threeIncidentsAreRetriedAutomaticallyAndTheFourthIsNot() {
+        long[] waits = {1_200L, 6_000L, 18_000L};
+        long now = 100L;
+        RegionTracker.onServerTick(now);
+        for (long wait : waits) {
+            assertTrue(RegionTracker.markSerial("incident"));
+            assertNull(RegionTracker.onServerTick(now + wait - 1));
+            assertFalse(RegionTracker.parallelAllowed());
+            assertNotNull(RegionTracker.onServerTick(now + wait));
+            assertTrue(RegionTracker.parallelAllowed());
+            now += wait;
+        }
+        assertTrue(RegionTracker.markSerial("fourth incident"));
+        assertTrue(RegionTracker.resumeAtTick() < 0);
+        assertNull(RegionTracker.onServerTick(now + 1_000_000L));
+        assertFalse(RegionTracker.parallelAllowed());
+        assertTrue(RegionTracker.takeSerialNotice().contains("stays off"));
+    }
+
+    @Test
+    void anOverrideDuringACooldownIsNotResumed() {
+        RegionTracker.onServerTick(0L);
+        assertTrue(RegionTracker.markSerial("incident"));
+        RegionTracker.forceSerial("configured override");
+        assertNull(RegionTracker.onServerTick(10_000L));
+        assertFalse(RegionTracker.parallelAllowed());
+    }
 }

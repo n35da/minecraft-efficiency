@@ -45,3 +45,23 @@ All five items were taken.
 - R12: resume answers with success when only natural spawning was resumed.
 - Tests: the shutdown drain test now has a `StackOverflowError` item and an API item; a sort
   test checks the caller.
+
+## mt.18 (for review)
+
+Implements the mt.18 batch from the merged plan:
+- S4: scheduled block and fluid ticks, random ticks (WrapOperation, require 0) and block events
+  run with a `BlockSubject`; a `Miss` reruns them on the main thread. Block demotion is not in yet.
+- S9: multi-cell entity searches on a worker check each non-empty cell with the cell rule
+  (`Region.ownsSectionOrNeighbour`), rerun the tick on a `Miss`, or record an audit read.
+- S7: block entities get the same 10-second sticky period as entities.
+- S10 step 1: `executeBlocking` on a worker in barrier mode reruns the tick or queues the task.
+- S12 change 1: advancement triggers for players outside the worker's region are queued.
+- S15: structure searches rerun on the main thread; `SavedDataStorage` lookups are locked; the
+  dispenser success flag is per thread and behaviour on workers.
+- S16: `teleportTo(x, y, z)` inside the region (cell rule) runs at once in barrier mode.
+- S19: expired sticky entries are pruned every 200 ticks.
+- S21: spawn tasks and region work queues bind the level and owner lookup.
+- S22: a status change on a worker is logged once and the region map update is queued. The
+  unsaved-chunk queue is still drained only by `saveChunksEagerly`.
+- S3 part 2: three automatic retries after 1, 5 and 15 minutes; the fourth incident stays serial
+  until `/tessellate parallel resume`. An override ends any cooldown.

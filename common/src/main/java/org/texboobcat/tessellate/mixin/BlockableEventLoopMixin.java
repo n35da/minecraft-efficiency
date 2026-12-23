@@ -1,0 +1,50 @@
+package org.texboobcat.tessellate.mixin;
+
+import com.mojang.logging.LogUtils;
+import net.minecraft.util.thread.BlockableEventLoop;
+import org.slf4j.Logger;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.texboobcat.tessellate.Config;
+import org.texboobcat.tessellate.region.DeferredMainThreadWork;
+import org.texboobcat.tessellate.region.EntityMainThreadRetry;
+import org.texboobcat.tessellate.region.MainThreadBoundaries;
+import org.texboobcat.tessellate.region.RegionWorkers;
+
+import java.util.concurrent.atomic.AtomicBoolean;
+
+// The server's event loops all run on the main thread. In the default barrier mode that thread is
+// waiting for the region workers, so a worker that waits for one of these loops (executeBlocking)
+// would hang the server until the watchdog kills it. Inside an entity, block-entity or block
+// tick, that tick reruns on the main thread, where vanilla runs the task directly. Anywhere else
+// the task is queued for the main thread and the caller goes on without waiting; the first such
+// caller is logged.
+@Mixin(BlockableEventLoop.class)
+public abstract class BlockableEventLoopMixin {
+
+    @Unique
+    private static final Logger TESSELLATE$LOGGER = LogUtils.getLogger();
+    @Unique
+    private static final AtomicBoolean TESSELLATE$WARNED = new AtomicBoolean();
+
+    @Inject(method = "executeBlocking", at = @At("HEAD"), cancellable = true)
+    private void tessellate$neverWaitOnAWorker(Runnable runnable, CallbackInfo ci) {
+        if (!RegionWorkers.isWorkerThread() || Config.asyncRegionLoops) {
+            return;
+        }
+        if (EntityMainThreadRetry.handles()) {
+            throw EntityMainThreadRetry.mainThreadOnly(0, 0, "a main-thread task it waited for,");
+        }
+        if (TESSELLATE$WARNED.compareAndSet(false, true)) {
+            TESSELLATE$LOGGER.warn("tessellate: a region worker asked to wait for a main-thread "
+                + "task; it was queued instead, because the main thread is waiting for the "
+                + "workers", new Throwable("caller"));
+        }
+        DeferredMainThreadWork.deferGlobal(MainThreadBoundaries.Boundary.CROSS_REGION_WRITES,
+            runnable);
+        ci.cancel();
+    }
+}

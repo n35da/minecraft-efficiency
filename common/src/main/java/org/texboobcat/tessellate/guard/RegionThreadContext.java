@@ -59,6 +59,13 @@ public final class RegionThreadContext {
         }
 
         @Nullable
+        // True if another region owns the chunk. Without an owner lookup (async mode) nothing
+        // is known to be owned elsewhere.
+        public boolean ownedElsewhere(long chunkPos) {
+            Region owner = ownerOf(chunkPos);
+            return owner != null && owner != this.region;
+        }
+
         Region ownerOf(long chunkPos) {
             if (this.ownerOf == null) {
                 return this.region.ownsChunkLong(chunkPos) ? this.region : null;

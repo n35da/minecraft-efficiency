@@ -140,10 +140,22 @@ public final class TessellateCommand {
     // Main thread, at the start of a server tick: tell operators once that ticking switched to
     // single-threaded, and why.
     public static void notifyOperators(net.minecraft.server.MinecraftServer server) {
+        String resumed = RegionTracker.onServerTick(server.getTickCount());
+        if (resumed != null) {
+            tellOperators(server, resumed);
+        }
         String notice = RegionTracker.takeSerialNotice();
         if (notice == null) {
             return;
         }
+        if (!tellOperators(server, notice)) {
+            RegionTracker.keepSerialNotice(notice);
+        }
+    }
+
+    // True if at least one operator was online to read it.
+    private static boolean tellOperators(net.minecraft.server.MinecraftServer server,
+                                         String notice) {
         java.util.function.Predicate<CommandSourceStack> operator =
             Commands.hasPermission(Commands.LEVEL_GAMEMASTERS);
         Component message = Component.literal("[Tessellate] " + notice)
@@ -155,9 +167,7 @@ public final class TessellateCommand {
                 told = true;
             }
         }
-        if (!told) {
-            RegionTracker.keepSerialNotice(notice);
-        }
+        return told;
     }
 
     private static String executionMode() {
