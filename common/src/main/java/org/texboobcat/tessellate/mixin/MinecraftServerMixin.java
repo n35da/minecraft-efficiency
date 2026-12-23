@@ -27,6 +27,10 @@ public abstract class MinecraftServerMixin {
     private void tessellate$heartbeat(java.util.function.BooleanSupplier haveTime,
                                       CallbackInfo ci) {
         org.texboobcat.tessellate.diag.StallWatchdog.heartbeat();
+        if (Config.regionsEnabled) {
+            org.texboobcat.tessellate.command.TessellateCommand.notifyOperators(
+                (MinecraftServer) (Object) this);
+        }
     }
 
     @WrapMethod(method = "saveAllChunks")

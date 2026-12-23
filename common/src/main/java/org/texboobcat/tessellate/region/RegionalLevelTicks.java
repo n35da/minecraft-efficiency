@@ -35,6 +35,9 @@ public final class RegionalLevelTicks<T> extends LevelTicks<T> {
     }
 
     private static final int UNOWNED = -1;
+    private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
+    private static final java.util.concurrent.atomic.AtomicBoolean COUNT_WARNED =
+        new java.util.concurrent.atomic.AtomicBoolean();
 
     private record OwnedContainer<T>(LevelChunkTicks<T> container, LevelTicks<T> ticks,
                                      int regionId) {
@@ -125,7 +128,7 @@ public final class RegionalLevelTicks<T> extends LevelTicks<T> {
     @Override
     public boolean hasScheduledTick(BlockPos pos, T type) {
         OwnedContainer<T> owned = this.containers.get(ChunkPos.pack(pos));
-        return owned != null && queryIsLocal(owned) && locked(owned.ticks(),
+        return owned != null && queryIsLocal(owned, pos) && locked(owned.ticks(),
             () -> owned.ticks().hasScheduledTick(pos, type));
     }
 
@@ -138,7 +141,7 @@ public final class RegionalLevelTicks<T> extends LevelTicks<T> {
     @Override
     public boolean willTickThisTick(BlockPos pos, T type) {
         OwnedContainer<T> owned = this.containers.get(ChunkPos.pack(pos));
-        return owned != null && queryIsLocal(owned) && locked(owned.ticks(),
+        return owned != null && queryIsLocal(owned, pos) && locked(owned.ticks(),
             () -> owned.ticks().willTickThisTick(pos, type));
     }
 
@@ -189,10 +192,12 @@ public final class RegionalLevelTicks<T> extends LevelTicks<T> {
     @Override
     public int count() {
         if (RegionWorkers.isWorkerThread()) {
+            // Only the worker's own region can be counted safely; the others are ticking.
             LevelTicks<T> child = activeChild();
-            RegionTracker.degradeToSerial(
-                "scheduled_tick_global_count",
-                "a region worker queried the level-wide scheduled-tick count");
+            if (COUNT_WARNED.compareAndSet(false, true)) {
+                LOGGER.warn("tessellate: a region worker asked for the level-wide scheduled-tick "
+                    + "count; it gets its own region's count", new Throwable("caller"));
+            }
             return child == null ? 0 : locked(child, child::count);
         }
         int total = 0;
@@ -247,7 +252,18 @@ public final class RegionalLevelTicks<T> extends LevelTicks<T> {
         return active;
     }
 
-    private boolean queryIsLocal(OwnedContainer<T> owned) {
+    // Whether this thread may read the container's scheduler now.
+    //
+    // - its own region: yes.
+    // - the unowned scheduler, in the default barrier mode: yes. The main thread is waiting and
+    //   workers queue their writes to it, so nothing changes it during the region phase; the lock
+    //   keeps two readers apart.
+    // - another region, or the unowned scheduler in async mode: no. That scheduler may be running
+    //   its block ticks right now while holding its lock, and waiting for the lock could deadlock
+    //   two regions that query each other. Inside an entity or block-entity tick, that tick reruns
+    //   on the main thread. Elsewhere the query answers false and the access is recorded in the
+    //   ownership audit. Neither stops parallel ticking.
+    private boolean queryIsLocal(OwnedContainer<T> owned, BlockPos pos) {
         if (!RegionWorkers.isWorkerThread()) {
             return true;
         }
@@ -255,9 +271,20 @@ public final class RegionalLevelTicks<T> extends LevelTicks<T> {
         if (bound != null && owned.regionId() == bound.id()) {
             return true;
         }
-        RegionTracker.degradeToSerial("scheduled_tick_cross_region",
-            "a region worker queried scheduled ticks owned by "
-                + (owned.regionId() < 0 ? "the unowned scheduler" : "region#" + owned.regionId()));
+        if (owned.regionId() < 0 && !Config.asyncRegionLoops) {
+            return true;
+        }
+        int chunkX = SectionPos.blockToSectionCoord(pos.getX());
+        int chunkZ = SectionPos.blockToSectionCoord(pos.getZ());
+        if (EntityMainThreadRetry.handles()) {
+            throw EntityMainThreadRetry.foreign(chunkX, chunkZ);
+        }
+        RegionThreadContext.Binding binding = RegionThreadContext.currentBinding();
+        if (binding != null) {
+            org.texboobcat.tessellate.guard.Ownership.audit(binding.level(),
+                ChunkPos.pack(chunkX, chunkZ), org.texboobcat.tessellate.guard.Ownership.Mode.READ,
+                RegionTracker.violations());
+        }
         return false;
     }
 

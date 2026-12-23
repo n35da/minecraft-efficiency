@@ -40,43 +40,100 @@ public final class SharedStateHandoff {
     }
 
     public static void reset() {
+        WEAK_CALLERS.clear();
         QUEUED_UNSAVED_CHUNKS.reset();
         RACES.reset();
         lastRace = null;
     }
 
+    // How sure a failure is to come from two threads writing one collection.
+    //
+    // strong: ConcurrentModificationException, an array index or negative size error thrown
+    // inside a collection, or vanilla's own ThreadingDetector ("accessed from multiple threads").
+    // These almost never come from an ordinary bug.
+    //
+    // weak: a plain index error, null, class-cast or no-such-element error thrown inside a
+    // collection. Ordinary mod bugs (an exhausted iterator, a missing key) throw these too.
+    //
+    // caller is the first frame outside the collection, so two failures at one collection can be
+    // matched.
+    public record Race(String description, boolean strong, String caller) {
+    }
+
+    // Callers of a collection where a weak race-shaped failure happened, and the ticking type
+    // that failed first there.
+    private static final java.util.concurrent.ConcurrentHashMap<String, Object> WEAK_CALLERS =
+        new java.util.concurrent.ConcurrentHashMap<>();
+
     // Describes the failure if it was thrown from inside a JDK or fastutil collection, which on
-    // a region worker means a shared collection was almost certainly changed by two threads at
-    // once. Such a failure is not the ticking type's fault: moving the type to the main thread
-    // would only replay its tick against a collection that is already corrupted.
+    // a region worker means a shared collection was probably changed by two threads at once.
     @Nullable
     public static String describeRace(@Nullable Throwable failure) {
-        for (Throwable current = failure; current != null; current = current.getCause()) {
-            if (!raceShaped(current)) {
-                continue;
-            }
-            String description = describeCollectionFrame(current);
-            if (description != null) {
-                return description;
-            }
-        }
-        return null;
-    }
-
-    private static boolean raceShaped(Throwable failure) {
-        return failure instanceof ArrayIndexOutOfBoundsException
-            || failure instanceof ConcurrentModificationException
-            || failure instanceof NoSuchElementException
-            || failure instanceof NegativeArraySizeException
-            || failure instanceof ClassCastException
-            || failure instanceof NullPointerException;
+        Race race = classifyRace(failure);
+        return race == null ? null : race.description();
     }
 
     @Nullable
-    private static String describeCollectionFrame(Throwable failure) {
+    public static Race classifyRace(@Nullable Throwable failure) {
+        Race weak = null;
+        for (Throwable current = failure; current != null; current = current.getCause()) {
+            Race race = classifyOne(current);
+            if (race != null && race.strong()) {
+                return race;
+            }
+            if (race != null && weak == null) {
+                weak = race;
+            }
+            if (current.getCause() == current) {
+                break;
+            }
+        }
+        return weak;
+    }
+
+    // A weak race-shaped failure that a second ticking type now also hit at the same collection
+    // caller is treated as strong: two unrelated types failing there points at shared state.
+    public static boolean weakRaceRepeats(String caller, @Nullable Object subject) {
+        if (subject == null) {
+            return false;
+        }
+        Object first = WEAK_CALLERS.putIfAbsent(caller, subject);
+        return first != null && first != subject;
+    }
+
+    @Nullable
+    private static Race classifyOne(Throwable failure) {
         StackTraceElement[] trace = failure.getStackTrace();
         int index = 0;
         while (index < trace.length && trace[index].getClassName().startsWith("jdk.internal.")) {
+            index++;
+        }
+        if (index < trace.length
+                && trace[index].getClassName().equals("net.minecraft.util.ThreadingDetector")) {
+            int callerIndex = index;
+            while (callerIndex < trace.length && trace[callerIndex].getClassName()
+                    .equals("net.minecraft.util.ThreadingDetector")) {
+                callerIndex++;
+            }
+            String caller = callerIndex < trace.length ? frame(trace[callerIndex]) : "unknown";
+            return new Race("multiple threads accessed a vanilla container, detected in "
+                + frame(trace[index]) + ", called from " + caller, true, caller);
+        }
+        boolean strong = failure instanceof ConcurrentModificationException
+            || failure instanceof ArrayIndexOutOfBoundsException
+            || failure instanceof NegativeArraySizeException;
+        boolean weak = (failure instanceof IndexOutOfBoundsException
+                && !(failure instanceof StringIndexOutOfBoundsException))
+            || failure instanceof NoSuchElementException
+            || failure instanceof ClassCastException
+            || failure instanceof NullPointerException;
+        if (!strong && !weak) {
+            return null;
+        }
+        // ArrayList.get and friends throw through Objects.checkIndex; skip those frames so the
+        // collection itself is found. Objects.requireNonNull called by a mod stays a mod bug,
+        // because the frame after it is not a collection.
+        while (index < trace.length && trace[index].getClassName().equals("java.util.Objects")) {
             index++;
         }
         if (index >= trace.length || !collectionClass(trace[index].getClassName())) {
@@ -87,8 +144,8 @@ public final class SharedStateHandoff {
             index++;
         }
         String caller = index < trace.length ? frame(trace[index]) : "unknown";
-        return failure.getClass().getSimpleName() + " in " + frame(thrower)
-            + ", called from " + caller;
+        return new Race(failure.getClass().getSimpleName() + " in " + frame(thrower)
+            + ", called from " + caller, strong, caller);
     }
 
     static boolean collectionClass(String className) {

@@ -203,10 +203,43 @@ public final class RegionWorkers {
         try {
             runAllAndWait(tasks);
         } catch (RuntimeException failure) {
+            // Out of memory and similar errors mean the JVM itself is in trouble; serial ticking
+            // would carry on with a half-finished tick. Let the server stop, as vanilla would.
+            VirtualMachineError fatal = fatalError(failure);
+            if (fatal != null) {
+                throw fatal;
+            }
             LOGGER.error("tessellate: a region worker failed during the {}", phase, failure);
             RegionTracker.degradeToSerial("a region worker failed during the " + phase + ": "
                 + failure, failure);
         }
+    }
+
+    // A VirtualMachineError other than StackOverflowError anywhere in the failure's causes or
+    // suppressed failures; workers and the tick wrappers wrap errors on the way here.
+    @javax.annotation.Nullable
+    static VirtualMachineError fatalError(Throwable failure) {
+        java.util.ArrayDeque<Throwable> todo = new java.util.ArrayDeque<>();
+        java.util.Set<Throwable> seen = java.util.Collections.newSetFromMap(
+            new java.util.IdentityHashMap<>());
+        todo.add(failure);
+        Throwable current;
+        while ((current = todo.poll()) != null) {
+            if (!seen.add(current)) {
+                continue;
+            }
+            if (current instanceof VirtualMachineError error
+                    && !(current instanceof StackOverflowError)) {
+                return error;
+            }
+            if (current.getCause() != null) {
+                todo.add(current.getCause());
+            }
+            for (Throwable suppressed : current.getSuppressed()) {
+                todo.add(suppressed);
+            }
+        }
+        return null;
     }
 
     // The regionizer only changes on the main thread between barrier ticks, so workers may read it

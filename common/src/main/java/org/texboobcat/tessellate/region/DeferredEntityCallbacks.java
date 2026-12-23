@@ -79,8 +79,9 @@ public final class DeferredEntityCallbacks {
         MainThreadBoundaries.queued(MainThreadBoundaries.Boundary.ENTITY_LIFECYCLE, source);
     }
 
+    // Items left in draining by a callback that threw are still waiting, so count them too.
     public boolean isEmpty() {
-        return this.pending.isEmpty();
+        return this.pending.isEmpty() && this.draining.isEmpty();
     }
 
     public long deferredCount() {
@@ -103,7 +104,8 @@ public final class DeferredEntityCallbacks {
     //
     // Drained into a local queue first so a callback that defers again cannot loop forever.
     public void drain(LevelCallback<Entity> callbacks, Predicate<Entity> ready) {
-        if (this.pending.isEmpty()) {
+        // Leftovers from a drain that threw are still in draining, ahead of anything newer.
+        if (this.pending.isEmpty() && this.draining.isEmpty()) {
             return;
         }
         Deferred item;

@@ -112,24 +112,44 @@ public final class DeferredMainThreadWork {
         while ((item = PENDING.poll()) != null) {
             batch.add(item);
         }
-        while ((item = batch.poll()) != null) {
-            if (!item.ready()) {
-                PENDING.add(item);
-                continue;
-            }
-            try {
-                Deferred replay = item;
-                MainThreadBoundaries.replay(item.boundary(), item.source(),
-                    () -> PhaseStats.measure(PhaseStats.Phase.DEFERRED_COMMITS,
-                        replay.work()));
-                replayed++;
-            } finally {
-                OUTSTANDING.decrementAndGet();
-                if (item.global()) {
-                    GLOBAL_OUTSTANDING.decrementAndGet();
+        try {
+            while ((item = batch.poll()) != null) {
+                if (!item.ready()) {
+                    PENDING.add(item);
+                    continue;
+                }
+                try {
+                    Deferred replay = item;
+                    MainThreadBoundaries.replay(item.boundary(), item.source(),
+                        () -> PhaseStats.measure(PhaseStats.Phase.DEFERRED_COMMITS,
+                            replay.work()));
+                    replayed++;
+                } finally {
+                    OUTSTANDING.decrementAndGet();
+                    if (item.global()) {
+                        GLOBAL_OUTSTANDING.decrementAndGet();
+                    }
                 }
             }
+        } finally {
+            requeueAhead(batch);
         }
+    }
+
+    // A replayed item threw. The failure goes on to the caller as before, but the items behind it
+    // in this batch go back to the front of the queue instead of being dropped.
+    private static void requeueAhead(Queue<Deferred> rest) {
+        if (rest.isEmpty()) {
+            return;
+        }
+        Queue<Deferred> later = new ArrayDeque<>();
+        Deferred item;
+        while ((item = PENDING.poll()) != null) {
+            later.add(item);
+        }
+        PENDING.addAll(rest);
+        PENDING.addAll(later);
+        rest.clear();
     }
 
     public static void reset() {

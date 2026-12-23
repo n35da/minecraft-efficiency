@@ -43,6 +43,7 @@ public final class RegionalChunkGameTests {
         FUNCTIONS.register("scheduledtickrouterpreservesvanillacontainersemantics", () -> RegionalChunkGameTests::scheduledTickRouterPreservesVanillaContainerSemantics);
         FUNCTIONS.register("blockeventrouterpreservesorderdedupandmainthreadpackets", () -> RegionalChunkGameTests::blockEventRouterPreservesOrderDedupAndMainThreadPackets);
         FUNCTIONS.register("sharedchunkstatesurvivesconcurrentworkers", () -> RegionalChunkGameTests::sharedChunkStateSurvivesConcurrentWorkers);
+        FUNCTIONS.register("auditfixesrouteworktothemainthread", () -> RegionalChunkGameTests::auditFixesRouteWorkToTheMainThread);
         FUNCTIONS.register(bus);
         bus.addListener(RegionalChunkGameTests::registerTests);
     }
@@ -170,6 +171,16 @@ public final class RegionalChunkGameTests {
             event.registerTest(id, new FunctionGameTestInstance(
                 net.minecraft.resources.ResourceKey.create(Registries.TEST_FUNCTION, id), data));
         }
+        {
+            Identifier id = Identifier.fromNamespaceAndPath("tessellate", "auditfixesrouteworktothemainthread");
+            var environment = environments.computeIfAbsent("default",
+                name -> event.registerEnvironment(Identifier.fromNamespaceAndPath("tessellate", name)));
+            var data = new TestData<>(environment, Level.OVERWORLD,
+                Identifier.withDefaultNamespace("bastion/blocks/air"), 100, 20, true,
+                Rotation.NONE, false, 1, 1, false, 1);
+            event.registerTest(id, new FunctionGameTestInstance(
+                net.minecraft.resources.ResourceKey.create(Registries.TEST_FUNCTION, id), data));
+        }
     }
 
     private RegionalChunkGameTests() {
@@ -220,6 +231,11 @@ public final class RegionalChunkGameTests {
     public static void blockEventRouterPreservesOrderDedupAndMainThreadPackets(
             GameTestHelper helper) {
         RegionalChunkGameTestCases.blockEventRouterPreservesOrderDedupAndMainThreadPackets(helper);
+    }
+
+    public static void auditFixesRouteWorkToTheMainThread(GameTestHelper helper) {
+        RegionalChunkGameTestCases.auditFixesRouteWorkToTheMainThread(
+            helper, RegionalChunkGameTests::makeNegotiatedMockPlayer);
     }
 
     public static void sharedChunkStateSurvivesConcurrentWorkers(GameTestHelper helper) {

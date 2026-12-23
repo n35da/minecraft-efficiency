@@ -73,6 +73,12 @@ public final class RegionalChunkGameTests {
     }
 
     @GameTest(maxTicks = 100)
+    public void auditFixesRouteWorkToTheMainThread(GameTestHelper helper) {
+        RegionalChunkGameTestCases.auditFixesRouteWorkToTheMainThread(
+            helper, RegionalChunkGameTests::makeMockPlayer);
+    }
+
+    @GameTest(maxTicks = 100)
     public void sharedChunkStateSurvivesConcurrentWorkers(GameTestHelper helper) {
         RegionalChunkGameTestCases.sharedChunkStateSurvivesConcurrentWorkers(helper);
     }

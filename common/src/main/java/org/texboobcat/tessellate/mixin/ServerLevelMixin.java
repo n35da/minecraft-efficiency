@@ -361,4 +361,12 @@ public abstract class ServerLevelMixin {
         }
         PhaseStats.measure(PhaseStats.Phase.ENTITIES, () -> tickList.forEach(consumer));
     }
+
+    // A rider ticks inside its vehicle's tick; give its own type the blame for its own failures.
+    @WrapMethod(method = "tickPassenger")
+    private void tessellate$tickPassengerAsSubject(Entity vehicle, Entity passenger,
+                                                   Operation<Void> original) {
+        org.texboobcat.tessellate.region.CompatibilityTicks.tickPassenger(passenger,
+            () -> original.call(vehicle, passenger));
+    }
 }

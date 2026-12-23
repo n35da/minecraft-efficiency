@@ -81,6 +81,11 @@ public final class EntityMainThreadRetry {
         return new Miss(chunkX, chunkZ, "a chunk another region was ticking");
     }
 
+    // The tick reached code that must only run on the main thread, such as moving a player.
+    public static Miss mainThreadOnly(int chunkX, int chunkZ, String what) {
+        return new Miss(chunkX, chunkZ, what + " near chunk");
+    }
+
     @Nullable
     public static Miss find(@Nullable Throwable failure) {
         for (Throwable current = failure; current != null; current = current.getCause()) {

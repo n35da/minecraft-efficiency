@@ -96,4 +96,56 @@ class SharedStateHandoffTest {
         assertEquals(0, SharedStateHandoff.queuedUnsavedChunks());
         assertNull(SharedStateHandoff.lastRace());
     }
+
+    @Test
+    void strongAndWeakRacesAreSeparated() {
+        Throwable cme = thrownAt(new ConcurrentModificationException(),
+            "java.util.HashMap$HashIterator.nextNode", "com.example.SomeMod.tick");
+        assertTrue(SharedStateHandoff.classifyRace(cme).strong());
+
+        Throwable index = thrownAt(new IndexOutOfBoundsException("Index 5 out of bounds"),
+            "jdk.internal.util.Preconditions.outOfBounds",
+            "jdk.internal.util.Preconditions.checkIndex",
+            "java.util.Objects.checkIndex",
+            "java.util.ArrayList.get",
+            "com.example.SomeMod.tick");
+        SharedStateHandoff.Race weak = SharedStateHandoff.classifyRace(index);
+        assertFalse(weak.strong());
+        assertEquals("com.example.SomeMod.tick", weak.caller());
+        assertTrue(weak.description().startsWith(
+            "IndexOutOfBoundsException in java.util.ArrayList.get"));
+
+        Throwable missing = thrownAt(new java.util.NoSuchElementException(),
+            "java.util.HashMap$HashIterator.nextNode", "com.example.SomeMod.tick");
+        assertFalse(SharedStateHandoff.classifyRace(missing).strong());
+    }
+
+    @Test
+    void vanillaThreadingDetectorIsAStrongRace() {
+        Throwable failure = thrownAt(new IllegalStateException("Accessing PalettedContainer"),
+            "net.minecraft.util.ThreadingDetector.makeThreadingException",
+            "net.minecraft.util.ThreadingDetector.checkAndLock",
+            "net.minecraft.world.level.chunk.PalettedContainer.acquire",
+            "com.example.SomeMod.tick");
+        SharedStateHandoff.Race race = SharedStateHandoff.classifyRace(failure);
+        assertTrue(race.strong());
+        assertEquals("net.minecraft.world.level.chunk.PalettedContainer.acquire", race.caller());
+    }
+
+    @Test
+    void exhaustedIteratorInModCodeIsNotARace() {
+        Throwable failure = thrownAt(new java.util.NoSuchElementException(),
+            "com.example.SomeMod$Iter.next", "com.example.SomeMod.tick");
+        assertNull(SharedStateHandoff.classifyRace(failure));
+    }
+
+    @Test
+    void weakRaceBecomesStrongWhenASecondTypeFailsAtTheSamePlace() {
+        Object first = new Object();
+        Object second = new Object();
+        assertFalse(SharedStateHandoff.weakRaceRepeats("com.example.Shared.add", first));
+        assertFalse(SharedStateHandoff.weakRaceRepeats("com.example.Shared.add", first));
+        assertTrue(SharedStateHandoff.weakRaceRepeats("com.example.Shared.add", second));
+        assertFalse(SharedStateHandoff.weakRaceRepeats("com.example.Other.add", null));
+    }
 }

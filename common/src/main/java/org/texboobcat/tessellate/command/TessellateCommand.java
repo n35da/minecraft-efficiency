@@ -69,6 +69,10 @@ public final class TessellateCommand {
                     .executes(ctx -> clearViolations(ctx.getSource()))))
             .then(Commands.literal("demoted")
                 .executes(ctx -> demoted(ctx.getSource())))
+            .then(Commands.literal("parallel")
+                .executes(ctx -> parallelStatus(ctx.getSource()))
+                .then(Commands.literal("resume")
+                    .executes(ctx -> parallelResume(ctx.getSource()))))
             .then(Commands.literal("phases")
                 .executes(ctx -> phases(ctx.getSource())))
             .then(Commands.literal("visualize")
@@ -100,6 +104,41 @@ public final class TessellateCommand {
         lines.add("total: " + totalRegions + " region(s)");
         sendLines(source, lines);
         return totalRegions;
+    }
+
+    private static int parallelStatus(CommandSourceStack source) {
+        String mode = executionMode();
+        source.sendSuccess(() -> Component.literal("tessellate: " + mode), false);
+        return RegionTracker.parallelAllowed() ? 1 : 0;
+    }
+
+    private static int parallelResume(CommandSourceStack source) {
+        String refused = RegionTracker.resumeParallel();
+        if (refused != null) {
+            source.sendFailure(Component.literal("tessellate: " + refused));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.literal("tessellate: multithreaded ticking resumed. "
+            + "If the same problem comes back, it will switch off again."), true);
+        return 1;
+    }
+
+    // Main thread, at the start of a server tick: tell operators once that ticking switched to
+    // single-threaded, and why.
+    public static void notifyOperators(net.minecraft.server.MinecraftServer server) {
+        String notice = RegionTracker.takeSerialNotice();
+        if (notice == null) {
+            return;
+        }
+        java.util.function.Predicate<CommandSourceStack> operator =
+            Commands.hasPermission(Commands.LEVEL_GAMEMASTERS);
+        Component message = Component.literal("[Tessellate] " + notice)
+            .withStyle(net.minecraft.ChatFormatting.GOLD);
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (operator.test(player.createCommandSourceStack())) {
+                player.sendSystemMessage(message);
+            }
+        }
     }
 
     private static String executionMode() {

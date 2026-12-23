@@ -150,6 +150,10 @@ public final class RegionTracker {
     // and the main thread reads it at the start of every tick.
     private static volatile boolean parallelAllowed = true;
     private static volatile String degradeReason;
+    private static volatile boolean forcedSerial;
+    private static final Object MODE_LOCK = new Object();
+    private static final java.util.concurrent.atomic.AtomicReference<String> SERIAL_NOTICE =
+        new java.util.concurrent.atomic.AtomicReference<>();
     private static final java.util.concurrent.atomic.AtomicLong UNAVAILABLE_CHUNKS =
         new java.util.concurrent.atomic.AtomicLong();
     private static final java.util.concurrent.atomic.AtomicLong DEFERRED_AUTOSAVES =
@@ -176,11 +180,11 @@ public final class RegionTracker {
         return DEFERRED_AUTOSAVES.get();
     }
 
-    // Permanently stops parallel ticking for this session.
+    // Stops parallel ticking until an operator resumes it with /tessellate parallel resume.
     //
-    // Deliberately one-way. A condition that made concurrent ticking unsafe once will recur,
-    // and flapping between modes would make the failure far harder to diagnose than simply
-    // running single-threaded for the rest of the session.
+    // Not resumed automatically: a collection damaged by a race stays damaged, and switching
+    // back and forth on its own would make a failure far harder to diagnose. Operators are told
+    // in chat at the start of the next server tick.
     public static void degradeToSerial(String reason) {
         degradeToSerial("unknown_safety_check", reason, null);
     }
@@ -194,23 +198,64 @@ public final class RegionTracker {
         degradeToSerial(reasonCode, reason, null);
     }
 
+    // Several workers can fail in the same tick; only the first one switches and reports.
     private static void degradeToSerial(String reasonCode, String reason,
                                         @Nullable Throwable failure) {
-        if (parallelAllowed) {
+        synchronized (MODE_LOCK) {
+            if (!parallelAllowed) {
+                return;
+            }
             parallelAllowed = false;
             degradeReason = reason;
-            CompatibilityReporter.report("region-ticking", "serial-fallback",
-                "falling back to serial region ticking for this session: " + reason, failure,
-                reasonCode);
+            SERIAL_NOTICE.set("Tessellate switched to single-threaded ticking: " + reason
+                + ". Use /tessellate parallel resume to try multithreaded ticking again.");
         }
+        CompatibilityReporter.report("region-ticking", "serial-fallback",
+            "falling back to serial region ticking: " + reason, failure, reasonCode);
     }
 
     public static void forceSerial(String reason) {
-        if (parallelAllowed) {
-            parallelAllowed = false;
-            degradeReason = reason;
-            LOGGER.warn("tessellate: using serial region ticking: {}", reason);
+        synchronized (MODE_LOCK) {
+            if (parallelAllowed) {
+                parallelAllowed = false;
+                degradeReason = reason;
+                forcedSerial = true;
+                LOGGER.warn("tessellate: using serial region ticking: {}", reason);
+            }
         }
+    }
+
+    // The operator asked to try parallel ticking again after an incident. Main thread, between
+    // ticks. Returns null on success, or why it cannot resume. A configured or remote
+    // compatibility override is not an incident, so it is not resumed.
+    @Nullable
+    public static String resumeParallel() {
+        synchronized (MODE_LOCK) {
+            if (parallelAllowed) {
+                return "multithreaded ticking is already on";
+            }
+            if (forcedSerial) {
+                return "single-threaded ticking was set by a compatibility override ("
+                    + degradeReason + ")";
+            }
+            String previous = degradeReason;
+            parallelAllowed = true;
+            degradeReason = null;
+            SERIAL_NOTICE.set(null);
+            LOGGER.warn("tessellate: an operator resumed multithreaded ticking after: {}",
+                previous);
+            return null;
+        }
+    }
+
+    public static boolean forcedSerial() {
+        return forcedSerial;
+    }
+
+    // The message for operators about the latest switch to serial ticking, once. Main thread.
+    @Nullable
+    public static String takeSerialNotice() {
+        return SERIAL_NOTICE.getAndSet(null);
     }
 
     // A worker asked for a chunk that was not already loaded.
@@ -235,6 +280,8 @@ public final class RegionTracker {
         VIOLATIONS.clear();
         parallelAllowed = true;
         degradeReason = null;
+        forcedSerial = false;
+        SERIAL_NOTICE.set(null);
         UNAVAILABLE_CHUNKS.set(0);
         DeferredMainThreadWork.reset();
         PhaseStats.reset();

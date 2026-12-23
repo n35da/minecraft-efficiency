@@ -18,7 +18,7 @@ Published versions are also available on [CurseForge](https://www.curseforge.com
 | Several distant bases are busy | Runs their regions concurrently |
 | One region exceeds the server budget | Reduces only that region's simulation rate |
 | Two regions become close enough to interact | Merges them before they tick |
-| A worker reaches unsafe shared state | Falls back to serial ticking for the session |
+| A worker reaches unsafe shared state | Falls back to serial ticking, tells operators in chat; `/tessellate parallel resume` tries again |
 
 This works best when players or forced-loaded areas are spread out. One dense base, mob farm, or
 machine cluster is still one region, so Tessellate cannot split that work across several cores. It also
@@ -109,8 +109,8 @@ Tessellate divides the loaded world into **sections** of 4x4 chunks. Nearby enti
 joined into a **region**, and that whole region ticks as one unit.
 
 With the default settings, regions merge when they come within 2 sections of each other. Two
-separate regions are therefore at least 3 sections (192 blocks) apart, far enough that one cannot
-reach the other during a single tick.
+separate regions therefore have at least 2 sections (128 blocks) of unowned buffer between them,
+far enough that one cannot reach the other during a single tick.
 
 The map updates as chunks load and unload. Run `/tessellate regions` to see it.
 
@@ -301,6 +301,8 @@ Use `compatibility.forceSerialMods` only when the failure cannot be isolated to 
 - `/tessellate regions`: region map, per-region cost and tick rate, execution mode
 - `/tessellate phases`: worker/main calls, time, overlap, lock wait, failures and deferred queue depth
 - `/tessellate violations`: thread-ownership violations recorded (should be empty)
+- `/tessellate parallel`: whether ticking is multithreaded, and why not; `/tessellate parallel resume`
+  switches it back on after an incident (not after a configured compatibility override)
 - `/tessellate visualize`: stable region map plus GPU-rendered perimeter curtains; `T#` is the
   pooled worker that most recently ran the region
 

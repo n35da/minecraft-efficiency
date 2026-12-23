@@ -28,8 +28,15 @@ public final class CompatibilityTicks {
         if (deferEntity(type, tick) || deferPlayerOutsideLoadedChunks(entity, tick)) {
             return;
         }
-        if (RegionWorkers.isWorkerThread() && EntityMainThreadRetry.isSticky(entity)) {
-            DeferredMainThreadWork.deferGlobal(MainThreadBoundaries.Boundary.MOD_COMPATIBILITY, tick);
+        if (RegionWorkers.isWorkerThread()
+                && (mainThreadOnly(entity) || EntityMainThreadRetry.isSticky(entity)
+                    || passengerNeedsMainThread(entity))) {
+            DeferredMainThreadWork.deferGlobal(MainThreadBoundaries.Boundary.MOD_COMPATIBILITY,
+                () -> {
+                    if (!entity.isRemoved()) {
+                        tick.run();
+                    }
+                });
             return;
         }
         try {
@@ -46,13 +53,64 @@ public final class CompatibilityTicks {
         }
     }
 
+    // Entities whose tick always runs on the main thread, whatever the configuration says.
+    //
+    // An ender pearl that lands teleports its owner. Vanilla's ServerPlayer.teleport moves the
+    // player straight through its connection and, across dimensions, removes the player from one
+    // level and adds it to another; it also spawns an endermite and damages the owner where the
+    // owner stands, which may be in another region or level. None of that is safe on a worker,
+    // and deferring only the teleport would make onHit treat it as failed. Pearls are few, so
+    // ticking every pearl on the main thread costs nothing measurable. instanceof also covers
+    // modded pearls that extend the vanilla class.
+    static boolean mainThreadOnly(Entity entity) {
+        return entity instanceof net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
+    }
+
+    // A vehicle and its riders tick together in the vehicle's tick, so they have to stay on one
+    // thread. If any rider has to tick on the main thread, the whole stack does.
+    static boolean passengerNeedsMainThread(Entity root) {
+        if (!root.isVehicle()) {
+            return false;
+        }
+        for (Entity passenger : root.getIndirectPassengers()) {
+            EntityType<?> type = passenger.getType();
+            if (TypeFallback.isDemoted(type) || TessellateApi.requiresMainThreadEntityTick(type)
+                    || mainThreadOnly(passenger) || EntityMainThreadRetry.isSticky(passenger)
+                    || playerOutsideLoadedChunks(passenger)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // A rider's tick runs inside its vehicle's tick. Recording the rider's type as the subject
+    // means an ordinary failure in the rider demotes the rider's type, not the vehicle's. A Miss
+    // still passes up to the root entity, because the stack is rerun together.
+    public static void tickPassenger(Entity passenger, Runnable tick) {
+        if (!RegionWorkers.isWorkerThread()) {
+            tick.run();
+            return;
+        }
+        EntityType<?> type = passenger.getType();
+        runAsSubject(type, tick, failure -> entityTickFailure(
+            BuiltInRegistries.ENTITY_TYPE.getKey(type).toString(), failure));
+    }
+
     // A player teleported or moved into chunks that are still loading would make its tick ask
     // for an unloaded chunk, which a worker cannot fetch; until now that moved every player to
     // the main thread for the rest of the session. Only this player's tick moves instead, and
     // only while the 3x3 chunks around it are not all loaded.
     static boolean deferPlayerOutsideLoadedChunks(Entity entity, Runnable tick) {
-        if (!RegionWorkers.isWorkerThread()
-                || !(entity instanceof net.minecraft.server.level.ServerPlayer player)
+        if (!RegionWorkers.isWorkerThread() || !playerOutsideLoadedChunks(entity)) {
+            return false;
+        }
+        PLAYERS_DEFERRED.increment();
+        DeferredMainThreadWork.deferGlobal(MainThreadBoundaries.Boundary.MOD_COMPATIBILITY, tick);
+        return true;
+    }
+
+    static boolean playerOutsideLoadedChunks(Entity entity) {
+        if (!(entity instanceof net.minecraft.server.level.ServerPlayer player)
                 || !(player.level() instanceof net.minecraft.server.level.ServerLevel level)) {
             return false;
         }
@@ -66,9 +124,6 @@ public final class CompatibilityTicks {
                     net.minecraft.world.level.ChunkPos.pack(cx + dx, cz + dz));
                 if (holder == null || holder.getChunkIfPresent(
                         net.minecraft.world.level.chunk.status.ChunkStatus.FULL) == null) {
-                    PLAYERS_DEFERRED.increment();
-                    DeferredMainThreadWork.deferGlobal(
-                        MainThreadBoundaries.Boundary.MOD_COMPATIBILITY, tick);
                     return true;
                 }
             }
@@ -113,14 +168,17 @@ public final class CompatibilityTicks {
             throwUnchecked(failure);
         }
         rethrowEntityChunkMiss(subject, failure);
-        // A failure inside a shared collection is a data race, not a fault of this type. Moving
+        // A failure that is almost certainly a data race is not a fault of this type. Moving
         // the type to the main thread would replay its tick against the corrupted collection, so
         // stop parallel ticking instead and let the failure reach the region tick's handler.
-        String race = SharedStateHandoff.describeRace(failure);
-        if (race != null) {
-            SharedStateHandoff.recordRace(race);
+        // A failure that only might be a race (an ordinary bug throws the same errors) moves this
+        // type to the main thread, unless a second type has already failed at the same place.
+        SharedStateHandoff.Race race = SharedStateHandoff.classifyRace(failure);
+        if (race != null && (race.strong()
+                || SharedStateHandoff.weakRaceRepeats(race.caller(), subject))) {
+            SharedStateHandoff.recordRace(race.description());
             RegionTracker.degradeToSerial("a region worker hit a likely data race on shared "
-                + "state (" + race + "); the rest of this session ticks serially", failure);
+                + "state (" + race.description() + ")", failure);
             throw wrap.apply(failure);
         }
         if (failure instanceof RuntimeException && TypeFallback.demoteSubject(subject,

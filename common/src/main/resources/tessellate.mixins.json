@@ -36,6 +36,8 @@
     "accessor.ServerLevelEntityManagerAccessor",
     "ServerLevelMixin",
     "ServerLevelNavigationMixin",
+    "ServerPlayerMixin",
+    "ServerWaypointManagerMixin",
     "SectionStorageMixin",
     "PoiManagerMixin",
     "ServerLevelRedstoneMixin",

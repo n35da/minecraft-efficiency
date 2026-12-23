@@ -898,4 +898,135 @@ public final class RegionalChunkGameTestCases {
         }
     }
 
+    // The mt.17 audit fixes: work that must not run on a region worker is moved to the main
+    // thread, and none of it switches multithreaded ticking off.
+    @SuppressWarnings("PMD.NcssCount")
+    public static void auditFixesRouteWorkToTheMainThread(GameTestHelper helper,
+            BiFunction<ServerLevel, String, ServerPlayer> mockPlayerFactory) {
+        ServerLevel level = helper.getLevel();
+        LevelRegionIndex index = RegionTracker.index(level);
+        helper.assertTrue(index != null, "test level has no region index");
+        BlockPos start = helper.absolutePos(BlockPos.ZERO).above(2);
+        index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(start));
+        Region region = index.regionForChunk(net.minecraft.world.level.ChunkPos.containing(start));
+        helper.assertTrue(region != null, "test chunk has no region owner");
+        java.util.function.Function<Runnable, Runnable> bound = work -> () -> {
+            RegionThreadContext.enter(region, index.levelKey());
+            try {
+                work.run();
+            } finally {
+                RegionThreadContext.exit();
+            }
+        };
+        Thread main = Thread.currentThread();
+
+        // Ender pearls always tick on the main thread.
+        Entity pearl = net.minecraft.world.entity.EntityTypes.ENDER_PEARL.create(level,
+            net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        helper.assertTrue(pearl != null, "could not create an ender pearl");
+        pearl.setPos(start.getX() + 0.5, start.getY() + 1.0, start.getZ() + 0.5);
+        level.addFreshEntity(pearl);
+        java.util.concurrent.atomic.AtomicReference<Thread> pearlThread =
+            new java.util.concurrent.atomic.AtomicReference<>();
+        RegionWorkers.runAllAndWait(List.of(bound.apply(
+            () -> org.texboobcat.tessellate.region.CompatibilityTicks.tickEntity(pearl,
+                e -> pearlThread.set(Thread.currentThread()))), () -> { }));
+        helper.assertTrue(pearlThread.get() == null, "an ender pearl ticked on a region worker");
+        RegionTracker.quiesceAndDrain();
+        helper.assertTrue(pearlThread.get() == main,
+            "the ender pearl's tick did not run on the main thread: " + pearlThread.get());
+        pearl.discard();
+
+        // A rider that has to tick on the main thread takes its vehicle with it.
+        Entity cart = net.minecraft.world.entity.EntityTypes.MINECART.create(level,
+            net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        Entity rider = net.minecraft.world.entity.EntityTypes.PIG.create(level,
+            net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        helper.assertTrue(cart != null && rider != null, "could not create a minecart and pig");
+        cart.setPos(start.getX() + 2.5, start.getY(), start.getZ() + 0.5);
+        rider.setPos(cart.getX(), cart.getY(), cart.getZ());
+        level.addFreshEntity(cart);
+        level.addFreshEntity(rider);
+        helper.assertTrue(rider.startRiding(cart), "the pig could not ride the minecart");
+        org.texboobcat.tessellate.region.EntityMainThreadRetry.record(rider,
+            org.texboobcat.tessellate.region.EntityMainThreadRetry.mainThreadOnly(0, 0,
+                "a game test"));
+        java.util.concurrent.atomic.AtomicReference<Thread> cartThread =
+            new java.util.concurrent.atomic.AtomicReference<>();
+        RegionWorkers.runAllAndWait(List.of(bound.apply(
+            () -> org.texboobcat.tessellate.region.CompatibilityTicks.tickEntity(cart,
+                e -> cartThread.set(Thread.currentThread()))), () -> { }));
+        helper.assertTrue(cartThread.get() == null,
+            "a vehicle ticked on a worker while its rider had to tick on the main thread");
+        RegionTracker.quiesceAndDrain();
+        helper.assertTrue(cartThread.get() == main,
+            "the vehicle's tick did not run on the main thread: " + cartThread.get());
+        rider.discard();
+        cart.discard();
+
+        // A player teleport asked for on a worker waits for the main thread.
+        ServerPlayer player = mockPlayerFactory.apply(level, "test-mock-pearl-owner");
+        player.teleportTo(level, start.getX() + 0.5, start.getY(), start.getZ() + 0.5, Set.of(),
+            0.0F, 0.0F, false);
+        net.minecraft.world.phys.Vec3 target = new net.minecraft.world.phys.Vec3(
+            start.getX() + 3.5, start.getY(), start.getZ() + 0.5);
+        java.util.concurrent.atomic.AtomicReference<Object> teleported =
+            new java.util.concurrent.atomic.AtomicReference<>("not called");
+        RegionWorkers.runAllAndWait(List.of(bound.apply(() -> teleported.set(player.teleport(
+            new net.minecraft.world.level.portal.TeleportTransition(level, target,
+                net.minecraft.world.phys.Vec3.ZERO, 0.0F, 0.0F,
+                net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING)))), () -> { }));
+        helper.assertTrue(teleported.get() == null,
+            "a worker's player teleport was not handed to the main thread: " + teleported.get());
+        helper.assertTrue(Math.abs(player.getX() - target.x) > 1.0E-6,
+            "a player moved on a region worker");
+        RegionTracker.quiesceAndDrain();
+        helper.assertTrue(Math.abs(player.getX() - target.x) < 1.0E-6,
+            "the queued player teleport did not run on the main thread: x=" + player.getX());
+
+        // The locator bar's manager is only changed on the main thread.
+        MainThreadBoundaries.Snapshot writesBefore = MainThreadBoundaries.snapshot(
+            MainThreadBoundaries.Boundary.CROSS_REGION_WRITES);
+        int calls = 50;
+        RegionWorkers.runAllAndWait(List.of(
+            bound.apply(() -> {
+                for (int i = 0; i < calls; i++) {
+                    level.getWaypointManager().updatePlayer(player);
+                }
+            }),
+            () -> {
+                for (int i = 0; i < calls; i++) {
+                    level.getWaypointManager().updateWaypoint(player);
+                }
+            }));
+        MainThreadBoundaries.Snapshot writesQueued = MainThreadBoundaries.snapshot(
+            MainThreadBoundaries.Boundary.CROSS_REGION_WRITES);
+        helper.assertTrue(writesQueued.queued() - writesBefore.queued() >= 2L * calls,
+            "locator bar changes on workers were not queued: " + writesQueued);
+        RegionTracker.quiesceAndDrain();
+        level.getServer().getPlayerList().remove(player);
+
+        // Scheduled-tick questions from a worker get an answer and leave multithreading on.
+        BlockPos remote = start.offset(16 * 640, 0, 0);
+        level.getChunkAt(remote);
+        level.scheduleTick(remote, Blocks.STONE, 200);
+        boolean onMain = level.getBlockTicks().hasScheduledTick(remote, Blocks.STONE);
+        Region remoteOwner = index.regionForChunk(
+            net.minecraft.world.level.ChunkPos.containing(remote));
+        AtomicBoolean answer = new AtomicBoolean();
+        AtomicInteger counted = new AtomicInteger(-1);
+        RegionWorkers.runAllAndWait(List.of(bound.apply(() -> {
+            answer.set(level.getBlockTicks().hasScheduledTick(remote, Blocks.STONE));
+            counted.set(level.getBlockTicks().count());
+        }), () -> { }));
+        boolean expected = onMain && remoteOwner == null && !Config.asyncRegionLoops;
+        helper.assertTrue(answer.get() == expected, "a worker's scheduled-tick query answered "
+            + answer.get() + " for a chunk owned by "
+            + (remoteOwner == null ? "no region" : "region#" + remoteOwner.id()));
+        helper.assertTrue(counted.get() >= 0, "a worker's scheduled-tick count failed");
+        helper.assertTrue(RegionTracker.parallelAllowed(),
+            "scheduled-tick queries from a worker switched off multithreading: "
+                + RegionTracker.degradeReason());
+        helper.succeed();
+    }
 }
