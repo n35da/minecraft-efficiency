@@ -21,6 +21,12 @@ public interface ChunkMapInvoker {
     @Invoker("saveChunksEagerly")
     void tessellate$saveChunksEagerly(java.util.function.BooleanSupplier hasMoreTime);
 
+    @org.spongepowered.asm.mixin.gen.Accessor("ticketStorage")
+    net.minecraft.world.level.TicketStorage tessellate$getTicketStorage();
+
+    @org.spongepowered.asm.mixin.gen.Accessor("pendingUnloads")
+    it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap<ChunkHolder> tessellate$getPendingUnloads();
+
     @Invoker("anyPlayerCloseEnoughForSpawning")
     boolean tessellate$anyPlayerCloseEnoughForSpawning(ChunkPos chunkPos);
 }

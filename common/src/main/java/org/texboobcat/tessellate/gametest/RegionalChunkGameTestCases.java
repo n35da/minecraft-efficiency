@@ -567,7 +567,24 @@ public final class RegionalChunkGameTestCases {
             + ", inLevel=" + (level.getEntity(player.getId()) == player)
             + ", lastSection=" + player.getLastSectionPos()
             + ", ticking=" + level.getChunkSource().isPositionTicking(chunk)
-            + ", entityTicking=" + level.isPositionEntityTicking(player.blockPosition()) + "}";
+            + ", entityTicking=" + level.isPositionEntityTicking(player.blockPosition())
+            + ", " + chunkLoadState(level, chunk) + "}";
+    }
+
+    // Why a chunk is not loaded: its tickets, its holder and the player-ticket throttle.
+    private static String chunkLoadState(ServerLevel level, long chunk) {
+        net.minecraft.server.level.ChunkMap map = level.getChunkSource().chunkMap;
+        org.texboobcat.tessellate.mixin.ChunkMapInvoker access =
+            (org.texboobcat.tessellate.mixin.ChunkMapInvoker) map;
+        net.minecraft.world.level.TicketStorage tickets = access.tessellate$getTicketStorage();
+        net.minecraft.server.level.ChunkHolder holder = map.getUpdatingChunkIfPresent(chunk);
+        String holderState = holder == null ? "none"
+            : "level " + holder.getTicketLevel() + ", full " + holder.getFullStatus()
+                + ", pendingUnload " + access.tessellate$getPendingUnloads().containsKey(chunk);
+        return "ticketLevel=" + tickets.getTicketLevelAt(chunk, false)
+            + ", tickets=" + tickets.getTicketDebugString(chunk, false)
+            + ", holder=" + holderState
+            + ", playerTicketThrottle=" + map.getDistanceManager().getDebugStatus();
     }
 
     public static void pathfindingIsConcurrentOnRegionWorkers(GameTestHelper helper) {

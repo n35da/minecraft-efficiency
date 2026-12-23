@@ -165,3 +165,24 @@ finish on the final commit before queueing any mt.19 run.
 - The unused `runs` input is gone from `gametest-repeat.yml`.
 - Region split: the repeat workflow runs again on each of the next commits; I will start it two
   or three more times.
+
+## Region split: caught with the fuller message (repeat run 51246889345, efda708)
+
+```
+stage=2, regions=1 and none, pending topology=false,
+player-a{... chunkLoaded=true, ticking=true, entityTicking=true},
+player-b{at=1516745, 9, -6884075, chunkLoaded=false, removed=false, inLevel=true,
+  lastSection=SectionPos{x=94796, y=0, z=-430255}, ticking=false, entityTicking=false},
+ownerless=1 [minecraft:player ... at 1516745, 9, -6884075]
+```
+
+So after the move back, player b's `lastSectionPos` is the new section (ChunkMap.move ran and
+called `distanceManager.addPlayer`), but its chunk is not loaded at all, for thousands of ticks.
+The ownerless entity is player b itself. The region map is right to give it no region.
+
+My lead, not proven: vanilla's player-ticket throttle (`ThrottlingChunkTaskDispatcher`, 4 chunks
+in execution) releases a slot only when that chunk's entity-ticking future completes. If four
+slots belong to chunks that never reach entity-ticking, every later player ticket waits for
+ever. The next commit adds, for each player's chunk, the ticket level, the ticket list, the
+holder's level, full status and pending-unload flag, and the throttle's own debug line
+(`DistanceManager.getDebugStatus()`), so the next failure shows which slot is stuck.
