@@ -11,7 +11,6 @@ import net.minecraft.server.level.DistanceManager;
 import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.LocalMobCapCalculator;
 import net.minecraft.world.level.NaturalSpawner;
@@ -155,9 +154,15 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
         ci.cancel();
     }
 
+    // The level's world border, looked up once per tick (P3): every lookup goes through the
+    // saved-data storage, which is locked so workers can share it.
+    @Unique
+    private net.minecraft.world.level.border.WorldBorder tessellate$border;
+
     @Override
     public void tessellate$prepareRegionalChunks(LevelRegionIndex index) {
         long inhabitedDelta = 1L;
+        this.tessellate$border = this.level.getWorldBorder();
 
         boolean chunksRunNormally = !this.level.isDebug()
             && this.level.tickRateManager().runsNormally();
@@ -174,8 +179,6 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
         NaturalSpawner.SpawnState spawnState = null;
         boolean parallelSpawnAttempted = false;
         if (chunksRunNormally) {
-            List<Entity> entities = new ArrayList<>();
-            this.level.getAllEntities().forEach(entities::add);
             int spawnableChunks = this.distanceManager.getNaturalSpawnChunkCount();
             spawnState = NaturalSpawner.createState(spawnableChunks, this.level,
                 this::tessellate$getFullChunk, new LocalMobCapCalculator(this.chunkMap));
@@ -184,7 +187,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
             if (tessellate$canRunParallelSpawning(spawnableChunks)) {
                 parallelSpawnAttempted = true;
                 ParallelNaturalSpawner.State parallelState = tessellate$newParallelSpawnState(
-                    spawnableChunks, spawnState, entities);
+                    spawnableChunks, spawnState);
                 if (parallelState == null) {
                     tessellate$finishChunkFallback(regional, unowned, index, spawnState,
                         eligibleChunks, inhabitedDelta, randomTickSpeed, periodicSpawnTick, true);
@@ -211,7 +214,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
                 eligibleChunks, inhabitedDelta, chunksRunNormally, randomTickSpeed,
                 periodicSpawnTick,
                 spawnInChunkWork),
-            region -> tessellate$broadcast(regional.getOrDefault(region.id(), List.of()),
+            region -> tessellate$broadcastChanged(index, region,
                 MainThreadBoundaries.source(index.levelKey(), region.id())),
             () -> tessellate$finishGlobalChunkWork(index, unowned, chunksRunNormally));
     }
@@ -252,10 +255,10 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
     @Unique
     @Nullable
     private ParallelNaturalSpawner.State tessellate$newParallelSpawnState(int spawnableChunks,
-            NaturalSpawner.SpawnState spawnState, List<Entity> entities) {
+            NaturalSpawner.SpawnState spawnState) {
         try {
-            return new ParallelNaturalSpawner.State(this.level, spawnableChunks,
-                spawnState.getMobCategoryCounts(), entities, this::tessellate$getFullChunk);
+            return new ParallelNaturalSpawner.State(this.level, spawnableChunks, spawnState,
+                this::tessellate$getFullChunk);
         } catch (Throwable failure) {
             VirtualMachineError fatal =
                 org.texboobcat.tessellate.region.RegionWorkers.fatalError(failure);
@@ -283,7 +286,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
                     this.level.tickCustomSpawners(this.spawnEnemies);
                 });
         }
-        tessellate$broadcast(unowned, MainThreadBoundaries.source(index.levelKey(), -1));
+        tessellate$broadcastChanged(index, null, MainThreadBoundaries.source(index.levelKey(), -1));
     }
 
     @Override
@@ -372,7 +375,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
             NaturalSpawner.SpawnState spawnState, boolean periodicSpawnTick,
             boolean spawnMobs, boolean mobSpawning) {
         if (!spawnMobs || !mobSpawning || spawnState == null
-            || !this.level.getWorldBorder().isWithinBounds(pos)) {
+            || !tessellate$border().isWithinBounds(pos)) {
             return;
         }
         if (RegionWorkers.isWorkerThread()) {
@@ -496,12 +499,13 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
                                                   @Nullable Region region, int slice,
                                                   LongSet eligibleChunks) {
         List<LevelChunk> chunks = new ArrayList<>(source.size());
+        net.minecraft.world.level.border.WorldBorder border = tessellate$border();
         for (LevelChunk chunk : source) {
             ChunkPos pos = chunk.getPos();
             if ((region == null || region.memberInSlice(
                     Long.hashCode(pos.pack()), slice))
                 && eligibleChunks.contains(pos.pack())
-                && this.level.getWorldBorder().isWithinBounds(pos)) {
+                && border.isWithinBounds(pos)) {
                 chunks.add(chunk);
             }
         }
@@ -535,7 +539,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
             tessellate$tickChunkList(regional.getOrDefault(region.id(), List.of()), run, spawnState,
                 eligibleChunks, inhabitedDelta, true, randomTickSpeed, periodicSpawnTick,
                 spawnMobs);
-            tessellate$broadcast(regional.getOrDefault(region.id(), List.of()),
+            tessellate$broadcastChanged(index, region,
                 MainThreadBoundaries.source(index.levelKey(), region.id()));
         }
         tessellate$tickChunkList(unowned, null, spawnState, eligibleChunks, inhabitedDelta, true,
@@ -546,7 +550,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
                 () -> this.level.tickCustomSpawners(
                     this.spawnEnemies));
         }
-        tessellate$broadcast(unowned, MainThreadBoundaries.source(index.levelKey(), -1));
+        tessellate$broadcastChanged(index, null, MainThreadBoundaries.source(index.levelKey(), -1));
         if (!RegionTracker.parallelAllowed()) {
             index.drainCapturedScheduledFallback();
         }
@@ -592,15 +596,38 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
             .orElse(null);
     }
 
-    private void tessellate$broadcast(List<LevelChunk> chunks, String source) {
+    @Unique
+    private net.minecraft.world.level.border.WorldBorder tessellate$border() {
+        net.minecraft.world.level.border.WorldBorder border = this.tessellate$border;
+        return border != null ? border : this.level.getWorldBorder();
+    }
+
+    // Sends block changes for the chunks of one region (or, with region null, of no region), the
+    // way vanilla's broadcastChangedChunks does: only holders that recorded a change are visited
+    // (P2). Before, every ticking chunk's holder was looked up every tick. Main thread, after the
+    // region has finished.
+    @Unique
+    private void tessellate$broadcastChanged(LevelRegionIndex index, @Nullable Region region,
+                                           String source) {
+        if (this.chunkHoldersToBroadcast.isEmpty()) {
+            return;
+        }
         MainThreadBoundaries.measure(
             MainThreadBoundaries.Boundary.CHUNK_PLAYER_BROADCASTS, source, () -> {
-                for (LevelChunk chunk : chunks) {
-                    ChunkHolder holder = this.tessellate$getVisibleChunkIfPresent(
-                        chunk.getPos().pack());
-                    if (holder != null) {
+                java.util.Iterator<ChunkHolder> holders = this.chunkHoldersToBroadcast.iterator();
+                while (holders.hasNext()) {
+                    ChunkHolder holder = holders.next();
+                    long pos = holder.getPos().pack();
+                    boolean mine = region != null
+                        ? region.ownsChunkLong(pos)
+                        : index.regionizer().regionForChunkLong(pos) == null;
+                    if (!mine) {
+                        continue;
+                    }
+                    holders.remove();
+                    LevelChunk chunk = holder.getTickingChunk();
+                    if (chunk != null) {
                         holder.broadcastChanges(chunk);
-                        this.chunkHoldersToBroadcast.remove(holder);
                     }
                 }
             }

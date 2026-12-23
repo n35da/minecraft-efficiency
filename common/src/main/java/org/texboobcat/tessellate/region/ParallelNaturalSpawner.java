@@ -136,6 +136,84 @@ public final class ParallelNaturalSpawner {
             assertCaps();
         }
 
+        /**
+         * Builds the snapshot from vanilla's own, which the same tick has just computed (P1):
+         * its charges and its per-player counts, instead of going through every entity again.
+         * Vanilla uses the same rules (persistent mobs and MISC skipped, only mobs counted per
+         * player, players within 128 blocks of the chunk centre).
+         */
+        public State(ServerLevel level, int spawnableChunkCount,
+                     net.minecraft.world.level.NaturalSpawner.SpawnState vanilla,
+                     LongFunction<LevelChunk> chunks) {
+            this.level = level;
+            this.chunks = chunks;
+            List<net.minecraft.server.level.ServerPlayer> live = level.players().stream()
+                .filter(player -> !player.isSpectator())
+                .toList();
+            this.players = live.stream()
+                .map(player -> new PlayerSnapshot(player.getX(), player.getZ()))
+                .toList();
+
+            MobCategory[] categories = MobCategory.values();
+            int[] initialGlobal = new int[categories.length];
+            this.globalLimits = new int[categories.length];
+            this.localLimits = new int[categories.length];
+            int[][] initialLocal = new int[this.players.size()][categories.length];
+            initializeLimits(categories, vanilla.getMobCategoryCounts(), spawnableChunkCount,
+                initialGlobal);
+            org.texboobcat.tessellate.mixin.accessor.SpawnStateAccessor state =
+                (org.texboobcat.tessellate.mixin.accessor.SpawnStateAccessor) vanilla;
+            copyCharges(state);
+            copyLocalCounts(state, live, initialLocal);
+            this.globalCeilings = ceilings(initialGlobal, this.globalLimits);
+            this.caps = new NaturalSpawnReservations(initialGlobal, this.globalLimits,
+                initialLocal, this.localLimits);
+            SNAPSHOTS.increment();
+            assertCaps();
+        }
+
+        private void copyCharges(org.texboobcat.tessellate.mixin.accessor.SpawnStateAccessor state) {
+            for (Object point : ((org.texboobcat.tessellate.mixin.accessor.PotentialCalculatorAccessor)
+                    state.tessellate$spawnPotential()).tessellate$charges()) {
+                org.texboobcat.tessellate.mixin.accessor.PointChargeAccessor charge =
+                    (org.texboobcat.tessellate.mixin.accessor.PointChargeAccessor) point;
+                this.charges.add(new Charge(charge.tessellate$pos(), charge.tessellate$charge()));
+            }
+        }
+
+        private static void copyLocalCounts(
+                org.texboobcat.tessellate.mixin.accessor.SpawnStateAccessor state,
+                List<net.minecraft.server.level.ServerPlayer> live, int[][] initialLocal) {
+            java.util.Map<?, ?> perPlayer =
+                ((org.texboobcat.tessellate.mixin.accessor.LocalMobCapCalculatorAccessor)
+                    state.tessellate$localMobCaps()).tessellate$playerMobCounts();
+            for (int i = 0; i < live.size(); i++) {
+                Object counts = perPlayer.get(live.get(i));
+                if (counts == null) {
+                    continue;
+                }
+                for (Object2IntMap.Entry<MobCategory> entry
+                        : ((org.texboobcat.tessellate.mixin.accessor.MobCountsAccessor) counts)
+                            .tessellate$counts().object2IntEntrySet()) {
+                    initialLocal[i][entry.getKey().ordinal()] = entry.getIntValue();
+                }
+            }
+        }
+
+        /** Global and per-player counts and the number of charges, for tests that compare two snapshots. */
+        public String countsSummary() {
+            StringBuilder out = new StringBuilder("charges=").append(this.charges.size());
+            for (MobCategory category : MobCategory.values()) {
+                int ordinal = category.ordinal();
+                out.append(' ').append(category.getName()).append('=')
+                    .append(this.caps.globalCount(ordinal)).append('/');
+                for (int player = 0; player < this.players.size(); player++) {
+                    out.append(player == 0 ? "" : ",").append(this.caps.localCount(player, ordinal));
+                }
+            }
+            return out.toString();
+        }
+
         private void initializeLimits(MobCategory[] categories,
                 Object2IntMap<MobCategory> globalCounts, int spawnableChunkCount,
                 int[] initialGlobal) {

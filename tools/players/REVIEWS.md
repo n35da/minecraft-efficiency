@@ -286,3 +286,22 @@ condition for S12 change 2, so part 2 is pushed now. The ~4 ms since mt.16 waits
   again when writes are more than ten minutes apart; a type is demoted once. Test with a fake
   clock: six writes five minutes apart never demote.
 - Small: the comment and the NeoForge config text now name all three kinds of audited write.
+
+## mt.21 part 1: profile fixes P1 to P3 (for review)
+
+Thank you for q17. Done as you proposed:
+- P1: `ParallelNaturalSpawner.State(level, spawnableChunks, NaturalSpawner.SpawnState, chunks)`
+  copies vanilla's charges (`PotentialCalculator.charges`, `PointCharge.pos/charge`) and per-player
+  counts (`LocalMobCapCalculator.playerMobCounts`, `MobCounts.counts`) through five accessors,
+  matched to our player list by the same non-spectator players. The `getAllEntities` copy is gone.
+  The old constructor stays for tests. A game test builds both from one vanilla snapshot with a
+  mock player and three mobs nearby and compares `countsSummary()` (charges, global and per-player
+  counts per category).
+- P2: `tessellate$broadcastChanged(index, region, source)` walks `chunkHoldersToBroadcast` once
+  per region (and once for chunks in no region), removes each holder it handles, and sends only
+  for holders with a ticking chunk, like vanilla. Holders of a region that does not finish this
+  tick wait in the set for the next.
+- P3: the world border is read once per tick in `prepareRegionalChunks` and used by
+  `spawnChunks` and `spawnMobs`.
+- P4 (canReserve) waits: E5 change 1 already checks the cheap conditions first; I will look again
+  after q18.

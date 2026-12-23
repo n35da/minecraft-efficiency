@@ -783,6 +783,50 @@ public final class RegionalChunkGameTestCases {
         return dx * dx + dz * dz < 128.0 * 128.0;
     }
 
+    // The parallel spawner's snapshot built from vanilla's (P1) holds the same charges and counts
+    // as one built by going through every entity itself.
+    private static void assertSpawnSnapshotsAgree(GameTestHelper helper, ServerLevel level,
+            BlockPos start, BiFunction<ServerLevel, String, ServerPlayer> mockPlayerFactory) {
+        ServerPlayer watcher = mockPlayerFactory.apply(level, "test-mock-snapshot-watcher");
+        watcher.teleportTo(level, start.getX() + 0.5, start.getY(), start.getZ() + 0.5, Set.of(),
+            0.0F, 0.0F, false);
+        List<Entity> added = new ArrayList<>();
+        for (net.minecraft.world.entity.EntityType<?> type : List.of(
+                net.minecraft.world.entity.EntityTypes.ZOMBIE,
+                net.minecraft.world.entity.EntityTypes.ZOMBIE,
+                net.minecraft.world.entity.EntityTypes.PIG)) {
+            Entity mob = type.create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+            helper.assertTrue(mob != null, "could not create a " + type);
+            mob.setPos(start.getX() + 2.5 + added.size(), start.getY(), start.getZ() + 2.5);
+            level.addFreshEntity(mob);
+            added.add(mob);
+        }
+        java.util.function.LongFunction<net.minecraft.world.level.chunk.LevelChunk> chunks =
+            chunk -> level.getChunkSource().getChunkNow(net.minecraft.world.level.ChunkPos.getX(chunk),
+                net.minecraft.world.level.ChunkPos.getZ(chunk));
+        net.minecraft.world.level.NaturalSpawner.SpawnState vanilla =
+            net.minecraft.world.level.NaturalSpawner.createState(289, level,
+                (chunk, consumer) -> {
+                    net.minecraft.world.level.chunk.LevelChunk loaded = chunks.apply(chunk);
+                    if (loaded != null) {
+                        consumer.accept(loaded);
+                    }
+                },
+                new net.minecraft.world.level.LocalMobCapCalculator(
+                    level.getChunkSource().chunkMap));
+        List<Entity> all = new ArrayList<>();
+        level.getAllEntities().forEach(all::add);
+        String fromVanilla = new ParallelNaturalSpawner.State(level, 289, vanilla, chunks)
+            .countsSummary();
+        String ownPass = new ParallelNaturalSpawner.State(level, 289,
+            vanilla.getMobCategoryCounts(), all, chunks).countsSummary();
+        helper.assertTrue(fromVanilla.equals(ownPass),
+            "the spawn snapshot built from vanilla's differs: " + fromVanilla + " against "
+                + ownPass);
+        added.forEach(Entity::discard);
+        level.getServer().getPlayerList().remove(watcher);
+    }
+
     private static String splitFailure(ServerLevel level, LevelRegionIndex index,
             ServerPlayer[] players, Region first, Region second, int stage) {
         return "distant players do not own separate regions: stage=" + stage
@@ -1432,6 +1476,7 @@ public final class RegionalChunkGameTestCases {
         assertZombieKillConverts(helper, level, start, bound);
         assertOtherLevelCriteriaWait(helper, level, start, region, index, mockPlayerFactory);
         assertDispenserSuccessPerWorker(helper);
+        assertSpawnSnapshotsAgree(helper, level, start, mockPlayerFactory);
 
         // Scheduled-tick questions from a worker get an answer and leave multithreading on.
         BlockPos remote = start.offset(16 * 640, 0, 0);
