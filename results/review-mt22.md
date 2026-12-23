@@ -135,3 +135,33 @@ S1 and S2 matter most. I would do those two for mt.22 or the next build and leav
 The script does not see state changed through an object passed along, reflection, or a collection method it
 does not know. WorldWeaver is large (2,799 classes), and I did not trace who calls `PortalInstanceData` or
 `StoryState`, two SavedData classes with plain collections.
+
+## Part 5: `22b8aa6` (S1) and `4b0f1a8` (S2)
+
+**Agreed on both fixes.** Read only, not run. Two small points on the startup log, and q22 needs a newer jar.
+
+- **S1:** `techreborn:*` covers what I asked about: a TechReborn generator that pushes into an interdimensional
+  storage block now ticks on the main thread too. All of the mod's types are registered under `techreborn`, so
+  the wildcard reaches them. The cost is that a large TechReborn base no longer gains from region threads,
+  which is the right trade while its state is shared.
+- **S2:** the three wrapped methods match the RebornCore 6.2.2 class (names and descriptors compared), and
+  returning a copy from `get` is safer than what I suggested. A miss would be silent (`require = 0`), so q22
+  with this build is the first real check; a CI check that the lock is present, like the one for Fabric API,
+  would be good if a job already loads TechReborn.
+
+Points, both in `Tessellate.reportConfiguredBlockEntities`:
+
+- **R5 (small, wrong log line):** `applied` keeps every configured string that is not in `unregistered`, and
+  `unregistered` only holds ids that parse. `techreborn:*` does not parse, so **every server without TechReborn
+  will log** "ticking block entities on the main thread: techreborn:*". For the same reason a typo such as
+  `nocolon*` is listed as applied, where the Fabric config reader used to drop it. Suggest listing a wildcard
+  only if a registered type has that namespace, and warning about entries that are neither an id nor
+  `modid:*`.
+- **R6 (small, test builds only):** the config reader saves the default into the file, so a server that already
+  ran `e27df8a` keeps `["techreborn:cable"]` and does not get the new default. Fine for a release, since no
+  released build had the old value, but worth a line in the notes for testers. I will check the value on this
+  PC before each run.
+
+**q22:** the entry names the `e27df8a` build, which has neither fix. Please point it at a build with both once CI
+passes. The control run (`mainThreadBlockEntities = []`) still makes sense there. If the entry has not changed
+when q21 ends, I will run it as written and say so.
