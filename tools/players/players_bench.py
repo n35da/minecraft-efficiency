@@ -947,6 +947,54 @@ def jstack_dumps(java, pid, run_dir, log, count=2, gap=10):
     return names
 
 
+# Distant points, one cable network each, so several regions tick cables at once (review-mt22 R1).
+CABLE_POINTS = [(3000 + i * 640, -3000) for i in range(6)]
+CABLE_Y = 120
+
+
+def scenario_cables(server, args, log):
+    """At each point: an energy source, a line of cables and a storage block, all force-loaded.
+    Every site is identical, so each storage block should gain the same energy per minute.
+    TechReborn's cable manager keeps one network's working lists in static fields, so two
+    regions ticking cables at once could send one site's energy to another's storage."""
+    sites = []
+    for i, (x, z) in enumerate(CABLE_POINTS):
+        forceload_square(server, x, z, half=24)
+        server.command(f"fill {x - 4} {CABLE_Y - 1} {z - 4} {x + args.cable_length + 4} "
+                       f"{CABLE_Y - 1} {z + 4} minecraft:stone", wait=0.3)
+        server.command(f"setblock {x} {CABLE_Y} {z} {args.cable_source}", wait=0.3)
+        for k in range(1, args.cable_length + 1):
+            server.send(f"setblock {x + k} {CABLE_Y} {z} {args.cable_wire}")
+        sink = (x + args.cable_length + 1, CABLE_Y, z)
+        server.command(f"setblock {sink[0]} {sink[1]} {sink[2]} {args.cable_sink}", wait=0.5)
+        sites.append(sink)
+        spawn_fake(server, f"bench_c{i}", x, z + 6, "creative", ["bench_cables"], log)
+    state = {"next": time.time() + 60, "samples": []}
+
+    def energy(pos):
+        out = server.command(f"data get block {pos[0]} {pos[1]} {pos[2]} {args.cable_energy_key}",
+                             wait=0.3)
+        for line in out:
+            m = re.search(r"block data: (-?[\d.]+)", line)
+            if m:
+                return float(m.group(1))
+        return None
+
+    def driver():
+        if time.time() >= state["next"]:
+            state["next"] += 60
+            values = [energy(pos) for pos in sites]
+            state["samples"].append(values)
+            log(f"cables: storage energy per site {values}")
+            if len(state["samples"]) >= 2 and None not in state["samples"][-1] \
+                    and None not in state["samples"][-2]:
+                gains = [round(b - a) for a, b in zip(state["samples"][-2], state["samples"][-1])]
+                log(f"cables: gain in the last minute per site {gains}")
+        time.sleep(0.5)
+
+    return driver, True
+
+
 def scenario_pause(server, args, log, run_dir):
     """No players at all, like the network runs whose bots never got in: the server pauses
     after PAUSE_SECONDS and must keep answering. mt.2 stopped answering here on the PC."""
@@ -1164,6 +1212,8 @@ def run_one(args, scenario, variant, run_dir):
             driver, sprint_ok = scenario_spread(server, args, log)
         elif scenario == "hazards":
             driver, sprint_ok = scenario_hazards(server, args, log)
+        elif scenario == "cables":
+            driver, sprint_ok = scenario_cables(server, args, log)
         elif scenario == "network":
             driver, sprint_ok, cleanup = scenario_network(server, args, log, run_dir)
         else:
@@ -1313,6 +1363,12 @@ def main():
     p.add_argument("--spread-players", type=int, default=16)
     p.add_argument("--spark-profile", action="store_true",
                    help="profile all threads with spark during the measurement and save it")
+    # cables scenario (TechReborn); check the ids and the energy key against the jar
+    p.add_argument("--cable-source", default="techreborn:creative_solar_panel")
+    p.add_argument("--cable-wire", default="techreborn:copper_cable")
+    p.add_argument("--cable-sink", default="techreborn:high_voltage_su")
+    p.add_argument("--cable-energy-key", default="energy")
+    p.add_argument("--cable-length", type=int, default=20)
     # network scenario
     p.add_argument("--bots", type=int, default=20)
     p.add_argument("--network-seconds", type=float, default=120.0)
