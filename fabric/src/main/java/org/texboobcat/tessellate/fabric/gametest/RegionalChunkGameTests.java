@@ -116,7 +116,7 @@ public final class RegionalChunkGameTests {
         return blocked;
     }
 
-    @GameTest(maxTicks = 100)
+    @GameTest(maxTicks = 300)
     public void otherModsWrappersStillRun(GameTestHelper helper) {
         RegionalChunkGameTestCases.otherModsWrappersStillRun(helper);
     }

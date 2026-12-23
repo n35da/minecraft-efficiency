@@ -67,15 +67,21 @@ public final class RegionalChunkGameTestCases {
                 ServerLevel.class, "org.texboobcat.tessellate.").stream()
                 .noneMatch(name -> name.contains("LevelTicksWrapperProbeMixin")),
             "the scan lists Tessellate's own wrappers");
-        helper.runAfterDelay(40, () -> {
+        // A single region runs on the main thread, so force a distant chunk: its own region
+        // makes two, and the drains go to workers.
+        ServerLevel level = helper.getLevel();
+        net.minecraft.world.level.ChunkPos far = net.minecraft.world.level.ChunkPos.containing(
+            helper.absolutePos(BlockPos.ZERO).offset(16 * 300, 0, -16 * 300));
+        // GameTestRunner unforces every forced chunk when the batch ends.
+        level.setChunkForced(far.x(), far.z(), true);
+        boolean parallel = Config.regionsEnabled && Config.scopedScheduledTicks
+            && Config.parallelTickingConfigured();
+        helper.succeedWhen(() -> {
             helper.assertTrue(org.texboobcat.tessellate.diag.WrapperProbe.calls() > calls,
                 "a wrapper inside Tessellate's scheduled-tick wrapper never ran");
-            boolean parallel = Config.regionsEnabled && Config.scopedScheduledTicks
-                && Config.parallelTickingConfigured();
             helper.assertTrue(!parallel
                     || org.texboobcat.tessellate.diag.WrapperProbe.workerCalls() > workerCalls,
                 "a wrapper inside Tessellate's scheduled-tick wrapper never ran on a region worker");
-            helper.succeed();
         });
     }
 

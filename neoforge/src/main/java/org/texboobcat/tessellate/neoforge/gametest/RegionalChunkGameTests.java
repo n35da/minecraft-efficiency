@@ -97,7 +97,7 @@ public final class RegionalChunkGameTests {
             var environment = environments.computeIfAbsent("default",
                 name -> event.registerEnvironment(Identifier.fromNamespaceAndPath("tessellate", name)));
             var data = new TestData<>(environment, Level.OVERWORLD,
-                Identifier.withDefaultNamespace("bastion/blocks/air"), 100, 20, true,
+                Identifier.withDefaultNamespace("bastion/blocks/air"), 300, 20, true,
                 Rotation.NONE, false, 1, 1, false, 1);
             event.registerTest(id, new FunctionGameTestInstance(
                 net.minecraft.resources.ResourceKey.create(Registries.TEST_FUNCTION, id), data));
