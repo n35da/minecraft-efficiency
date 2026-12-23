@@ -62,7 +62,8 @@
     "TicketStorageMixin",
     "RandomSequencesMixin",
     "accessor.WalkNodeEvaluatorInvoker",
-    "WorldBorderMixin"
+    "WorldBorderMixin",
+    "VillagerTypeByBiomeMixin"
   ],
   "client": [],
   "server": [

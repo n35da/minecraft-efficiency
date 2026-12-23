@@ -7,7 +7,8 @@ import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 // Adds test-only mixins (package org.texboobcat.tessellate.mixin) when the GameTest runs ask for
-// them with -Dtessellate.testProbes=true, so real servers never carry them (review-mt23 R6).
+// them with -Dtessellate.testProbes=true, so real servers never carry them (review-mt23 R6), and
+// mixins into other mods only when that mod is installed.
 public final class TessellateMixinPlugin implements IMixinConfigPlugin {
 
     @Override
@@ -30,9 +31,21 @@ public final class TessellateMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public List<String> getMixins() {
-        return Boolean.getBoolean("tessellate.testProbes")
-            ? List.of("diag.LevelTicksWrapperProbeMixin")
-            : List.of();
+        List<String> mixins = new java.util.ArrayList<>();
+        if (Boolean.getBoolean("tessellate.testProbes")) {
+            mixins.add("diag.LevelTicksWrapperProbeMixin");
+        }
+        // Mixins into other mods, only when that mod's class is there (both loaders), so a server
+        // without the mod logs no missing-class warning.
+        if (present("net/blay09/mods/waystones/core/WarpPortalManager.class")) {
+            mixins.add("compat.WaystonesPortalCooldownsMixin");
+        }
+        return mixins;
+    }
+
+    private static boolean present(String resource) {
+        ClassLoader loader = TessellateMixinPlugin.class.getClassLoader();
+        return loader != null && loader.getResource(resource) != null;
     }
 
     @Override
