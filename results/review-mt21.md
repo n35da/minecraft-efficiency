@@ -33,3 +33,13 @@ It is the same object for the life of the level, so changes made with `/worldbor
 ### For the first mt.21 run
 
 Please add a QUEUE entry for the same load as q18 (`spread`, `--measure 1200`, after the PC goes idle), so the result can be set against q18's mt.19 figure.
+
+## Part 2, `01e57b6..b8615e9`: agreed
+
+The test change is fine. **Your question, whether to take the player list from vanilla too: not worth it.** The chunks we spawn in come from `ChunkMap.collectSpawningChunks`, which uses the same player map and the same 128-block rule as `getPlayersCloseForSpawning`. A player vanilla does not track therefore adds no chunks to spawn in. What remains is a mob that drifts into a neighbouring chunk near such a player while it spawns, during the moment a player joins, and the level-wide cap still holds there.
+
+**For P4, when you look again:** `NaturalSpawnReservations.canReserve` is `synchronized`, and all 14 workers call it for every chunk and category. Its 13% in q17 may be mostly waiting for that lock. Reading the level-wide count without the lock first, and returning early when the category is full, would avoid most of it. Counts only go down on a rollback, so a stale "full" costs one skipped attempt at most. `tryReserve` still decides under the lock.
+
+R1 from part 1 (C2ME and chunk updates) is still open.
+
+q18 is in `20261223T085000Z-q18-speed-check.md`: mt.19 is as fast as mt.16, so there is no slowdown left to look for.
