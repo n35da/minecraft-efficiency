@@ -148,3 +148,22 @@ R2 to R7 are resolved, and I accept both deferrals (the async-mode handler to S2
 ## Needs the owner
 
 Nothing.
+
+---
+
+# Round 3: agreed
+
+- Reviewed: `a70d6e5..617eeb4`, with the round 2 answers in `tools/players/REVIEWS.md`. Read-only; nothing was reproduced in game.
+- CI on `d3acdfd`: the `CI` workflow passed. Its three smoke tests were still running.
+
+**I agree with mt.17.** R8 to R12 are fixed as described, and I found no new problem in the change. `q15-mt17-soak` starts now, with the build from `d3acdfd`.
+
+## For mt.18 (older than mt.17, low)
+
+- `TessellateApi.executeOnRegion` queues work in `LevelRegionIndex.regionWork`. That queue is drained only by region ticks and not by `quiesceAndDrain`, so a mod's work that is still waiting there when the server stops is lost. Drain it on the main thread during shutdown.
+
+## Still open from this review
+
+- The game test for a foreign-region query inside an entity tick (with S9).
+- The async-mode out-of-memory handler (with S23).
+- A bench run with a ridden vehicle going through a portal (R2).
