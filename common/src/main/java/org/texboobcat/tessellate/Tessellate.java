@@ -86,6 +86,8 @@ public final class Tessellate {
             TessellateApiInternal.unregisteredConfiguredBlockEntities();
         java.util.List<String> applied = Config.mainThreadBlockEntities.stream()
             .filter(id -> !unregistered.contains(id))
+            .filter(id -> net.minecraft.resources.Identifier.tryParse(
+                id.endsWith(":*") ? id.substring(0, id.length() - 1) + "x" : id) != null)
             .filter(id -> !id.endsWith(":*") || dev.architectury.platform.Platform.isModLoaded(
                 id.substring(0, id.length() - 2)))
             .toList();
@@ -96,6 +98,15 @@ public final class Tessellate {
         if (!missing.isEmpty()) {
             LOGGER.warn("tessellate: mainThreadBlockEntities names no registered type for: {}",
                 String.join(", ", missing));
+        }
+        // Neither an id nor modid:*, so nothing it names is kept on the main thread (R5).
+        java.util.List<String> unreadable = Config.mainThreadBlockEntities.stream()
+            .filter(id -> net.minecraft.resources.Identifier.tryParse(
+                id.endsWith(":*") ? id.substring(0, id.length() - 1) + "x" : id) == null)
+            .toList();
+        if (!unreadable.isEmpty()) {
+            LOGGER.warn("tessellate: mainThreadBlockEntities entries that are neither a block "
+                + "entity id nor modid:* are ignored: {}", String.join(", ", unreadable));
         }
     }
 
