@@ -21,6 +21,20 @@ public final class ThrottleSlices {
             || alwaysTicks(entity);
     }
 
+    /**
+     * Starts timing an entity that ticks only because it is exempt from slicing, so its cost is
+     * not scaled up with the sliced part (review-mt20 R1). Returns 0 when there is nothing to time.
+     */
+    public static long exemptStart(Entity entity, int slice) {
+        return slice >= 0 && alwaysTicks(entity) ? System.nanoTime() : 0L;
+    }
+
+    public static void exemptEnd(Region region, long started) {
+        if (started != 0L && region != null) {
+            region.addExemptNanos(System.nanoTime() - started);
+        }
+    }
+
     /** Players and anything carrying a player tick every tick, whatever the divisor. */
     public static boolean alwaysTicks(Entity entity) {
         if (entity instanceof Player) {

@@ -11,6 +11,11 @@ import java.util.function.Consumer;
 public final class ThrottleNotices {
 
     static final long HOLD_NANOS = 10_000_000_000L;
+    // At most one notice per 30 seconds for the whole server, so regions that keep merging and
+    // splitting while slowed cannot flood the chat (review-mt20 R3). A notice held back here is
+    // sent on a later tick.
+    static final long GAP_NANOS = 30_000_000_000L;
+    private static long lastToldNanos = Long.MIN_VALUE / 2;
 
     private ThrottleNotices() {
     }
@@ -18,11 +23,16 @@ public final class ThrottleNotices {
     public static void update(Collection<Region> regions, String levelKey, long nowNanos,
                               Consumer<String> notice) {
         for (Region region : regions) {
-            String message = region.throttleNotice(nowNanos, HOLD_NANOS, levelKey);
-            if (message != null) {
-                notice.accept(message);
+            if (region.throttleNoticeDue(nowNanos, HOLD_NANOS)
+                    && nowNanos - lastToldNanos >= GAP_NANOS) {
+                lastToldNanos = nowNanos;
+                notice.accept(region.takeThrottleNotice(levelKey));
             }
         }
+    }
+
+    static void resetForTests() {
+        lastToldNanos = Long.MIN_VALUE / 2;
     }
 
     static String speed(int divisor) {

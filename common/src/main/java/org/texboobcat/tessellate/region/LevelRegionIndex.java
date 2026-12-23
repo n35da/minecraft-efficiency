@@ -669,7 +669,9 @@ public final class LevelRegionIndex implements RegionizerListener {
                 PhaseStats.measure(PhaseStats.Phase.ENTITIES, () -> {
                     for (Entity entity : state.currentSnapshot()) {
                         if (ThrottleSlices.ticks(entity, run.divisor(), run.slice())) {
+                            long exempt = ThrottleSlices.exemptStart(entity, run.slice());
                             tickEntity(entity, entityConsumer);
+                            ThrottleSlices.exemptEnd(region, exempt);
                         }
                     }
                 });
@@ -726,7 +728,9 @@ public final class LevelRegionIndex implements RegionizerListener {
                     if (slice >= 0 && !ThrottleSlices.ticks(entity, region.tickDivisor(), slice)) {
                         continue;
                     }
+                    long exempt = ThrottleSlices.exemptStart(entity, slice);
                     tickEntity(entity, consumer);
+                    ThrottleSlices.exemptEnd(region, exempt);
                 }
             });
         } finally {
@@ -858,6 +862,9 @@ public final class LevelRegionIndex implements RegionizerListener {
 
         updateRegionCosts();
         RegionThrottle.apply(this.regionizer.regions(), this.levelKey);
+        // This level records its phase time again later in this tick, if it runs one; until
+        // then an old wall time must not keep counting (review-mt20 R2).
+        RegionTracker.recordRegionPhase(this, RegionPhaseClock.NOT_TIMED);
     }
 
     private void resetTickState() {
@@ -933,7 +940,7 @@ public final class LevelRegionIndex implements RegionizerListener {
             // lastTickNanos measures only the slice that ran, so scale back up to a
             // whole-region estimate or the throttle would immediately undo itself.
             region.updateCost(
-                region.lastTickNanos() * region.tickDivisor(),
+                region.scaledTickNanos(),
                 region.lastBlockEntityNanos() * region.tickDivisor());
         }
     }

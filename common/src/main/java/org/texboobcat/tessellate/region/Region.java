@@ -35,6 +35,9 @@ public final class Region {
     // and reproduce the very spike the throttle exists to remove.
     private volatile int phase;
 
+    private long exemptThisTick;
+    private volatile long lastExemptNanos;
+
     // Throttle notices (ThrottleNotices). Main thread only.
     private long throttleStateSince;
     private boolean throttleStateThrottled;
@@ -104,6 +107,21 @@ public final class Region {
 
     public void recordTick(long nanos) {
         this.lastTickNanos = nanos;
+        this.lastExemptNanos = Math.min(this.exemptThisTick, nanos);
+        this.exemptThisTick = 0L;
+    }
+
+    // Time spent this tick on entities that tick on every tick even when the region is sliced
+    // (players and what carries them; ThrottleSlices). Written by the worker ticking this region.
+    void addExemptNanos(long nanos) {
+        this.exemptThisTick += nanos;
+    }
+
+    // A whole-region estimate of the last tick. Only the sliced part ran a 1/divisor share, so
+    // only that part is scaled up; exempt entities already ran in full (review-mt20 R1).
+    public long scaledTickNanos() {
+        long exempt = this.lastExemptNanos;
+        return exempt + (this.lastTickNanos - exempt) * Math.max(1, this.tickDivisor);
     }
 
     public long lastTickNanos() {
@@ -164,18 +182,22 @@ public final class Region {
         return slice < 0 || Math.floorMod(memberKey, this.tickDivisor) == slice;
     }
 
-    // A notice for operators when this region has been slowed, or back at full speed after
-    // being reported slowed, for holdNanos; otherwise null.
-    String throttleNotice(long nowNanos, long holdNanos, String levelKey) {
+    // Whether this region has been slowed, or back at full speed after being reported slowed,
+    // for holdNanos, and operators have not been told yet.
+    boolean throttleNoticeDue(long nowNanos, long holdNanos) {
         boolean throttled = this.tickDivisor > 1;
         if (throttled != this.throttleStateThrottled || this.throttleStateSince == 0L) {
             this.throttleStateThrottled = throttled;
             this.throttleStateSince = nowNanos;
-            return null;
+            return false;
         }
-        if (nowNanos - this.throttleStateSince < holdNanos || throttled == this.throttleNoticeSent) {
-            return null;
-        }
+        return nowNanos - this.throttleStateSince >= holdNanos
+            && throttled != this.throttleNoticeSent;
+    }
+
+    // Marks the notice told and returns its text.
+    String takeThrottleNotice(String levelKey) {
+        boolean throttled = this.tickDivisor > 1;
         this.throttleNoticeSent = throttled;
         String where = "the area around " + describeCentre() + " in " + levelKey;
         return throttled

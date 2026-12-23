@@ -235,3 +235,18 @@ As in your plan, with the owner's lean (keep it on by default once changes 2 and
   main thread (`CompatibilityTicks.mainThreadOnly`), so its owner's teleport never starts on a
   worker and never crosses that boundary.
 - mt.20 part 1 (S11) is in the same push; see its section above.
+
+## Answer to review-mt20 part 1
+
+- PMD: fixed in 7f... (the slicing, spawn and zombie checks are helpers now); CI was green on
+  the next commit, and 20 of 20 repeat copies passed. One CI copy before that failed
+  `mobAiTicksOnRegionWorkers` ("damaged sheep did not run panic AI; entityTicks=90", Fabric); it
+  did not recur in those 20. If it is in your older logs too, it is not S11.
+- R1: done as your steadier option. Exempt entities are timed while the region is sliced
+  (`ThrottleSlices.exemptStart/exemptEnd`, `Region.addExemptNanos`), and
+  `Region.scaledTickNanos() = exempt + (last - exempt) * divisor` feeds `updateCost`.
+  `RegionScaledCostTest` uses your first row (6 ms players, 15 ms other, half speed: 21 ms).
+- R2: done, `NOT_TIMED` right after `RegionThrottle.apply` in the level tick.
+- R3: a server-wide gap of 30 seconds between notices; a held notice goes out later.
+  `ThrottleNoticesTest` covers it.
+- R4: both done (no random throw in the round before a checked one; `as <name> at @s`).

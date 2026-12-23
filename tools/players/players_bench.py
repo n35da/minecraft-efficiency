@@ -682,7 +682,7 @@ def scenario_hazards(server, args, log):
         landed, and count whether it came back to the pad it threw from."""
         def probe(attempt):
             def run():
-                out = server.command(f"execute as {name} if dimension {dimension} "
+                out = server.command(f"execute as {name} at @s if dimension {dimension} "
                                      f"if entity @s[x={pad[0] - 6},y={pad[1] - 4},z={pad[2] - 6},"
                                      f"dx=12,dy=10,dz=12] run say pearl-back", wait=0.4)
                 if any("pearl-back" in line for line in out):
@@ -751,6 +751,12 @@ def scenario_hazards(server, args, log):
                 later(0.1, lambda: check_return("cross-region", names[3], here,
                                                 "minecraft:overworld"))
                 state["h3_pad"] = 2 if state["h3_pad"] == 3 else 3
+                others.remove(names[3])
+            # No random throw in the round before a checked one: a pearl still in the air could
+            # land after the thrower reached its pad and pull it away again (review-mt20 R4).
+            if state["round"] % 10 == 9 and names[0] in others:
+                others.remove(names[0])
+            if state["round"] % 7 == 6 and names[3] in others:
                 others.remove(names[3])
             for name in others:
                 throw(name)
