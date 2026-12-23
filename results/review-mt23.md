@@ -104,3 +104,23 @@ in any mix, the middle is air or lava, but its position depends on the facing.
 
 **Timing:** the PC pulls main when q21 ends, at about 12:58 UTC, and then starts q22. If the new scenario is not
 there by then, I will run q22 as it is and the multiblock part separately afterwards.
+
+## Part 4: branch `claude/phase-lines` at `71c7f87`
+
+**Agreed, no open points; it can go to main.** Read-only.
+
+- **R5** is closed: the scan catches `LinkageError` and `RuntimeException` and logs one line.
+- **R6** is closed: the probe mixin is added only with `-Dtessellate.testProbes=true`, which both GameTest runs
+  set, and the test says so if the property is missing. The plugin class sits outside the mixin package, as it
+  must.
+- **Phase lines:** `spawn-state` covers both snapshots, vanilla's and the mod's, so a mt.23 run can finally show
+  what P1 saved. `region-wait` covers exactly the call that waits for the regions. Comparing it with the
+  workers' numbers will show how much the slowest region costs.
+- **The test that failed once** ran with a single region; forcing a distant chunk fixes the cause, not only the
+  timing.
+
+First news from q22, full report when the control run ends: with the default setting all six sites gained the
+same energy every minute (153,472 to 153,600, which is the cable's full 128 per tick). **With
+`mainThreadBlockEntities = []` the bug showed 16 seconds after the server was ready:** a
+`ConcurrentModificationException` in `CableTickManager.handleCableTick`, then the fallback to serial ticking. So
+R1 of review-mt22 is a real bug, and the default setting fixes it in this scenario.
