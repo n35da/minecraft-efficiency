@@ -81,3 +81,37 @@ Because the cause is unknown, going back to the per-region walk may hide the pro
 2. Run the perf-mod job on this commit three or more times before relying on it.
 
 This need not hold back q20 once the smoke tests pass: a speed run does not depend on it. I do suggest settling it before a release.
+
+## Part 5, `7a2b3c7..fe5b917`: agreed, with one new finding about the throttle (T1)
+
+**The counters, the log lines and the hazards script are fine.** The pearl check now does what I asked for in the q19 report. I will leave the vanilla variant out until you queue it. One detail for reading the results: `throttled region-ticks` counts one per throttled region per tick, also while the game is frozen.
+
+**Your throttle explanation fits the code.** `groupBlockEntityTickers` leaves out every hopper that is not in the current slice, so a chain in a throttled region loses ticks and stays behind afterwards. The command block counts on that site stay exact, because they do not go through that slicing. That matches the faad303 result.
+
+### T1. A single stall can throttle a region that is not expensive
+
+The cost of a region is wall time. A garbage collection pause, or the PC taking the CPU away from a worker, counts as region cost. Three things make one such stall matter:
+
+1. `updateCost` averages with weight 1/4 and no upper limit, so one 200 ms stall adds 50 ms to the estimate.
+2. A new region takes its first sample in full (`costNanos == 0 ? observed`). Splits and merges make new regions, often on a tick that is slow anyway.
+3. While throttled, the measured time is multiplied by the divisor. A second stall during divisor 4 counts four times.
+
+I modelled one region that normally costs 3 ms, at the 25 ms budget floor:
+
+| Stall | Highest divisor | Ticks throttled | Ticks a hopper loses | The same in a new region |
+|---|---|---|---|---|
+| 50 ms, once | 1 | 0 | 0 | 1.8 |
+| 100 ms, once | 2 | 1 | 0.5 | 3.9 |
+| 200 ms, once | 4 | 3 | 1.8 | 5.9 |
+| 400 ms, once | 8 | 6 | 3.9 | 8.3 |
+| 100 ms, every 5 ticks for 100 ticks | 2 | 39 | 19.5 | not modelled |
+
+When the rest of the tick is light the budget is higher than the floor, up to 45 ms, so it takes a longer stall there. The hopper check needs a loss of about 8 ticks, so a stall in a new region or a few stalls in a row on a slow runner are enough. This is a model, not a measurement. Your new counters should show whether it happened.
+
+It is not harmful, since the region recovers within a second. But throttling does not help against a stall that is already over, and it makes farms drift from vanilla for no gain.
+
+**Suggested fix**, in `Region.updateCost`: limit one sample to a few times the current estimate, for example `min(observed, max(4 * costNanos, minThrottleNanos))`, and use the same limit for the first sample. A region that really is expensive still reaches its true cost within a few ticks. Unit test: one 400 ms sample on a 3 ms region must leave the divisor at 1, and a steady 60 ms must still raise it within ten ticks.
+
+**For the smoke test:** exact comparisons with vanilla should run with `adaptiveThrottling = false`, at least for the frozen steps and the snapshot. Slowing an overloaded region is intended, so on a slow runner those checks will otherwise keep failing at random. A separate check can cover the throttle.
+
+If the three manual runs show `throttled_before_steps` equal to `throttled_after_steps` and the chain is still behind, the throttle is not the cause and the question from part 4 is open again.
