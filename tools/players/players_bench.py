@@ -642,8 +642,11 @@ def scenario_hazards(server, args, log):
         py = HAZARD_PLATFORM_Y
         server.command(f"fill {x - 24} {py} {z - 24} {x + 24} {py} {z + 24} minecraft:stone",
                        wait=0.5)
-        server.command(f"fill {x - 24} {py + 1} {z - 24} {x + 24} {py + 1} {z + 24} "
-                       f"minecraft:barrier hollow", wait=0.5)
+        # Four walls, two blocks high. A one-block "hollow" fill would fill the whole layer.
+        for (x1, z1, x2, z2) in ((x - 24, z - 24, x + 24, z - 24), (x - 24, z + 24, x + 24, z + 24),
+                                 (x - 24, z - 24, x - 24, z + 24), (x + 24, z - 24, x + 24, z + 24)):
+            server.command(f"fill {x1} {py + 1} {z1} {x2} {py + 2} {z2} minecraft:barrier",
+                           wait=0.3)
         server.command(f"tp {name} {x} {py + 1} {z}", wait=0.5)
         tag = f"bench_ride{i}"
         server.command(f"summon minecraft:minecart {x} {py + 1} {z} "
@@ -653,12 +656,46 @@ def scenario_hazards(server, args, log):
         if console_failed(out):
             log(f"hazards: {name} could not mount its minecart: {out[-2:]}")
 
+    # Pearl pads: small stone squares at a fixed height, force-loaded, so a pearl thrown
+    # straight up lands where it was thrown even after its thrower has been moved away. Point 0
+    # (the cross-dimension throw) and points 2 and 3 (the cross-region throws).
+    pads = {}
+    for index in (0, 2, 3):
+        x, z = HAZARD_POINTS[index]
+        px, pz, py = x + 40, z + 40, HAZARD_PLATFORM_Y
+        server.command(f"forceload add {px} {pz}", wait=0.5)
+        server.command(f"fill {px - 4} {py} {pz - 4} {px + 4} {py} {pz + 4} minecraft:stone",
+                       wait=0.3)
+        pads[index] = (px, py + 1, pz)
+    server.command(f"tp {names[3]} {pads[3][0]} {pads[3][1]} {pads[3][2]}", wait=0.5)
+
     # Pearl steps that must wait a moment: a fake player throws on its next tick, so the move
     # that should happen while the pearl flies is sent about a second later.
-    state = {"next_pearl": time.time(), "next_push": time.time(), "round": 0, "later": []}
+    state = {"next_pearl": time.time(), "next_push": time.time(), "round": 0, "later": [],
+             "h3_pad": 3, "checks": {"cross-dimension": [0, 0], "cross-region": [0, 0]}}
 
     def later(delay, command):
         state["later"].append((time.time() + delay, command))
+
+    def check_return(kind, name, pad, dimension):
+        """Ask for the thrower's place every second for 10 seconds after its pearl should have
+        landed, and count whether it came back to the pad it threw from."""
+        def probe(attempt):
+            def run():
+                out = server.command(f"execute as {name} if dimension {dimension} "
+                                     f"if entity @s[x={pad[0] - 6},y={pad[1] - 4},z={pad[2] - 6},"
+                                     f"dx=12,dy=10,dz=12] run say pearl-back", wait=0.4)
+                if any("pearl-back" in line for line in out):
+                    state["checks"][kind][0] += 1
+                    state["checks"][kind][1] += 1
+                    log(f"hazards: {kind} pearl brought {name} back (after {attempt + 1} s)")
+                elif attempt == 9:
+                    state["checks"][kind][1] += 1
+                    log(f"hazards: {kind} pearl did not bring {name} back within 10 s")
+                else:
+                    later(1.0, probe(attempt + 1))
+            return run
+        later(3.0, probe(0))
 
     def throw(name, up=False):
         if up:
@@ -674,7 +711,10 @@ def scenario_hazards(server, args, log):
         if due:
             state["later"] = [(t, c) for t, c in state["later"] if t > now]
             for command in due:
-                server.send(command)
+                if callable(command):
+                    command()
+                else:
+                    server.send(command)
             server.drain()
         if now >= state["next_pearl"]:
             state["round"] += 1
@@ -687,20 +727,30 @@ def scenario_hazards(server, args, log):
                 # moved to the Nether while the pearl flies, so the pearl brings it back across
                 # dimensions.
                 x, z = HAZARD_POINTS[0]
-                server.send(f"execute in minecraft:overworld positioned {x} 0 {z} "
-                            f"positioned over world_surface run tp {names[0]} ~ ~ ~")
+                pad = pads[0]
+                server.send(f"execute in minecraft:overworld run tp {names[0]} "
+                            f"{pad[0]} {pad[1]} {pad[2]}")
                 later(1.0, f"player {names[0]} look up")
                 later(1.0, f"player {names[0]} use once")
                 later(2.0, f"execute in minecraft:the_nether run tp {names[0]} "
                            f"{x // 8} 100 {z // 8}")
+                later(0.1, lambda: check_return("cross-dimension", names[0], pad,
+                                                "minecraft:overworld"))
                 others.remove(names[0])
             if state["round"] % 7 == 0:
                 # The second thrower throws, then moves to another hazard point (another region)
                 # while the pearl flies, so the pearl moves its owner between regions.
-                x, z = HAZARD_POINTS[2]
-                throw(names[3], up=True)
-                later(1.0, f"execute positioned {x + 6} 0 {z + 6} positioned over world_surface "
-                           f"run tp {names[3]} ~ ~ ~")
+                # It throws from the pad it stands on and is moved to the other pad, so every
+                # try crosses regions twice: once by the move, once back by the pearl.
+                here = pads[state["h3_pad"]]
+                there = pads[2 if state["h3_pad"] == 3 else 3]
+                server.send(f"tp {names[3]} {here[0]} {here[1]} {here[2]}")
+                later(0.5, f"player {names[3]} look up")
+                later(0.5, f"player {names[3]} use once")
+                later(1.5, f"tp {names[3]} {there[0]} {there[1]} {there[2]}")
+                later(0.1, lambda: check_return("cross-region", names[3], here,
+                                                "minecraft:overworld"))
+                state["h3_pad"] = 2 if state["h3_pad"] == 3 else 3
                 others.remove(names[3])
             for name in others:
                 throw(name)

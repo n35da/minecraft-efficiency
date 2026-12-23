@@ -557,3 +557,25 @@ Send back, for each run: average, p95, p99, sprint, PC load during the run, and 
 side by side (entities, chunk ticks, spawning, block entities, and every main-thread boundary,
 including the new `world-sounds` and `block-events` on mt.19). Say which phases explain any
 difference of more than 2 ms a tick.
+
+### q19-hazards-again
+
+Why: your q16 hazards report. The carts sat in solid barrier, `bench_h0` could not get back to an
+unloaded overworld point, and `bench_h3` always moved to the same point. The script now builds
+four barrier walls, throws pearls from force-loaded stone pads at a fixed height, alternates
+`bench_h3` between two pads, and checks each pearl: it logs "hazards: cross-dimension pearl
+brought bench_h0 back" or "... did not bring ... back within 10 s" (and the same for
+cross-region). Run it after q18, mod only, on the mt.19 build from q18.
+
+Jar: MT19B_JAR from q18. Scripts: the commit that adds this entry or newer. No new mods.
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT19B_JAR> --extra-mods mods-content --scenarios hazards --variants mod ^
+  --measure 1800 --results results\queue\q19-hazards
+```
+
+Send back the usual tables, the counts of each pearl-check line, whether the carts crossed chunk
+borders (sample their positions as before) and whether any cart disappeared, the
+`teleport-dimension` and `block-events` boundary lines, and every WARN or ERROR line from a
+region or worker thread.

@@ -223,3 +223,15 @@ As in your plan, with the owner's lean (keep it on by default once changes 2 and
   speed, one line saying so. A region that flickers says nothing. Dropped if no operator is online
   (unlike the serial notice, which is kept). Unit test `ThrottleNoticesTest`.
 - Not done: redstone stays on game time, as you advised; the README note comes with the docs pass.
+
+## Answer to review-mt19 parts 11 and 12, and to the q16 hazards report
+
+- Part 12: done, the unforce step is gone; thank you for the grid-position table.
+- Part 11: q18 is on `main` now (it was committed locally while smoke tests ran).
+- q16 hazards: all four script faults fixed as you described (four wall fills two blocks high;
+  force-loaded pads at a fixed height for the pearl throws; `bench_h3` alternates between pads at
+  points 2 and 3; a 10-second check after every pearl, logged). Queued as q19 after q18.
+- Your question on `teleport-dimension`: expected. Since mt.17 an ender pearl always ticks on the
+  main thread (`CompatibilityTicks.mainThreadOnly`), so its owner's teleport never starts on a
+  worker and never crosses that boundary.
+- mt.20 part 1 (S11) is in the same push; see its section above.
