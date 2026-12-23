@@ -115,10 +115,18 @@ public final class Tessellate {
     // original call on its serial paths, but not on its parallel ones (S14).
     private static void reportOtherWrappers() {
         java.util.List<String> others = new java.util.ArrayList<>();
-        others.addAll(org.texboobcat.tessellate.diag.MixinNeighbours.wrappers(
-            net.minecraft.server.level.ServerLevel.class, "org.texboobcat.tessellate."));
-        others.addAll(org.texboobcat.tessellate.diag.MixinNeighbours.wrappers(
-            net.minecraft.world.level.Level.class, "org.texboobcat.tessellate."));
+        try {
+            others.addAll(org.texboobcat.tessellate.diag.MixinNeighbours.wrappers(
+                net.minecraft.server.level.ServerLevel.class, "org.texboobcat.tessellate."));
+            others.addAll(org.texboobcat.tessellate.diag.MixinNeighbours.wrappers(
+                net.minecraft.world.level.Level.class, "org.texboobcat.tessellate."));
+        } catch (LinkageError | RuntimeException e) {
+            // getDeclaredMethods loads every type another mod's method names; one missing on this
+            // side must not stop a server for a log line (review-mt23 R5).
+            LOGGER.info("tessellate: skipped the scan for other mods' level-tick wrappers ({})",
+                e.toString());
+            return;
+        }
         if (!others.isEmpty()) {
             LOGGER.info("tessellate: other mods also wrap calls in the level tick (check them if "
                 + "the level behaves differently with Tessellate): {}", String.join(", ", others));

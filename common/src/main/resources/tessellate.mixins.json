@@ -62,8 +62,7 @@
     "TicketStorageMixin",
     "RandomSequencesMixin",
     "accessor.WalkNodeEvaluatorInvoker",
-    "WorldBorderMixin",
-    "diag.LevelTicksWrapperProbeMixin"
+    "WorldBorderMixin"
   ],
   "client": [],
   "server": [
@@ -74,5 +73,6 @@
   },
   "overwrites": {
     "requireAnnotations": true
-  }
+  },
+  "plugin": "org.texboobcat.tessellate.TessellateMixinPlugin"
 }

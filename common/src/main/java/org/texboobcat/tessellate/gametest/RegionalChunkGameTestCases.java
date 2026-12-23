@@ -56,6 +56,8 @@ public final class RegionalChunkGameTestCases {
     // Another mod's wrapper around a call Tessellate wraps still runs, also on region workers
     // (S14), and the startup scan sees such wrappers by their merged name (review-mt23 R3, R4).
     public static void otherModsWrappersStillRun(GameTestHelper helper) {
+        helper.assertTrue(Boolean.getBoolean("tessellate.testProbes"),
+            "run GameTests with -Dtessellate.testProbes=true so the probe wrapper is applied");
         long calls = org.texboobcat.tessellate.diag.WrapperProbe.calls();
         long workerCalls = org.texboobcat.tessellate.diag.WrapperProbe.workerCalls();
         java.util.List<String> merged = org.texboobcat.tessellate.diag.MixinNeighbours.wrappers(

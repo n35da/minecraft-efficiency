@@ -31,6 +31,7 @@ loom {
             forgeTemplate 'gameTestServer'
             runDir '../run/gametest'
             property 'neoforge.enableGameTest', 'true'
+            property 'tessellate.testProbes', 'true'
             programArgs '--tests', "${modId}:*", '--report',
                 layout.buildDirectory.file('gametest.xml').get().asFile.absolutePath
         }

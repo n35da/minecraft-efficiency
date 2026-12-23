@@ -12,7 +12,7 @@ import org.texboobcat.tessellate.region.RegionWorkers;
 
 // Stands in for another mod's wrapper around the scheduled-tick drain. Its lower priority puts it
 // inside Tessellate's wrapper, so it runs only if Tessellate calls the original (S14); a GameTest
-// checks that it does, also on region workers. Costs one counter increment per drain.
+// checks that it does, also on region workers. Only GameTest runs load it (TessellateMixinPlugin).
 @Mixin(value = ServerLevel.class, priority = 900)
 public abstract class LevelTicksWrapperProbeMixin {
 

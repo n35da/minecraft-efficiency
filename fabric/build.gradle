@@ -28,6 +28,7 @@ loom {
             server()
             runDir '../run-fabric-gametest'
             vmArg '-Dfabric-api.gametest'
+            vmArg '-Dtessellate.testProbes=true'
             vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.get()}/fabric-gametest.xml"
         }
     }
