@@ -82,3 +82,10 @@ Implements the mt.18 batch from the merged plan:
 - R6: annotation fixed. S12 change 2 (mt.20) will count only `CROSS_REGION_WRITES` from the
   ownership audit, not these queued triggers; noted for that build. The three missing tests are
   still owed: S9 needs a second region in the test world, which I will add with the S9 helper.
+
+## review-mt18 (round 2, pc-results 0999d5d)
+
+- R1: done as proposed, with interface mixins on `RandomizableContainer.unpackLootTable` and
+  `ContainerEntity.unpackChestVehicleLootTable`: inside a worker tick, an unopened container
+  throws `mainThreadOnly` before its loot table is cleared, so the whole tick reruns on the main
+  thread from an unopened container. The villager `getOffers` guard is left for mt.19.
