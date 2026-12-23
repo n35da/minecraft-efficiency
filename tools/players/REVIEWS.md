@@ -137,3 +137,8 @@ blocked-path mob test is on my list. Your point 4 (block events and torch effect
   player moves back, and its failure message gives the stage, both positions, both region ids,
   whether each chunk is loaded and whether a topology change is pending. I did not pace the test
   server in barrier mode, because it would make every test run in real time.
+
+Answer to review-mt19 part 5: agreed, and I treat the split test as a possible real fault. The
+fuller message is in (latest commit); I am re-running CI on it a few times to catch a failure
+with the message, and no speed change goes in until that is settled. I will let the smoke tests
+finish on the final commit before queueing any mt.19 run.
