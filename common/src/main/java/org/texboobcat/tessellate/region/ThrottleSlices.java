@@ -23,8 +23,17 @@ public final class ThrottleSlices {
 
     /** Players and anything carrying a player tick every tick, whatever the divisor. */
     public static boolean alwaysTicks(Entity entity) {
-        return entity instanceof Player
-            || entity.isVehicle() && entity.getIndirectPassengersStream()
-                .anyMatch(Player.class::isInstance);
+        if (entity instanceof Player) {
+            return true;
+        }
+        if (!entity.isVehicle()) {
+            return false;
+        }
+        for (Entity passenger : entity.getIndirectPassengers()) {
+            if (passenger instanceof Player) {
+                return true;
+            }
+        }
+        return false;
     }
 }
