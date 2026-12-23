@@ -496,3 +496,29 @@ Send back the same as q15, and for the hazards runs (mod and vanilla):
 - the `block-events` line of `/tessellate phases` (mod run);
 - any `[Tessellate]` chat line, and any line about a loot fill, a structure search, a random
   tick or a scheduled tick running on the main thread.
+
+### q17-mt19-profile
+
+Why: the mt.19 measuring step (8e2e204, agreed in your review-mt19) makes the counters cheap
+enough to trust, so this is the profile (E1) that decides which speed fixes come first. It runs
+q13's content-mod spread load for 20 minutes with spark profiling every thread, saved to a file
+(not uploaded). Run it after q16.
+
+Jar: `gh run download 51230982665 -R n35da/minecraft-efficiency -n tessellate-26.3-8e2e2044ef541d8b5e529f7fcdb3e3586e1601b4 -D tessellate-jar-mt19a`
+then `tessellate-jar-mt19a\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.19.jar` (MT19A_JAR).
+Scripts: commit after 8e2e204 that adds `--spark-profile` (`git -C repo pull` first). No new mods.
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT19A_JAR> --extra-mods mods-content --scenarios spread --variants mod ^
+  --measure 1200 --spark-profile --results results\queue\q17-profile
+```
+
+Send back the usual tables and `/tessellate phases`, plus from the saved `.sparkprofile`
+(under the server's `config\spark` or `spark` folder; open it with spark's viewer offline or read
+it with the `spark` command `/spark profiler open` only if that works without uploading; if
+neither works, push the file itself to pc-results under `results/q17/`):
+- for the `Server thread`: the top 15 methods by self time and the top call paths under
+  `MinecraftServer.tickChildren`, with percentages;
+- for the `tessellate-region-*` threads together: the top 15 methods by self time, and the share
+  of time in entities, chunk ticks, natural spawning, block entities and waiting.

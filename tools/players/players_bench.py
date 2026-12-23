@@ -1100,7 +1100,14 @@ def run_one(args, scenario, variant, run_dir):
         while time.time() < settle_end:
             driver()
         seconds = args.network_seconds if scenario == "network" else args.measure
+        if args.spark_profile:
+            # All threads, so the server thread and the region workers are in one profile. The
+            # result is saved under the server's spark folder, not uploaded.
+            server.command("spark profiler start --thread * --interval 10", wait=3.0)
         samples = sample_ticks(server, seconds, during=driver)
+        if args.spark_profile:
+            summary["spark_profile"] = server.command("spark profiler stop --save-to-file",
+                                                      wait=20.0)[-5:]
         summary["ticks"] = summarize(samples)
         summary["tick_samples"] = samples
         if sprint_ok and args.sprint:
@@ -1231,6 +1238,8 @@ def main():
     p.add_argument("--crowd-players", type=int, default=40)
     p.add_argument("--travel-players", type=int, default=8)
     p.add_argument("--spread-players", type=int, default=16)
+    p.add_argument("--spark-profile", action="store_true",
+                   help="profile all threads with spark during the measurement and save it")
     # network scenario
     p.add_argument("--bots", type=int, default=20)
     p.add_argument("--network-seconds", type=float, default=120.0)
