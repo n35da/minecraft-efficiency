@@ -40,6 +40,12 @@ public final class TessellateMixinPlugin implements IMixinConfigPlugin {
         if (present("net/blay09/mods/waystones/core/WarpPortalManager.class")) {
             mixins.add("compat.WaystonesPortalCooldownsMixin");
         }
+        if (present("de/ambertation/wover/block/api/redstone/DiscoNetworks.class")) {
+            mixins.add("compat.WorldWeaverDiscoNetworksLockMixin");
+        }
+        if (present("de/ambertation/wover/challenge/impl/ChallengeRuns.class")) {
+            mixins.add("compat.WorldWeaverChallengeRunsMixin");
+        }
         return mixins;
     }
 
@@ -53,8 +59,13 @@ public final class TessellateMixinPlugin implements IMixinConfigPlugin {
                          IMixinInfo mixinInfo) {
     }
 
+    // One line per fix for another mod, so a report shows that it applied (review-mt24 T3).
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName,
                           IMixinInfo mixinInfo) {
+        if (mixinClassName.contains(".compat.")) {
+            org.slf4j.LoggerFactory.getLogger("Tessellate").info("Compatibility fix {} applied to {}",
+                mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1), targetClassName);
+        }
     }
 }

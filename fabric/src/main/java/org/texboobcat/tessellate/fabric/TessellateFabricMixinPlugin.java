@@ -42,8 +42,13 @@ public final class TessellateFabricMixinPlugin implements IMixinConfigPlugin {
                          IMixinInfo mixinInfo) {
     }
 
+    // One line per fix for another mod, so a report shows that it applied (review-mt24 T3).
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName,
                           IMixinInfo mixinInfo) {
+        if (mixinClassName.endsWith(".RebornChunkListenersLockMixin")) {
+            org.slf4j.LoggerFactory.getLogger("Tessellate").info("Compatibility fix {} applied to {}",
+                "RebornChunkListenersLockMixin", targetClassName);
+        }
     }
 }

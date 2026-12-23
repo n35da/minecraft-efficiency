@@ -121,12 +121,12 @@ public final class RegionalChunkGameTests {
         RegionalChunkGameTestCases.mobWalksAroundAWallAWorkerPlaced(helper);
     }
 
-    @GameTest(maxTicks = 300)
+    @GameTest(maxTicks = 600)
     public void hopperUnpacksAMapChest(GameTestHelper helper) {
         RegionalChunkGameTestCases.hopperUnpacksAMapChest(helper);
     }
 
-    @GameTest(maxTicks = 400)
+    @GameTest(maxTicks = 600)
     public void largeSearchesIntoAnotherRegionRerun(GameTestHelper helper) {
         RegionalChunkGameTestCases.largeSearchesIntoAnotherRegionRerun(helper);
     }

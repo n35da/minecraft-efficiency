@@ -108,6 +108,9 @@ public final class RegionalChunkGameTestCases {
             far.getX() + 8, far.getY() + 8, far.getZ() + 8);
         helper.startSequence()
             .thenWaitUntil(() -> {
+                // Another test's batch end may unforce them while this one waits (review-mt24 T4).
+                level.setChunkForced(near.getX() >> 4, near.getZ() >> 4, true);
+                level.setChunkForced(far.getX() >> 4, far.getZ() >> 4, true);
                 helper.assertTrue(level.isPositionEntityTicking(near)
                     && level.isPositionEntityTicking(far), "waiting for both chunks to tick");
                 index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(near));
@@ -134,15 +137,20 @@ public final class RegionalChunkGameTestCases {
     }
 
     // review-mt18: a hopper ticking on a worker pulls from an unopened chest whose loot table
-    // holds an explorer map. Unpacking searches for a structure, which reruns on the main
-    // thread; the items must still arrive, and parallel ticking must stay on.
+    // holds an explorer map. Unpacking searches for a structure, so on a worker it must stop
+    // before anything changes (the loot table stays) and rerun on the main thread; the items must
+    // still arrive, and parallel ticking must stay on. A far forced chunk gives a second region,
+    // so the work below really runs on workers (review-mt24 T5).
     public static void hopperUnpacksAMapChest(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
+        LevelRegionIndex index = RegionTracker.index(level);
+        helper.assertTrue(index != null, "test level has no region index");
         BlockPos hopperPos = helper.absolutePos(new BlockPos(1, 2, 1));
         BlockPos chestPos = hopperPos.above();
+        BlockPos far = hopperPos.offset(16 * 64, 0, 0);
         // GameTestRunner unforces every forced chunk when the batch ends.
         level.setChunkForced(hopperPos.getX() >> 4, hopperPos.getZ() >> 4, true);
-        level.setBlockAndUpdate(hopperPos, Blocks.HOPPER.defaultBlockState());
+        level.setChunkForced(far.getX() >> 4, far.getZ() >> 4, true);
         level.setBlockAndUpdate(chestPos, Blocks.CHEST.defaultBlockState());
         helper.assertTrue(level.getBlockEntity(chestPos)
                 instanceof net.minecraft.world.level.block.entity.ChestBlockEntity,
@@ -153,19 +161,70 @@ public final class RegionalChunkGameTestCases {
                 net.minecraft.core.registries.Registries.LOOT_TABLE,
                 net.minecraft.resources.Identifier.withDefaultNamespace("chests/shipwreck_map")),
             20261223L);
-        helper.succeedWhen(() -> {
-            helper.assertTrue(chest.getLootTable() == null, "the chest is not unpacked yet");
-            int items = 0;
-            for (BlockPos pos : List.of(chestPos, hopperPos)) {
-                if (level.getBlockEntity(pos) instanceof net.minecraft.world.Container container) {
-                    for (int slot = 0; slot < container.getContainerSize(); slot++) {
-                        items += container.getItem(slot).getCount();
+        Region[] owner = new Region[1];
+        helper.startSequence()
+            .thenWaitUntil(() -> {
+                level.setChunkForced(far.getX() >> 4, far.getZ() >> 4, true);
+                helper.assertTrue(level.isPositionEntityTicking(chestPos)
+                    && level.isPositionEntityTicking(far), "waiting for both chunks to tick");
+                index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(chestPos));
+                index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(far));
+                owner[0] = index.regionForChunk(net.minecraft.world.level.ChunkPos.containing(chestPos));
+                Region other = index.regionForChunk(net.minecraft.world.level.ChunkPos.containing(far));
+                helper.assertTrue(owner[0] != null && other != null && owner[0] != other,
+                    "waiting for the two chunks to belong to two regions");
+            })
+            .thenExecute(() -> assertUnpackStopsOnAWorker(helper, level, index, owner[0], chest))
+            .thenExecute(() -> level.setBlockAndUpdate(hopperPos, Blocks.HOPPER.defaultBlockState()))
+            .thenWaitUntil(() -> {
+                helper.assertTrue(chest.getLootTable() == null, "the chest is not unpacked yet");
+                int items = 0;
+                for (BlockPos pos : List.of(chestPos, hopperPos)) {
+                    if (level.getBlockEntity(pos) instanceof net.minecraft.world.Container container) {
+                        for (int slot = 0; slot < container.getContainerSize(); slot++) {
+                            items += container.getItem(slot).getCount();
+                        }
                     }
                 }
+                helper.assertTrue(items > 0, "the unpacked chest and hopper hold no items");
+                helper.assertTrue(RegionTracker.parallelAllowed(),
+                    "parallel ticking stopped: " + RegionTracker.degradeReason());
+            })
+            .thenSucceed();
+    }
+
+    // A hopper's read of the chest on a worker, as its tick does it: the unpack must stop before
+    // it clears the loot table.
+    private static void assertUnpackStopsOnAWorker(GameTestHelper helper, ServerLevel level,
+            LevelRegionIndex index, Region region,
+            net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
+        java.util.concurrent.atomic.AtomicReference<Throwable> stop =
+            new java.util.concurrent.atomic.AtomicReference<>();
+        java.util.concurrent.atomic.AtomicBoolean onWorker =
+            new java.util.concurrent.atomic.AtomicBoolean();
+        RegionWorkers.runAllAndWait(List.of(() -> {
+            onWorker.set(RegionWorkers.isWorkerThread());
+            RegionThreadContext.enter(region, index.levelKey(), level, index.ownerLookup());
+            RegionThreadContext.Binding binding = RegionThreadContext.currentBinding();
+            Object previous = binding.enterSubject(
+                net.minecraft.world.level.block.entity.BlockEntityTypes.HOPPER);
+            try {
+                chest.getItem(0);
+            } catch (Throwable failure) {
+                stop.set(failure);
+            } finally {
+                binding.exitSubject(previous);
+                RegionThreadContext.exit();
             }
-            helper.assertTrue(items > 0, "the unpacked chest and hopper hold no items");
-            helper.assertTrue(RegionTracker.parallelAllowed(), "parallel ticking stopped: " + RegionTracker.degradeReason());
-        });
+        }, () -> { }));
+        helper.assertTrue(onWorker.get(), "the unpack did not run on a region worker");
+        if (Config.perTypeFallback) {
+            helper.assertTrue(stop.get() instanceof
+                    org.texboobcat.tessellate.region.EntityMainThreadRetry.Miss,
+                "unpacking on a worker did not stop for a rerun: " + stop.get());
+            helper.assertTrue(chest.getLootTable() != null,
+                "the stopped unpack cleared the loot table, so the rerun would find no loot");
+        }
     }
 
     // E7: a block placed by a worker across a walking mob's path marks the path for a delayed
