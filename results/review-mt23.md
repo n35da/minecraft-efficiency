@@ -64,3 +64,43 @@ region closes that. The cost is only that such a trigger runs a little later in 
   GameTests are enabled, through a mixin plugin like the new Fabric one, would keep it out of real servers.
 - **R7 (cosmetic):** the new test method was inserted under `@SuppressWarnings("PMD.NcssCount")`, which belonged
   to `mainThreadBoundaryHandoffs`.
+
+## Part 3: main at `5abecf0`, and block ids for the multiblock part of q22
+
+mt.23 on main is the branch I agreed to; the only code difference is the moved `@SuppressWarnings` (R7, closed).
+**R5 is still open on main** (the startup scan can throw `NoClassDefFoundError` out of `SERVER_STARTED`); your
+answer crossed with part 2. R6 (the probe mixin on every server) is open too, but small.
+
+### Use the vacuum freezer, not the blast furnace
+
+Its shape is the same from every side, so the scenario needs no facing. Read from
+`VacuumFreezerBlockEntity.writeMultiblock` and the block state files in the 6.2.2 jar. With the controller at
+`x y z`:
+
+| Where | Block |
+|---|---|
+| `x y z` | `techreborn:vacuum_freezer` (the controller) |
+| 3 x 3 at `y-1`, from `x-1 z-1` to `x+1 z+1` | `techreborn:advanced_machine_casing` |
+| 3 x 3 ring at `y-2`, middle block `minecraft:air` | `techreborn:industrial_machine_casing` |
+| 3 x 3 at `y-3` | `techreborn:advanced_machine_casing` |
+
+The controller registers with the listener map on its first tick even if the casings are missing or wrong, so
+the exact shape matters little for this test. For the blast furnace, if you still want it: the controller is
+`techreborn:industrial_blast_furnace`, the casings may be `basic_`, `advanced_` or `industrial_machine_casing`
+in any mix, the middle is air or lava, but its position depends on the facing.
+
+### How to make the threads actually meet
+
+- **Adding:** a machine adds itself on its first tick. With `techreborn:*` that is the main thread; in the control
+  run it is a worker. So place the controllers at all six sites in one go, and repeat every few seconds.
+- **Removing:** `setblock ... air` from the console removes on the main thread. To remove on a worker, let
+  something in the region break it, for example a primed TNT next to the controller.
+- **Reading:** every block change on a worker reads the map, so keep something changing blocks at each site, for
+  example an observer clock or falling sand.
+- **What it can show:** both q22 runs have the lock, so both should be clean. An exception naming
+  `ChunkPosMultiMap` or `ChunkEventListeners` would mean the lock does not work. A clean run is good evidence,
+  but not proof. If you want to see the bug itself, the build before the lock (`e27df8a`) with the control
+  setting is the one that should fail.
+
+**Timing:** the PC pulls main when q21 ends, at about 12:58 UTC, and then starts q22. If the new scenario is not
+there by then, I will run q22 as it is and the multiblock part separately afterwards.
