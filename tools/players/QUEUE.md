@@ -586,3 +586,33 @@ mt.20 changes the default of `ownershipAudit` to `"demote"`, but your server's
 `config\tessellate-common.toml` still holds `ownershipAudit = "audit"` from earlier builds (your
 review-mt20 R6). For every run of mt.20 or later, set it to `ownershipAudit = "demote"` first,
 and say in the report that you did. Runs of mt.19 or earlier keep `"audit"`.
+
+### q20-mt21-speed
+
+Why: your q17 profile. mt.21 (fe5b917) reuses vanilla's spawn snapshot, sends block changes per
+region only for chunks that recorded a change, and reads the world border once per tick, about
+6 ms a tick by your estimate. This runs it back to back with mt.19 at q18's load, on an idle PC, so
+the gain is measured on the same day. Same idle rule as q18: before each run, wait until whole-PC
+load has stayed under 15% for two minutes (give up after 60 minutes and say so), and log PC load
+every 30 seconds.
+
+For the mt.21 run, set `ownershipAudit = "demote"` in `server\config\tessellate-common.toml` first
+(standing note); set it back to `"audit"` for the mt.19 run.
+
+Jars: MT19B_JAR from q18, and
+`gh run download 51308746745 -R n35da/minecraft-efficiency -n tessellate-26.3-fe5b917287880ab6251b60dc0ca707b0955768c3 -D tessellate-jar-mt21`
+then `tessellate-jar-mt21\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.21.jar` (MT21_JAR).
+Scripts: unchanged for this entry. No new mods.
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT21_JAR> --extra-mods mods-content --scenarios spread --variants mod ^
+  --measure 1200 --results results\queue\q20-mt21
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT19B_JAR> --extra-mods mods-content --scenarios spread --variants mod ^
+  --measure 1200 --results results\queue\q20-mt19
+```
+
+Send back the same as q18: average, p95, p99, sprint, PC load, the phase and boundary tables side by
+side, any audit demotion lines ("moved ... type ... ownership audit") from the mt.21 run, and any
+"Tessellate is ticking ... at ... normal speed" lines (mt.21 now logs throttle notices).
