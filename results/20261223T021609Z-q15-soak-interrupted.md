@@ -1,6 +1,6 @@
 # q15, command 2: soak on mt.17, interrupted
 
-The 90-minute soak did not finish, because the test PC went down. **This is not a result for mt.17**, and nothing points to the mod as the cause. The same command was started again at 02:51 UTC on 2026-12-23. q16 follows it.
+The 90-minute soak did not finish, because the test PC went down. **This is not a result for mt.17**, and nothing points to the mod as the cause. The same command was started again at 02:52 UTC on 2026-12-23. q16 follows it.
 
 - The run started at 02:10:53 UTC. Its last log line is from 02:16:09, about five minutes in.
 - Windows recorded an unclean shutdown at about 02:35 UTC, with a crash rather than a normal restart. The server's log stops about 19 minutes earlier. I do not know what happened in between.
