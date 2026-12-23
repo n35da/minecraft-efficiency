@@ -2,11 +2,8 @@ name: GameTest repeat
 
 # Runs the GameTests many times side by side, to catch a test that fails only sometimes.
 on:
+  # Ten copies of each loader's GameTests, side by side.
   workflow_dispatch:
-    inputs:
-      runs:
-        description: how many copies of each loader's GameTests
-        default: '10'
 
 permissions:
   contents: read

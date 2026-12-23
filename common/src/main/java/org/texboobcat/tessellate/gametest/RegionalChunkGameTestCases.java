@@ -1155,6 +1155,37 @@ public final class RegionalChunkGameTestCases {
         helper.assertTrue(rolled.get() != null && rolled.get() != main,
             "an ordinary first trade roll left the worker: " + rolled.get());
 
+        // A naturally spawned mob that moves between its reservation and its spawn is kept, and
+        // natural spawning stays multithreaded (review-mt19 R2).
+        ParallelNaturalSpawner.Stats spawnBefore = ParallelNaturalSpawner.stats();
+        net.minecraft.world.entity.monster.zombie.Zombie spawned =
+            net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level,
+                net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+        helper.assertTrue(spawned != null, "could not create a zombie");
+        spawned.setPos(start.getX() + 0.5, start.getY(), start.getZ() + 0.5);
+        ParallelNaturalSpawner.State spawnState = new ParallelNaturalSpawner.State(level, 289,
+            it.unimi.dsi.fastutil.objects.Object2IntMaps.emptyMap(), List.of(),
+            chunk -> level.getChunkSource().getChunkNow(
+                net.minecraft.world.level.ChunkPos.getX(chunk),
+                net.minecraft.world.level.ChunkPos.getZ(chunk)));
+        AtomicBoolean reserved = new AtomicBoolean();
+        ParallelNaturalSpawner.run(spawnState, () -> {
+            reserved.set(ParallelNaturalSpawner.reserve(spawned));
+            if (reserved.get()) {
+                spawned.setPos(spawned.getX() + 3.0, spawned.getY(), spawned.getZ());
+                ParallelNaturalSpawner.afterSpawn(spawned, () -> { });
+            }
+        });
+        helper.assertTrue(reserved.get(), "the test spawn was not admitted: "
+            + ParallelNaturalSpawner.stats());
+        helper.assertTrue(ParallelNaturalSpawner.parallelAllowed(),
+            "a mob that moved before its spawn ended parallel natural spawning: "
+                + ParallelNaturalSpawner.degradeReason());
+        helper.assertTrue(ParallelNaturalSpawner.stats().committed() == spawnBefore.committed() + 1,
+            "a mob that moved before its spawn was not committed");
+        RegionTracker.quiesceAndDrain();
+        spawned.discard();
+
         // A zombie that kills an unemployed villager on a worker still leaves a zombie villager.
         net.minecraft.world.Difficulty difficulty = level.getDifficulty();
         level.getServer().setDifficulty(net.minecraft.world.Difficulty.HARD, true);

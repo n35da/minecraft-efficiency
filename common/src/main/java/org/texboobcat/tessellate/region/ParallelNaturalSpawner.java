@@ -73,9 +73,15 @@ public final class ParallelNaturalSpawner {
         }
 
         private void commit(Mob spawned) {
-            if (spawned != this.mob || !spawned.blockPosition().equals(this.pos)) {
+            if (spawned != this.mob) {
                 throw new IllegalStateException(
-                    "a natural-spawn hook moved or replaced the reserved mob");
+                    "a natural-spawn hook replaced the reserved mob");
+            }
+            if (!spawned.blockPosition().equals(this.pos)) {
+                // Vanilla has no rule against this, and the caps do not depend on where the mob
+                // stands. The worst case is a slightly wrong local count for the rest of this
+                // tick, so the spawn goes ahead (review-mt19 R2).
+                movedAfterReservation(spawned, this.pos);
             }
             this.caps.commit();
             this.committed = true;
@@ -345,6 +351,20 @@ public final class ParallelNaturalSpawner {
     private static final LongAdder SNAPSHOTS = new LongAdder();
     private static final LongAdder RESERVED = new LongAdder();
     private static final LongAdder COMMITTED = new LongAdder();
+    private static final java.util.concurrent.atomic.AtomicBoolean MOVE_LOGGED =
+        new java.util.concurrent.atomic.AtomicBoolean();
+    private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
+
+    static void movedAfterReservation(Mob mob, BlockPos reserved) {
+        if (MOVE_LOGGED.compareAndSet(false, true)) {
+            LOGGER.warn("tessellate: a naturally spawned {} moved from {} to {} before it was "
+                    + "added (vehicle: {}); it was kept. Further cases are not logged.",
+                net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()),
+                reserved.toShortString(), mob.blockPosition().toShortString(),
+                mob.getVehicle() == null ? "none" : net.minecraft.core.registries.BuiltInRegistries
+                    .ENTITY_TYPE.getKey(mob.getVehicle().getType()));
+        }
+    }
     private static final LongAdder ROLLED_BACK = new LongAdder();
     private static final LongAdder REJECTED = new LongAdder();
     private static final LongAdder FAILURES = new LongAdder();

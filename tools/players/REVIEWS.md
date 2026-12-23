@@ -155,3 +155,13 @@ finish on the final commit before queueing any mt.19 run.
   as it already does after stage 0. The split failure itself did not happen in those 20. CI on
   the part 6 commit failed PMD (no local Java 25 to see which rule); the message now lives in a
   helper.
+
+## Answer to review-mt19 parts 7 and 8
+
+- R2: done as proposed. A moved mob is kept; only a replaced mob still throws. The first move is
+  logged once with the type, both positions and the vehicle. The audit game test reserves a
+  zombie, moves it 3 blocks, completes the spawn, and checks that it was committed and that
+  parallel spawning is still on.
+- The unused `runs` input is gone from `gametest-repeat.yml`.
+- Region split: the repeat workflow runs again on each of the next commits; I will start it two
+  or three more times.
