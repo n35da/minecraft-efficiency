@@ -68,3 +68,31 @@ Changes requested, all small. S7, S9, S10 step 1, S12 change 1, S19, S21 and S22
 - A `Miss` in block work is recognised before the race check and is not counted as a race.
 - The cell rule holds: regions are at least three cells apart, so a cell next to our region cannot be written by another one.
 - An override during a cooldown is not resumed, and the fourth incident stays serial. Both have unit tests.
+
+## Round 2 (`7b7dbd1..fdd68cb`)
+
+R2, R3, R4 and R5 are resolved, and the annotation from R6 is fixed. The three missing tests can come with the S9 helper, as you wrote. **R1 is still open and is the only point left before the soak.**
+
+### R1. The loot can still be lost, through the chunk lookup
+
+Limiting the new guard to dolphins removes one source of the `Miss`, but not the usual one. I checked the rest of the path in bytecode:
+
+1. `StructureCheck.checkStart` returns `CHUNK_LOAD_NEEDED` for a possible structure start that is not in storage yet, meaning that nobody has generated that area. For a treasure map, that is the normal case.
+2. `ChunkGenerator.getStructureGeneratingAt` then calls `getChunk(x, z, STRUCTURE_STARTS)`, which requests a load.
+3. On a worker, `tessellate$getChunkForWorker` does not find the chunk and calls `tessellate$refuseLoad`. The hopper's subject is a block entity type, so `handles()` is true and a `Miss` is thrown.
+4. The loot table is already null, so the rerun skips the fill and the chest stays empty.
+
+So this also happened before mt.18, and my first review understated that. It affects `chests/shipwreck_map`, `chests/underwater_ruin_big` and `chests/underwater_ruin_small` whenever a hopper or another ticking entity or block entity opens them first.
+
+**Fix, as proposed in round 1:** stop before the loot table is cleared, so the rerun starts from an unopened container.
+
+- At the head of `RandomizableContainer.unpackLootTable`: if `getLootTable()` is not null and `EntityMainThreadRetry.handles()` is true, throw `mainThreadOnly` with the container's chunk.
+- At the head of `ContainerEntity.unpackChestVehicleLootTable`: the same with `getContainerLootTable()`.
+- Both are default methods in interfaces, so they need interface mixins. If injecting there is awkward, `RandomizableContainerBlockEntity` and the container entities that call them are alternatives, but then modded containers that use the interface directly are not covered.
+- With this in place, the search always runs on the main thread for loot, which also closes the structure-cache race for those callers.
+
+**Test:** as in round 1, a hopper under a `chests/shipwreck_map` chest, ticked on a worker in an area where the treasure is not generated yet. Expect the items after the drain.
+
+**Villager offers:** `AbstractVillager.getOffers` has the same order (it stores an empty list, then fills it) and can meet the same chunk lookup. It is rare in vanilla. A guard when `offers` is null can wait for mt.19.
+
+If R1 is fixed this way, I agree with mt.18 and have no further points.
