@@ -31,16 +31,5 @@ jobs:
           done
           meth() { f=$(find src -name "$1" | head -1); n=$(grep -n "$2" "$f" | head -1 | cut -d: -f1); if [ -n "$n" ]; then echo "----- $f:$n"; sed -n "${n},$((n+$3))p" "$f"; else echo "----- $1: $2 NOT FOUND"; fi; }
           SP=src/net/minecraft/server/level/ServerPlayer.java; EN=src/net/minecraft/world/entity/Entity.java
-          find src -name SimpleCriterionTrigger.java
-          f=$(find src -name SimpleCriterionTrigger.java | head -1); grep -n "package\|void trigger" $f
-          grep -n "public void teleportTo(final double\|public void teleportRelative\|void tickPassenger\|public void tickNonPassenger" $SP $EN src/net/minecraft/server/level/ServerLevel.java
-          SL=src/net/minecraft/server/level/ServerLevel.java
-          grep -n "void tickBlock(\|void tickFluid(\|public void tickChunk(\|randomTick(\|findNearestMapStructure(\|tickPassenger(" $SL
-          n=$(grep -n "public void tickChunk(" $SL | head -1 | cut -d: -f1); sed -n "${n},$((n+60))p" $SL
-          n=$(grep -n "void tickBlock(" $SL | head -1 | cut -d: -f1); sed -n "${n},$((n+20))p" $SL
-          f=$(find src -name BlockableEventLoop.java | head -1); grep -n "executeBlocking\|isSameThread\|public .*submit(" $f
-          n=$(grep -n "executeBlocking" $f | head -1 | cut -d: -f1); sed -n "${n},$((n+12))p" $f
-          f=$(find src -name SavedDataStorage.java | head -1); echo $f; grep -n "public .*(" $f | head -20
-          f=$(find src -name OptionalDispenseItemBehavior.java | head -1); cat $f
-          f=$(find src -name RegionalBlockEvents.java | head -1)
-          grep -rn "class StructureCheck" src | head -2
+          f=$(find src -name RandomizableContainer.java | head -1); echo "== $f"; grep -n "package\|unpackLootTable\|getLootTable()\|getBlockPos\|getLevel" $f
+          f=$(find src -name ContainerEntity.java | head -1); echo "== $f"; grep -n "package\|unpackChestVehicleLootTable\|getContainerLootTable()\|position()\|level()" $f
