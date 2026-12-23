@@ -214,14 +214,10 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
                 eligibleChunks, inhabitedDelta, chunksRunNormally, randomTickSpeed,
                 periodicSpawnTick,
                 spawnInChunkWork),
-            region -> {
-                if (Config.asyncRegionLoops) {
-                    tessellate$broadcastChanged(index, region,
-                        MainThreadBoundaries.source(index.levelKey(), region.id()));
-                }
-            },
+            region -> tessellate$broadcastChanged(index, region,
+                MainThreadBoundaries.source(index.levelKey(), region.id())),
             () -> tessellate$finishGlobalChunkWork(index, unowned, chunksRunNormally),
-            () -> tessellate$broadcastAll(index));
+            () -> { });
     }
 
     @Unique
@@ -291,28 +287,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
                     this.level.tickCustomSpawners(this.spawnEnemies);
                 });
         }
-        if (Config.asyncRegionLoops) {
-            tessellate$broadcastChanged(index, null,
-                MainThreadBoundaries.source(index.levelKey(), -1));
-        }
-    }
-
-    @Shadow
-    private void broadcastChangedChunks(net.minecraft.util.profiling.ProfilerFiller profiler) {
-        throw new AssertionError();
-    }
-
-    // Barrier mode: once every region has finished, send block changes with vanilla's own
-    // method, so mods that hook it (C2ME sends changes for loaded chunks outside the ticking area
-    // this way) work as in vanilla, and the set is walked once per level (review-mt21 R1).
-    @Unique
-    private void tessellate$broadcastAll(LevelRegionIndex index) {
-        if (this.chunkHoldersToBroadcast.isEmpty()) {
-            return;
-        }
-        MainThreadBoundaries.measure(MainThreadBoundaries.Boundary.CHUNK_PLAYER_BROADCASTS,
-            MainThreadBoundaries.globalSource(index.levelKey()),
-            () -> broadcastChangedChunks(net.minecraft.util.profiling.Profiler.get()));
+        tessellate$broadcastChanged(index, null, MainThreadBoundaries.source(index.levelKey(), -1));
     }
 
     @Override
@@ -574,7 +549,11 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
                 () -> this.level.tickCustomSpawners(
                     this.spawnEnemies));
         }
-        tessellate$broadcastAll(index);
+        for (Region region : index.regionizer().regions()) {
+            tessellate$broadcastChanged(index, region,
+                MainThreadBoundaries.source(index.levelKey(), region.id()));
+        }
+        tessellate$broadcastChanged(index, null, MainThreadBoundaries.source(index.levelKey(), -1));
         if (!RegionTracker.parallelAllowed()) {
             index.drainCapturedScheduledFallback();
         }
@@ -648,9 +627,16 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
                     if (!mine) {
                         continue;
                     }
+                    holders.remove();
+                    // A loaded chunk that does not tick records changes only when a mod (C2ME's
+                    // no-tick view distance) lets it; send those too, as such a mod would through
+                    // vanilla's broadcast, which this path replaces (review-mt21 R1).
                     LevelChunk chunk = holder.getTickingChunk();
+                    if (chunk == null) {
+                        chunk = holder.getFullChunkFuture().getNow(ChunkHolder.UNLOADED_LEVEL_CHUNK)
+                            .orElse(null);
+                    }
                     if (chunk != null) {
-                        holders.remove();
                         holder.broadcastChanges(chunk);
                     }
                 }

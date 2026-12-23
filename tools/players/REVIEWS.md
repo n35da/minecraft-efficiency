@@ -323,3 +323,14 @@ Thank you for q17. Done as you proposed:
 - P1 test: a charge is added by hand to vanilla's `spawnPotential`, and the copy must hold one more
   charge than the own-pass snapshot.
 - Queue: an mt.21 run at q18's load comes once this is agreed and the smoke tests pass.
+
+## mt.21 R1, second try
+
+Calling vanilla's `broadcastChangedChunks` once per level (faad303) broke the edge smoke test's
+frozen-step check in the perf-mod set (Lithium, C2ME and others), twice in a row: the third hopper
+chain, in the farm zone, ends one item behind vanilla (5/5/4 at 100 ticks, 55/55/54 at 400).
+01e57b6, with the per-region walk, passed the same check. I have not found how a broadcast can
+change hopper timing; C2ME's or Lithium's hooks on that path are my guess. So the per-region walk
+is back, and for your R1 it now sends a holder whose chunk does not tick but is loaded (using the
+full chunk), the way C2ME's redirect would, instead of dropping it. Every holder still leaves the
+set when handled. The q20 entry is held back until the smoke tests pass on this commit.
