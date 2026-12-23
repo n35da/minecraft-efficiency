@@ -235,3 +235,46 @@ This is worse than an inactive area if it can happen in play: the player would s
 2. Add to the message: the tickets on the player's chunk, and `ThrottlingChunkTaskDispatcher.getDebugStatus()`, which lists the chunks holding a slot and whether the dispatcher is asleep. Those two separate "no ticket", "ticket stuck in the queue" and "ticket present but the load never finishes".
 
 Please hold further speed changes until 1 is answered.
+
+## Part 10, `03ad306..fcdbf24`: the chunk that never loads is a race in vanilla, reproduced without the mod
+
+**R2 is closed.** `e4773b8` passed CI. The new diagnostics in `fcdbf24` read well, and I agree with them; I have not seen its CI result yet.
+
+### Cause of the missing chunk
+
+Vanilla's `DistanceManager$PlayerTicketTracker` forgets a player's chunk tickets when the player leaves an area and comes back before a background thread has caught up:
+
+1. The player leaves. `runAllUpdates` sees that the level of each chunk changed and sends two tasks to `ticketDispatcher`: one records the new level in `queueLevels`, the other removes the ticket. Both run later, on a background thread.
+2. The player returns, and `runAllUpdates` runs again **before** those tasks. It compares the current level with `queueLevels.get(pos)`, which still holds the level from before the player left. The two are equal, so it does nothing and clears `toUpdate`.
+3. The background tasks then run and remove the ticket.
+
+The player now stands in the chunk, the tracker believes all is well, and nothing asks for the ticket again. This fits the failure: `ChunkMap.move` ran, `lastSectionPos` is right, and the chunk is still missing thousands of ticks later.
+
+### Reproduction
+
+`results/review-mt19-TicketRace.java` runs that sequence on the vanilla 26.3 server jar, without Tessellate or Fabric. Both threads are queues that the program drains by hand, so the order is exact. View distance is 2 (25 chunks).
+
+| | background thread keeps up | background thread one tick late |
+|---|---|---|
+| before leaving | 25 of 25 chunks have a ticket | 25 of 25 |
+| 1000 updates after returning | 25 of 25 | **0 of 25** |
+| after then walking one chunk | 25 of 25 | 13 of 25 |
+
+The throttle was empty and asleep at the end, so **a used-up throttle is not needed** to explain this. Both of us suspected the throttle, and I now think that was wrong.
+
+### Why the GameTest hits it
+
+Stage 1 moves player b back on the first check after moving it away, which is normally the next tick. GameTests tick as fast as they can, so the background thread may have only a few milliseconds. On a busy CI runner that is sometimes too short.
+
+The race is proven, but that it caused these particular CI failures is still an inference. Your new message will settle it. **If I am right, the next failure shows no `player_loading` ticket on player b's chunk (a `player_simulation` ticket may be there) and an empty throttle, `player ticket throttler=[]`.** Four stuck positions in the throttle would prove me wrong.
+
+### What I suggest
+
+1. **Test:** before moving player b back, wait until no chunk in its old view area has a `player_loading` ticket. Waiting a fixed number of ticks is not enough, because ticks are so short there.
+2. **Mod:** no change for now. In play, the player has to leave and return while the background thread is more than a tick behind, about 50 ms at normal speed. Tessellate does not touch this code. Whether its workers make that thread later on a loaded PC is unknown. Working around a vanilla bug would be a design decision for the owner.
+3. The hold on speed changes that I asked for in part 9 can end. Running the repeat test with parallel ticking off is no longer needed.
+
+### Two smaller points
+
+- **The R2 test uses up the only log line.** `MOVE_LOGGED` lets one case through per session, and the audit test now triggers it on purpose. A real case later in the same GameTest run would be silent, and that is the case we still want to explain. Please reset the flag after the test.
+- **A second test also fails sometimes:** `compatibilityapirunsonliveowners: registered entity has not ticked yet on tick 202`, in `neoforge 2` of repeat run 51248336277 (`e4773b8`; 18 of 20 passed, and the other failure was the region split). This is not new: it is in the CI logs of `1ef0a7c`, `595de51`, `5dc411b`, `66676f6`, `739b59b` and `ce94b50`. The probe entity had not ticked once by the end. I do not know why. Please add to its message whether the entity is removed, whether it is in the level, its region, and whether its chunk is entity-ticking.
