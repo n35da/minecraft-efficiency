@@ -1367,7 +1367,7 @@ def main():
     p.add_argument("--cable-source", default="techreborn:creative_solar_panel")
     p.add_argument("--cable-wire", default="techreborn:copper_cable")
     p.add_argument("--cable-sink", default="techreborn:high_voltage_su")
-    p.add_argument("--cable-energy-key", default="energy")
+    p.add_argument("--cable-energy-key", default="PowerAcceptor.energy")
     p.add_argument("--cable-length", type=int, default=20)
     # network scenario
     p.add_argument("--bots", type=int, default=20)

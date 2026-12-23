@@ -85,7 +85,10 @@ public final class Tessellate {
         java.util.List<String> unregistered =
             TessellateApiInternal.unregisteredConfiguredBlockEntities();
         java.util.List<String> applied = Config.mainThreadBlockEntities.stream()
-            .filter(id -> !unregistered.contains(id)).toList();
+            .filter(id -> !unregistered.contains(id))
+            .filter(id -> !id.endsWith(":*") || dev.architectury.platform.Platform.isModLoaded(
+                id.substring(0, id.length() - 2)))
+            .toList();
         if (!applied.isEmpty()) {
             LOGGER.info("tessellate: ticking block entities on the main thread: {}",
                 String.join(", ", applied));
