@@ -124,3 +124,37 @@ CI is red on `babe97d` only because of the flaky region split test ("distant pla
 My guess in part 3, a slow CI machine running out of real time, now looks weaker. Four of the six known failures lasted 11.4 to 12.4 seconds, longer than any of the 56 passing server runs (9.4 seconds at most). A region that never forms, or never splits again after a teleport, would fit those four better, and that would be a fault in the mod. Please treat it as a possible real bug until the message rules it out.
 
 The three smoke tests were cancelled on `f1f0dbd`, `87c747b` and `0602df5`, most likely because a newer push replaced them. They passed on `8e2e204`, the build for q17, but no later mt.19 change has passed them yet, so please let them finish on the final commit before queueing a run.
+
+## Part 6, `babe97d..3f02f76`: the message is good, but please do not close the region split failure
+
+The fuller failure message is what I asked for. One green CI run does not show that the preload fixed the test, though, and I now have evidence that **slowness was the wrong explanation. That was my guess in part 3, and I withdraw it.**
+
+### What the CI logs show
+
+I compared the six known failures with 56 passing server runs. "Ownerless" is the warning "ticking entity(s) belong to no region", which the periodic check can print once every 200 ticks.
+
+| | Failures (6) | Passing runs (56) |
+|---|---|---|
+| Ownerless warnings | 24 to 26 in every run, always 1 entity | none in 50 runs, one in 6 runs |
+| A region destroyed while holding an entity | in all 6, first at 1.1 to 2.5 s after the second player joined | in 17 runs, and those recovered |
+| "region index drifted from the chunk map" | never | never |
+
+- **It is all or nothing.** 24 warnings at 200 ticks each cover almost all of the 4,800 ticks. A slow machine would give some runs in between, with 5 or 10 warnings. There are none.
+- **The region map is probably not at fault.** The same periodic check compares it with the entity manager's own list of ticking chunks and found no difference. So Minecraft itself did not count that player's chunk as entity-ticking, for thousands of ticks.
+- That leaves the player's chunk ticket, a chunk load that never finishes, or the test's mock player. I cannot tell which from the logs. The ownerless entity is most likely the second player, but the log does not name it.
+
+### Why the preload may not settle it
+
+- `getChunkAt` loads the chunk but does not make it entity-ticking. If the ticket is what gets lost, the failure stays.
+- It runs only before the move back (stage 1 to 2). The warnings start so early that the failure may already happen in stage 0.
+- If it does make the failure disappear, it may only hide a chunk that never becomes active after a teleport. On a real server, a player would then stand in an area where mobs and machines do nothing.
+
+### Suggested next step
+
+1. Run this test about 20 times in one CI job, without the preload and with the new message. At the recent rate that should catch it.
+2. Add to the message: whether each player is removed, `getLastSectionPos()`, and the ticket level and full status of each player's chunk holder.
+3. Keep or drop the preload after that.
+
+### Our server runs
+
+No PC bench log from a build after mt.15 contains an ownerless warning, so we have not seen this on a real server. Two mt.12 edge runs in q07 did have one ownerless entity, for 9 and 21 minutes. They look like a different fault: the bot `edget` had just joined and gone through a portal, and the log first says "1 ticking entity(s) were in the wrong region; repaired".
