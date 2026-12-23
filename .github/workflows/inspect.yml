@@ -31,5 +31,6 @@ jobs:
           done
           meth() { f=$(find src -name "$1" | head -1); n=$(grep -n "$2" "$f" | head -1 | cut -d: -f1); if [ -n "$n" ]; then echo "----- $f:$n"; sed -n "${n},$((n+$3))p" "$f"; else echo "----- $1: $2 NOT FOUND"; fi; }
           SP=src/net/minecraft/server/level/ServerPlayer.java; EN=src/net/minecraft/world/entity/Entity.java
-          sed -n 60,110p src/net/minecraft/server/level/DistanceManager.java
-          sed -n 1,140p src/net/minecraft/server/level/ThrottlingChunkTaskDispatcher.java
+          find src -name CriteriaTriggers.java -o -name PlayerTrigger.java | head
+          f=$(find src -name CriteriaTriggers.java | head -1); grep -n "package\| LOCATION\|PlayerTrigger " $f | head -5
+          f=$(find src -name PlayerTrigger.java | head -1); grep -n "package\|public void trigger" $f
