@@ -54,3 +54,30 @@ CI passed on `faad303`; the smoke tests were still running. The repeat run on `b
 One note, no change needed for the default mode: the spawn fallback calls `tessellate$broadcastAll` in `asyncRegionLoops` too. There another region may still be running, and its changes would be sent while a worker is writing them. The old per-region loop there had the same exposure.
 
 The mt.21 run can go in the queue as far as I am concerned.
+
+## Part 4, `faad303..7a2b3c7`: code agreed, but the hopper failure needs one more check
+
+**The new sending code is right.** C2ME's redirect (`MixinServerChunkManager.broadcastBorderChunks` in the notickvd module) falls back to `getFullChunkFuture().getNow(…).orElse(null)`, and `tessellate$sendChanges` now does the same. R1 is closed.
+
+Two small leftovers:
+
+- `RegionalChunkWork.afterAllRegions` is `() -> { }` everywhere now and can go.
+- The comment above `tessellate$sendChanges` starts with the description of `tessellate$broadcastChanged`, which now has none.
+
+**The hopper result looks like a real delay and not a rounding effect.** I read the logs of the edge smoke test's perf-mod job:
+
+| Commit | Farm chain at 100 / 400 ticks |
+|---|---|
+| 3f02f76, f82fd3f, 3dc33ec, 4fbe3e4, ecc8b73, 5434707, 01e57b6 | 5 / 55, the same as vanilla (7 of 7) |
+| faad303, both attempts | 4 / 54 (vanilla 5 / 55) |
+
+I simulated the chain with vanilla's hopper rules. The fifth item arrives 153 ticks after the start, and the check reads at 160. Starting one to three ticks late, or ticking the hoppers in another order, still gives 5 and 55. So the chain fell at least 8 ticks behind once, or lost an item. The gap then stayed at one.
+
+A hopper that goes to sleep in Lithium and misses one wake-up until the next item comes would look exactly like this. **That is only a guess.** Of the three mods I have here (C2ME, Lithium, Krypton), only C2ME hooks `broadcastChangedChunks`, and I found nothing in Lithium's hoppers that depends on when changes are sent. I have not looked at VMP, ServerCore or the others in that set.
+
+Because the cause is unknown, going back to the per-region walk may hide the problem and not remove it. Two cheap steps:
+
+1. When the counts differ, let `edge_smoke.py` also print what every hopper and the source chest hold. If the total is 192 the item was late. If it is 191 an item was lost, which would be serious.
+2. Run the perf-mod job on this commit three or more times before relying on it.
+
+This need not hold back q20 once the smoke tests pass: a speed run does not depend on it. I do suggest settling it before a release.
