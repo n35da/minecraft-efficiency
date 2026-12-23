@@ -238,11 +238,13 @@ public final class TessellateNeoForgeConfig {
             MAIN_THREAD_BLOCK_ENTITIES = BUILDER
         .comment(
             "Block entity type IDs that must tick on the main thread, for mods whose block",
-            "entities share working state between regions. Example: techreborn:cable")
+            "entities share working state between regions. modid:* names every type of a mod.")
         .defineListAllowEmpty("compatibility.mainThreadBlockEntities",
             Config.DEFAULT_MAIN_THREAD_BLOCK_ENTITIES, () -> "minecraft:hopper",
             value -> value instanceof String string
-                && net.minecraft.resources.Identifier.tryParse(string) != null);
+                && net.minecraft.resources.Identifier.tryParse(
+                    string.endsWith(":*") ? string.substring(0, string.length() - 1) + "x"
+                        : string) != null);
 
     private static final ModConfigSpec.ConfigValue<java.util.List<? extends String>>
             CONCURRENT_LEVEL_FIELDS = BUILDER

@@ -26,10 +26,10 @@ public final class TessellateFabricConfig {
                 text(file, "compatibility.reportApiKey",
                     org.texboobcat.tessellate.Config.DEFAULT_API_KEY));
             org.texboobcat.tessellate.Config.configureMainThreadBlockEntities(
-                strings(file, "compatibility.mainThreadBlockEntities",
+                names(file, "compatibility.mainThreadBlockEntities",
                     org.texboobcat.tessellate.Config.DEFAULT_MAIN_THREAD_BLOCK_ENTITIES));
             org.texboobcat.tessellate.Config.configureLevelFields(
-                names(file, "compatibility.concurrentLevelFields"));
+                names(file, "compatibility.concurrentLevelFields", List.of()));
             org.texboobcat.tessellate.Config.configureCompatibilityRules(
                 text(file, "compatibility.rulesEndpoint",
                     org.texboobcat.tessellate.Config.DEFAULT_RULES_ENDPOINT),
@@ -137,13 +137,13 @@ public final class TessellateFabricConfig {
         return value;
     }
 
-    // Plain strings, such as Java field names, which are not resource identifiers.
+    // Plain strings, such as Java field names or "modid:*", which are not resource identifiers.
     private static List<String> names(com.electronwill.nightconfig.core.Config config,
-                                      String path) {
-        Object raw = config.getOptional(path).orElse(List.of());
+                                      String path, List<String> defaultValue) {
+        Object raw = config.getOptional(path).orElse(defaultValue);
         List<String> value = raw instanceof List<?> list
             ? list.stream().filter(String.class::isInstance).map(String.class::cast).toList()
-            : List.of();
+            : defaultValue;
         config.set(path, value);
         return value;
     }

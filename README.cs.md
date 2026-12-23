@@ -197,7 +197,7 @@ Soubor `config/tessellate-common.toml`.
 | `regions.scopedScheduledTicks` | `true` | Regionální plánovače bloků/kapalin; `false` používá jedno sériové úložiště |
 | `regions.scopedBlockEvents` | `true` | Regionální callbacky blokových událostí; `false` používá sériovou frontu |
 | `compatibility.mainThreadEntities` | `["creaturefeature:toadstool"]` | Typy entit vynuceně tickované na hlavním vlákně, dokud jejich módy nepřijmou kompatibilní API |
-| `compatibility.mainThreadBlockEntities` | `["techreborn:cable"]` | Typy blokových entit vynuceně tickované na hlavním vlákně, pro módy, jejichž blokové entity sdílejí pracovní stav mezi regiony (kabely TechReborn) |
+| `compatibility.mainThreadBlockEntities` | `["techreborn:*"]` | Typy blokových entit vynuceně tickované na hlavním vlákně, pro módy, jejichž blokové entity sdílejí pracovní stav mezi regiony (kabely TechReborn) |
 | `compatibility.forceSerialMods` | `[]` | ID načtených módů vynucujících sériové tickování po dobu běhu serveru |
 | `compatibility.concurrentLevelFields` | `[]` | pole, která mód přidává do světa a mění z entit, přesným názvem (jak je uvádí log); každá taková Set nebo Map se při načtení světa nahradí souběžnou |
 | `compatibility.rulesEndpoint` | Veřejná tabulka pravidel Tessellate | Spravovaná omezení kompatibility; prázdná hodnota vypne vzdálená pravidla |

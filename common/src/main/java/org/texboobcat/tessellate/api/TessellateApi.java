@@ -88,6 +88,20 @@ public final class TessellateApi {
 
     static void configureMainThreadBlockEntities(Collection<String> blockEntityIds) {
         configuredBlockEntities = configuredBlockEntities(parseIds(blockEntityIds));
+        configuredBlockEntityNamespaces = blockEntityIds.stream()
+            .filter(Objects::nonNull)
+            .map(String::strip)
+            .filter(id -> id.endsWith(":*"))
+            .map(id -> id.substring(0, id.length() - 2))
+            .filter(ns -> Identifier.tryParse(ns + ":x") != null)
+            .collect(java.util.stream.Collectors.toUnmodifiableSet());
+    }
+
+    // "modid:*" in mainThreadBlockEntities: every block entity type of that mod.
+    private static volatile Set<String> configuredBlockEntityNamespaces = Set.of();
+
+    static Set<String> configuredBlockEntityNamespaces() {
+        return configuredBlockEntityNamespaces;
     }
 
     // Configured block-entity ids that no registered type has, for a startup warning.
@@ -124,8 +138,12 @@ public final class TessellateApi {
             return true;
         }
         ConfiguredBlockEntities configured = configuredBlockEntities;
-        if (configured.decisions().computeIfAbsent(type, candidate ->
-                configured.ids().contains(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(candidate)))) {
+        Set<String> namespaces = configuredBlockEntityNamespaces;
+        if (configured.decisions().computeIfAbsent(type, candidate -> {
+            Identifier key = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(candidate);
+            return key != null && (configured.ids().contains(key)
+                || namespaces.contains(key.getNamespace()));
+        })) {
             return true;
         }
         ConfiguredBlockEntities remote = remoteBlockEntities;
@@ -135,7 +153,7 @@ public final class TessellateApi {
 
     public static boolean hasMainThreadBlockEntityTypes() {
         return !MAIN_THREAD_BLOCK_ENTITY_TYPES.isEmpty() || !remoteBlockEntities.ids().isEmpty()
-            || !configuredBlockEntities.ids().isEmpty();
+            || !configuredBlockEntities.ids().isEmpty() || !configuredBlockEntityNamespaces.isEmpty();
     }
 
     /** Returns whether the current call is executing inside a Tessellate region scope. */
