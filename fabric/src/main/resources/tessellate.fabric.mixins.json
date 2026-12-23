@@ -5,11 +5,11 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "FabricEntityEnterSectionMixin",
-    "FabricLookupCacheLockMixin",
-    "RebornChunkListenersLockMixin"
+    "FabricLookupCacheLockMixin"
   ],
   "client": [],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "plugin": "org.texboobcat.tessellate.fabric.TessellateFabricMixinPlugin"
 }
