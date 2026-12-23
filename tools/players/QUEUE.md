@@ -638,3 +638,37 @@ python repo\tools\players\players_bench.py --server-dir server --java <java.exe>
 
 Send back the same as q19, the counts of the skipped tries, and any throttle lines. If pearls still
 fail to bring a player back, say which of your sampled positions show it.
+
+### q22-cables-mt22
+
+Why: your review-mt22 R1. mt.22 (e27df8a) ticks TechReborn's cables on the main thread by default
+(`compatibility.mainThreadBlockEntities = ["techreborn:cable"]`). This checks the fix in play and,
+as a control, shows whether the shared cable lists really go wrong without it. Run after q21, two
+mod runs, no vanilla. Set `ownershipAudit = "demote"` (standing note).
+
+Before running: check the scenario's ids and the energy key against the TechReborn 6.2.2 jar
+(`--cable-source` default `techreborn:creative_solar_panel`, `--cable-wire`
+`techreborn:copper_cable`, `--cable-sink` `techreborn:high_voltage_su`, `--cable-energy-key`
+`energy`). If any is wrong, pass the right one on the command line and say which you changed.
+If the storage fills within the first minute, use a larger sink or a weaker source, and say so.
+
+Jar: `gh run download 51321887304 -R n35da/minecraft-efficiency -n tessellate-26.3-e27df8abea9dd1d1d83f8c0949c98887b4d75a59 -D tessellate-jar-mt22`
+then `tessellate-jar-mt22\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.22.jar` (MT22_JAR).
+Scripts: the commit that adds this entry or newer.
+
+1. Default config (cables on the main thread):
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT22_JAR> --extra-mods mods-content --scenarios cables --variants mod ^
+  --measure 900 --sprint 0 --results results\queue\q22-cables-default
+```
+
+2. Control: the same with `mainThreadBlockEntities = []` in `[compatibility]` of
+`server\config\tessellate-common.toml` (put the default back afterwards), results in
+`results\queue\q22-cables-control`.
+
+Send back for each run: the "cables: gain in the last minute per site" lines (they should match
+across the six sites), the server log line "ticking block entities on the main thread", every
+WARN or ERROR from a region worker or from TechReborn, any serial fallback or type moved to the
+main thread, and the usual tick table.
