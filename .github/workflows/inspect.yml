@@ -25,13 +25,11 @@ jobs:
       - name: Print audit targets
         run: |
           set +e
-          j=$(find ~/.gradle -name "fabric-api-lookup-api-v1*.jar" | grep -v sources | head -1); echo "JAR $j"
-          mkdir -p la && (cd la && unzip -qo "$j")
-          find la -name "*.class" | grep -i "mixin\|ServerLevelCache\|BlockApiCacheImpl" 
-          for n in net.fabricmc.fabric.mixin.lookup.ServerLevelMixin net.fabricmc.fabric.impl.lookup.block.ServerLevelCache net.fabricmc.fabric.impl.lookup.block.BlockApiCacheImpl; do echo "===== $n"; javap -p -c -cp la "$n" 2>&1 | grep -v -E ": (aload|astore|iload|dup|pop|return|areturn|iconst|ifeq|ifne|goto)" | head -150; done
-          cat la/*.mixins.json la/fabric-lookup*.json 2>/dev/null
-          curl -s "https://api.modrinth.com/v2/project/techreborn/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D" | python3 -c "import json,sys; v=json.load(sys.stdin)[0]; print(v['version_number']); print([f['url'] for f in v['files'] if f['primary']][0])" > tr.txt; cat tr.txt
-          curl -sL "$(tail -1 tr.txt)" -o tr.jar; mkdir -p trj && (cd trj && unzip -qo ../tr.jar)
-          grep -rl "CableBlockEntity" trj --include=*.class | head -5
-          javap -p -c -constants -cp trj techreborn.init.TRBlockEntities | grep -n -i "cable" | head -20
-          find trj -name "*.class" | xargs grep -l "CableTickManager" | head
+          get() { curl -s "https://api.modrinth.com/v2/project/$1/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D" | python3 -c "import json,sys; v=json.load(sys.stdin)[0]; print([f['url'] for f in v['files'] if f['primary']][0])"; }
+          curl -sL "$(get techreborn)" -o tr.jar; mkdir -p trj && (cd trj && unzip -qo ../tr.jar)
+          for n in $(find trj/META-INF/jars -name "*.jar" 2>/dev/null); do (cd trj && unzip -qo "../$n" 2>/dev/null); done
+          ls trj/META-INF/jars 2>/dev/null
+          for c in $(find trj -name "ChunkPosMultiMap.class" -o -name "ChunkEventListeners.class" -o -name "IDSUManager*.class" -o -name "InterdimensionalSUBlockEntity.class"); do n=${c#trj/}; n=${n%.class}; n=${n//\//.}; echo "===== $n"; javap -p -s -cp trj "$n" 2>&1 | head -60; done
+          grep -rl "interdimensional_su" trj --include=*.class | head -3
+          javap -p -c -constants -cp trj techreborn.init.TRBlockEntities | grep -n "String " | head -80
+          grep -rl "ChunkEventListeners" trj --include=*.class | head -10
