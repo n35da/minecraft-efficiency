@@ -63,3 +63,52 @@ Suggestions, in this order:
 `compatibilityApiRunsOnLiveOwners` ("registered entity has not ticked yet on tick 202") failed on NeoForge in five other runs: `595de51`, `5dc411b`, `66676f6`, `ce94b50`, and `739b59b` attempt 1. It may have the same cause.
 
 CI on the `pc-results` branch builds the mt.5 code in that branch, so its result says nothing about the current build.
+
+## Part 4, `f3f15ee..0602df5`: one fix needed (R1)
+
+Read-only, with vanilla's order of steps checked in 26.3 bytecode. CI passed on `0602df5`; the smoke tests were still running. The new `block-events` boundary is fine.
+
+### R1: the villager guard makes zombies destroy villagers instead of converting them
+
+`AbstractVillagerMixin` stops the tick whenever `offers` is null. The guard was my suggestion in review-mt18, and I did not check every caller. `getOffers` is also called from ticks that have already changed something.
+
+**Zombie kills (gameplay bug).** On Normal and Hard:
+
+1. A zombie on a worker kills a villager that has no offers yet. That covers babies, nitwits, unemployed villagers and any villager that just changed profession.
+2. `LivingEntity.die` sets `dead = true` in `handleKillingBlow`, then calls `Zombie.killedEntity`, which calls `convertTo`.
+3. The conversion step calls `villager.getOffers()`. The guard throws before `addFreshEntity`, so no zombie villager is added.
+4. The zombie's tick runs again on the main thread, but `hurtServer` returns at once because the villager is already dead.
+
+The villager dies and no zombie villager appears. Without the guard, `getOffers` simply returned a list here.
+
+**Working villagers (lost parallel ticking).** `Behavior.tryStart` sets the status to `RUNNING` before it calls `start`. `WorkAtPoi.start` reaches `getOffers` through `shouldRestock`, and the guard throws. In the rerun the behaviour already counts as running, so `start` is not called again and the trades are not rolled. `WorkAtPoi` can start again after 300 ticks (15 s), but the villager stays on the main thread for only 10 s, so the next attempt throws again. This repeats until a player opens the villager's trades or a start happens to fall in main-thread time. The comment "Each villager does this once" is therefore wrong.
+
+**Suggested fix:** let the trades roll where they are, and undo the empty list only if the roll itself stops:
+
+```java
+@WrapMethod(method = "getOffers")
+private MerchantOffers tessellate$keepUnrolledOnMiss(Operation<MerchantOffers> original) {
+    boolean unrolled = this.offers == null;
+    try {
+        return original.call();
+    } catch (RuntimeException failure) {
+        if (unrolled && EntityMainThreadRetry.find(failure) != null) {
+            this.offers = null;
+        }
+        throw failure;
+    }
+}
+```
+
+This covers the original problem (a trade that needs the main thread finds an empty list on the rerun) and does nothing in the ordinary case. I have not compiled it. A zombie that kills a villager whose modded trade needs the main thread would still lose the conversion, as it did in mt.18.
+
+**Tests:** the current test expects an ordinary villager to roll on the main thread, so it has to change. Please check instead that:
+
+- a zombie on a worker that kills an unemployed villager on Hard leaves a zombie villager;
+- `offers` is null again after a roll that stopped on a `Miss`.
+
+Our bench runs would not have caught this: they contain villagers, but nothing in them checks conversions.
+
+### Still open
+
+Part 3 above: the region split test is flaky and E8 did not cause it.
