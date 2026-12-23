@@ -1096,22 +1096,55 @@ public final class RegionalChunkGameTestCases {
             drops.forEach(Entity::discard);
         }
 
-        // A villager with no trades yet rolls them on the main thread, so a rerun never meets
-        // the empty list that vanilla stores first.
-        Entity villager = net.minecraft.world.entity.EntityTypes.VILLAGER.create(level,
-            net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        // An ordinary first trade roll stays on the worker (the undo after a stopped roll is
+        // covered by RollGuardTest).
+        net.minecraft.world.entity.npc.villager.Villager villager =
+            net.minecraft.world.entity.EntityTypes.VILLAGER.create(level,
+                net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         helper.assertTrue(villager != null, "could not create a villager");
         villager.setPos(start.getX() + 0.5, start.getY(), start.getZ() + 0.5);
         AtomicReference<Thread> rolled = new AtomicReference<>();
         RegionWorkers.runAllAndWait(List.of(bound.apply(
             () -> org.texboobcat.tessellate.region.CompatibilityTicks.tickEntity(villager, e -> {
-                ((net.minecraft.world.entity.npc.villager.AbstractVillager) e).getOffers();
+                villager.getOffers();
                 rolled.set(Thread.currentThread());
             })), () -> { }));
-        helper.assertTrue(rolled.get() == null, "a villager rolled its trades on a worker");
-        RegionTracker.quiesceAndDrain();
-        helper.assertTrue(rolled.get() == main,
-            "a villager's first trades were not rolled on the main thread: " + rolled.get());
+        helper.assertTrue(rolled.get() != null && rolled.get() != main,
+            "an ordinary first trade roll left the worker: " + rolled.get());
+
+        // A zombie that kills an unemployed villager on a worker still leaves a zombie villager.
+        net.minecraft.world.Difficulty difficulty = level.getDifficulty();
+        level.getServer().setDifficulty(net.minecraft.world.Difficulty.HARD, true);
+        try {
+            BlockPos killAt = start.above(3);
+            net.minecraft.world.entity.npc.villager.Villager victim =
+                net.minecraft.world.entity.EntityTypes.VILLAGER.create(level,
+                    net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            net.minecraft.world.entity.monster.zombie.Zombie zombie =
+                net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level,
+                    net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            helper.assertTrue(victim != null && zombie != null,
+                "could not create a villager and a zombie");
+            victim.setPos(killAt.getX() + 0.5, killAt.getY(), killAt.getZ() + 0.5);
+            zombie.setPos(victim.getX(), victim.getY(), victim.getZ());
+            level.addFreshEntity(victim);
+            level.addFreshEntity(zombie);
+            RegionWorkers.runAllAndWait(List.of(bound.apply(
+                () -> org.texboobcat.tessellate.region.CompatibilityTicks.tickEntity(zombie,
+                    e -> victim.hurtServer(level, level.damageSources().mobAttack(zombie),
+                        1000.0F))), () -> { }));
+            RegionTracker.quiesceAndDrain();
+            List<net.minecraft.world.entity.monster.zombie.ZombieVillager> converted =
+                level.getEntitiesOfClass(
+                    net.minecraft.world.entity.monster.zombie.ZombieVillager.class,
+                    new AABB(killAt).inflate(3.0));
+            helper.assertTrue(!converted.isEmpty(),
+                "a zombie's kill on a worker left no zombie villager");
+            converted.forEach(Entity::discard);
+            zombie.discard();
+        } finally {
+            level.getServer().setDifficulty(difficulty, true);
+        }
 
         // Scheduled-tick questions from a worker get an answer and leave multithreading on.
         BlockPos remote = start.offset(16 * 640, 0, 0);

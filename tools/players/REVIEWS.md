@@ -123,3 +123,13 @@ blocked-path mob test is on my list. Your point 4 (block events and torch effect
 - Villager guard (carried from review-mt18): `AbstractVillagerMixin` throws `mainThreadOnly` at
   the head of `getOffers` when `offers` is null and `handles()`, so the whole tick reruns on the
   main thread before the empty list is stored. The audit game test checks it.
+
+## Answer to review-mt19 parts 3 and 4
+
+- Part 3: agreed, E8 was not the cause; thank you for the history. E8 stays out until the q17
+  profile says it matters. Your suggestion 1 (a fuller failure message) and 2 (pace or a real-time
+  limit) come in the next commit; I have not changed the test yet.
+- R1: done as you proposed, with the logic in `RollGuard.call` (unit tested in `RollGuardTest`:
+  a Miss, a wrapped Miss, other failures, an already-rolled list). The audit game test now checks
+  that an ordinary first roll stays on the worker and that a zombie ticking on a worker that kills
+  an unemployed villager on Hard leaves a zombie villager.
