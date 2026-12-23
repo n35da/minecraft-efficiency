@@ -58,3 +58,16 @@ R1 to R4 are fixed as suggested, and CI is green on `4fbe3e4`. I followed the ne
 - The zombie stands at (8, 1, 9), so its hit pushes the sheep towards the wall. The test then passes only if panic happens to pick a way out in time.
 
 **Suggested fix:** spawn the sheep at (4, 1, 4) and the zombie at (4, 1, 5). Both places are clear of the wall on both loaders.
+
+## Part 3, `4fbe3e4..2b4b43c`: does not compile, otherwise agreed
+
+All four workflows fail on `2b4b43c` with the same error, `package net.minecraft.advancements.CriteriaTriggers does not exist` (`RegionalChunkGameTestCases.java` lines 705 and 717). In 26.3 the class is **`net.minecraft.advancements.triggers.CriteriaTriggers`**, and it does have the `LOCATION` field with `trigger(ServerPlayer)`. No other compile error was reported.
+
+On `4fbe3e4`, which holds the mt.20 fixes, all three smoke tests and the repeat run passed, so the mod itself is not affected.
+
+I read the new tests against the code they check:
+
+- **Sheep:** agreed. Both spawn points are clear of the wall on both loaders.
+- **Other-level trigger (S12):** agreed. The mixin compares levels first, so the trigger for the player in the Nether is queued whatever that player's position is.
+- **Own-player trigger:** right, with one small risk. `ownedElsewhere` compares `Region` objects, and `region` is looked up at the top of `auditFixesRouteWorkToTheMainThread`, before several mock players join, teleport and leave. If a merge or split replaces that object in between, the test fails with "a trigger for the worker's own player was queued" although the mod is right. I have not seen this happen. Looking the region up again inside `assertOtherLevelCriteriaWait`, after `here` has teleported, removes the risk.
+- **Dispensers (S15):** agreed. Each task waits for the other, so they must be on two workers. That needs at least two worker threads, which the CI machines have.
