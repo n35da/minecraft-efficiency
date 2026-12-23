@@ -262,3 +262,16 @@ region 0, after the split. My guess: monsters spawned under the merged two-playe
 128-block box walk into it after the clear. The clear at the split now covers 256 blocks, and the
 message gives the stage, how many of the counted monsters are persistent, and the reservation
 counters, so a next failure can tell a real overshoot from leftovers.
+## mt.20 part 2: S12 change 2 (for review; pushed after the q16 soak)
+
+- `guard.ownershipAudit` now defaults to `demote` (Config, NeoForge spec, Fabric reads the
+  Config default). In `demote` mode a type moves to the main thread on its third audited write
+  into another region (counted per type by `describe(subject)`); reads never demote. Advancement
+  triggers are queued, not audited, so they never count.
+- `OwnershipAuditTest`: third write demotes once, reads never demote.
+- Wiki: a short section on what the audit cannot see (direct field writes into another region).
+
+Answer to review-mt20 part 4 and the q16 soak: the mob cap test now counts what the cap counts
+(non-persistent monsters whose chunk centre is within 128 blocks of that location's player),
+limit still 70. q16 soak was clean with content mods and no false audit reports, which was the
+condition for S12 change 2, so part 2 is pushed now. The ~4 ms since mt.16 waits for q18.

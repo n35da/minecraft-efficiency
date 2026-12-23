@@ -25,10 +25,10 @@ public final class Ownership {
 
     // What the world-access audit does when a region worker touches a chunk it should not.
     //
-    // OFF skips the audit entirely. AUDIT only records and logs, which is the default while the
-    // checks are new and their false-positive rate on real mods is unknown. DEMOTE also moves the
-    // entity or block-entity type that was ticking to the main-thread phase, so the next tick of
-    // that type cannot race. The access itself is never blocked: cancelling a write halfway through
+    // OFF skips the audit entirely. AUDIT only records and logs. DEMOTE, the default (S12 change
+    // 2), also moves the entity or block-entity type that was ticking to the main-thread phase once
+    // it has written into another region's chunks three times, so its later ticks cannot race.
+    // Reads never demote: one harmless write or read should not slow a mod down for the session. The access itself is never blocked: cancelling a write halfway through
     // a mod's tick would leave worse state behind than the race it prevents.
     public enum AuditMode {
         OFF,
@@ -65,6 +65,12 @@ public final class Ownership {
     private static final int SAMPLE_EVERY = 64;
 
     private static volatile AuditMode auditMode = AuditMode.AUDIT;
+
+    // DEMOTE moves a type after this many audited writes into another region, counted per type.
+    static final int DEMOTE_AFTER_WRITES = 3;
+    private static final java.util.concurrent.ConcurrentHashMap<String,
+        java.util.concurrent.atomic.AtomicInteger> WRITES_BY_SUBJECT =
+        new java.util.concurrent.ConcurrentHashMap<>();
     private static volatile SubjectHooks hooks = new SubjectHooks() {
         @Override
         public String describe(Object subject) {
@@ -171,7 +177,7 @@ public final class Ownership {
         Object subject = binding.subject();
         if (count > FULLY_SAMPLED && count % SAMPLE_EVERY != 0) {
             log.recordUnsampled();
-            demoteIfAsked(subject, problem, current);
+            demoteIfAsked(subject, problem, current, mode);
             return;
         }
         int chunkX = (int) chunkPos;
@@ -185,11 +191,21 @@ public final class Ownership {
                 binding.region().id(), binding.levelKey(), problem, chunkX, chunkZ, subjectName,
                 site);
         }
-        demoteIfAsked(subject, problem, current);
+        demoteIfAsked(subject, problem, current, mode);
     }
 
-    private static void demoteIfAsked(@Nullable Object subject, String problem, AuditMode current) {
-        if (current == AuditMode.DEMOTE && subject != null) {
+    public static void resetWriteCounts() {
+        WRITES_BY_SUBJECT.clear();
+    }
+
+    private static void demoteIfAsked(@Nullable Object subject, String problem, AuditMode current,
+                                      Mode mode) {
+        if (current != AuditMode.DEMOTE || subject == null || mode != Mode.WRITE) {
+            return;
+        }
+        int writes = WRITES_BY_SUBJECT.computeIfAbsent(describe(subject),
+            key -> new java.util.concurrent.atomic.AtomicInteger()).incrementAndGet();
+        if (writes == DEMOTE_AFTER_WRITES) {
             try {
                 hooks.demote(subject, "ownership audit: " + problem);
             } catch (RuntimeException failure) {

@@ -42,7 +42,7 @@ public final class Config {
     private static final List<String> UPSTREAM_ENDPOINTS = List.of(
         DEFAULT_COMPATIBILITY_RULES_ENDPOINT, DEFAULT_COMPATIBILITY_FEATURE_RULES_ENDPOINT,
         COMPATIBILITY_REPORT_FUNCTION_ENDPOINT, LEGACY_COMPATIBILITY_REPORT_ENDPOINT);
-    public static final Ownership.AuditMode DEFAULT_OWNERSHIP_AUDIT = Ownership.AuditMode.AUDIT;
+    public static final Ownership.AuditMode DEFAULT_OWNERSHIP_AUDIT = Ownership.AuditMode.DEMOTE;
     public static final boolean DEFAULT_PER_TYPE_FALLBACK = true;
 
     public static boolean regionsEnabled;

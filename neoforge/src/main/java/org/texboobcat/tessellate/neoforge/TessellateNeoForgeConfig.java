@@ -284,8 +284,9 @@ public final class TessellateNeoForgeConfig {
         .comment(
             "World-access audit on region workers: off, audit or demote.",
             "audit logs block, block-entity and chunk accesses outside the worker's region.",
-            "demote also moves the type that was ticking to the main-thread phase.")
-        .define("guard.ownershipAudit", "audit", value -> value instanceof String string
+            "demote also moves a type to the main-thread phase after it has written into",
+            "another region's chunks three times.")
+        .define("guard.ownershipAudit", "demote", value -> value instanceof String string
             && org.texboobcat.tessellate.guard.Ownership.AuditMode.parse(string, null) != null);
 
     public static final ModConfigSpec SPEC = BUILDER.build();

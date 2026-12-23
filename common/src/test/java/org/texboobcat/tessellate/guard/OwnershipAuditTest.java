@@ -32,6 +32,7 @@ class OwnershipAuditTest {
         log = new ViolationLog();
         RegionThreadContext.clear();
         Ownership.configureAudit(Ownership.AuditMode.AUDIT);
+        Ownership.resetWriteCounts();
         demoted.clear();
         Ownership.installSubjectHooks(new Ownership.SubjectHooks() {
             @Override
@@ -133,14 +134,30 @@ class OwnershipAuditTest {
     }
 
     @Test
-    void demoteModeDemotesTheTickingType() {
+    void demoteModeDemotesTheTickingTypeOnItsThirdWrite() {
         Ownership.configureAudit(Ownership.AuditMode.DEMOTE);
         bindNear();
         Object previous = RegionThreadContext.currentBinding().enterSubject("test:mob");
         Ownership.audit(LEVEL, chunk(200, 200), Ownership.Mode.WRITE, log);
+        Ownership.audit(LEVEL, chunk(200, 200), Ownership.Mode.WRITE, log);
+        assertTrue(demoted.isEmpty(), "demoted before the third write: " + demoted);
+        Ownership.audit(LEVEL, chunk(200, 200), Ownership.Mode.WRITE, log);
+        Ownership.audit(LEVEL, chunk(200, 200), Ownership.Mode.WRITE, log);
         RegionThreadContext.currentBinding().exitSubject(previous);
         assertEquals(1, demoted.size());
         assertTrue(demoted.get(0).startsWith("test:mob"));
+    }
+
+    @Test
+    void demoteModeNeverDemotesForReads() {
+        Ownership.configureAudit(Ownership.AuditMode.DEMOTE);
+        bindNear();
+        Object previous = RegionThreadContext.currentBinding().enterSubject("test:reader");
+        for (int i = 0; i < 5; i++) {
+            Ownership.audit(LEVEL, chunk(200, 200), Ownership.Mode.READ, log);
+        }
+        RegionThreadContext.currentBinding().exitSubject(previous);
+        assertTrue(demoted.isEmpty(), "reads demoted a type: " + demoted);
     }
 
     @Test

@@ -237,6 +237,16 @@ Then validate in proportion to the affected subsystem:
 Do not claim official compatibility from compilation alone. If a full reproduction cannot run,
 state exactly what was verified and leave the result as a proposed fix.
 
+## What the ownership audit can and cannot see
+
+By default (`guard.ownershipAudit = demote`) a type that writes into chunks owned by another
+region three times in a session moves to the main-thread phase, and the log names it. The audit
+sees writes that go through the level: blocks, block entities, chunk access and the paths
+Tessellate wraps. It cannot see a mod writing a field of an entity or object that lives in another
+region directly (for example `otherEntity.someField = value`). If a mod does that from a tick,
+treat it as a race even when the audit stays quiet, and route the write through
+`TessellateApi.executeOnRegion` or `executeOnMainThread`.
+
 ## Handoff
 
 Report:
