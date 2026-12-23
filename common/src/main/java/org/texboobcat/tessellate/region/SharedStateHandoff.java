@@ -101,41 +101,23 @@ public final class SharedStateHandoff {
         return first != null && first != subject;
     }
 
+    private static final String THREADING_DETECTOR = "net.minecraft.util.ThreadingDetector";
+
     @Nullable
     private static Race classifyOne(Throwable failure) {
         StackTraceElement[] trace = failure.getStackTrace();
-        int index = 0;
-        while (index < trace.length && trace[index].getClassName().startsWith("jdk.internal.")) {
-            index++;
+        int index = skip(trace, 0, "jdk.internal.", true);
+        if (index < trace.length && trace[index].getClassName().equals(THREADING_DETECTOR)) {
+            return threadingDetectorRace(trace, index);
         }
-        if (index < trace.length
-                && trace[index].getClassName().equals("net.minecraft.util.ThreadingDetector")) {
-            int callerIndex = index;
-            while (callerIndex < trace.length && trace[callerIndex].getClassName()
-                    .equals("net.minecraft.util.ThreadingDetector")) {
-                callerIndex++;
-            }
-            String caller = callerIndex < trace.length ? frame(trace[callerIndex]) : "unknown";
-            return new Race("multiple threads accessed a vanilla container, detected in "
-                + frame(trace[index]) + ", called from " + caller, true, caller);
-        }
-        boolean strong = failure instanceof ConcurrentModificationException
-            || failure instanceof ArrayIndexOutOfBoundsException
-            || failure instanceof NegativeArraySizeException;
-        boolean weak = (failure instanceof IndexOutOfBoundsException
-                && !(failure instanceof StringIndexOutOfBoundsException))
-            || failure instanceof NoSuchElementException
-            || failure instanceof ClassCastException
-            || failure instanceof NullPointerException;
-        if (!strong && !weak) {
+        Boolean strong = strength(failure);
+        if (strong == null) {
             return null;
         }
         // ArrayList.get and friends throw through Objects.checkIndex; skip those frames so the
         // collection itself is found. Objects.requireNonNull called by a mod stays a mod bug,
         // because the frame after it is not a collection.
-        while (index < trace.length && trace[index].getClassName().equals("java.util.Objects")) {
-            index++;
-        }
+        index = skip(trace, index, "java.util.Objects", false);
         if (index >= trace.length || !collectionClass(trace[index].getClassName())) {
             return null;
         }
@@ -146,6 +128,42 @@ public final class SharedStateHandoff {
         String caller = index < trace.length ? frame(trace[index]) : "unknown";
         return new Race(failure.getClass().getSimpleName() + " in " + frame(thrower)
             + ", called from " + caller, strong, caller);
+    }
+
+    // TRUE for a strong sign of a race, FALSE for a weak one, null for neither.
+    @Nullable
+    private static Boolean strength(Throwable failure) {
+        if (failure instanceof ConcurrentModificationException
+                || failure instanceof ArrayIndexOutOfBoundsException
+                || failure instanceof NegativeArraySizeException) {
+            return Boolean.TRUE;
+        }
+        if (failure instanceof IndexOutOfBoundsException
+                && !(failure instanceof StringIndexOutOfBoundsException)) {
+            return Boolean.FALSE;
+        }
+        if (failure instanceof NoSuchElementException || failure instanceof ClassCastException
+                || failure instanceof NullPointerException) {
+            return Boolean.FALSE;
+        }
+        return null;
+    }
+
+    private static Race threadingDetectorRace(StackTraceElement[] trace, int index) {
+        int callerIndex = skip(trace, index, THREADING_DETECTOR, false);
+        String caller = callerIndex < trace.length ? frame(trace[callerIndex]) : "unknown";
+        return new Race("multiple threads accessed a vanilla container, detected in "
+            + frame(trace[index]) + ", called from " + caller, true, caller);
+    }
+
+    // First index at or after from whose class does not match name (a prefix when prefix is set).
+    private static int skip(StackTraceElement[] trace, int from, String name, boolean prefix) {
+        int index = from;
+        while (index < trace.length && (prefix ? trace[index].getClassName().startsWith(name)
+                : trace[index].getClassName().equals(name))) {
+            index++;
+        }
+        return index;
     }
 
     static boolean collectionClass(String className) {

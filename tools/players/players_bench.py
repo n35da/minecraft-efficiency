@@ -21,6 +21,10 @@ Scenarios:
            walking and breaking blocks. Many independent regions.
   network  Mineflayer bots (default 20) log in, half at the busy base with 300 cows and half
            spread out, and walk around. Tests logins, chunk sending and entity updates.
+  hazards  4 fake players in survival in separate regions: two throw ender pearls every few
+           seconds (one also lands pearls after moving to the Nether), two ride minecarts that
+           are pushed around, and lines of observer clocks run across each region's edge. Checks
+           the mt.17 audit fixes under load.
   pause    no players, 300 cows at the base, pause-when-empty-seconds=60: waits for the
            server to pause, then checks it still answers console commands. Other scenarios
            run with pause-when-empty-seconds=0.
@@ -44,6 +48,7 @@ Example (Windows, from the server folder's parent):
 import argparse
 import datetime as dt
 import json
+import math
 import os
 import queue
 import random
@@ -87,6 +92,8 @@ SPREAD_ORIGIN = -2250           # 4x4 grid from -2250 to 2250 on both axes
 TRAVEL_START = (-6000, 6000)    # far from spawn so all terrain is new
 TRAVEL_STEP = 20                # blocks per move
 TRAVEL_INTERVAL = 0.5           # seconds between moves: 40 blocks/s
+HAZARD_POINTS = [(-2250, -2250), (-750, -2250), (750, -2250), (2250, -2250)]
+HAZARD_CLOCK_Y = 200            # observer clocks float in the air, clear of terrain
 
 
 class ServerDied(Exception):
@@ -396,7 +403,7 @@ def collect_reports(server, variant, results_dir):
     commands = ["list", "forceload query"]
     if variant != "vanilla":
         commands += ["tessellate regions", "tessellate phases", "tessellate violations",
-                     "tessellate demoted"]
+                     "tessellate demoted", "tessellate parallel"]
     commands += ["spark tps"]
     for cmd in commands:
         reports[cmd] = server.command(cmd, wait=3.0 if cmd.startswith("spark") else 2.0)
@@ -591,6 +598,85 @@ def scenario_spread(server, args, log):
     # Each player wanders freely; their own chunks keep them in separate regions.
     driver = wanderer_driver(server, names, None, rng, period=3.0)
     return driver, True
+
+
+def scenario_hazards(server, args, log):
+    rng = random.Random(args.seed + 2)
+    names = []
+    for i, (x, z) in enumerate(HAZARD_POINTS):
+        name = f"bench_h{i}"
+        spawn_fake(server, name, x, z, "survival", ["bench_hazard"], log)
+        names.append(name)
+        server.command(f"effect give {name} minecraft:resistance infinite 4 true", wait=0.2)
+        server.command(f"effect give {name} minecraft:regeneration infinite 4 true", wait=0.2)
+        server.command(f"effect give {name} minecraft:saturation infinite 0 true", wait=0.2)
+    time.sleep(5)
+
+    # Observer clocks every 8 blocks from 24 to 208 blocks east of each player. The player's
+    # region ends somewhere along the line, so clocks sit inside the region, at its edge and in
+    # the unowned buffer. Clocks in chunks that are not loaded are simply not placed.
+    placed = 0
+    for (x, z) in HAZARD_POINTS:
+        for k in range(24):
+            ox = x + 24 + k * 8
+            out_a = server.command(
+                f"setblock {ox} {HAZARD_CLOCK_Y} {z + 4} minecraft:observer[facing=east]",
+                wait=0.1)
+            server.command(
+                f"setblock {ox + 1} {HAZARD_CLOCK_Y} {z + 4} minecraft:observer[facing=west]",
+                wait=0.1)
+            if not console_failed(out_a):
+                placed += 1
+    log(f"hazards: {placed} observer clocks placed")
+
+    pearl_throwers = [names[0], names[3]]
+    riders = [names[1], names[2]]
+    for i, name in enumerate(riders):
+        tag = f"bench_ride{i}"
+        server.command(f"execute at {name} run summon minecraft:minecart ~ ~ ~ "
+                       f"{{Tags:[\"{tag}\"]}}", wait=0.5)
+        out = server.command(f"ride {name} mount @e[type=minecraft:minecart,tag={tag},limit=1]",
+                             wait=0.5)
+        if console_failed(out):
+            log(f"hazards: {name} could not mount its minecart: {out[-2:]}")
+
+    state = {"next_pearl": time.time(), "next_push": time.time(), "round": 0}
+
+    def tick():
+        now = time.time()
+        if now >= state["next_pearl"]:
+            state["round"] += 1
+            for name in pearl_throwers:
+                server.send(f"item replace entity {name} weapon.mainhand with "
+                            f"minecraft:ender_pearl 16")
+            # Every tenth round the first thrower throws straight up and goes to the Nether
+            # before the pearl lands, so the pearl teleports it across dimensions.
+            if state["round"] % 10 == 0:
+                x, z = HAZARD_POINTS[0]
+                server.send(f"player {names[0]} look up")
+                server.send(f"player {names[0]} use once")
+                server.send(f"execute in minecraft:the_nether run tp {names[0]} "
+                            f"{x // 8} 100 {z // 8}")
+                others = pearl_throwers[1:]
+            else:
+                others = pearl_throwers
+            for name in others:
+                server.send(f"execute as {name} at @s run player {name} look at "
+                            f"~{rng.randint(-12, 12)} ~4 ~{rng.randint(-12, 12)}")
+                server.send(f"player {name} use once")
+            state["next_pearl"] = now + 3.0
+            server.drain()
+        if now >= state["next_push"]:
+            for i in range(len(riders)):
+                angle = rng.uniform(0, 6.283)
+                dx = round(0.8 * math.cos(angle), 3)
+                dz = round(0.8 * math.sin(angle), 3)
+                server.send(f"execute as @e[type=minecraft:minecart,tag=bench_ride{i}] run "
+                            f"data merge entity @s {{Motion:[{dx}d,0.0d,{dz}d]}}")
+            state["next_push"] = now + 2.0
+            server.drain()
+        time.sleep(0.1)
+    return tick, True
 
 
 # ViaProxy renamed its CLI options over time (3.5.0 uses --backend-address and
@@ -963,6 +1049,8 @@ def run_one(args, scenario, variant, run_dir):
             driver, sprint_ok = scenario_travel(server, args, log)
         elif scenario == "spread":
             driver, sprint_ok = scenario_spread(server, args, log)
+        elif scenario == "hazards":
+            driver, sprint_ok = scenario_hazards(server, args, log)
         elif scenario == "network":
             driver, sprint_ok, cleanup = scenario_network(server, args, log, run_dir)
         else:
