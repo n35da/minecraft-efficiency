@@ -25,12 +25,17 @@ jobs:
       - name: Print audit targets
         run: |
           set +e
-          get() { curl -s "https://api.modrinth.com/v2/project/$1/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D" | python3 -c "import json,sys; v=json.load(sys.stdin); print(v[0]['version_number'] if v else 'none', [f['url'] for f in v[0]['files'] if f['primary']][0] if v else '')"; }
-          for slug in waystones worldweaver lithostitched balm; do
-            read ver url <<< "$(get $slug)"; echo "MOD $slug $ver"; [ -z "$url" ] && continue
-            curl -sL "$url" -o $slug.jar; mkdir -p j-$slug && (cd j-$slug && unzip -qo ../$slug.jar)
-            for n in $(find j-$slug/META-INF/jars -name "*.jar" 2>/dev/null); do (cd j-$slug && unzip -qo "../$n" 2>/dev/null); done
-            grep -o '"id" *: *"[^"]*"' j-$slug/fabric.mod.json | head -1
+          url=$(curl -s "https://api.modrinth.com/v2/project/worldweaver/version" | python3 -c "
+          import json,sys
+          for v in json.load(sys.stdin):
+              if v['version_number'].startswith('26.302.2') and 'fabric' in v['loaders']:
+                  print([f['url'] for f in v['files'] if f['primary']][0]); break")
+          echo "URL $url"; curl -sL "$url" -o ww.jar; mkdir -p ww && cd ww && unzip -qo ../ww.jar
+          for round in 1 2 3; do for n in $(find . -path "*META-INF/jars/*.jar"); do mkdir -p "x$round"; unzip -qo "$n" -d "x$round" 2>/dev/null; rm -f "$n"; done; done
+          cd ..
+          for n in de.ambertation.wover.block.api.redstone.DiscoNetworks de.ambertation.wover.challenge.impl.ChallengeRuns; do
+            f=$(find ww -path "*${n//.//}.class" | head -1); d=${f%%/de/*}; echo "===== $n in $d"; javap -p -c -cp "$d" "$n" 2>&1 | head -400
           done
-          for c in $(find j-* -name "WarpPortalManager.class" -o -name "DiscoNetworks*.class" -o -name "ChallengeRuns*.class" -o -name "VillagerTypeMixin.class"); do d=${c%%/*}; n=${c#*/}; n=${n%.class}; n=${n//\//.}; echo "===== $n ($d)"; javap -p -s -cp $d "$n" 2>&1 | head -50; done
-          for c in $(find j-* -name "VillagerTypeMixin.class"); do d=${c%%/*}; n=${c#*/}; n=${n%.class}; n=${n//\//.}; javap -p -v -cp $d "$n" 2>&1 | grep -A3 -i "RuntimeInvisibleAnnotations\|method=\|value=" | head -30; done
+          echo "===== callers"
+          for f in $(find ww -name "*.class"); do if grep -q "DiscoNetworks\|ChallengeRuns" "$f"; then echo "$f"; fi; done | head -40
+          for f in $(find ww -name "*.class" | xargs grep -l "DiscoNetworks\|ChallengeRuns" | grep -v "/DiscoNetworks\|/ChallengeRuns"); do d=${f%%/de/*}; n=${f#$d/}; n=${n%.class}; n=${n//\//.}; echo "== $n"; javap -p -c -cp "$d" "$n" 2>&1 | grep -B30 "DiscoNetworks\.\|ChallengeRuns\." | grep "^  [a-z].*(\|DiscoNetworks\.\|ChallengeRuns\." | head -20; done
