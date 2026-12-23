@@ -45,7 +45,6 @@ public final class LevelRegionIndex implements RegionizerListener {
     // Methods added to Level by LevelMixin.
     public interface RegionalLevelAccess {
         void tessellate$leasePos(BlockPos pos);
-        void tessellate$runVanillaBlockEntityPass();
         Map<Integer, List<TickingBlockEntity>> tessellate$prepareRegionalBlockEntities(
             LevelRegionIndex index);
         void tessellate$tickRegionalBlockEntities(@Nullable Region region,

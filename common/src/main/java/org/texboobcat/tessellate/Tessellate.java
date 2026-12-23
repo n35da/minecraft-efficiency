@@ -57,6 +57,7 @@ public final class Tessellate {
             CompatibilityReporter.setServer(server);
             applyRemoteCompatibilityRules();
             reportConfiguredBlockEntities();
+            reportOtherWrappers();
         });
 
         LifecycleEvent.SERVER_STOPPED.register(server -> {
@@ -107,6 +108,20 @@ public final class Tessellate {
         if (!unreadable.isEmpty()) {
             LOGGER.warn("tessellate: mainThreadBlockEntities entries that are neither a block "
                 + "entity id nor modid:* are ignored: {}", String.join(", ", unreadable));
+        }
+    }
+
+    // Other mods that wrap calls inside the level tick: Tessellate runs their wrapper through the
+    // original call on its serial paths, but not on its parallel ones (S14).
+    private static void reportOtherWrappers() {
+        java.util.List<String> others = new java.util.ArrayList<>();
+        others.addAll(org.texboobcat.tessellate.diag.MixinNeighbours.wrappers(
+            net.minecraft.server.level.ServerLevel.class, "org.texboobcat.tessellate."));
+        others.addAll(org.texboobcat.tessellate.diag.MixinNeighbours.wrappers(
+            net.minecraft.world.level.Level.class, "org.texboobcat.tessellate."));
+        if (!others.isEmpty()) {
+            LOGGER.info("tessellate: other mods also wrap calls in the level tick (check them if "
+                + "the level behaves differently with Tessellate): {}", String.join(", ", others));
         }
     }
 

@@ -335,6 +335,14 @@ it, a whale on one region worker broke another worker's iteration and ticking fe
 
 ## Compatibility
 
+**Other mods' wrappers in the level tick.** Tessellate wraps a few calls in `ServerLevel.tick` and
+`Level.tickBlockEntities` with MixinExtras (`@WrapOperation`), so another mod's wrapper on the same
+call keeps working. Where Tessellate drains scheduled ticks per region, a wrapper applied inside
+Tessellate's runs once per drain, on region workers, several at once: it must not keep unguarded
+counters or lists. A wrapper applied outside runs once on the main thread. On the parallel entity
+and block-entity paths the original call is not made, so a wrapper there does not run; the server
+log names every other mod's wrapper on those classes at startup.
+
 Mods whose entity tick touches main-thread-only state can opt that entity type out of region workers
 during mod initialization:
 

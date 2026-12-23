@@ -279,11 +279,6 @@ public abstract class LevelMixin implements LevelRegionIndex.RegionalLevelAccess
     }
 
     @Override
-    public void tessellate$runVanillaBlockEntityPass() {
-        PhaseStats.measure(PhaseStats.Phase.BLOCK_ENTITIES, this::tickBlockEntities);
-    }
-
-    @Override
     public Map<Integer, List<TickingBlockEntity>> tessellate$prepareRegionalBlockEntities(
         LevelRegionIndex index) {
         this.tessellate$regionalBlockEntityPasses++;

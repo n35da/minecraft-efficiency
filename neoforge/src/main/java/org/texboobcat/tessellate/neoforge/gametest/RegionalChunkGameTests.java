@@ -36,6 +36,7 @@ public final class RegionalChunkGameTests {
         FUNCTIONS.register("unloadedredstoneupdates", () -> RegionalChunkGameTests::unloadedRedstoneUpdates);
         FUNCTIONS.register("redstonecircuitsandconcurrentsignals", () -> RegionalChunkGameTests::redstoneCircuitsAndConcurrentSignals);
         FUNCTIONS.register("mainthreadboundaryhandoffs", () -> RegionalChunkGameTests::mainThreadBoundaryHandoffs);
+        FUNCTIONS.register("othermodswrappersstillrun", () -> RegionalChunkGameTests::otherModsWrappersStillRun);
         FUNCTIONS.register("compatibilityapirunsonliveowners", () -> RegionalChunkGameTests::compatibilityApiRunsOnLiveOwners);
         FUNCTIONS.register("regionalchunkticksandnaturalspawning", () -> RegionalChunkGameTests::regionalChunkTicksAndNaturalSpawning);
         FUNCTIONS.register("pathfindingisconcurrentonregionworkers", () -> RegionalChunkGameTests::pathfindingIsConcurrentOnRegionWorkers);
@@ -87,6 +88,16 @@ public final class RegionalChunkGameTests {
                 name -> event.registerEnvironment(Identifier.fromNamespaceAndPath("tessellate", name)));
             var data = new TestData<>(environment, Level.OVERWORLD,
                 Identifier.withDefaultNamespace("bastion/blocks/air"), 400, 20, true,
+                Rotation.NONE, false, 1, 1, false, 1);
+            event.registerTest(id, new FunctionGameTestInstance(
+                net.minecraft.resources.ResourceKey.create(Registries.TEST_FUNCTION, id), data));
+        }
+        {
+            Identifier id = Identifier.fromNamespaceAndPath("tessellate", "othermodswrappersstillrun");
+            var environment = environments.computeIfAbsent("default",
+                name -> event.registerEnvironment(Identifier.fromNamespaceAndPath("tessellate", name)));
+            var data = new TestData<>(environment, Level.OVERWORLD,
+                Identifier.withDefaultNamespace("bastion/blocks/air"), 100, 20, true,
                 Rotation.NONE, false, 1, 1, false, 1);
             event.registerTest(id, new FunctionGameTestInstance(
                 net.minecraft.resources.ResourceKey.create(Registries.TEST_FUNCTION, id), data));
@@ -200,6 +211,10 @@ public final class RegionalChunkGameTests {
 
     public static void redstoneCircuitsAndConcurrentSignals(GameTestHelper helper) {
         org.texboobcat.tessellate.gametest.RedstoneGameTestCases.circuitsAndConcurrentSignals(helper);
+    }
+
+    public static void otherModsWrappersStillRun(GameTestHelper helper) {
+        RegionalChunkGameTestCases.otherModsWrappersStillRun(helper);
     }
 
     public static void mainThreadBoundaryHandoffs(GameTestHelper helper) {

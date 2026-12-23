@@ -249,7 +249,8 @@ public abstract class ServerLevelMixin {
     // level-wide budget, so a region saturating the cap can no longer starve the others.
     @SuppressWarnings({"rawtypes", "unchecked"})
     // Every branch drains through the original call (S14), so another mod wrapping the same
-    // call still runs, once per drain.
+    // call still runs: once per drain, and in the full-region path on region workers, several
+    // at once (review-mt23 R1). A wrapper applied outside this one runs once, on the main thread.
     @WrapOperation(
         method = "tick",
         at = @At(

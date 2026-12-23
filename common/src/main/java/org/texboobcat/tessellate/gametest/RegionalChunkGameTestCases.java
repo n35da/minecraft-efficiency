@@ -53,6 +53,32 @@ public final class RegionalChunkGameTestCases {
     private RegionalChunkGameTestCases() {
     }
 
+    // Another mod's wrapper around a call Tessellate wraps still runs, also on region workers
+    // (S14), and the startup scan sees such wrappers by their merged name (review-mt23 R3, R4).
+    public static void otherModsWrappersStillRun(GameTestHelper helper) {
+        long calls = org.texboobcat.tessellate.diag.WrapperProbe.calls();
+        long workerCalls = org.texboobcat.tessellate.diag.WrapperProbe.workerCalls();
+        java.util.List<String> merged = org.texboobcat.tessellate.diag.MixinNeighbours.wrappers(
+            ServerLevel.class, "no.such.package.");
+        helper.assertTrue(merged.stream().anyMatch(name ->
+                name.contains("LevelTicksWrapperProbeMixin#wrapOperation$")),
+            "the merged-wrapper scan did not find the probe: " + merged);
+        helper.assertTrue(org.texboobcat.tessellate.diag.MixinNeighbours.wrappers(
+                ServerLevel.class, "org.texboobcat.tessellate.").stream()
+                .noneMatch(name -> name.contains("LevelTicksWrapperProbeMixin")),
+            "the scan lists Tessellate's own wrappers");
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(org.texboobcat.tessellate.diag.WrapperProbe.calls() > calls,
+                "a wrapper inside Tessellate's scheduled-tick wrapper never ran");
+            boolean parallel = Config.regionsEnabled && Config.scopedScheduledTicks
+                && Config.parallelTickingConfigured();
+            helper.assertTrue(!parallel
+                    || org.texboobcat.tessellate.diag.WrapperProbe.workerCalls() > workerCalls,
+                "a wrapper inside Tessellate's scheduled-tick wrapper never ran on a region worker");
+            helper.succeed();
+        });
+    }
+
     @SuppressWarnings("PMD.NcssCount")
     public static void mainThreadBoundaryHandoffs(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();

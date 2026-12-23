@@ -117,6 +117,11 @@ public final class RegionalChunkGameTests {
     }
 
     @GameTest(maxTicks = 100)
+    public void otherModsWrappersStillRun(GameTestHelper helper) {
+        RegionalChunkGameTestCases.otherModsWrappersStillRun(helper);
+    }
+
+    @GameTest(maxTicks = 100)
     public void mainThreadBoundaryHandoffs(GameTestHelper helper) {
         RegionalChunkGameTestCases.mainThreadBoundaryHandoffs(helper);
     }

@@ -62,10 +62,10 @@
     "TicketStorageMixin",
     "RandomSequencesMixin",
     "accessor.WalkNodeEvaluatorInvoker",
-    "WorldBorderMixin"
+    "WorldBorderMixin",
+    "diag.LevelTicksWrapperProbeMixin"
   ],
-  "client": [
-  ],
+  "client": [],
   "server": [
     "DedicatedServerMixin"
   ],
