@@ -115,3 +115,13 @@ It is not harmful, since the region recovers within a second. But throttling doe
 **For the smoke test:** exact comparisons with vanilla should run with `adaptiveThrottling = false`, at least for the frozen steps and the snapshot. Slowing an overloaded region is intended, so on a slow runner those checks will otherwise keep failing at random. A separate check can cover the throttle.
 
 If the three manual runs show `throttled_before_steps` equal to `throttled_after_steps` and the chain is still behind, the throttle is not the cause and the question from part 4 is open again.
+
+## Part 6, `fe5b917..e23c11c`: T1 agreed
+
+The limit in `Region.updateCost` is right, also for a region whose estimate has dropped to almost nothing: the floor keeps the limit at 2 ms, so it grows back within a few ticks. The four tests cover the cases I asked for, plus growth with a floor of 0. Turning the throttle off in the edge smoke test is fine too.
+
+**The faad303 hopper failure stays unproven.** All four edge runs on `fe5b917` passed with the throttle on, so the failure has not come back. From now on that test runs without the throttle. If a chain falls behind again, the throttle is not the cause, and that failure should not be waved through.
+
+The q20 run in progress uses `fe5b917`, so it does not have this limit. I will report its throttle count. A later build with T1 does not need its own speed run for this change.
+
+No open points from my side on mt.21 besides q20 and the pearl rerun.
