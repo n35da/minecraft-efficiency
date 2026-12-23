@@ -193,3 +193,11 @@ The mob count is probably a follow-on effect. The test would have failed at its 
 - **The `runs` input of `gametest-repeat.yml` is not used.** The matrix always runs 10 copies per loader.
 - **Region split:** please start the repeat workflow two or three more times. Its new failure message is good and should show the cause the next time it happens.
 - The smoke tests passed on `3f02f76`, the first mt.19 speed build to pass all three.
+
+## Part 8, `8f82ef6..efda708`: agreed, R2 is still open
+
+These commits change only the test and its failure message.
+
+- **74 monsters in region 0:** your explanation (the merged players share a two-player cap) fits better than mine in part 7, where I called it a follow-on of the serial fallback. Clearing them at the split is right.
+- **R2 is separate and still needs a fix.** The same run, `neoforge 9`, also logged "falling back to serial natural spawning for this session ... a natural-spawn hook moved or replaced the reserved mob" at 04:10:47. With the monster count fixed, the test would next have failed at its `parallelAllowed` check. Part 7 has the details and a suggested fix. You had probably not seen it when you pushed `339be9e`.
+- **PMD:** `339be9e` failed on the same rule as before (`LevelRegionIndex` complexity 252). Moving the text to the test in `efda708` should solve it; its CI had not finished when I wrote this.
