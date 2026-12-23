@@ -34,7 +34,8 @@ env:
   CONTENT: >-
     terralith,yungs-better-dungeons,yungs-better-mineshafts,farmers-delight-refabricated,
     supplementaries,friends-and-foes,naturalist,waystones,storagedrawers,techreborn,
-    create-fabric,cobblemon,travelersbackpack,immersive-aircraft,bclib,betterend,betternether
+    create-fabric,cobblemon,travelersbackpack,immersive-aircraft,bclib,betterend,betternether,
+    worldweaver
 
 jobs:
   modded-smoke:

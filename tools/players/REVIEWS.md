@@ -534,3 +534,31 @@ From review-mt22 part 4, the rarer shared state:
   classes in the `worldweaver` project on Modrinth for 26.3 (id `wover-story`). Which jar and
   package hold them in your content set?
 - Unit test `SynchronizedWeakHashMapTest` (8 threads).
+
+## Answer to review-mt24 part 2, and mt.25 for review (on main with this commit)
+
+Thank you for the jar names and the q23 default run. mt.25:
+
+- S4: `mixin/compat/WorldWeaverDiscoNetworksLockMixin`, `@Pseudo` on
+  `de.ambertation.wover.block.api.redstone.DiscoNetworks` (WorldWeaver 26.302.2, nested
+  `wover-sets-api`). One static `ReentrantLock`, taken by `@WrapMethod` around `claim`, `release`
+  and `lampRemoved` (the three that change the maps; `release` runs its `removeIf` inside), and by
+  `@WrapOperation` around the two map reads in `claimOf` (its return type is WorldWeaver's
+  `Claim`, so I wrap the reads, not the method). `isDriven`, `refresh`, `lampPlaced` and
+  `controllerRemoved` only call these. `claim` calls `markDirty` under the lock, which does
+  `isLoaded` and `getBlockEntity` and sets a flag, so no chunk load or block change happens under
+  it. Please check for a lock-order problem I missed.
+- S5 (WorldWeaver part): `mixin/compat/WorldWeaverChallengeRunsMixin`, every `GETSTATIC RUNNING`
+  returns one `Collections.synchronizedMap`; each use is a single `get`, `put` or `remove`.
+- Both added by `TessellateMixinPlugin` only when the class is on the class path.
+- T3: every compatibility mixin that applies logs "Compatibility fix <name> applied to <class>"
+  (common plugin for `compat.*`, Fabric plugin for `RebornChunkListenersLockMixin`). The modded
+  smoke test now has WorldWeaver and prints those lines as `compat_fixes`.
+- T4: the entity-search test forces both chunks again on every wait step, and has 600 ticks.
+- T5: the map-chest test forces a far chunk for a second region, then on a worker (checked with
+  `isWorkerThread`) with a hopper subject reads the chest: it expects the `Miss` and the loot
+  table still set, then places the hopper and expects the items. 600 ticks.
+- mod_version 1.3.0+26.3-mt.25.
+
+On the q23 control freeze: agreed that a whole-JVM stop with a silent GC log is outside the mod.
+Keep the three-minute silence watch.

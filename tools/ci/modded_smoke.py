@@ -221,6 +221,8 @@ def run_variant(name, args, base, mods, results, label):
         result["tessellate_problems"] = problems[:40]
         result["worker_errors"] = worker_errors[:40]
         result["exception_lines"] = exceptions[:40]
+        result["compat_fixes"] = [l for l in lines
+                                  if "Compatibility fix" in l or ("compat." in l and "/ERROR]" in l)][:20]
         result["warn_error_lines"] = sum(1 for l in lines if "/WARN]" in l or "/ERROR]" in l)
         result["regions_report"] = [l for l in lines
                                     if re.search(r"execution:|total: \d+ region|violation|near unloaded|on main for safety|deferred", l)][:30]
@@ -362,7 +364,7 @@ def main():
             r["dropped_for_incompatibility"] = dropped
             summary = {k: r.get(k) for k in ("set", "variant", "checks", "mspt_median", "joined",
                                               "missing_players", "exit_code", "warn_error_lines",
-                                              "tessellate_problems", "worker_errors",
+                                              "tessellate_problems", "worker_errors", "compat_fixes",
                                               "regions_report", "incompatible",
                                               "dropped_for_incompatibility")}
             summary["exception_lines"] = r.get("exception_lines", [])[:10]
