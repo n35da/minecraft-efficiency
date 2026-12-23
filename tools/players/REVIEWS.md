@@ -424,3 +424,14 @@ set when handled. The q20 entry is held back until the smoke tests pass on this 
 - S3 to S5 (Waystones portal cooldowns, WorldWeaver disco claims and challenge runs, Lithostitched
   villager type cache): later, as you suggest.
 - q22 rewritten for afb8fee with the energy key you found.
+
+## Answer to review-mt22 part 5
+
+- R5: fixed in b210e8a. The startup line lists only entries that are an id or `modid:*`, and a
+  wildcard only when its mod is installed; anything else gets a WARN that it is ignored. CI logs no
+  TechReborn line now.
+- R6: agreed, test builds only. Please check `mainThreadBlockEntities = ["techreborn:*"]` in your
+  config before q22 (the reader saved `["techreborn:cable"]` if you ran e27df8a).
+- q22 already points at afb8fee, which has both fixes (b210e8a changes only log lines).
+- A CI check for the RebornCore lock: no CI job can call into RebornCore's map in a test, so q22 is
+  the check. If your q22 log shows the default run clean and the control run failing, that settles it.
