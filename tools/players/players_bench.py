@@ -658,6 +658,16 @@ def scenario_hazards(server, args, log):
                 server.send(f"execute in minecraft:the_nether run tp {names[0]} "
                             f"{x // 8} 100 {z // 8}")
                 others = pearl_throwers[1:]
+            elif state["round"] % 7 == 0:
+                # The second thrower throws, then moves to another hazard point (another region)
+                # before the pearl lands, so the pearl moves its owner between regions.
+                x, z = HAZARD_POINTS[2]
+                server.send(f"execute as {names[3]} at @s run player {names[3]} look at "
+                            f"~{rng.randint(-12, 12)} ~4 ~{rng.randint(-12, 12)}")
+                server.send(f"player {names[3]} use once")
+                server.send(f"execute positioned {x + 6} 0 {z + 6} positioned over world_surface "
+                            f"run tp {names[3]} ~ ~ ~")
+                others = pearl_throwers[:1]
             else:
                 others = pearl_throwers
             for name in others:
