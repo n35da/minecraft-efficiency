@@ -1034,11 +1034,6 @@ public final class LevelRegionIndex implements RegionizerListener {
     }
 
     private boolean callbackReady(Entity entity) {
-        // In barrier mode callbacks drain after every region has finished, so nothing is in
-        // flight (E8).
-        if (!Config.asyncRegionLoops) {
-            return true;
-        }
         RegionTickState owner = findOwnerWithoutPosition(entity);
         if (owner != null && owner.isInFlight()) {
             return false;

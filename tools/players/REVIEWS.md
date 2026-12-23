@@ -106,5 +106,5 @@ Small items from the plan that do not depend on the q17 profile:
 - E7: block-change re-paths set vanilla's `hasDelayedRecomputation` flag for navigations in
   `net.minecraft`, so the path is computed in the mob's own tick on its worker; other
   navigations still re-path at once.
-- E8: `callbackReady` returns true at once in barrier mode.
+- E8 was tried and taken out: with it the region split test failed on both loaders, so the readiness check stays.
 E3 step 1, E2 step 1, E5 change 2 and the rest of E8 wait for the profile.
