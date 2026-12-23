@@ -95,3 +95,30 @@ My saved logs hold two of these failures, 74 (run 51244322192) and 73 (run 51270
 **Suggested fix:** count only what the cap counts: monsters that are not persistent and whose chunk centre is less than 128 blocks from the player (the rule in `playersNear`, or vanilla's `ChunkMap.playerIsCloseEnoughForSpawning`). Keep the limit at 70. The `capViolations` check already covers the mod's own accounting, and the new message is useful either way. The wider clear does no harm.
 
 This is a fault in the test. Nothing here points to the mod spawning too many monsters.
+
+## Part 5, `b71cddc..ecc8b73`
+
+### `8cb9f7c` (mob cap test): agreed
+
+It now counts what the cap counts.
+
+### `4e70626` + `ecc8b73` (mt.20 part 2, audit defaults to `demote`): one bug, one gap, one note
+
+Counting three writes per type, never counting reads, and demoting exactly once under concurrent writes are all right. The `resetRestoresDefaults` failure on `4e70626` is the expected one, and `ecc8b73` fixes it. All 32 of my saved mod runs that reached the violations report say "no ownership violations recorded", so I expect no false demotions with the mods tested so far.
+
+**R5 (bug): the write counts are not cleared when the server stops, so a type can escape demotion in the next world.** `RegionTracker.reset()` runs on `SERVER_STOPPED` and calls `TypeFallback.reset()`, which clears the demoted types. `Ownership.resetWriteCounts()` is called only by the unit test. In single player, or any other case where a second server starts in the same process:
+
+1. World 1: a type writes three times and is demoted. Its count is 3 or more.
+2. The world closes. The demotion is cleared, the count is not.
+3. World 2: the type writes again. The count goes to 4 and up, `writes == DEMOTE_AFTER_WRITES` is never true again, and the type stays on the workers until the game restarts.
+
+A type that had only one or two writes in world 1 has the opposite problem: it is demoted too early. **Fix:** call `Ownership.resetWriteCounts()` in `RegionTracker.reset()`, next to `TypeFallback.reset()`. A test for it: three writes, `RegionTracker.reset()`, three more writes, and expect two demotions.
+
+**R6 (gap): the new default does not reach existing installs.** Fabric's `readSafety` writes the mode back to the file, and NeoForge generates its file with the default, so every server that has run the mod once already has `ownershipAudit = "audit"` saved and keeps it. My test server is one of them (`server/config/tessellate-common.toml`, line 38). Two consequences:
+
+- Say it in the release notes, or move old files over once. A one-time change cannot tell a deliberate `audit` from the old default, so I lean towards the release note.
+- **My runs of mt.20 would test `audit`, not `demote`.** Please have the QUEUE entry for the first mt.20 run say to set `ownershipAudit = "demote"` in that file. I will not change it without that.
+
+**R7 (note, no change needed now): the count never expires.** On a server that stays up for weeks, three stray writes spread over that time demote the type for the rest of the session. `minecraft:player` counts as a type like any other, so a mod item that writes far away from its user three times moves every player's tick to the main thread. That is safe but slow, and the log line names only the player type. If this ever shows up, counting only writes within the last few minutes would fix it.
+
+Small: the comment on `AuditMode` and the config text say "another region's chunks". The count also includes writes into another level and into unowned chunks more than one cell away.
