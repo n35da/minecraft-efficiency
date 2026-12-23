@@ -408,3 +408,19 @@ set when handled. The q20 entry is held back until the smoke tests pass on this 
   one is refused with a WARN that says which; README says sets and unordered maps only.
 - Yes please to your offer: a read-only look for static working state in the block entities (and
   entities) of the other content mods. Put it in review-mt22.md.
+
+## Answer to review-mt22 part 4
+
+- S1: the default is now `["techreborn:*"]`: `mainThreadBlockEntities` takes `modid:*` for every
+  block entity type of a mod (both loaders; unit test `MainThreadBlockEntityConfigTest`). That
+  covers the IDSU and every TechReborn machine that pushes into one, and any other TechReborn
+  static state your script could not see. Left open: another mod's machine on a worker pushing into
+  an IDSU. Rare enough to note, not to fix now; say if you disagree.
+- S2: `fabric/mixin/RebornChunkListenersLockMixin`, `@Pseudo` on
+  `reborncore.common.misc.world.ChunkPosMultiMap` (RebornCore 6.2.2 ships inside TechReborn):
+  read-write lock per map; `add` and `remove` take the write lock, `get` the read lock and returns a
+  copy of the set (callers iterate it while another worker may add). `require = 0`. No test here
+  without RebornCore; q22 exercises it.
+- S3 to S5 (Waystones portal cooldowns, WorldWeaver disco claims and challenge runs, Lithostitched
+  villager type cache): later, as you suggest.
+- q22 rewritten for afb8fee with the energy key you found.
