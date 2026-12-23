@@ -25,11 +25,12 @@ jobs:
       - name: Print audit targets
         run: |
           set +e
-          get() { curl -s "https://api.modrinth.com/v2/project/$1/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D" | python3 -c "import json,sys; v=json.load(sys.stdin)[0]; print([f['url'] for f in v['files'] if f['primary']][0])"; }
-          curl -sL "$(get techreborn)" -o tr.jar; mkdir -p trj && (cd trj && unzip -qo ../tr.jar)
-          for n in $(find trj/META-INF/jars -name "*.jar" 2>/dev/null); do (cd trj && unzip -qo "../$n" 2>/dev/null); done
-          ls trj/META-INF/jars 2>/dev/null
-          for c in $(find trj -name "ChunkPosMultiMap.class" -o -name "ChunkEventListeners.class" -o -name "IDSUManager*.class" -o -name "InterdimensionalSUBlockEntity.class"); do n=${c#trj/}; n=${n%.class}; n=${n//\//.}; echo "===== $n"; javap -p -s -cp trj "$n" 2>&1 | head -60; done
-          grep -rl "interdimensional_su" trj --include=*.class | head -3
-          javap -p -c -constants -cp trj techreborn.init.TRBlockEntities | grep -n "String " | head -80
-          grep -rl "ChunkEventListeners" trj --include=*.class | head -10
+          get() { curl -s "https://api.modrinth.com/v2/project/$1/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D" | python3 -c "import json,sys; v=json.load(sys.stdin); print(v[0]['version_number'] if v else 'none', [f['url'] for f in v[0]['files'] if f['primary']][0] if v else '')"; }
+          for slug in waystones worldweaver lithostitched balm; do
+            read ver url <<< "$(get $slug)"; echo "MOD $slug $ver"; [ -z "$url" ] && continue
+            curl -sL "$url" -o $slug.jar; mkdir -p j-$slug && (cd j-$slug && unzip -qo ../$slug.jar)
+            for n in $(find j-$slug/META-INF/jars -name "*.jar" 2>/dev/null); do (cd j-$slug && unzip -qo "../$n" 2>/dev/null); done
+            grep -o '"id" *: *"[^"]*"' j-$slug/fabric.mod.json | head -1
+          done
+          for c in $(find j-* -name "WarpPortalManager.class" -o -name "DiscoNetworks*.class" -o -name "ChallengeRuns*.class" -o -name "VillagerTypeMixin.class"); do d=${c%%/*}; n=${c#*/}; n=${n%.class}; n=${n//\//.}; echo "===== $n ($d)"; javap -p -s -cp $d "$n" 2>&1 | head -50; done
+          for c in $(find j-* -name "VillagerTypeMixin.class"); do d=${c%%/*}; n=${c#*/}; n=${n%.class}; n=${n//\//.}; javap -p -v -cp $d "$n" 2>&1 | grep -A3 -i "RuntimeInvisibleAnnotations\|method=\|value=" | head -30; done
