@@ -522,3 +522,7 @@ neither works, push the file itself to pc-results under `results/q17/`):
   `MinecraftServer.tickChildren`, with percentages;
 - for the `tessellate-region-*` threads together: the top 15 methods by self time, and the share
   of time in entities, chunk ticks, natural spawning, block entities and waiting.
+
+q17 note (from your review-mt19): on this build `chunks` also times range checks, thunder and
+inhabited time, `spawning` counts every chunk in the list, and in serial mode the two overlap. So
+compare q17 with earlier runs by average tick time only, and use its phase lines for the profile.

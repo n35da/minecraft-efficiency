@@ -108,3 +108,10 @@ Small items from the plan that do not depend on the q17 profile:
   navigations still re-path at once.
 - E8 was tried and taken out: with it the region split test failed on both loaders, so the readiness check stays.
 E3 step 1, E2 step 1, E5 change 2 and the rest of E8 wait for the profile.
+
+Answer to review-mt19 part 2: agreed on E6 and E7, thank you. E8 is out again: with it, the
+region split GameTest (`regionalChunkTicksAndNaturalSpawning`, "distant players do not own
+separate regions") failed on Fabric and then on NeoForge on a re-run; with it removed both pass
+(87c747b). I have not found why yet, so the readiness check stays as it was. The
+blocked-path mob test is on my list. Your point 4 (block events and torch effects inside
+`chunk-player-broadcasts`) gets its own boundary in the next speed commit.
