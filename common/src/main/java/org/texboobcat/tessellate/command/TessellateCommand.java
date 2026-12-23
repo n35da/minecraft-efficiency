@@ -141,8 +141,8 @@ public final class TessellateCommand {
     // single-threaded, and why.
     public static void notifyOperators(net.minecraft.server.MinecraftServer server) {
         String resumed = RegionTracker.onServerTick(server.getTickCount());
-        if (resumed != null) {
-            tellOperators(server, resumed);
+        if (resumed != null && !tellOperators(server, resumed)) {
+            RegionTracker.keepSerialNotice(resumed);
         }
         String notice = RegionTracker.takeSerialNotice();
         if (notice == null) {

@@ -81,8 +81,11 @@ public abstract class EntityMixin {
         }
         org.texboobcat.tessellate.region.Region region = binding.region();
         int shift = 4 + region.sectionShift();
-        return region.ownsSectionOrNeighbour(net.minecraft.util.Mth.floor(x) >> shift,
-            net.minecraft.util.Mth.floor(z) >> shift);
+        // Both ends: a mod may move an entity that another region owns.
+        return region.ownsSectionOrNeighbour(entity.getBlockX() >> shift,
+                entity.getBlockZ() >> shift)
+            && region.ownsSectionOrNeighbour(net.minecraft.util.Mth.floor(x) >> shift,
+                net.minecraft.util.Mth.floor(z) >> shift);
     }
 
     @Inject(method = "teleportTo(DDD)V", at = @At("HEAD"), cancellable = true)

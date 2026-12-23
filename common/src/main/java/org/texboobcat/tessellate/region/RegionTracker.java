@@ -246,6 +246,12 @@ public final class RegionTracker {
             }
             parallelAllowed = false;
             degradeReason = reason;
+            // A day without an incident starts the count again, so a server that runs for weeks
+            // is not left serial by incidents far apart.
+            if (serverTick - lastIncidentTick > INCIDENT_MEMORY_TICKS) {
+                incidents = 0;
+            }
+            lastIncidentTick = serverTick;
             int incident = ++incidents;
             if (incident <= RETRY_TICKS.length) {
                 long wait = RETRY_TICKS[incident - 1];
@@ -266,6 +272,8 @@ public final class RegionTracker {
 
     private static final long[] RETRY_TICKS = {1_200L, 6_000L, 18_000L};
     private static int incidents;
+    private static final long INCIDENT_MEMORY_TICKS = 24L * 60 * 60 * 20;
+    private static long lastIncidentTick;
     private static volatile long resumeAtTick = -1L;
     private static volatile long serverTick;
 
@@ -285,11 +293,13 @@ public final class RegionTracker {
             parallelAllowed = true;
             degradeReason = null;
             resumeAtTick = -1L;
+            // A notice nobody has read yet is out of date now.
+            SERIAL_NOTICE.set(null);
             ParallelNaturalSpawner.resumeParallel();
             LOGGER.warn("tessellate: resumed multithreaded ticking automatically after: {}",
                 previous);
             return "Tessellate resumed multithreaded ticking (retry " + incidents + " of "
-                + RETRY_TICKS.length + ").";
+                + RETRY_TICKS.length + ") after: " + previous + ".";
         }
     }
 
@@ -375,6 +385,7 @@ public final class RegionTracker {
         forcedSerial = false;
         shuttingDown = false;
         incidents = 0;
+        lastIncidentTick = 0L;
         resumeAtTick = -1L;
         serverTick = 0L;
         SERIAL_NOTICE.set(null);

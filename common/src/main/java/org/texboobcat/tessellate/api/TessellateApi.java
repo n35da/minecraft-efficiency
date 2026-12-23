@@ -139,7 +139,9 @@ public final class TessellateApi {
 
     /**
      * Runs {@code work} in the region currently owning {@code pos}. Owner-local calls run inline;
-     * all other calls are queued and return immediately.
+     * all other calls are queued and return immediately. Queued work runs during that region's
+     * next tick, so work queued in the server's last tick before it stops is not run; use
+     * {@link #executeOnMainThread(Runnable)} for work that must survive a shutdown.
      */
     public static void executeOnRegion(ServerLevel level, BlockPos pos, Runnable work) {
         Objects.requireNonNull(level, "level");

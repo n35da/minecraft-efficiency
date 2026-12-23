@@ -65,3 +65,20 @@ Implements the mt.18 batch from the merged plan:
   unsaved-chunk queue is still drained only by `saveChunksEagerly`.
 - S3 part 2: three automatic retries after 1, 5 and 15 minutes; the fourth incident stays serial
   until `/tessellate parallel resume`. An override ends any cooldown.
+
+## review-mt18 (round 1, pc-results 4d347fb)
+
+- R1: taken differently. The structure-search guard now applies only when the ticking subject
+  is a dolphin, the one vanilla caller whose rerun is harmless. Loot fills (and modded callers)
+  search where they are, as before mt.18, so no chest is emptied; the structure-cache race
+  for those callers stays as it was before mt.18. The villager `getOffers` case no longer meets
+  the guard at all.
+- R2: done as proposed. `BlockStateBase.randomTick` and `FluidState.randomTick` are wrapped
+  (worker only); the WrapOperation in `tickChunk` is gone.
+- R3: done; an automatic resume clears the pending notice and is itself kept for an operator
+  who joins later. The incident count also resets after a day without an incident.
+- R4: done; both the entity's cell and the destination must pass the cell rule.
+- R5: documented in `executeOnRegion`'s comment.
+- R6: annotation fixed. S12 change 2 (mt.20) will count only `CROSS_REGION_WRITES` from the
+  ownership audit, not these queued triggers; noted for that build. The three missing tests are
+  still owed: S9 needs a second region in the test world, which I will add with the S9 helper.

@@ -387,31 +387,17 @@ public abstract class ServerLevelMixin {
             () -> original.call(pos, type), () -> original.call(pos, type));
     }
 
-    // Random ticks rerun only if the block is unchanged when the main thread gets to them.
-    // require = 0: a mod that rewrites random ticking (Lithium can) simply leaves this out.
-    @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "tickChunk",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;"
-            + "randomTick(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;"
-            + "Lnet/minecraft/util/RandomSource;)V"), require = 0)
-    private void tessellate$randomTickWithRetry(net.minecraft.world.level.block.state.BlockState state,
-                                                ServerLevel level, net.minecraft.core.BlockPos pos,
-                                                net.minecraft.util.RandomSource random,
-                                                Operation<Void> original) {
-        net.minecraft.core.BlockPos fixed = pos.immutable();
-        org.texboobcat.tessellate.region.CompatibilityTicks.runBlockWork("random tick",
-            state.getBlock(), () -> original.call(state, level, fixed, random), () -> {
-                if (level.getBlockState(fixed) == state) {
-                    original.call(state, level, fixed, level.getRandom());
-                }
-            });
-    }
-
-    // A structure search (dolphins looking for treasure, exploration map loot) reads and fills
-    // the level's structure cache, a set of plain maps. Inside a tick on a worker, that tick
-    // reruns on the main thread before the search starts.
+    // A structure search reads and fills the level's structure cache, a set of plain maps. A
+    // dolphin looking for treasure searches from its own tick; that tick reruns on the main
+    // thread before the search starts, and the dolphin's goal simply starts again there.
+    // Other callers keep searching where they are: a loot fill (an explorer map in a chest
+    // that a hopper opens) has already cleared the chest's loot table when it searches, so a
+    // rerun would leave the chest empty.
     @Inject(method = "findNearestMapStructure", at = @At("HEAD"))
     private void tessellate$structureSearchOnMain(CallbackInfoReturnable<?> cir) {
-        if (org.texboobcat.tessellate.region.EntityMainThreadRetry.handles()) {
+        if (org.texboobcat.tessellate.region.EntityMainThreadRetry.handles()
+                && org.texboobcat.tessellate.guard.RegionThreadContext.currentSubject()
+                    == net.minecraft.world.entity.EntityTypes.DOLPHIN) {
             throw org.texboobcat.tessellate.region.EntityMainThreadRetry.mainThreadOnly(0, 0,
                 "a structure search,");
         }
