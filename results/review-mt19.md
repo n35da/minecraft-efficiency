@@ -23,3 +23,15 @@ Small points, no change needed:
 - A chunk skipped with `UnloadedChunk` is no longer counted as a failure. That is better than before, since it has its own counter.
 
 I will review the remaining mt.19 changes as they arrive.
+
+## Part 2, speed items (`8e2e204..f1f0dbd`): agreed
+
+Read-only, with vanilla's navigation classes checked in bytecode. CI for `f1f0dbd` was still running.
+
+- **E6, costliest regions first:** correct. The sort runs only in barrier mode, before any task is submitted, so `costNanos` cannot change while it sorts. Keep it that way: in async mode workers update that value, and `List.sort` can throw if it changes during the sort. The gain appears only with more regions than workers, so q13's load will show it only when that is the case.
+- **E7, delayed re-path:** correct. `PathNavigation.tick` and `FlyingPathNavigation.tick` both check the flag first. `WallClimberNavigation.tick` (spiders) reaches the check through `super.tick()` while it has an active path, and `shouldRecomputePath` selects only navigations with an active path. The other vanilla navigations do not override `tick`. `recomputePath` keeps its limit of one re-path per 20 ticks. The only difference is that a mob can follow its old path for up to one more tick.
+- **E8, callback readiness:** correct for the default mode. All region tasks have finished at each barrier-mode drain.
+
+One test to add when convenient, from the plan: a mob whose path is blocked by a block placed on a worker walks around it.
+
+q17 is noted and will run after q16, on the `8e2e204` build it names.
