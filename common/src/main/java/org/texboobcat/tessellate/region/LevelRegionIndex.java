@@ -66,7 +66,9 @@ public final class LevelRegionIndex implements RegionizerListener {
         Consumer<RegionRun> tickRegion,
         Runnable tickUnowned,
         Consumer<Region> finishRegion,
-        Runnable finishGlobal) {
+        Runnable finishGlobal,
+        // After every region has finished and deferred work is drained (barrier mode only).
+        Runnable afterAllRegions) {
     }
 
     // Values a surviving task must not reread from next tick's mutable region state.
@@ -403,6 +405,7 @@ public final class LevelRegionIndex implements RegionizerListener {
         for (Region region : regions) {
             chunkWork.finishRegion().accept(region);
         }
+        chunkWork.afterAllRegions().run();
         finishFullRegionTick(start);
     }
 

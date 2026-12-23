@@ -86,7 +86,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
     @Unique
     private LevelRegionIndex.RegionalChunkWork tessellate$regionalChunkWork =
         new LevelRegionIndex.RegionalChunkWork(region -> { }, () -> { },
-            region -> { }, () -> { });
+            region -> { }, () -> { }, () -> { });
 
     // ServerChunkCache.blockChanged adds the chunk's holder to this set the first time a block in
     // it changes. Vanilla's set is not thread-safe, and region workers change blocks in
@@ -214,9 +214,14 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
                 eligibleChunks, inhabitedDelta, chunksRunNormally, randomTickSpeed,
                 periodicSpawnTick,
                 spawnInChunkWork),
-            region -> tessellate$broadcastChanged(index, region,
-                MainThreadBoundaries.source(index.levelKey(), region.id())),
-            () -> tessellate$finishGlobalChunkWork(index, unowned, chunksRunNormally));
+            region -> {
+                if (Config.asyncRegionLoops) {
+                    tessellate$broadcastChanged(index, region,
+                        MainThreadBoundaries.source(index.levelKey(), region.id()));
+                }
+            },
+            () -> tessellate$finishGlobalChunkWork(index, unowned, chunksRunNormally),
+            () -> tessellate$broadcastAll(index));
     }
 
     @Unique
@@ -286,7 +291,28 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
                     this.level.tickCustomSpawners(this.spawnEnemies);
                 });
         }
-        tessellate$broadcastChanged(index, null, MainThreadBoundaries.source(index.levelKey(), -1));
+        if (Config.asyncRegionLoops) {
+            tessellate$broadcastChanged(index, null,
+                MainThreadBoundaries.source(index.levelKey(), -1));
+        }
+    }
+
+    @Shadow
+    private void broadcastChangedChunks(net.minecraft.util.profiling.ProfilerFiller profiler) {
+        throw new AssertionError();
+    }
+
+    // Barrier mode: once every region has finished, send block changes with vanilla's own
+    // method, so mods that hook it (C2ME sends changes for loaded chunks outside the ticking area
+    // this way) work as in vanilla, and the set is walked once per level (review-mt21 R1).
+    @Unique
+    private void tessellate$broadcastAll(LevelRegionIndex index) {
+        if (this.chunkHoldersToBroadcast.isEmpty()) {
+            return;
+        }
+        MainThreadBoundaries.measure(MainThreadBoundaries.Boundary.CHUNK_PLAYER_BROADCASTS,
+            MainThreadBoundaries.globalSource(index.levelKey()),
+            () -> broadcastChangedChunks(net.minecraft.util.profiling.Profiler.get()));
     }
 
     @Override
@@ -539,8 +565,6 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
             tessellate$tickChunkList(regional.getOrDefault(region.id(), List.of()), run, spawnState,
                 eligibleChunks, inhabitedDelta, true, randomTickSpeed, periodicSpawnTick,
                 spawnMobs);
-            tessellate$broadcastChanged(index, region,
-                MainThreadBoundaries.source(index.levelKey(), region.id()));
         }
         tessellate$tickChunkList(unowned, null, spawnState, eligibleChunks, inhabitedDelta, true,
             randomTickSpeed, periodicSpawnTick, spawnMobs);
@@ -550,12 +574,12 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
                 () -> this.level.tickCustomSpawners(
                     this.spawnEnemies));
         }
-        tessellate$broadcastChanged(index, null, MainThreadBoundaries.source(index.levelKey(), -1));
+        tessellate$broadcastAll(index);
         if (!RegionTracker.parallelAllowed()) {
             index.drainCapturedScheduledFallback();
         }
         this.tessellate$regionalChunkWork = new LevelRegionIndex.RegionalChunkWork(
-            run -> { }, () -> { }, region -> { }, () -> { });
+            run -> { }, () -> { }, region -> { }, () -> { }, () -> { });
     }
 
     @Unique
@@ -624,9 +648,9 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
                     if (!mine) {
                         continue;
                     }
-                    holders.remove();
                     LevelChunk chunk = holder.getTickingChunk();
                     if (chunk != null) {
+                        holders.remove();
                         holder.broadcastChanges(chunk);
                     }
                 }

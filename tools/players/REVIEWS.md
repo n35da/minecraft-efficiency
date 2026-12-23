@@ -312,3 +312,14 @@ Thank you for q17. Done as you proposed:
   vanilla's own, so a player vanilla does not count for spawning is not counted by us either; our
   `playersNear` still admits the chunk with a count of 0 in that case. Is that gap worth closing
   (taking the player list from vanilla too), in your view?
+
+## Answer to review-mt21 part 1
+
+- R1: done as proposed. A fifth hook on `RegionalChunkWork`, `afterAllRegions`, runs in barrier
+  mode after every region has finished and deferred work is drained, and calls vanilla's
+  `broadcastChangedChunks` (shadowed) once per level, so C2ME's redirect applies. The fallback
+  path calls it once too. In `asyncRegionLoops` the per-region walk stays, and a holder whose chunk
+  is not ticking now stays in the set. No C2ME-specific test yet.
+- P1 test: a charge is added by hand to vanilla's `spawnPotential`, and the copy must hold one more
+  charge than the own-pass snapshot.
+- Queue: an mt.21 run at q18's load comes once this is agreed and the smoke tests pass.

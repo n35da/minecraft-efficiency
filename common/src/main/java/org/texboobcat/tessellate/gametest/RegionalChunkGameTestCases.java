@@ -829,8 +829,19 @@ public final class RegionalChunkGameTestCases {
         helper.assertTrue(fromVanilla.equals(ownPass),
             "the spawn snapshot built from vanilla's differs: " + fromVanilla + " against "
                 + ownPass);
+        // The test biome has no spawn costs, so check the charge copy with one added by hand.
+        ((org.texboobcat.tessellate.mixin.accessor.SpawnStateAccessor) vanilla)
+            .tessellate$spawnPotential().addCharge(start, 0.15);
+        String withCharge = new ParallelNaturalSpawner.State(level, 289, vanilla, chunks)
+            .countsSummary(tracked);
+        helper.assertTrue(withCharge.startsWith("charges=" + (chargeCount(ownPass) + 1) + " "),
+            "a charge in vanilla's snapshot was not copied: " + withCharge);
         added.forEach(Entity::discard);
         level.getServer().getPlayerList().remove(watcher);
+    }
+
+    private static int chargeCount(String summary) {
+        return Integer.parseInt(summary.substring("charges=".length(), summary.indexOf(' ')));
     }
 
     private static String splitFailure(ServerLevel level, LevelRegionIndex index,
