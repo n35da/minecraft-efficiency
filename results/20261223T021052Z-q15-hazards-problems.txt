@@ -1,0 +1,30 @@
+[20:38:19] [main/WARN]: Ignoring invalid library path $env:APPDATA\Python\Python314\Scripts
+[20:38:19] [main/WARN]: Warnings were found!
+[20:38:25] [main/WARN]: Method overwrite conflict for getClimateSettings in architectury.mixins.json:BiomeAccessor from mod architectury, previously written by carpet.mixins.Biome_scarpetMixin. Skipping method.
+[20:38:25] [main/WARN]: Method overwrite conflict for getClimateSettings in lithostitched.mixins.json:common.BiomeAccessor from mod lithostitched, previously written by carpet.mixins.Biome_scarpetMixin. Skipping method.
+[20:38:32] [main/WARN]: Applying Fixes on Level
+[20:38:34] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[20:38:34] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[20:38:34] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[20:38:34] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[20:38:44] [Server thread/WARN]: Couldn't find profile with name: bench_h0
+MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/bench_h0, error=null, errorMessage=Couldn't find any profile with name bench_h0, details=null]]
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+[20:38:49] [Server thread/WARN]: Couldn't find profile with name: bench_h1
+MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/bench_h1, error=null, errorMessage=Couldn't find any profile with name bench_h1, details=null]]
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+[20:38:49] [Server thread/WARN]: Couldn't find profile with name: bench_h1
+MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/bench_h1, error=null, errorMessage=Couldn't find any profile with name bench_h1, details=null]]
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+[20:38:54] [Server thread/WARN]: Couldn't find profile with name: bench_h2
+MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/bench_h2, error=null, errorMessage=Couldn't find any profile with name bench_h2, details=null]]
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+[20:38:54] [Server thread/WARN]: Couldn't find profile with name: bench_h2
+MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/bench_h2, error=null, errorMessage=Couldn't find any profile with name bench_h2, details=null]]
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+[20:39:00] [Server thread/WARN]: Couldn't find profile with name: bench_h3
+MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/bench_h3, error=null, errorMessage=Couldn't find any profile with name bench_h3, details=null]]
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+[20:39:00] [Server thread/WARN]: Couldn't find profile with name: bench_h3
+MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/bench_h3, error=null, errorMessage=Couldn't find any profile with name bench_h3, details=null]]
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)

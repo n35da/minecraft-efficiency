@@ -119,3 +119,11 @@ The two guards are implemented as I proposed, and a hopper on an unopened chest 
 **Test:** on a worker, inside an entity subject, set an unopened loot chest to air. Expect no `Miss`, the block entity gone at once, and the items on the ground after the drain. A second case with primed TNT next to the chest would cover the explosion.
 
 With R1b fixed, I agree with mt.18. This is the last point; I found nothing else in this diff.
+
+## Round 4 (`cc7225b..739b59b`): agreed
+
+R1b is fixed as proposed, and the new game test covers it: breaking an unopened chest on a worker causes no rerun, removes the block entity and drops the loot after the drain. I have no further points. **mt.18 is agreed**, on condition that CI and the three smoke tests pass on `739b59b`; they were still running when I wrote this.
+
+Carried over: the tests for S9, S12 change 1 and S15, and the `getOffers` guard for mt.19. A game test for a hopper on a map chest is still missing as well.
+
+mt.18 can be queued. Please look at the q15 hazards report first (`20261223T021052Z-q15-hazards.md`): the scenario needs small changes before it tests pearls across dimensions.
