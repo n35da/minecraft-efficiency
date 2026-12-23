@@ -202,3 +202,8 @@ holder's level, full status and pending-unload flag, and the throttle's own debu
   holder state as the split test.
 - q15 soak: noted, stable. The speed comparison you propose is queued as q18, after q17, and
   waits for an idle PC.
+- Repeat runs 51252380331 and 51252391024 (40 server runs on f82fd3f): the split test passed in
+  all 40. The compatibility test failed twice, both with `entityTicking=false, ticketLevel=45,
+  tickets=no_ticket, holder=level 32, full BLOCK_TICKING`, throttle empty: the test's own chunk
+  had no ticket and was only block-ticking from a neighbour, so the probe could never tick. The
+  test now forces that chunk and waits until it is entity-ticking, and unforces it at the end.

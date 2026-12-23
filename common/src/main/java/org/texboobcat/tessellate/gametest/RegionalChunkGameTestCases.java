@@ -294,6 +294,12 @@ public final class RegionalChunkGameTestCases {
 
         helper.startSequence()
             .thenWaitUntil(() -> {
+                // The probe entity ticks only in an entity-ticking chunk. The test's own chunk
+                // sometimes has no ticket of its own (level 32 from a neighbour, block ticking
+                // only), so force it for the length of the test.
+                level.setChunkForced(regionPos.getX() >> 4, regionPos.getZ() >> 4, true);
+                helper.assertTrue(level.isPositionEntityTicking(regionPos),
+                    "waiting for the test chunk to become entity-ticking");
                 index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(regionPos));
                 owner[0] = index.regionForChunk(
                     net.minecraft.world.level.ChunkPos.containing(regionPos));
@@ -388,6 +394,8 @@ public final class RegionalChunkGameTestCases {
                 "registered entity has not ticked yet: " + probeState(level, index, probeRef[0])))
             .thenExecute(() -> helper.assertTrue(entityMainThread.get(),
                 "registered entity did not tick on the server thread"))
+            .thenExecute(() -> level.setChunkForced(regionPos.getX() >> 4, regionPos.getZ() >> 4,
+                false))
             .thenSucceed();
     }
 
