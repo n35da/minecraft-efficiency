@@ -168,18 +168,9 @@ public final class ModLevelState {
         if (current instanceof ConcurrentHashMap<?, ?> || current instanceof ConcurrentHashMap.KeySetView<?, ?>) {
             return false;
         }
-        if (current == null || !replaceable(current)) {
-            return refuse(field, "it is not a Set or a Map, or it keeps an order that a "
-                + "concurrent one would lose");
-        }
-        Object concurrent = current instanceof Set<?> set ? concurrentCopy(set)
-            : concurrentCopy((java.util.Map<?, ?>) current);
+        Object concurrent = concurrentReplacement(field, current);
         if (concurrent == null) {
-            return refuse(field, "it holds a null, which a concurrent one cannot");
-        }
-        if (!field.getType().isInstance(concurrent)) {
-            return refuse(field, "its declared type " + field.getType().getSimpleName()
-                + " does not accept a concurrent one");
+            return false;
         }
         try {
             field.set(owner, concurrent);
@@ -187,6 +178,28 @@ public final class ModLevelState {
         } catch (ReflectiveOperationException | RuntimeException e) {
             return refuse(field, "it cannot be written");
         }
+    }
+
+    // The concurrent copy to put in the field, or null (logged) when it cannot be swapped.
+    @javax.annotation.Nullable
+    private static Object concurrentReplacement(Field field, @javax.annotation.Nullable Object current) {
+        if (current == null || !replaceable(current)) {
+            refuse(field, "it is not a Set or a Map, or it keeps an order that a concurrent one "
+                + "would lose");
+            return null;
+        }
+        Object concurrent = current instanceof Set<?> set ? concurrentCopy(set)
+            : concurrentCopy((java.util.Map<?, ?>) current);
+        if (concurrent == null) {
+            refuse(field, "it holds a null, which a concurrent one cannot");
+            return null;
+        }
+        if (!field.getType().isInstance(concurrent)) {
+            refuse(field, "its declared type " + field.getType().getSimpleName()
+                + " does not accept a concurrent one");
+            return null;
+        }
+        return concurrent;
     }
 
     private static boolean refuse(Field field, String why) {

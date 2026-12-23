@@ -73,14 +73,27 @@ final class ClassFields {
         return utf8;
     }
 
+    // Bytes after the tag for each constant kind (JVMS 4.4); 0 marks an unknown tag.
+    private static final int[] CONSTANT_SIZE = new int[21];
+
+    static {
+        for (int tag : new int[] {7, 8, 16, 19, 20}) {
+            CONSTANT_SIZE[tag] = 2;
+        }
+        CONSTANT_SIZE[15] = 3;
+        for (int tag : new int[] {3, 4, 9, 10, 11, 12, 17, 18}) {
+            CONSTANT_SIZE[tag] = 4;
+        }
+        CONSTANT_SIZE[5] = 8;
+        CONSTANT_SIZE[6] = 8;
+    }
+
     private static long constantSize(int tag) throws IOException {
-        return switch (tag) {
-            case 7, 8, 16, 19, 20 -> 2;
-            case 15 -> 3;
-            case 3, 4, 9, 10, 11, 12, 17, 18 -> 4;
-            case 5, 6 -> 8;
-            default -> throw new IOException("unknown constant tag " + tag);
-        };
+        int size = tag < CONSTANT_SIZE.length ? CONSTANT_SIZE[tag] : 0;
+        if (size == 0) {
+            throw new IOException("unknown constant tag " + tag);
+        }
+        return size;
     }
 
     private static void skipAttributes(DataInputStream in) throws IOException {
