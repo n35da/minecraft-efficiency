@@ -250,3 +250,9 @@ As in your plan, with the owner's lean (keep it on by default once changes 2 and
 - R3: a server-wide gap of 30 seconds between notices; a held notice goes out later.
   `ThrottleNoticesTest` covers it.
 - R4: both done (no random throw in the round before a checked one; `as <name> at @s`).
+
+Answer to review-mt20 part 2: thank you. The sheep and zombie now spawn at (4, 1, 4) and
+(4, 1, 5). The same push adds the owed tests for S12 change 1 (a trigger for a player in another
+level is queued; one for the worker's own player is not; the other-region branch still has no
+test, since it needs a second region in the test) and S15 (two workers keep separate dispenser
+results).

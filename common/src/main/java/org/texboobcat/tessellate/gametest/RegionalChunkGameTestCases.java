@@ -900,8 +900,10 @@ public final class RegionalChunkGameTestCases {
             }
         }
 
-        Mob sheep = helper.spawn(net.minecraft.world.entity.EntityTypes.SHEEP, new BlockPos(8, 1, 8));
-        Mob attacker = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(8, 1, 9));
+        // Clear of the barrier wall that vanilla builds one block outside each test structure
+        // (at 8 on Fabric's 8-wide default structure).
+        Mob sheep = helper.spawn(net.minecraft.world.entity.EntityTypes.SHEEP, new BlockPos(4, 1, 4));
+        Mob attacker = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(4, 1, 5));
         double sheepX = sheep.getX();
         double sheepZ = sheep.getZ();
         helper.assertTrue(sheep.hurtServer(level, level.damageSources().mobAttack(attacker), 1.0F),
