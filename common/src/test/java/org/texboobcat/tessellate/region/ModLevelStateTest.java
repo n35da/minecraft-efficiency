@@ -67,19 +67,36 @@ class ModLevelStateTest {
     }
 
     @Test
-    void onlyModFieldsHoldingPlainCollectionsAreReported() throws Exception {
-        ModdedLevel level = new ModdedLevel();
-        assertTrue(ModLevelState.isModCollection(
-            ModdedLevel.class.getDeclaredField("mymod$tags"), level.mymod$tags));
-        // Vanilla's names carry no '$'.
-        assertTrue(!ModLevelState.isModCollection(
-            ModdedLevel.class.getDeclaredField("entities"), level.entities));
-        assertTrue(!ModLevelState.isModCollection(
-            ModdedLevel.class.getDeclaredField("mymod$name"), level.mymod$name));
-        assertTrue(!ModLevelState.isModCollection(
-            ModdedLevel.class.getDeclaredField("mymod$tags"), ConcurrentHashMap.newKeySet()));
-        assertTrue(!ModLevelState.isModCollection(
-            ModdedLevel.class.getDeclaredField("mymod$tags"), Set.of("x")));
+    void onlyPlainCollectionsAreReported() {
+        assertTrue(ModLevelState.isPlainCollection(new HashSet<>()));
+        assertTrue(ModLevelState.isPlainCollection(new ArrayList<>()));
+        assertTrue(!ModLevelState.isPlainCollection("not a collection"));
+        assertTrue(!ModLevelState.isPlainCollection(ConcurrentHashMap.newKeySet()));
+        assertTrue(!ModLevelState.isPlainCollection(Set.of("x")));
+        assertTrue(!ModLevelState.isPlainCollection(null));
+    }
+
+    @Test
+    void theShippedClassFileTellsWhichFieldsAModAdded() throws Exception {
+        Set<String> shipped = ClassFields.declaredInClassFile(ModdedLevel.class);
+        assertTrue(shipped != null && shipped.contains("entities") && shipped.contains("mymod$tags"),
+            "the class file lists every declared field: " + shipped);
+        java.lang.reflect.Field entities = ModdedLevel.class.getDeclaredField("entities");
+        // Pretend a mixin added "entities": the shipped file does not list it.
+        assertTrue(ModLevelState.addedByMod(entities, Set.of("mymod$tags")));
+        assertTrue(!ModLevelState.addedByMod(entities, shipped));
+        // Without a class file, a '$' in the name stands in.
+        assertTrue(!ModLevelState.addedByMod(entities, null));
+        assertTrue(ModLevelState.addedByMod(ModdedLevel.class.getDeclaredField("mymod$tags"), null));
+    }
+
+    @Test
+    void orderedOrUnfittingCollectionsAreNotReplaced() {
+        assertTrue(ModLevelState.replaceable(new HashSet<>()));
+        assertTrue(ModLevelState.replaceable(new java.util.HashMap<>()));
+        assertTrue(!ModLevelState.replaceable(new java.util.LinkedHashMap<>()));
+        assertTrue(!ModLevelState.replaceable(new java.util.TreeMap<>()));
+        assertTrue(!ModLevelState.replaceable(new ArrayList<>()));
     }
 
     private static Object field(Object owner, String name) throws Exception {

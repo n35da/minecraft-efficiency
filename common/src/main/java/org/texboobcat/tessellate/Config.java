@@ -11,6 +11,10 @@ public final class Config {
 
     public static final List<String> DEFAULT_MAIN_THREAD_ENTITIES =
         List.of("creaturefeature:toadstool");
+    // TechReborn 6.2.2's CableTickManager keeps one cable network's working lists in static
+    // fields, so two regions ticking cables at once would mix their networks (review-mt22 R1).
+    public static final List<String> DEFAULT_MAIN_THREAD_BLOCK_ENTITIES =
+        List.of("techreborn:cable");
     public static final String DEFAULT_COMPATIBILITY_RULES_ENDPOINT =
         "https://kuisavsedtdbmuroharj.supabase.co/rest/v1/"
             + "tessellate_entity_compatibility_rules";
@@ -75,6 +79,7 @@ public final class Config {
     // Level fields that a mod adds with a mixin and changes from entity ticks; each named Set or
     // Map is swapped for a concurrent one when the level loads (S13).
     public static List<String> concurrentLevelFields = List.of();
+    public static List<String> mainThreadBlockEntities = List.of();
     private static final java.util.regex.Pattern FIELD_NAME =
         java.util.regex.Pattern.compile("[A-Za-z_$][A-Za-z0-9_$]{0,127}");
     public static String compatibilityReportEndpoint;
@@ -102,6 +107,8 @@ public final class Config {
         apply(DEFAULTS);
         configureCompatibility(List.of(), DEFAULT_REPORT_ENDPOINT, DEFAULT_API_KEY);
         configureCompatibilityRules(DEFAULT_RULES_ENDPOINT, DEFAULT_API_KEY);
+        configureMainThreadBlockEntities(DEFAULT_MAIN_THREAD_BLOCK_ENTITIES);
+        configureLevelFields(List.of());
         configureSafety(DEFAULT_OWNERSHIP_AUDIT, DEFAULT_PER_TYPE_FALLBACK);
     }
 
@@ -131,6 +138,11 @@ public final class Config {
         }
         compatibilityReportEndpoint = endpoint;
         compatibilityReportApiKey = apiKey;
+    }
+
+    public static void configureMainThreadBlockEntities(List<String> ids) {
+        mainThreadBlockEntities = List.copyOf(Objects.requireNonNull(ids, "ids"));
+        TessellateApiInternal.configureMainThreadBlockEntities(mainThreadBlockEntities);
     }
 
     public static void configureLevelFields(List<String> fields) {

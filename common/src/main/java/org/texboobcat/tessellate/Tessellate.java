@@ -56,6 +56,7 @@ public final class Tessellate {
             org.texboobcat.tessellate.diag.StallWatchdog.start(java.nio.file.Path.of("").toAbsolutePath());
             CompatibilityReporter.setServer(server);
             applyRemoteCompatibilityRules();
+            reportConfiguredBlockEntities();
         });
 
         LifecycleEvent.SERVER_STOPPED.register(server -> {
@@ -70,6 +71,22 @@ public final class Tessellate {
 
         CommandRegistrationEvent.EVENT.register((dispatcher, registry, selection) ->
             TessellateCommand.register(dispatcher));
+    }
+
+    // Says which configured block entities are kept on the main thread, and which ids match no
+    // registered type (a typo, or a mod that is not installed).
+    private static void reportConfiguredBlockEntities() {
+        java.util.List<String> missing = TessellateApiInternal.unregisteredConfiguredBlockEntities();
+        java.util.List<String> applied = Config.mainThreadBlockEntities.stream()
+            .filter(id -> !missing.contains(id)).toList();
+        if (!applied.isEmpty()) {
+            LOGGER.info("tessellate: ticking block entities on the main thread: {}",
+                String.join(", ", applied));
+        }
+        if (!missing.isEmpty()) {
+            LOGGER.info("tessellate: mainThreadBlockEntities names no registered type for: {}",
+                String.join(", ", missing));
+        }
     }
 
     private static void applyRemoteCompatibilityRules() {

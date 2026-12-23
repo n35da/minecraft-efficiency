@@ -244,6 +244,7 @@ diagnostics.
 | `regions.scopedBlockEvents` | `true` | region-own block-event callbacks; false uses the serial fallback queue |
 | `guard.ownershipAudit` | `demote` | `off`, `audit` (log only) or `demote`: a type that writes outside its region three times within ten minutes moves to the main-thread phase for the session |
 | `compatibility.mainThreadEntities` | `["creaturefeature:toadstool"]` | entity types forced onto the main thread until their mods adopt the compatibility API |
+| `compatibility.mainThreadBlockEntities` | `["techreborn:cable"]` | block entity types forced onto the main thread, for mods whose block entities share working state between regions (TechReborn's cables) |
 | `compatibility.forceSerialMods` | `[]` | loaded mod IDs that force serial region ticking for the session |
 | `compatibility.concurrentLevelFields` | `[]` | level fields a mod adds and changes from entities, by exact name (as the log names them); each Set or Map becomes concurrent when the level loads |
 | `compatibility.rulesEndpoint` | Tessellate's public rules table | curated compatibility restrictions; blank disables remote rules |

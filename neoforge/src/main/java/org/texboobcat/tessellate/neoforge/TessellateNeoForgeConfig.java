@@ -235,6 +235,16 @@ public final class TessellateNeoForgeConfig {
                 && string.matches("[a-z][a-z0-9_]{1,63}"));
 
     private static final ModConfigSpec.ConfigValue<java.util.List<? extends String>>
+            MAIN_THREAD_BLOCK_ENTITIES = BUILDER
+        .comment(
+            "Block entity type IDs that must tick on the main thread, for mods whose block",
+            "entities share working state between regions. Example: techreborn:cable")
+        .defineListAllowEmpty("compatibility.mainThreadBlockEntities",
+            Config.DEFAULT_MAIN_THREAD_BLOCK_ENTITIES, () -> "minecraft:hopper",
+            value -> value instanceof String string
+                && net.minecraft.resources.Identifier.tryParse(string) != null);
+
+    private static final ModConfigSpec.ConfigValue<java.util.List<? extends String>>
             CONCURRENT_LEVEL_FIELDS = BUILDER
         .comment(
             "Level fields that a mod adds and changes from entity ticks, by their exact name.",
@@ -321,6 +331,8 @@ public final class TessellateNeoForgeConfig {
         Config.configureCompatibility(
             FORCE_SERIAL_MODS.get().stream().map(String::valueOf).toList(),
             REPORT_ENDPOINT.get(), REPORT_API_KEY.get());
+        Config.configureMainThreadBlockEntities(
+            MAIN_THREAD_BLOCK_ENTITIES.get().stream().map(String::valueOf).toList());
         Config.configureLevelFields(
             CONCURRENT_LEVEL_FIELDS.get().stream().map(String::valueOf).toList());
         Config.configureCompatibilityRules(RULES_ENDPOINT.get(), RULES_API_KEY.get());

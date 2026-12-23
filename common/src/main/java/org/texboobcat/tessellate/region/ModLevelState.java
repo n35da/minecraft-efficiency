@@ -49,14 +49,23 @@ public final class ModLevelState {
     public static int makeConcurrent(Object level, List<String> configured) {
         int changed = 0;
         for (Class<?> c = level.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+            Set<String> shipped = ClassFields.declaredInClassFile(c);
             for (Field field : c.getDeclaredFields()) {
-                changed += handle(level, field, configured) ? 1 : 0;
+                changed += handle(level, field, configured, shipped) ? 1 : 0;
             }
         }
         return changed;
     }
 
-    private static boolean handle(Object level, Field field, List<String> configured) {
+    // Whether a field was added by a mod: a field the class file as shipped does not declare.
+    // When the class file cannot be read, a '$' in the name stands in: Mixin's convention and
+    // its renaming of clashes put one there, and vanilla's own names never have one.
+    static boolean addedByMod(Field field, @javax.annotation.Nullable Set<String> shipped) {
+        return shipped != null ? !shipped.contains(field.getName()) : field.getName().contains("$");
+    }
+
+    private static boolean handle(Object level, Field field, List<String> configured,
+                                  @javax.annotation.Nullable Set<String> shipped) {
         if (Modifier.isStatic(field.getModifiers())) {
             return false;
         }
@@ -76,14 +85,15 @@ public final class ModLevelState {
             }
             return replaced;
         }
-        reportIfModCollection(level, field);
+        if (addedByMod(field, shipped)) {
+            reportIfModCollection(level, field);
+        }
         return false;
     }
 
-    // A mixin field's name carries a '$' (Mixin's convention, and its renaming of clashes);
-    // vanilla's own fields never do.
-    static boolean isModCollection(Field field, Object value) {
-        if (!field.getName().contains("$") || value == null) {
+    // A plain collection or map that two workers could not safely change together.
+    static boolean isPlainCollection(@javax.annotation.Nullable Object value) {
+        if (value == null) {
             return false;
         }
         String type = value.getClass().getName();
@@ -100,11 +110,9 @@ public final class ModLevelState {
         try {
             field.setAccessible(true);
             Object value = field.get(level);
-            if (isModCollection(field, value) && REPORTED.add(field.getName())) {
-                LOGGER.info("tessellate: a mod's plain collection on the level: {} ({}). If that "
-                    + "mod changes it from entities and serial fallbacks name it, add its name to "
-                    + "compatibility.concurrentLevelFields", field.getName(),
-                    value.getClass().getSimpleName());
+            if (isPlainCollection(value) && REPORTED.add(field.getName())) {
+                LOGGER.info("tessellate: a mod's plain collection on the level: {} ({}). {}",
+                    field.getName(), value.getClass().getSimpleName(), advice(value));
             }
         } catch (ReflectiveOperationException | RuntimeException e) {
             // A field we cannot read is one we cannot replace either; nothing to report.
@@ -123,39 +131,80 @@ public final class ModLevelState {
         return null;
     }
 
+    // What an admin can do about a reported field (review-mt22 R4.1).
+    static String advice(Object value) {
+        if (replaceable(value)) {
+            return "If serial fallbacks name it, add its name to "
+                + "compatibility.concurrentLevelFields.";
+        }
+        return "Tessellate cannot replace this kind of collection; if serial fallbacks name it, "
+            + "report it with the mod's name.";
+    }
+
+    // A Set, or a Map without an order to keep: what replaceCollection can swap.
+    static boolean replaceable(Object value) {
+        return value instanceof Set<?> && !(value instanceof java.util.SortedSet<?>)
+                && !(value instanceof java.util.LinkedHashSet<?>)
+            || value instanceof java.util.Map<?, ?> && !ordered(value);
+    }
+
+    private static boolean ordered(Object value) {
+        String type = value.getClass().getName();
+        return value instanceof java.util.SortedMap<?, ?> || value instanceof java.util.LinkedHashMap<?, ?>
+            || type.contains("Linked") || type.contains("Sorted") || type.contains("RBTree")
+            || type.contains("AVLTree");
+    }
+
     // A configured field: a Set or a Map, replaced only when the concurrent one fits the field
     // and holds the same contents (no null keys or values, which ConcurrentHashMap refuses).
     static boolean replaceCollection(Object owner, Field field) {
-        if (Set.class.isAssignableFrom(field.getType())) {
-            return replaceSet(owner, field);
-        }
-        if (!java.util.Map.class.isAssignableFrom(field.getType())) {
-            LOGGER.warn("tessellate: concurrentLevelFields names {}, which is not a Set or a Map",
-                field.getName());
-            return false;
-        }
+        Object current;
         try {
             field.setAccessible(true);
-            Object current = field.get(owner);
-            if (!(current instanceof java.util.Map<?, ?> map) || current instanceof ConcurrentHashMap) {
-                return false;
-            }
-            ConcurrentHashMap<Object, Object> concurrent = concurrentCopy(map);
-            if (concurrent == null) {
-                LOGGER.warn("tessellate: {} holds a null key or value; left as it is",
-                    field.getName());
-                return false;
-            }
-            if (!field.getType().isInstance(concurrent)) {
-                return false;
-            }
+            current = field.get(owner);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return refuse(field, "it cannot be read");
+        }
+        if (current instanceof ConcurrentHashMap<?, ?> || current instanceof ConcurrentHashMap.KeySetView<?, ?>) {
+            return false;
+        }
+        if (current == null || !replaceable(current)) {
+            return refuse(field, "it is not a Set or a Map, or it keeps an order that a "
+                + "concurrent one would lose");
+        }
+        Object concurrent = current instanceof Set<?> set ? concurrentCopy(set)
+            : concurrentCopy((java.util.Map<?, ?>) current);
+        if (concurrent == null) {
+            return refuse(field, "it holds a null, which a concurrent one cannot");
+        }
+        if (!field.getType().isInstance(concurrent)) {
+            return refuse(field, "its declared type " + field.getType().getSimpleName()
+                + " does not accept a concurrent one");
+        }
+        try {
             field.set(owner, concurrent);
             return true;
         } catch (ReflectiveOperationException | RuntimeException e) {
-            LOGGER.warn("tessellate: could not make {}.{} concurrent",
-                field.getDeclaringClass().getSimpleName(), field.getName(), e);
-            return false;
+            return refuse(field, "it cannot be written");
         }
+    }
+
+    private static boolean refuse(Field field, String why) {
+        LOGGER.warn("tessellate: concurrentLevelFields names {}, left as it is because {}",
+            field.getName(), why);
+        return false;
+    }
+
+    @javax.annotation.Nullable
+    private static Set<Object> concurrentCopy(Set<?> set) {
+        Set<Object> copy = ConcurrentHashMap.newKeySet();
+        for (Object element : set) {
+            if (element == null) {
+                return null;
+            }
+            copy.add(element);
+        }
+        return copy;
     }
 
     // Null when the map holds a null key or value, which ConcurrentHashMap refuses.

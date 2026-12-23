@@ -29,6 +29,8 @@ public final class TessellateApi {
     private static volatile ConfiguredEntities remoteEntities = configuredEntities(Set.of());
     private static volatile ConfiguredBlockEntities remoteBlockEntities =
         configuredBlockEntities(Set.of());
+    private static volatile ConfiguredBlockEntities configuredBlockEntities =
+        configuredBlockEntities(Set.of());
 
     private record ConfiguredEntities(Set<Identifier> ids,
                                       ConcurrentMap<EntityType<?>, Boolean> decisions) {
@@ -81,13 +83,29 @@ public final class TessellateApi {
     }
 
     static void configureRemoteMainThreadBlockEntities(Collection<String> blockEntityIds) {
-        Objects.requireNonNull(blockEntityIds, "blockEntityIds");
-        Set<Identifier> ids = blockEntityIds.stream()
+        remoteBlockEntities = configuredBlockEntities(parseIds(blockEntityIds));
+    }
+
+    static void configureMainThreadBlockEntities(Collection<String> blockEntityIds) {
+        configuredBlockEntities = configuredBlockEntities(parseIds(blockEntityIds));
+    }
+
+    // Configured block-entity ids that no registered type has, for a startup warning.
+    static java.util.List<String> unregisteredConfiguredBlockEntities() {
+        return configuredBlockEntities.ids().stream()
+            .filter(id -> !BuiltInRegistries.BLOCK_ENTITY_TYPE.containsKey(id))
+            .map(Identifier::toString)
+            .sorted()
+            .toList();
+    }
+
+    private static Set<Identifier> parseIds(Collection<String> ids) {
+        Objects.requireNonNull(ids, "ids");
+        return ids.stream()
             .filter(Objects::nonNull)
             .map(Identifier::tryParse)
             .filter(Objects::nonNull)
             .collect(java.util.stream.Collectors.toUnmodifiableSet());
-        remoteBlockEntities = configuredBlockEntities(ids);
     }
 
     private static ConfiguredEntities parseConfiguredEntities(Collection<String> entityIds) {
@@ -105,13 +123,19 @@ public final class TessellateApi {
         if (MAIN_THREAD_BLOCK_ENTITY_TYPES.contains(type)) {
             return true;
         }
+        ConfiguredBlockEntities configured = configuredBlockEntities;
+        if (configured.decisions().computeIfAbsent(type, candidate ->
+                configured.ids().contains(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(candidate)))) {
+            return true;
+        }
         ConfiguredBlockEntities remote = remoteBlockEntities;
         return remote.decisions().computeIfAbsent(type, candidate ->
             remote.ids().contains(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(candidate)));
     }
 
     public static boolean hasMainThreadBlockEntityTypes() {
-        return !MAIN_THREAD_BLOCK_ENTITY_TYPES.isEmpty() || !remoteBlockEntities.ids().isEmpty();
+        return !MAIN_THREAD_BLOCK_ENTITY_TYPES.isEmpty() || !remoteBlockEntities.ids().isEmpty()
+            || !configuredBlockEntities.ids().isEmpty();
     }
 
     /** Returns whether the current call is executing inside a Tessellate region scope. */

@@ -25,6 +25,9 @@ public final class TessellateFabricConfig {
                     org.texboobcat.tessellate.Config.DEFAULT_REPORT_ENDPOINT),
                 text(file, "compatibility.reportApiKey",
                     org.texboobcat.tessellate.Config.DEFAULT_API_KEY));
+            org.texboobcat.tessellate.Config.configureMainThreadBlockEntities(
+                strings(file, "compatibility.mainThreadBlockEntities",
+                    org.texboobcat.tessellate.Config.DEFAULT_MAIN_THREAD_BLOCK_ENTITIES));
             org.texboobcat.tessellate.Config.configureLevelFields(
                 names(file, "compatibility.concurrentLevelFields"));
             org.texboobcat.tessellate.Config.configureCompatibilityRules(

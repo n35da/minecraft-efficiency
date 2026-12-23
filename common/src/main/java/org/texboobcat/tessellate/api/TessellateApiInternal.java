@@ -16,6 +16,14 @@ public final class TessellateApiInternal {
         TessellateApi.configureRemoteMainThreadEntities(entityIds);
     }
 
+    public static void configureMainThreadBlockEntities(Collection<String> blockEntityIds) {
+        TessellateApi.configureMainThreadBlockEntities(blockEntityIds);
+    }
+
+    public static java.util.List<String> unregisteredConfiguredBlockEntities() {
+        return TessellateApi.unregisteredConfiguredBlockEntities();
+    }
+
     public static void configureRemoteMainThreadBlockEntities(Collection<String> blockEntityIds) {
         TessellateApi.configureRemoteMainThreadBlockEntities(blockEntityIds);
     }
