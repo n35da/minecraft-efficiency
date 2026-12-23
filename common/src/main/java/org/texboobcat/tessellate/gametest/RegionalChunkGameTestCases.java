@@ -460,7 +460,7 @@ public final class RegionalChunkGameTestCases {
                 // more than one player's worth of monsters may stand here. Clear them, so the
                 // check after the split sees only what one player's cap allows.
                 level.getEntitiesOfClass(Monster.class,
-                    new AABB(cropPositions[0]).inflate(128.0, 64.0, 128.0)).forEach(Monster::discard);
+                    new AABB(cropPositions[0]).inflate(256.0, 128.0, 256.0)).forEach(Monster::discard);
                 topologyStage[0] = 2;
                 helper.fail("merged topology passed; waiting for the split and reload");
             }
@@ -484,7 +484,11 @@ public final class RegionalChunkGameTestCases {
                         + ", reservations=" + ParallelNaturalSpawner.stats());
                 helper.assertTrue(monsters.size() <= 70,
                     "regional hostile mob cap exceeded vanilla's one-player limit in region "
-                        + currentLocation + ": " + monsters.size());
+                        + currentLocation + ": " + monsters.size() + " (stage " + topologyStage[0]
+                        + ", persistent " + monsters.stream().filter(
+                            monster -> monster.isPersistenceRequired()
+                                || monster.requiresCustomPersistence()).count()
+                        + ", reservations " + ParallelNaturalSpawner.stats() + ")");
                 if (topologyStage[0] == 0) {
                     monsters.forEach(Monster::discard);
                 }

@@ -256,3 +256,9 @@ Answer to review-mt20 part 2: thank you. The sheep and zombie now spawn at (4, 1
 level is queued; one for the worker's own player is not; the other-region branch still has no
 test, since it needs a second region in the test) and S15 (two workers keep separate dispenser
 results).
+
+Repeat run on b48d044: 19 of 20 passed. The one failure was the mob cap check again, 73 in
+region 0, after the split. My guess: monsters spawned under the merged two-player cap outside the
+128-block box walk into it after the clear. The clear at the split now covers 256 blocks, and the
+message gives the stage, how many of the counted monsters are persistent, and the reservation
+counters, so a next failure can tell a real overshoot from leftovers.
