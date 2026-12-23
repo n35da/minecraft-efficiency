@@ -28,7 +28,7 @@ jobs:
           j=$(find ~/.gradle -name "fabric-api-lookup-api-v1*.jar" | grep -v sources | head -1); echo "JAR $j"
           mkdir -p la && (cd la && unzip -qo "$j")
           find la -name "*.class" | grep -i "mixin\|ServerLevelCache\|BlockApiCacheImpl" 
-          for c in $(find la -name "*.class" | grep -i "mixin/lookup\|ServerLevelCache\|BlockApiCacheImpl"); do echo "===== $c"; javap -p -c -cp la "${c#la/}" 2>/dev/null | sed 's/^/  /' | grep -v "^  *[0-9]*: \(aload\|astore\|iload\|dup\|pop\|return\|areturn\)" | head -120; done
+          for n in net.fabricmc.fabric.mixin.lookup.ServerLevelMixin net.fabricmc.fabric.impl.lookup.block.ServerLevelCache net.fabricmc.fabric.impl.lookup.block.BlockApiCacheImpl; do echo "===== $n"; javap -p -c -cp la "$n" 2>&1 | grep -v -E ": (aload|astore|iload|dup|pop|return|areturn|iconst|ifeq|ifne|goto)" | head -150; done
           cat la/*.mixins.json la/fabric-lookup*.json 2>/dev/null
           curl -s "https://api.modrinth.com/v2/project/techreborn/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D" | python3 -c "import json,sys; v=json.load(sys.stdin)[0]; print(v['version_number']); print([f['url'] for f in v['files'] if f['primary']][0])" > tr.txt; cat tr.txt
           curl -sL "$(tail -1 tr.txt)" -o tr.jar; mkdir -p trj && (cd trj && unzip -qo ../tr.jar)
