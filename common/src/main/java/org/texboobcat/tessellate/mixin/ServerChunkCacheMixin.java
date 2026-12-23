@@ -86,7 +86,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
     @Unique
     private LevelRegionIndex.RegionalChunkWork tessellate$regionalChunkWork =
         new LevelRegionIndex.RegionalChunkWork(region -> { }, () -> { },
-            region -> { }, () -> { }, () -> { });
+            region -> { }, () -> { });
 
     // ServerChunkCache.blockChanged adds the chunk's holder to this set the first time a block in
     // it changes. Vanilla's set is not thread-safe, and region workers change blocks in
@@ -216,8 +216,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
                 spawnInChunkWork),
             region -> tessellate$broadcastChanged(index, region,
                 MainThreadBoundaries.source(index.levelKey(), region.id())),
-            () -> tessellate$finishGlobalChunkWork(index, unowned, chunksRunNormally),
-            () -> { });
+            () -> tessellate$finishGlobalChunkWork(index, unowned, chunksRunNormally));
     }
 
     @Unique
@@ -558,7 +557,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
             index.drainCapturedScheduledFallback();
         }
         this.tessellate$regionalChunkWork = new LevelRegionIndex.RegionalChunkWork(
-            run -> { }, () -> { }, region -> { }, () -> { }, () -> { });
+            run -> { }, () -> { }, region -> { }, () -> { });
     }
 
     @Unique
@@ -605,13 +604,9 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
         return border != null ? border : this.level.getWorldBorder();
     }
 
-    // Sends block changes for the chunks of one region (or, with region null, of no region), the
-    // way vanilla's broadcastChangedChunks does: only holders that recorded a change are visited
-    // (P2). Before, every ticking chunk's holder was looked up every tick. Main thread, after the
-    // region has finished.
     // A loaded chunk that does not tick records changes only when a mod (C2ME's no-tick view
-    // distance) lets it; send those too, as such a mod would through vanilla's broadcast, which
-    // this path replaces (review-mt21 R1).
+    // distance) lets it; send those too with the full chunk, as C2ME's redirect of vanilla's
+    // broadcast does (review-mt21 R1).
     @Unique
     private static void tessellate$sendChanges(ChunkHolder holder) {
         LevelChunk chunk = holder.getTickingChunk();
@@ -624,6 +619,9 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
         }
     }
 
+    // Sends block changes for the chunks of one region (or, with region null, of no region):
+    // only holders that recorded a change are visited (P2), as in vanilla. Main thread, after the
+    // region has finished.
     @Unique
     private void tessellate$broadcastChanged(LevelRegionIndex index, @Nullable Region region,
                                            String source) {

@@ -334,3 +334,15 @@ change hopper timing; C2ME's or Lithium's hooks on that path are my guess. So th
 is back, and for your R1 it now sends a holder whose chunk does not tick but is loaded (using the
 full chunk), the way C2ME's redirect would, instead of dropping it. Every holder still leaves the
 set when handled. The q20 entry is held back until the smoke tests pass on this commit.
+
+## Answer to review-mt21 part 4 and the q19 hazards report
+
+- Leftovers: `afterAllRegions` is gone and the comments are fixed.
+- Hopper check: `edge_smoke.py` now counts every item in each chain (source chest, 17 hoppers,
+  end chest) at the end of the frozen steps, as `chain_totals`, with a check `hopper_items_kept`
+  (192 each). `edge-smoke.yml` gives manual runs their own concurrency group, so I will start
+  three manual runs on this commit side by side and report the perf-mod job of each.
+- q19: script changed as you suggested in 1 and 2. A player whose pearl check is running throws
+  no random pearl, and a checked throw happens only after a check that the player is on its pad
+  (otherwise "try skipped" is logged and counted). Not done: running the vanilla variant. Ade
+  asked us not to run vanilla for now, so please leave that out until it is queued.

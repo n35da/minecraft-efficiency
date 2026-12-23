@@ -672,14 +672,35 @@ def scenario_hazards(server, args, log):
     # Pearl steps that must wait a moment: a fake player throws on its next tick, so the move
     # that should happen while the pearl flies is sent about a second later.
     state = {"next_pearl": time.time(), "next_push": time.time(), "round": 0, "later": [],
-             "h3_pad": 3, "checks": {"cross-dimension": [0, 0], "cross-region": [0, 0]}}
+             "h3_pad": 3, "checks": {"cross-dimension": [0, 0], "cross-region": [0, 0]},
+             "checking": set(), "skipped": 0}
 
     def later(delay, command):
         state["later"].append((time.time() + delay, command))
 
+    def checked_throw(kind, name, pad, dimension, move):
+        """Throws straight up from the pad only if the player is standing on it, moves the player
+        away a second later and checks that the pearl brings it back. A try where the player is
+        not on its pad is skipped and counted, not logged as a lost pearl."""
+        def run():
+            out = server.command(f"execute as {name} at @s if dimension {dimension} "
+                                 f"if entity @s[x={pad[0] - 3},y={pad[1] - 2},z={pad[2] - 3},"
+                                 f"dx=6,dy=4,dz=6] run say on-pad", wait=0.4)
+            if not any("on-pad" in line for line in out):
+                state["skipped"] += 1
+                log(f"hazards: {kind} try skipped, {name} was not on its pad")
+                return
+            server.send(f"player {name} look up")
+            server.send(f"player {name} use once")
+            later(1.0, move)
+            check_return(kind, name, pad, dimension)
+        return run
+
     def check_return(kind, name, pad, dimension):
         """Ask for the thrower's place every second for 10 seconds after its pearl should have
         landed, and count whether it came back to the pad it threw from."""
+        state["checking"].add(name)
+
         def probe(attempt):
             def run():
                 out = server.command(f"execute as {name} at @s if dimension {dimension} "
@@ -688,9 +709,11 @@ def scenario_hazards(server, args, log):
                 if any("pearl-back" in line for line in out):
                     state["checks"][kind][0] += 1
                     state["checks"][kind][1] += 1
+                    state["checking"].discard(name)
                     log(f"hazards: {kind} pearl brought {name} back (after {attempt + 1} s)")
                 elif attempt == 9:
                     state["checks"][kind][1] += 1
+                    state["checking"].discard(name)
                     log(f"hazards: {kind} pearl did not bring {name} back within 10 s")
                 else:
                     later(1.0, probe(attempt + 1))
@@ -730,12 +753,9 @@ def scenario_hazards(server, args, log):
                 pad = pads[0]
                 server.send(f"execute in minecraft:overworld run tp {names[0]} "
                             f"{pad[0]} {pad[1]} {pad[2]}")
-                later(1.0, f"player {names[0]} look up")
-                later(1.0, f"player {names[0]} use once")
-                later(2.0, f"execute in minecraft:the_nether run tp {names[0]} "
-                           f"{x // 8} 100 {z // 8}")
-                later(0.1, lambda: check_return("cross-dimension", names[0], pad,
-                                                "minecraft:overworld"))
+                later(1.0, checked_throw("cross-dimension", names[0], pad, "minecraft:overworld",
+                                         f"execute in minecraft:the_nether run tp {names[0]} "
+                                         f"{x // 8} 100 {z // 8}"))
                 others.remove(names[0])
             if state["round"] % 7 == 0:
                 # The second thrower throws, then moves to another hazard point (another region)
@@ -745,19 +765,16 @@ def scenario_hazards(server, args, log):
                 here = pads[state["h3_pad"]]
                 there = pads[2 if state["h3_pad"] == 3 else 3]
                 server.send(f"tp {names[3]} {here[0]} {here[1]} {here[2]}")
-                later(0.5, f"player {names[3]} look up")
-                later(0.5, f"player {names[3]} use once")
-                later(1.5, f"tp {names[3]} {there[0]} {there[1]} {there[2]}")
-                later(0.1, lambda: check_return("cross-region", names[3], here,
-                                                "minecraft:overworld"))
+                later(0.5, checked_throw("cross-region", names[3], here, "minecraft:overworld",
+                                         f"tp {names[3]} {there[0]} {there[1]} {there[2]}"))
                 state["h3_pad"] = 2 if state["h3_pad"] == 3 else 3
                 others.remove(names[3])
-            # No random throw in the round before a checked one: a pearl still in the air could
-            # land after the thrower reached its pad and pull it away again (review-mt20 R4).
-            if state["round"] % 10 == 9 and names[0] in others:
-                others.remove(names[0])
-            if state["round"] % 7 == 6 and names[3] in others:
-                others.remove(names[3])
+            # No random throw by a player whose pearl check is still running, nor in the round
+            # before its checked throw: a random pearl could pull it off its pad again (q19).
+            for checked, period in ((names[0], 10), (names[3], 7)):
+                if checked in others and (state["round"] % period == period - 1
+                                          or checked in state["checking"]):
+                    others.remove(checked)
             for name in others:
                 throw(name)
             state["next_pearl"] = now + 3.0

@@ -210,6 +210,15 @@ def build_hopper_chain(server, x0, z, length=17):
     return x0 + length, y, z
 
 
+def chain_total(server, end_x, y, z, length=17):
+    """Items held by one hopper chain from build_hopper_chain, given its end chest."""
+    x0 = end_x - length
+    parts = [chest_total(server, end_x, y, z), chest_total(server, x0, y + 1, z)]
+    for i in range(length):
+        parts.append(sum(item_count(server, x0 + i, y, z, slot) or 0 for slot in range(5)))
+    return None if None in parts else sum(parts)
+
+
 def build_repeater_line(server, x0, z, length=32):
     """Repeaters (1 redstone tick each) towards a lamp, crossing two chunk borders."""
     y = Y + 1
@@ -305,6 +314,10 @@ def phase_frozen_mechanics(server, args, data, compare):
         scores = {h: score(server, h, "edgecb") for h in ("#cb", "#cbnear", "#cbfar")}
         steps.append({"ticks": ticks, "stepped": ok, "lamp_lit": lit, "mid_repeater_on": mid,
                       "chest_counts": counts, "command_blocks": scores})
+    # Every item is somewhere in its chain: the source chest, a hopper or the end chest. 192 per
+    # chain means a late item; fewer means one was lost.
+    data["chain_totals"] = [chain_total(server, *c) for c in chests]
+    data["checks"]["hopper_items_kept"] = all(t == 192 for t in data["chain_totals"])
     server.command("tick unfreeze", r"(?i)unfrozen|running|freeze", 15)
     data["frozen_steps"] = steps
     compare["frozen_steps"] = [{k: v for k, v in s.items() if k != "stepped"} for s in steps]
