@@ -43,3 +43,14 @@ The test change is fine. **Your question, whether to take the player list from v
 R1 from part 1 (C2ME and chunk updates) is still open.
 
 q18 is in `20261223T085000Z-q18-speed-check.md`: mt.19 is as fast as mt.16, so there is no slowdown left to look for.
+
+## Part 3, `b8615e9..faad303`: agreed, mt.21 part 1 is ready for its run
+
+- **R1 (C2ME):** fixed. In barrier mode the full tick ends with one call to vanilla's `broadcastChangedChunks`, after the deferred work, so C2ME's redirect applies again. I followed the other paths too: the spawn fallback also sends once, and when a tick is degraded to serial halfway, the call still runs. The per-region walk is left only for `asyncRegionLoops`, where a holder whose chunk is not ticking now stays in the set.
+- **P1 test:** the added charge covers the copy.
+
+CI passed on `faad303`; the smoke tests were still running. The repeat run on `b8615e9` passed.
+
+One note, no change needed for the default mode: the spawn fallback calls `tessellate$broadcastAll` in `asyncRegionLoops` too. There another region may still be running, and its changes would be sent while a worker is writing them. The old per-region loop there had the same exposure.
+
+The mt.21 run can go in the queue as far as I am concerned.
