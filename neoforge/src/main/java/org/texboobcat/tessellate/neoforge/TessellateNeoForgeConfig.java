@@ -234,6 +234,16 @@ public final class TessellateNeoForgeConfig {
             () -> "example_mod", value -> value instanceof String string
                 && string.matches("[a-z][a-z0-9_]{1,63}"));
 
+    private static final ModConfigSpec.ConfigValue<java.util.List<? extends String>>
+            CONCURRENT_LEVEL_FIELDS = BUILDER
+        .comment(
+            "Level fields that a mod adds and changes from entity ticks, by their exact name.",
+            "Each named Set or Map is replaced by a concurrent one when the level loads.",
+            "The log names candidates: 'a mod's plain collection on the level'.")
+        .defineListAllowEmpty("compatibility.concurrentLevelFields", java.util.List.of(),
+            () -> "example_mod$things", value -> value instanceof String string
+                && string.matches("[A-Za-z_$][A-Za-z0-9_$]{0,127}"));
+
     private static final ModConfigSpec.ConfigValue<String> REPORT_ENDPOINT = BUILDER
         .comment(
             "HTTPS endpoint for structured compatibility reports. Blank disables uploads.",
@@ -311,6 +321,8 @@ public final class TessellateNeoForgeConfig {
         Config.configureCompatibility(
             FORCE_SERIAL_MODS.get().stream().map(String::valueOf).toList(),
             REPORT_ENDPOINT.get(), REPORT_API_KEY.get());
+        Config.configureLevelFields(
+            CONCURRENT_LEVEL_FIELDS.get().stream().map(String::valueOf).toList());
         Config.configureCompatibilityRules(RULES_ENDPOINT.get(), RULES_API_KEY.get());
         Config.configureSafety(org.texboobcat.tessellate.guard.Ownership.AuditMode.parse(
                 OWNERSHIP_AUDIT.get(), Config.DEFAULT_OWNERSHIP_AUDIT),

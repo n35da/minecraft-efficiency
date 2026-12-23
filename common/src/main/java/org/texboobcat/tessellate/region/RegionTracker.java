@@ -99,7 +99,7 @@ public final class RegionTracker {
         if (!Config.regionsEnabled) {
             return;
         }
-        ModLevelState.makeConcurrent(level);
+        ModLevelState.makeConcurrent(level, Config.concurrentLevelFields);
         LevelRegionIndex index = new LevelRegionIndex(level);
         INDEXES.put(level.dimension(), index);
 

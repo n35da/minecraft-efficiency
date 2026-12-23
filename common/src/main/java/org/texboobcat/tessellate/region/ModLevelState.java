@@ -34,23 +34,85 @@ public final class ModLevelState {
     private ModLevelState() {
     }
 
+    // Field names already reported, so each is logged once however many levels load.
+    private static final Set<String> REPORTED = ConcurrentHashMap.newKeySet();
+
     /** Returns how many sets were made concurrent on this level object. */
     public static int makeConcurrent(Object level) {
+        return makeConcurrent(level, List.of());
+    }
+
+    /**
+     * Makes the known sets and the configured fields concurrent, and logs once each other plain
+     * collection that a mod added to the level (S13). Returns how many fields were replaced.
+     */
+    public static int makeConcurrent(Object level, List<String> configured) {
         int changed = 0;
         for (Class<?> c = level.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
             for (Field field : c.getDeclaredFields()) {
-                KnownSet known = knownFor(field);
-                if (known != null && replaceSet(level, field)) {
-                    LOGGER.info("tessellate: made {} concurrent", known.description());
-                    changed++;
-                }
+                changed += handle(level, field, configured) ? 1 : 0;
             }
         }
         return changed;
     }
 
+    private static boolean handle(Object level, Field field, List<String> configured) {
+        if (Modifier.isStatic(field.getModifiers())) {
+            return false;
+        }
+        KnownSet known = knownFor(field);
+        if (known != null) {
+            boolean replaced = replaceSet(level, field);
+            if (replaced) {
+                LOGGER.info("tessellate: made {} concurrent", known.description());
+            }
+            return replaced;
+        }
+        if (configured.contains(field.getName())) {
+            boolean replaced = replaceCollection(level, field);
+            if (replaced) {
+                LOGGER.info("tessellate: made level field {} concurrent (concurrentLevelFields)",
+                    field.getName());
+            }
+            return replaced;
+        }
+        reportIfModCollection(level, field);
+        return false;
+    }
+
+    // A mixin field's name carries a '$' (Mixin's convention, and its renaming of clashes);
+    // vanilla's own fields never do.
+    static boolean isModCollection(Field field, Object value) {
+        if (!field.getName().contains("$") || value == null) {
+            return false;
+        }
+        String type = value.getClass().getName();
+        boolean plain = type.startsWith("java.util.") && !type.startsWith("java.util.concurrent.")
+            || type.startsWith("it.unimi.dsi.fastutil.");
+        // fastutil's collections and maps implement the java.util interfaces too.
+        boolean collection = value instanceof java.util.Collection<?>
+            || value instanceof java.util.Map<?, ?>;
+        boolean unmodifiable = type.contains("Immutable") || type.contains("Unmodifiable");
+        return plain && collection && !unmodifiable;
+    }
+
+    private static void reportIfModCollection(Object level, Field field) {
+        try {
+            field.setAccessible(true);
+            Object value = field.get(level);
+            if (isModCollection(field, value) && REPORTED.add(field.getName())) {
+                LOGGER.info("tessellate: a mod's plain collection on the level: {} ({}). If that "
+                    + "mod changes it from entities and serial fallbacks name it, add its name to "
+                    + "compatibility.concurrentLevelFields", field.getName(),
+                    value.getClass().getSimpleName());
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            // A field we cannot read is one we cannot replace either; nothing to report.
+        }
+    }
+
     private static KnownSet knownFor(Field field) {
-        if (Modifier.isStatic(field.getModifiers()) || !Set.class.isAssignableFrom(field.getType())) {
+        if (!Set.class.isAssignableFrom(field.getType())) {
             return null;
         }
         for (KnownSet known : KNOWN) {
@@ -59,6 +121,44 @@ public final class ModLevelState {
             }
         }
         return null;
+    }
+
+    // A configured field: a Set or a Map, replaced only when the concurrent one fits the field
+    // and holds the same contents (no null keys or values, which ConcurrentHashMap refuses).
+    static boolean replaceCollection(Object owner, Field field) {
+        if (Set.class.isAssignableFrom(field.getType())) {
+            return replaceSet(owner, field);
+        }
+        if (!java.util.Map.class.isAssignableFrom(field.getType())) {
+            LOGGER.warn("tessellate: concurrentLevelFields names {}, which is not a Set or a Map",
+                field.getName());
+            return false;
+        }
+        try {
+            field.setAccessible(true);
+            Object current = field.get(owner);
+            if (!(current instanceof java.util.Map<?, ?> map) || current instanceof ConcurrentHashMap) {
+                return false;
+            }
+            ConcurrentHashMap<Object, Object> concurrent = new ConcurrentHashMap<>();
+            for (java.util.Map.Entry<?, ?> entry : map.entrySet()) {
+                if (entry.getKey() == null || entry.getValue() == null) {
+                    LOGGER.warn("tessellate: {} holds a null key or value; left as it is",
+                        field.getName());
+                    return false;
+                }
+                concurrent.put(entry.getKey(), entry.getValue());
+            }
+            if (!field.getType().isInstance(concurrent)) {
+                return false;
+            }
+            field.set(owner, concurrent);
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            LOGGER.warn("tessellate: could not make {}.{} concurrent",
+                field.getDeclaringClass().getSimpleName(), field.getName(), e);
+            return false;
+        }
     }
 
     static boolean replaceSet(Object owner, Field field) {

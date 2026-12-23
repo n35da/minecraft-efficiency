@@ -198,6 +198,7 @@ Soubor `config/tessellate-common.toml`.
 | `regions.scopedBlockEvents` | `true` | Regionální callbacky blokových událostí; `false` používá sériovou frontu |
 | `compatibility.mainThreadEntities` | `["creaturefeature:toadstool"]` | Typy entit vynuceně tickované na hlavním vlákně, dokud jejich módy nepřijmou kompatibilní API |
 | `compatibility.forceSerialMods` | `[]` | ID načtených módů vynucujících sériové tickování po dobu běhu serveru |
+| `compatibility.concurrentLevelFields` | `[]` | pole, která mód přidává do světa a mění z entit, přesným názvem (jak je uvádí log); každá taková Set nebo Map se při načtení světa nahradí souběžnou |
 | `compatibility.rulesEndpoint` | Veřejná tabulka pravidel Tessellate | Spravovaná omezení kompatibility; prázdná hodnota vypne vzdálená pravidla |
 | `compatibility.rulesApiKey` | Veřejný klíč | Klíč pouze pro čtení pravidel; nikdy nepoužívejte klíč service-role |
 | `compatibility.reportEndpoint` | Služba hlášení Tessellate | Odesílání strukturovaných chybových hlášení; prázdná hodnota jej vypne |

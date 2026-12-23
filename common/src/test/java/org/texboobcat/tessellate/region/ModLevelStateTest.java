@@ -40,6 +40,54 @@ class ModLevelStateTest {
         assertInstanceOf(HashSet.class, level.others());
     }
 
+    static final class ModdedLevel {
+        private final java.util.Map<String, Integer> mymod$counts = new java.util.HashMap<>(
+            java.util.Map.of("a", 1));
+        private final Set<String> mymod$tags = new HashSet<>(Set.of("x"));
+        private final List<String> entities = new ArrayList<>();
+        private final java.util.Map<String, Integer> other$withNull = new java.util.HashMap<>();
+        private final String mymod$name = "not a collection";
+
+        ModdedLevel() {
+            other$withNull.put("k", null);
+        }
+    }
+
+    @Test
+    void configuredSetsAndMapsBecomeConcurrent() throws Exception {
+        ModdedLevel level = new ModdedLevel();
+        assertEquals(2, ModLevelState.makeConcurrent(level,
+            List.of("mymod$counts", "mymod$tags", "other$withNull", "entities")));
+        assertInstanceOf(ConcurrentHashMap.class, field(level, "mymod$counts"));
+        assertEquals(java.util.Map.of("a", 1), field(level, "mymod$counts"));
+        assertInstanceOf(ConcurrentHashMap.KeySetView.class, field(level, "mymod$tags"));
+        // A null value cannot go into a ConcurrentHashMap, and a List is neither a Set nor a Map.
+        assertInstanceOf(java.util.HashMap.class, field(level, "other$withNull"));
+        assertInstanceOf(ArrayList.class, field(level, "entities"));
+    }
+
+    @Test
+    void onlyModFieldsHoldingPlainCollectionsAreReported() throws Exception {
+        ModdedLevel level = new ModdedLevel();
+        assertTrue(ModLevelState.isModCollection(
+            ModdedLevel.class.getDeclaredField("mymod$tags"), level.mymod$tags));
+        // Vanilla's names carry no '$'.
+        assertTrue(!ModLevelState.isModCollection(
+            ModdedLevel.class.getDeclaredField("entities"), level.entities));
+        assertTrue(!ModLevelState.isModCollection(
+            ModdedLevel.class.getDeclaredField("mymod$name"), level.mymod$name));
+        assertTrue(!ModLevelState.isModCollection(
+            ModdedLevel.class.getDeclaredField("mymod$tags"), ConcurrentHashMap.newKeySet()));
+        assertTrue(!ModLevelState.isModCollection(
+            ModdedLevel.class.getDeclaredField("mymod$tags"), Set.of("x")));
+    }
+
+    private static Object field(Object owner, String name) throws Exception {
+        java.lang.reflect.Field f = owner.getClass().getDeclaredField(name);
+        f.setAccessible(true);
+        return f.get(owner);
+    }
+
     @Test
     void secondCallChangesNothing() {
         ServerLevelLike level = new ServerLevelLike();

@@ -72,6 +72,11 @@ public final class Config {
     public static boolean strictGuard;
     public static boolean logRegionChanges;
     public static List<String> forceSerialMods;
+    // Level fields that a mod adds with a mixin and changes from entity ticks; each named Set or
+    // Map is swapped for a concurrent one when the level loads (S13).
+    public static List<String> concurrentLevelFields = List.of();
+    private static final java.util.regex.Pattern FIELD_NAME =
+        java.util.regex.Pattern.compile("[A-Za-z_$][A-Za-z0-9_$]{0,127}");
     public static String compatibilityReportEndpoint;
     public static String compatibilityReportApiKey;
     public static String compatibilityRulesEndpoint;
@@ -126,6 +131,15 @@ public final class Config {
         }
         compatibilityReportEndpoint = endpoint;
         compatibilityReportApiKey = apiKey;
+    }
+
+    public static void configureLevelFields(List<String> fields) {
+        concurrentLevelFields = Objects.requireNonNull(fields, "fields").stream()
+            .filter(Objects::nonNull)
+            .map(String::strip)
+            .filter(name -> FIELD_NAME.matcher(name).matches())
+            .distinct()
+            .toList();
     }
 
     public static void configureCompatibilityRules(String endpoint, String apiKey) {
