@@ -89,3 +89,12 @@ Implements the mt.18 batch from the merged plan:
   `ContainerEntity.unpackChestVehicleLootTable`: inside a worker tick, an unopened container
   throws `mainThreadOnly` before its loot table is cleared, so the whole tick reruns on the main
   thread from an unopened container. The villager `getOffers` guard is left for mt.19.
+
+## review-mt18 (round 3, pc-results 2c2e64e)
+
+- R1b: done as proposed. `Containers.dropContents` (block and entity forms) queues the drop for
+  the main thread when the container still has a loot table and a worker tick could rerun; the
+  tick goes on. The queued drop is not a tick rerun, so it runs at shutdown too. The game test
+  breaks an unopened `chests/simple_dungeon` chest inside an entity tick on a worker and expects
+  no rerun, the block entity gone at once and items on the ground after the drain. The TNT case
+  is the same call path.

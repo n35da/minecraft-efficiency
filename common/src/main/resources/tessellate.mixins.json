@@ -10,6 +10,7 @@
     "ClientboundLevelChunkPacketDataMixin",
     "CommandsMixin",
     "ContainerEntityMixin",
+    "ContainersMixin",
     "CollectingNeighborUpdaterAccessor",
     "EntityCallbacksMixin",
     "EntityMixin",

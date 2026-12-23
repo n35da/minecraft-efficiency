@@ -1063,6 +1063,35 @@ public final class RegionalChunkGameTestCases {
         RegionTracker.quiesceAndDrain();
         helper.assertTrue(waited.get(), "a worker's main-thread task was lost");
 
+        // An unopened loot chest broken on a worker: the block entity goes at once and the
+        // items drop on the main thread, with no rerun.
+        BlockPos chestPos = start.offset(4, 0, 0);
+        level.setBlockAndUpdate(chestPos, Blocks.CHEST.defaultBlockState());
+        if (level.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
+            chest.setLootTable(net.minecraft.resources.ResourceKey.create(
+                net.minecraft.core.registries.Registries.LOOT_TABLE,
+                net.minecraft.resources.Identifier.withDefaultNamespace("chests/simple_dungeon")),
+                1L);
+            long retriedBefore = org.texboobcat.tessellate.region.EntityMainThreadRetry
+                .retriedTicks();
+            Entity breaker = net.minecraft.world.entity.EntityTypes.ARMOR_STAND.create(level,
+                net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            helper.assertTrue(breaker != null, "could not create an armor stand");
+            RegionWorkers.runAllAndWait(List.of(bound.apply(
+                () -> org.texboobcat.tessellate.region.CompatibilityTicks.tickEntity(breaker,
+                    e -> level.setBlock(chestPos, Blocks.AIR.defaultBlockState(), 3))),
+                () -> { }));
+            helper.assertTrue(level.getBlockEntity(chestPos) == null,
+                "breaking an unopened chest on a worker left its block entity");
+            helper.assertTrue(org.texboobcat.tessellate.region.EntityMainThreadRetry.retriedTicks()
+                    == retriedBefore,
+                "breaking an unopened chest on a worker stopped the tick");
+            RegionTracker.quiesceAndDrain();
+            helper.assertTrue(!level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new AABB(chestPos).inflate(2.0)).isEmpty(),
+                "the unopened chest's loot did not drop on the main thread");
+        }
+
         // Scheduled-tick questions from a worker get an answer and leave multithreading on.
         BlockPos remote = start.offset(16 * 640, 0, 0);
         level.getChunkAt(remote);
