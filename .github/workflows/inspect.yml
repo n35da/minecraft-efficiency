@@ -33,5 +33,5 @@ jobs:
           curl -s "https://api.modrinth.com/v2/project/techreborn/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D" | python3 -c "import json,sys; v=json.load(sys.stdin)[0]; print(v['version_number']); print([f['url'] for f in v['files'] if f['primary']][0])" > tr.txt; cat tr.txt
           curl -sL "$(tail -1 tr.txt)" -o tr.jar; mkdir -p trj && (cd trj && unzip -qo ../tr.jar)
           grep -rl "CableBlockEntity" trj --include=*.class | head -5
-          c=$(find trj -name "TRBlockEntities.class" | head -1); javap -p -c -constants -cp trj "${c#trj/}" | grep -n -i "cable" | head -20
+          javap -p -c -constants -cp trj techreborn.init.TRBlockEntities | grep -n -i "cable" | head -20
           find trj -name "*.class" | xargs grep -l "CableTickManager" | head
