@@ -684,6 +684,82 @@ public final class RegionalChunkGameTestCases {
         }
     }
 
+    // An advancement trigger for a player in another level waits for the main thread; one for a
+    // player in the worker's own region runs at once (S12 change 1).
+    private static void assertOtherLevelCriteriaWait(GameTestHelper helper, ServerLevel level,
+            BlockPos start, Region region, LevelRegionIndex index,
+            BiFunction<ServerLevel, String, ServerPlayer> mockPlayerFactory) {
+        ServerLevel nether = level.getServer().getLevel(net.minecraft.world.level.Level.NETHER);
+        if (nether == null) {
+            return;
+        }
+        ServerPlayer here = mockPlayerFactory.apply(level, "test-mock-criteria-here");
+        here.teleportTo(level, start.getX() + 0.5, start.getY(), start.getZ() + 0.5, Set.of(),
+            0.0F, 0.0F, false);
+        ServerPlayer away = mockPlayerFactory.apply(nether, "test-mock-criteria-away");
+        MainThreadBoundaries.Snapshot before = MainThreadBoundaries.snapshot(
+            MainThreadBoundaries.Boundary.CROSS_REGION_WRITES);
+        RegionWorkers.runAllAndWait(List.of(() -> {
+            RegionThreadContext.enter(region, index.levelKey(), level, index.ownerLookup());
+            try {
+                net.minecraft.advancements.CriteriaTriggers.LOCATION.trigger(here);
+            } finally {
+                RegionThreadContext.exit();
+            }
+        }, () -> { }));
+        MainThreadBoundaries.Snapshot afterHere = MainThreadBoundaries.snapshot(
+            MainThreadBoundaries.Boundary.CROSS_REGION_WRITES);
+        helper.assertTrue(afterHere.queued() == before.queued(),
+            "a trigger for the worker's own player was queued");
+        RegionWorkers.runAllAndWait(List.of(() -> {
+            RegionThreadContext.enter(region, index.levelKey(), level, index.ownerLookup());
+            try {
+                net.minecraft.advancements.CriteriaTriggers.LOCATION.trigger(away);
+            } finally {
+                RegionThreadContext.exit();
+            }
+        }, () -> { }));
+        helper.assertTrue(MainThreadBoundaries.snapshot(
+                MainThreadBoundaries.Boundary.CROSS_REGION_WRITES).queued() == afterHere.queued() + 1,
+            "a trigger for a player in another level was not queued for the main thread");
+        RegionTracker.quiesceAndDrain();
+        level.getServer().getPlayerList().remove(here);
+        level.getServer().getPlayerList().remove(away);
+    }
+
+    // Two dispensers on two workers share one behaviour object; each keeps its own success
+    // flag (S15).
+    private static void assertDispenserSuccessPerWorker(GameTestHelper helper) {
+        net.minecraft.core.dispenser.OptionalDispenseItemBehavior behaviour =
+            new net.minecraft.core.dispenser.OptionalDispenseItemBehavior() { };
+        CountDownLatch bothSet = new CountDownLatch(2);
+        AtomicBoolean firstSaw = new AtomicBoolean(true);
+        AtomicBoolean secondSaw = new AtomicBoolean(false);
+        RegionWorkers.runAllAndWait(List.of(
+            () -> {
+                behaviour.setSuccess(false);
+                awaitQuietly(bothSet);
+                firstSaw.set(behaviour.isSuccess());
+            },
+            () -> {
+                behaviour.setSuccess(true);
+                awaitQuietly(bothSet);
+                secondSaw.set(behaviour.isSuccess());
+            }));
+        helper.assertTrue(!firstSaw.get() && secondSaw.get(),
+            "two workers' dispenser results overwrote each other: first saw " + firstSaw.get()
+                + ", second saw " + secondSaw.get());
+    }
+
+    private static void awaitQuietly(CountDownLatch latch) {
+        latch.countDown();
+        try {
+            latch.await(5, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
     private static String splitFailure(ServerLevel level, LevelRegionIndex index,
             ServerPlayer[] players, Region first, Region second, int stage) {
         return "distant players do not own separate regions: stage=" + stage
@@ -1329,6 +1405,8 @@ public final class RegionalChunkGameTestCases {
         assertPlayersAreNeverSliced(helper, level, start, mockPlayerFactory);
 
         assertZombieKillConverts(helper, level, start, bound);
+        assertOtherLevelCriteriaWait(helper, level, start, region, index, mockPlayerFactory);
+        assertDispenserSuccessPerWorker(helper);
 
         // Scheduled-tick questions from a worker get an answer and leave multithreading on.
         BlockPos remote = start.offset(16 * 640, 0, 0);
