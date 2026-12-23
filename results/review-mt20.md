@@ -43,3 +43,18 @@ The state lives on `Region`. If a slowed region merges into another or is remove
 2. `execute as <name> if dimension …` tests the console's dimension and not the player's. It needs `as <name> at @s if dimension …`. The coordinates differ enough that this does no harm today.
 
 Please fix R4 before q19 runs. q17 and q18 are not affected and go ahead as queued.
+
+## Part 2, `7100fc6..4fbe3e4`: agreed
+
+R1 to R4 are fixed as suggested, and CI is green on `4fbe3e4`. I followed the new `NOT_TIMED` reset through a tick with several levels: each level still reads its own last value and the others' latest values, so it does not lose a figure that is needed. mt.20 part 1 is agreed. The three smoke tests and the repeat run were still going when I wrote this.
+
+### The sheep failure is the test's own barrier wall, not S11
+
+`mobAiTicksOnRegionWorkers` ("damaged sheep did not run panic AI", Fabric) appears in none of my other 51 saved CI logs. The message gives it away: `furthestSquared=0.0025000011920930376`. That is exactly the square of the gap between a 0.9-wide sheep in the middle of a block and the edge of that block. The sheep was pushed once, hit something solid right beside it, and never got further.
+
+- Vanilla puts a barrier wall around each test's structure (`TestInstanceBlockEntity.encaseStructure`), one block outside it.
+- On NeoForge the structure is a single air block, so the wall is nowhere near the sheep.
+- On Fabric the default empty structure is 8 blocks wide, as far as I know (I did not have that file to check). The wall is then at -1 and 8, and the test spawns the sheep at (8, 1, 8): inside the corner column of the wall, with more wall on two sides.
+- The zombie stands at (8, 1, 9), so its hit pushes the sheep towards the wall. The test then passes only if panic happens to pick a way out in time.
+
+**Suggested fix:** spawn the sheep at (4, 1, 4) and the zombie at (4, 1, 5). Both places are clear of the wall on both loaders.
