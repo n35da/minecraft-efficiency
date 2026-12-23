@@ -31,6 +31,6 @@ jobs:
           done
           meth() { f=$(find src -name "$1" | head -1); n=$(grep -n "$2" "$f" | head -1 | cut -d: -f1); if [ -n "$n" ]; then echo "----- $f:$n"; sed -n "${n},$((n+$3))p" "$f"; else echo "----- $1: $2 NOT FOUND"; fi; }
           SP=src/net/minecraft/server/level/ServerPlayer.java; EN=src/net/minecraft/world/entity/Entity.java
-          find src -name Zombie.java -o -name ZombieVillager.java -o -name Villager.java | head
-          grep -n "public boolean hurtServer\|public void setDifficulty" src/net/minecraft/world/entity/LivingEntity.java src/net/minecraft/server/MinecraftServer.java
-          f=$(find src -name Zombie.java | head -1); n=$(grep -n "killedEntity" $f | head -1 | cut -d: -f1); sed -n "${n},$((n+25))p" $f
+          grep -rn "getTicketDebugString\|ChunkHolder getVisibleChunkIfPresent\|ChunkHolder getUpdatingChunkIfPresent\|public FullChunkStatus getFullStatus\|public int getTicketLevel\|pendingUnloads\b.*=\|public boolean hasPlayersNearby\|void move(final ServerPlayer" src/net/minecraft/server/level/*.java src/net/minecraft/world/level/TicketStorage.java | head -30
+          SP=src/net/minecraft/server/level/ServerPlayer.java; n=$(grep -n "public void teleportTo(final ServerLevel" $SP | head -1 | cut -d: -f1); sed -n "${n},$((n+30))p" $SP
+          CM=src/net/minecraft/server/level/ChunkMap.java; n=$(grep -n "public void move(final ServerPlayer" $CM | head -1 | cut -d: -f1); sed -n "${n},$((n+45))p" $CM
