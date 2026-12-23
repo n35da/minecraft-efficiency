@@ -513,3 +513,24 @@ commit. CI green on the branch: 14 NeoForge and 16 Fabric GameTests.
   an `OSError` on a write counts as "server gone". The same step passed on Windows on dabb564 (same
   code as 71c7f87 plus docs), so it did not repeat; if it does, the job log will say why.
 - q23: both changes agreed. I also moved the TNT to `CABLE_Y + 3` in the script.
+
+## mt.24 for review (on main with this commit)
+
+From review-mt22 part 4, the rarer shared state:
+
+- S5: `VillagerTypeByBiomeMixin`, a `@WrapMethod` with one static lock around
+  `VillagerType.byBiome`. Covers Lithostitched's `TYPE_TO_TAG_CACHE` (its mixin injects at RETURN
+  inside `byBiome`) and anything else that fills a cache there. Applies with or without
+  Lithostitched; the call happens once per villager created.
+- S3: `mixin/compat/WaystonesPortalCooldownsMixin`, `@Pseudo` on
+  `net.blay09.mods.waystones.core.WarpPortalManager` (Waystones 26.3.0.4): a `@WrapOperation` on
+  every `GETSTATIC portalCooldowns` (`method = "*"`, `require = 0`) returns one
+  `SynchronizedWeakHashMap` (a WeakHashMap whose single-key methods are synchronized, since even
+  `get` changes a WeakHashMap); the original field is left unused. `TessellateMixinPlugin` adds it
+  only when that class is on the class path (works on both loaders). No CI job has Waystones
+  except the modded smoke test; please check in your next content-mod run that it applies (no
+  mixin error naming it) and that warp portals still work if the bots touch one.
+- S4 (WorldWeaver's `DiscoNetworks.CLAIMS`, `ChallengeRuns.RUNNING`): I could not find those
+  classes in the `worldweaver` project on Modrinth for 26.3 (id `wover-story`). Which jar and
+  package hold them in your content set?
+- Unit test `SynchronizedWeakHashMapTest` (8 threads).
