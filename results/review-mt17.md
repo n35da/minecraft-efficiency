@@ -100,3 +100,51 @@ Changes requested. S1, S3 (part 1), S5, S6, S8 and S24 match the plan. **Fix R1,
 ## Needs the owner
 
 Nothing. R1 is a serious problem but has a small fix, and no design change is suggested.
+
+---
+
+# Round 2
+
+- Reviewed: `11262cf..a70d6e5`, with the answers in `tools/players/REVIEWS.md`. Read-only again; nothing was reproduced in game.
+- CI on `a70d6e5`: the `CI` workflow passed. The three smoke tests were still running.
+
+## Verdict
+
+R2 to R7 are resolved, and I accept both deferrals (the async-mode handler to S23, the foreign-query game test to S9). R1 is mostly resolved. **Fix R8 and R9, and I agree with mt.17**; both are changes of a few lines. R10 to R12 are optional.
+
+## Findings
+
+### R8. An `Error` during the shutdown drain still skips the save (medium, rest of R1)
+
+- **Where:** `MinecraftServerMixin`, both new `catch (RuntimeException failure)` blocks; `DeferredMainThreadWork.replayDuringShutdown`; `DeferredEntityCallbacks.drain`.
+- **Problem:** `replayDuringShutdown` rethrows every `VirtualMachineError`, and entity callbacks let every `Error` except `LinkageError` through. The wrappers catch only `RuntimeException`, so the error leaves the wrapper before `original.call()` and nothing is saved.
+- **How it can happen:**
+  - `StackOverflowError` is a `VirtualMachineError`. A queued block change that starts endless neighbour updates throws one.
+  - Because of R3, an out-of-memory error now stops the server. The shutdown drain then runs with little memory left and can fail the same way. Vanilla would still try to save.
+- **Fix:** during shutdown, catch `Throwable` in both wrappers, log it, and always call the original. In the two drains, treat `StackOverflowError` like any other failed item.
+- **Test:** extend `shutdownDrainSkipsFailingItemsAndWholeTickReruns` with an item that throws `StackOverflowError`.
+
+### R9. The shutdown drain drops work queued by other mods (medium, new)
+
+- **Where:** `DeferredMainThreadWork.replayDuringShutdown`, `api/TessellateApi.java` `executeOnMainThread(Runnable)`.
+- **Problem:** `MOD_COMPATIBILITY` is not only used for whole-tick reruns. The public `TessellateApi.executeOnMainThread(Runnable)` queues with the same boundary. A mod's queued write, such as giving back an item, is now dropped silently at every shutdown that finds one in the queue, including a normal `/stop`.
+- **Fix:** give the API call its own boundary, or mark whole-tick reruns with a flag on `Deferred` and drop only those.
+- **Test:** queue work through `TessellateApi.executeOnMainThread`, begin shutdown, drain, and check that it ran.
+
+### R10. `shuttingDown` can stay set in single-player (low)
+
+- `RegionTracker.reset()` runs on `SERVER_STOPPED`. If `stopServer` throws before that event, the flag stays true. The next world opened in the same game would then silently drop every deferred tick, including all ender pearls.
+- **Fix:** also clear the flag when a server starts.
+
+### R11. Sort failures share one caller (low)
+
+- `java.util.Arrays` is no longer a collection class, so the walk to the caller stops at `java.util.Arrays.sort`. Two unrelated types that each fail inside a sort would then count as a repeated weak race and end parallel ticking.
+- **Fix:** skip the helper classes in the caller walk too.
+
+### R12. Resume message (cosmetic)
+
+- If only natural spawning had fallen back, `/tessellate parallel resume` resumes it but answers with the failure "multithreaded ticking is already on".
+
+## Needs the owner
+
+Nothing.
