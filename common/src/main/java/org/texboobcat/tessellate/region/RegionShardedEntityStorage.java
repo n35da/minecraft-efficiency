@@ -319,6 +319,12 @@ public final class RegionShardedEntityStorage<T extends EntityAccess> extends En
             return;
         }
 
+        visitCells(current, boundingBox, consumer, minCellX, maxCellX, minCellZ, maxCellZ);
+    }
+
+    private void visitCells(Long2ObjectMap<EntitySectionStorage<T>> current, AABB boundingBox,
+                            AbortableIterationConsumer<EntitySection<T>> consumer,
+                            int minCellX, int maxCellX, int minCellZ, int maxCellZ) {
         AbortTracker<T> tracker = new AbortTracker<>(consumer);
         org.texboobcat.tessellate.guard.RegionThreadContext.Binding binding = workerBinding();
         for (int cellX = minCellX; cellX <= maxCellX; cellX++) {
@@ -333,23 +339,23 @@ public final class RegionShardedEntityStorage<T extends EntityAccess> extends En
                 // Limit the traversal, not the entity filter: the caller's consumer still holds
                 // the original box. Besides avoiding repeated out-of-shard AVL walks, this lets
                 // Lithium's direct-section path see the shard-sized range it can optimize.
-                AABB shardBox = new AABB(
-                    Math.max(boundingBox.minX,
-                        RegionShardBounds.minQueryBlock(cellX, this.sectionShift)),
-                    boundingBox.minY,
-                    Math.max(boundingBox.minZ,
-                        RegionShardBounds.minQueryBlock(cellZ, this.sectionShift)),
-                    Math.min(boundingBox.maxX,
-                        RegionShardBounds.maxQueryBlock(cellX, this.sectionShift)),
-                    boundingBox.maxY,
-                    Math.min(boundingBox.maxZ,
-                        RegionShardBounds.maxQueryBlock(cellZ, this.sectionShift)));
-                shard.forEachAccessibleNonEmptySection(shardBox, tracker);
+                shard.forEachAccessibleNonEmptySection(shardBox(boundingBox, cellX, cellZ),
+                    tracker);
                 if (tracker.aborted) {
                     return;
                 }
             }
         }
+    }
+
+    private AABB shardBox(AABB boundingBox, int cellX, int cellZ) {
+        return new AABB(
+            Math.max(boundingBox.minX, RegionShardBounds.minQueryBlock(cellX, this.sectionShift)),
+            boundingBox.minY,
+            Math.max(boundingBox.minZ, RegionShardBounds.minQueryBlock(cellZ, this.sectionShift)),
+            Math.min(boundingBox.maxX, RegionShardBounds.maxQueryBlock(cellX, this.sectionShift)),
+            boundingBox.maxY,
+            Math.min(boundingBox.maxZ, RegionShardBounds.maxQueryBlock(cellZ, this.sectionShift)));
     }
 
     // The binding of a worker searching this level's entities, or null when no check is needed:
