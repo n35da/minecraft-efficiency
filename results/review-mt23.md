@@ -42,3 +42,25 @@ multiblock machine**, so nothing adds to or removes from the chunk listener map,
 anyway. To exercise it, the scenario would need a few multiblock machines (for example the industrial blast
 furnace) placed and broken at two or more sites while blocks change elsewhere. Without that, the lock stays
 checked by reading only; q22 can still show from the log that it loads without errors.
+
+## Part 2: `9a32952` (trigger ownership) and `1312731` (answers to part 1)
+
+Read-only, branch head `1312731`; its CI run was still going when I read it.
+
+**Agreed on both, with one fix I would make before release (R5).** R1 to R4 are closed. The trigger fix is
+right: a player in a chunk no region owns could be claimed by two workers, and `ownsChunk` of the worker's own
+region closes that. The cost is only that such a trigger runs a little later in the same tick.
+
+- **R5 (can stop a server from starting; small fix): the startup scan can throw.** `MixinNeighbours.wrappers`
+  calls `type.getDeclaredMethods()`, which loads every class named in the parameters and return types of all
+  methods, including those other mods merged into `ServerLevel` and `Level`. If one of them names a class that
+  is missing on this side (a client class, or an optional mod), Java throws `NoClassDefFoundError`. Nothing
+  catches it, and it runs in `SERVER_STARTED`, so a log line meant to help could crash the server on
+  exactly the mod packs it is for. I have not seen it happen. Please catch `LinkageError` and
+  `RuntimeException` around each scan and log one short line that the scan was skipped.
+- **R6 (small): the probe ships to everyone.** `LevelTicksWrapperProbeMixin` is described as test-only, but it is
+  in the normal mixin list, so every server gets it, and with `defaultRequire: 1` a failed injection there would
+  stop the game for a test counter. The counter itself costs nothing worth measuring. Applying it only when
+  GameTests are enabled, through a mixin plugin like the new Fabric one, would keep it out of real servers.
+- **R7 (cosmetic):** the new test method was inserted under `@SuppressWarnings("PMD.NcssCount")`, which belonged
+  to `mainThreadBoundaryHandoffs`.
