@@ -434,3 +434,34 @@ Send back the same as q12 and q13: the tables, the first and last tenth, ten-min
 after young collections, and any ERROR or WARN lines. For the vanilla run, also say whether the
 `Failed to fetch mob spawner entity` line from q13 appears, which shows whether it comes from C2ME
 alone.
+
+### q15-mt17-soak
+
+Why: mt.17 holds the audit fixes (ender pearls on the main thread, locator bar, riders,
+scheduled-tick queries near region edges, the race detector, shutdown saves). Your review rounds
+on it are answered in `tools/players/REVIEWS.md`. This run checks them under load: the new
+`hazards` scenario first, then q13's 90-minute content-mod soak again for comparison with mt.16
+(20.47 ms a tick). Run it after any review you still owe on d3acdfd.
+
+Jar: `gh run download 51219468262 -R n35da/minecraft-efficiency -n tessellate-26.3-d3acdfd0b1dc4fe0ea17439186100af8f0eecf06 -D tessellate-jar-mt17`
+then `tessellate-jar-mt17\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.17.jar` (MT17_JAR).
+Scripts: commit d3acdfd or newer (`git -C repo pull` first). No new mods.
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT17_JAR> --extra-mods mods-content --scenarios hazards --variants mod ^
+  --measure 1800 --results results\queue\q15-hazards
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT17_JAR> --extra-mods mods-content --scenarios spread --variants mod ^
+  --measure 5400 --results results\queue\q15-soak
+```
+
+Send back the usual tables, the first and last tenth, ten-minute blocks and heap, plus:
+- the `hazards: N observer clocks placed` line, and whether the pearl throwers and riders
+  actually moved (positions of `bench_h0` to `bench_h3` from `/tp` or `data get entity ... Pos`
+  at the start and end, and whether `bench_h0` was ever in the Nether);
+- the `/tessellate parallel` and `/tessellate violations` output at the end of each run, and
+  whether any gold `[Tessellate]` or red "fell back to serial" line appeared;
+- every ERROR or WARN line from a `tessellate-region` or `tessellate-worker` thread, and any
+  "player teleport was requested on a region worker" or "scheduled-tick count" warning;
+- whether `/stop` at the end saved cleanly ("Saving chunks" through the last save line).
