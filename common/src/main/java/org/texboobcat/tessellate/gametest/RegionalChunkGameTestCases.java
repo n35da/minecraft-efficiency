@@ -1096,6 +1096,23 @@ public final class RegionalChunkGameTestCases {
             drops.forEach(Entity::discard);
         }
 
+        // A villager with no trades yet rolls them on the main thread, so a rerun never meets
+        // the empty list that vanilla stores first.
+        Entity villager = net.minecraft.world.entity.EntityTypes.VILLAGER.create(level,
+            net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        helper.assertTrue(villager != null, "could not create a villager");
+        villager.setPos(start.getX() + 0.5, start.getY(), start.getZ() + 0.5);
+        AtomicReference<Thread> rolled = new AtomicReference<>();
+        RegionWorkers.runAllAndWait(List.of(bound.apply(
+            () -> org.texboobcat.tessellate.region.CompatibilityTicks.tickEntity(villager, e -> {
+                ((net.minecraft.world.entity.npc.villager.AbstractVillager) e).getOffers();
+                rolled.set(Thread.currentThread());
+            })), () -> { }));
+        helper.assertTrue(rolled.get() == null, "a villager rolled its trades on a worker");
+        RegionTracker.quiesceAndDrain();
+        helper.assertTrue(rolled.get() == main,
+            "a villager's first trades were not rolled on the main thread: " + rolled.get());
+
         // Scheduled-tick questions from a worker get an answer and leave multithreading on.
         BlockPos remote = start.offset(16 * 640, 0, 0);
         level.getChunkAt(remote);

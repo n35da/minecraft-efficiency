@@ -275,7 +275,7 @@ public final class RegionalBlockEvents {
 
     private void broadcast(BlockEventData event) {
         Runnable send = () -> MainThreadBoundaries.measure(
-            MainThreadBoundaries.Boundary.CHUNK_PLAYER_BROADCASTS,
+            MainThreadBoundaries.Boundary.BLOCK_EVENTS,
             () -> PhaseStats.measure(PhaseStats.Phase.BLOCK_EVENT_PACKETS,
                 () -> this.level.getServer().getPlayerList().broadcast(
                     null,
@@ -286,7 +286,7 @@ public final class RegionalBlockEvents {
                         event.paramA(), event.paramB()))));
         if (RegionWorkers.isWorkerThread()) {
             DeferredMainThreadWork.defer(
-                MainThreadBoundaries.Boundary.CHUNK_PLAYER_BROADCASTS, send);
+                MainThreadBoundaries.Boundary.BLOCK_EVENTS, send);
         } else {
             send.run();
         }

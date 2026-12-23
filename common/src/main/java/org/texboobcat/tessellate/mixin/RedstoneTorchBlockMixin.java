@@ -60,7 +60,7 @@ public abstract class RedstoneTorchBlockMixin {
     private void tessellate$sendBurnoutEvent(ServerLevel level, int event, BlockPos pos, int data) {
         if (RegionWorkers.isWorkerThread()) {
             BlockPos target = pos.immutable();
-            DeferredMainThreadWork.defer(MainThreadBoundaries.Boundary.CHUNK_PLAYER_BROADCASTS,
+            DeferredMainThreadWork.defer(MainThreadBoundaries.Boundary.BLOCK_EVENTS,
                 () -> level.levelEvent(event, target, data));
         } else {
             level.levelEvent(event, pos, data);

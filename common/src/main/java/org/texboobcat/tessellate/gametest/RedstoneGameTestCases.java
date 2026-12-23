@@ -116,7 +116,7 @@ public final class RedstoneGameTestCases {
             worker(level, first, () -> tick(level, first.offset(2, 0, 8)));
             helper.assertTrue(DeferredMainThreadWork.pendingCount() == pending,
                 "an idle local torch queued main-thread work");
-            var boundary = MainThreadBoundaries.Boundary.CHUNK_PLAYER_BROADCASTS;
+            var boundary = MainThreadBoundaries.Boundary.BLOCK_EVENTS;
             var packets = MainThreadBoundaries.snapshot(boundary);
             CountDownLatch ready = new CountDownLatch(2);
             RegionWorkers.runAllAndWait(List.of(

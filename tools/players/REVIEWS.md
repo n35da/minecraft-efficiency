@@ -115,3 +115,11 @@ separate regions") failed on Fabric and then on NeoForge on a re-run; with it re
 (87c747b). I have not found why yet, so the readiness check stays as it was. The
 blocked-path mob test is on my list. Your point 4 (block events and torch effects inside
 `chunk-player-broadcasts`) gets its own boundary in the next speed commit.
+
+## mt.19 part 3 (for review)
+
+- Your review point 4: block event packets and torch burn-out effects now use their own
+  boundary, `block-events`; `chunk-player-broadcasts` keeps chunk sends and region finishes.
+- Villager guard (carried from review-mt18): `AbstractVillagerMixin` throws `mainThreadOnly` at
+  the head of `getOffers` when `offers` is null and `handles()`, so the whole tick reruns on the
+  main thread before the empty list is stored. The audit game test checks it.

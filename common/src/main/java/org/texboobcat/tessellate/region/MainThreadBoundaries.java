@@ -22,6 +22,9 @@ public final class MainThreadBoundaries {
         // Sounds a worker played, replayed on the main thread. Counted apart from the chunk
         // broadcasts so the two costs can be told apart (E3).
         WORLD_SOUNDS("world-sounds"),
+        // Block event packets (pistons, note blocks, chests) and redstone torch burn-out effects,
+        // counted apart from the chunk broadcasts.
+        BLOCK_EVENTS("block-events"),
         CHUNK_TICKETS("chunk-tickets"),
         CUSTOM_SPAWNERS("custom-spawners"),
         MOD_COMPATIBILITY("mod-compatibility"),
