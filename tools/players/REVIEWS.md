@@ -186,3 +186,19 @@ slots belong to chunks that never reach entity-ticking, every later player ticke
 ever. The next commit adds, for each player's chunk, the ticket level, the ticket list, the
 holder's level, full status and pending-unload flag, and the throttle's own debug line
 (`DistanceManager.getDebugStatus()`), so the next failure shows which slot is stuck.
+
+## Answer to review-mt19 parts 9 and 10, and to the q15 soak
+
+- Part 10: confirmed by the new message, as you predicted. Repeat run 51250841281:
+  player b's chunk has `ticketLevel=45, tickets=no_ticket, holder=none` and the throttle is
+  empty (`player ticket throttler=[], s=true`). Thank you for the reproduction.
+- The split test now waits, before moving player b back, until no chunk in b's old view area
+  (view distance + 1) has a `player_loading` ticket.
+- No change to the mod for the vanilla race, as you suggest; I am passing it to the owner as a
+  note, not a decision.
+- `ParallelNaturalSpawner.resetMoveLog()` resets the one-time log after the R2 test.
+- `compatibilityApiRunsOnLiveOwners`: the failure message now gives the probe's removed and
+  in-level flags, its region, entity-ticking, the ownerless list and the same chunk ticket and
+  holder state as the split test.
+- q15 soak: noted, stable. The speed comparison you propose is queued as q18, after q17, and
+  waits for an idle PC.

@@ -290,6 +290,7 @@ public final class RegionalChunkGameTestCases {
         AtomicBoolean entityExecuted = new AtomicBoolean();
         AtomicBoolean entityMainThread = new AtomicBoolean();
         MainThreadBoundaries.Snapshot[] blockEntityBefore = new MainThreadBoundaries.Snapshot[1];
+        Entity[] probeRef = new Entity[1];
 
         helper.startSequence()
             .thenWaitUntil(() -> {
@@ -377,13 +378,14 @@ public final class RegionalChunkGameTestCases {
                 };
                 probe.setPos(regionPos.getX() + 0.5, regionPos.getY() + 1.0,
                     regionPos.getZ() + 0.5);
+                probeRef[0] = probe;
                 helper.assertTrue(level.addFreshEntity(probe),
                     "could not add compatibility API entity probe");
             })
             // A loaded CI runner can throttle the region for a few ticks, so wait for the first
             // tick instead of expecting it within a fixed number of ticks.
             .thenWaitUntil(() -> helper.assertTrue(entityExecuted.get(),
-                "registered entity has not ticked yet"))
+                "registered entity has not ticked yet: " + probeState(level, index, probeRef[0])))
             .thenExecute(() -> helper.assertTrue(entityMainThread.get(),
                 "registered entity did not tick on the server thread"))
             .thenSucceed();
@@ -438,6 +440,11 @@ public final class RegionalChunkGameTestCases {
                 Region second = index.regionForChunk(players[1].chunkPosition());
                 helper.assertTrue(first != null && first == second,
                     "player regions did not merge after moving together");
+                // Vanilla's player ticket tracker forgets the tickets of a player who returns to
+                // an area before its background thread has removed the old ones (reproduced on
+                // vanilla 26.3 without this mod). Wait for that removal before moving back.
+                helper.assertTrue(!hasPlayerLoadingTicket(level, cropPositions[1]),
+                    "waiting for vanilla to drop player b's old chunk tickets");
                 players[1].teleportTo(level, cropPositions[1].getX() + 0.5,
                     cropPositions[1].getY() + 2.0, cropPositions[1].getZ() + 0.5,
                     Set.of(), 0.0F, 0.0F, false);
@@ -530,6 +537,37 @@ public final class RegionalChunkGameTestCases {
                 level.getServer().getPlayerList().remove(player);
             }
         });
+    }
+
+    private static boolean hasPlayerLoadingTicket(ServerLevel level, BlockPos pos) {
+        net.minecraft.world.level.TicketStorage tickets =
+            ((org.texboobcat.tessellate.mixin.ChunkMapInvoker) level.getChunkSource().chunkMap)
+                .tessellate$getTicketStorage();
+        int cx = pos.getX() >> 4;
+        int cz = pos.getZ() >> 4;
+        int radius = level.getServer().getPlayerList().getViewDistance() + 1;
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                long chunk = net.minecraft.world.level.ChunkPos.pack(cx + dx, cz + dz);
+                if (tickets.getTickets(chunk).stream().anyMatch(ticket ->
+                        ticket.getType() == net.minecraft.server.level.TicketType.PLAYER_LOADING)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static String probeState(ServerLevel level, LevelRegionIndex index, Entity probe) {
+        if (probe == null) {
+            return "the probe was never added";
+        }
+        Region region = index.regionForChunk(probe.chunkPosition());
+        return "removed=" + probe.isRemoved() + ", inLevel=" + (level.getEntity(probe.getId()) == probe)
+            + ", region=" + regionId(region)
+            + ", entityTicking=" + level.isPositionEntityTicking(probe.blockPosition())
+            + ", ownerless=" + ownerless(index.orphanMembers())
+            + ", " + chunkLoadState(level, probe.chunkPosition().pack());
     }
 
     private static String splitFailure(ServerLevel level, LevelRegionIndex index,
@@ -1205,6 +1243,7 @@ public final class RegionalChunkGameTestCases {
         helper.assertTrue(ParallelNaturalSpawner.stats().committed() == spawnBefore.committed() + 1,
             "a mob that moved before its spawn was not committed");
         RegionTracker.quiesceAndDrain();
+        ParallelNaturalSpawner.resetMoveLog();
         spawned.discard();
         level.getServer().getPlayerList().remove(watcher);
 

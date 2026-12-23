@@ -355,6 +355,11 @@ public final class ParallelNaturalSpawner {
         new java.util.concurrent.atomic.AtomicBoolean();
     private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
 
+    /** For tests that trigger the move on purpose, so a real case still gets its log line. */
+    public static void resetMoveLog() {
+        MOVE_LOGGED.set(false);
+    }
+
     static void movedAfterReservation(Mob mob, BlockPos reserved) {
         if (MOVE_LOGGED.compareAndSet(false, true)) {
             LOGGER.warn("tessellate: a naturally spawned {} moved from {} to {} before it was "
