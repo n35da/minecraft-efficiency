@@ -368,3 +368,19 @@ set when handled. The q20 entry is held back until the smoke tests pass on this 
 - On fe5b917 so far: the push run and one manual run passed every job (all chains kept 192). Two
   manual runs still going. The counts were only in the artifacts, so I cannot tell you whether
   those runs throttled.
+
+## mt.22 for review: S13 (d5a0a9a..HEAD on main)
+
+- `ModLevelState.makeConcurrent(level, Config.concurrentLevelFields)`: the known Naturalist set as
+  before; fields named in the new `compatibility.concurrentLevelFields` list (Set → concurrent key
+  set, Map → ConcurrentHashMap, refused if it holds a null key or value or the field type does not
+  accept it); every other non-static field whose name contains `$` and that holds a plain
+  `java.util` (not `java.util.concurrent`, not immutable or unmodifiable) or fastutil collection
+  or map is logged once per name: "a mod's plain collection on the level: NAME (TYPE)".
+- Vanilla fields are told apart by the `$` that Mixin's naming convention and its clash renaming
+  put in a mixin field's name, not by a fixed list of vanilla names. A mod that names a @Unique
+  field without `$` is missed; I think that is rare. Say if you disagree.
+- Fabric reads the list with its own helper (`names`), because the identifier filter on
+  `strings` would drop names with `$` or capitals. NeoForge validates `[A-Za-z_$][A-Za-z0-9_$]*`.
+- Tests: `ModLevelStateTest` (configured Set and Map, null value refused, List refused, which
+  fields are reported). PC check later: the content-mod log lines from the next run.
