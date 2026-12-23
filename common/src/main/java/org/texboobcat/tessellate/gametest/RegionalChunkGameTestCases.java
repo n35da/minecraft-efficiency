@@ -1163,6 +1163,10 @@ public final class RegionalChunkGameTestCases {
                 net.minecraft.world.entity.EntitySpawnReason.NATURAL);
         helper.assertTrue(spawned != null, "could not create a zombie");
         spawned.setPos(start.getX() + 0.5, start.getY(), start.getZ() + 0.5);
+        // Natural spawning admits a mob only near a player.
+        ServerPlayer watcher = mockPlayerFactory.apply(level, "test-mock-spawn-watcher");
+        watcher.teleportTo(level, start.getX() + 0.5, start.getY(), start.getZ() + 0.5, Set.of(),
+            0.0F, 0.0F, false);
         ParallelNaturalSpawner.State spawnState = new ParallelNaturalSpawner.State(level, 289,
             it.unimi.dsi.fastutil.objects.Object2IntMaps.emptyMap(), List.of(),
             chunk -> level.getChunkSource().getChunkNow(
@@ -1185,6 +1189,7 @@ public final class RegionalChunkGameTestCases {
             "a mob that moved before its spawn was not committed");
         RegionTracker.quiesceAndDrain();
         spawned.discard();
+        level.getServer().getPlayerList().remove(watcher);
 
         // A zombie that kills an unemployed villager on a worker still leaves a zombie villager.
         net.minecraft.world.Difficulty difficulty = level.getDifficulty();
