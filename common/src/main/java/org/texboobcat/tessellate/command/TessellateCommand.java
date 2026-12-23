@@ -108,18 +108,25 @@ public final class TessellateCommand {
 
     private static int parallelStatus(CommandSourceStack source) {
         String mode = executionMode();
-        source.sendSuccess(() -> Component.literal("tessellate: " + mode), false);
+        String spawning = org.texboobcat.tessellate.region.ParallelNaturalSpawner.parallelAllowed()
+            ? "parallel" : "serial: "
+                + org.texboobcat.tessellate.region.ParallelNaturalSpawner.degradeReason();
+        source.sendSuccess(() -> Component.literal("tessellate: " + mode
+            + "\nnatural spawning: " + spawning), false);
         return RegionTracker.parallelAllowed() ? 1 : 0;
     }
 
     private static int parallelResume(CommandSourceStack source) {
+        boolean spawning = org.texboobcat.tessellate.region.ParallelNaturalSpawner.resumeParallel();
         String refused = RegionTracker.resumeParallel();
+        String spawningNote = spawning ? "" : " Natural spawning stays serial: "
+            + org.texboobcat.tessellate.region.ParallelNaturalSpawner.degradeReason() + ".";
         if (refused != null) {
-            source.sendFailure(Component.literal("tessellate: " + refused));
+            source.sendFailure(Component.literal("tessellate: " + refused + "." + spawningNote));
             return 0;
         }
         source.sendSuccess(() -> Component.literal("tessellate: multithreaded ticking resumed. "
-            + "If the same problem comes back, it will switch off again."), true);
+            + "If the same problem comes back, it will switch off again." + spawningNote), true);
         return 1;
     }
 
@@ -134,10 +141,15 @@ public final class TessellateCommand {
             Commands.hasPermission(Commands.LEVEL_GAMEMASTERS);
         Component message = Component.literal("[Tessellate] " + notice)
             .withStyle(net.minecraft.ChatFormatting.GOLD);
+        boolean told = false;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (operator.test(player.createCommandSourceStack())) {
                 player.sendSystemMessage(message);
+                told = true;
             }
+        }
+        if (!told) {
+            RegionTracker.keepSerialNotice(notice);
         }
     }
 

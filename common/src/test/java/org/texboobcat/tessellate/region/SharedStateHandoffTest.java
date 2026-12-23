@@ -148,4 +148,26 @@ class SharedStateHandoffTest {
         assertTrue(SharedStateHandoff.weakRaceRepeats("com.example.Shared.add", second));
         assertFalse(SharedStateHandoff.weakRaceRepeats("com.example.Other.add", null));
     }
+
+    @Test
+    void damagedArrayListFailingInArraycopyIsAStrongRace() {
+        Throwable failure = thrownAt(new ArrayIndexOutOfBoundsException("arraycopy: last source index 12 out of bounds"),
+            "java.lang.System.arraycopy",
+            "java.util.ArrayList.fastRemove",
+            "java.util.ArrayList.remove",
+            "com.example.SomeMod.tick");
+        SharedStateHandoff.Race race = SharedStateHandoff.classifyRace(failure);
+        assertTrue(race.strong());
+        assertEquals("com.example.SomeMod.tick", race.caller());
+    }
+
+    @Test
+    void arraysHelperCalledByAModIsNotARace() {
+        Throwable failure = thrownAt(new ArrayIndexOutOfBoundsException("Array index out of range: 5"),
+            "java.util.Arrays.rangeCheck",
+            "java.util.Arrays.fill",
+            "com.example.SomeMod.tick");
+        assertNull(SharedStateHandoff.classifyRace(failure));
+        assertFalse(SharedStateHandoff.collectionClass("java.util.Arrays"));
+    }
 }

@@ -17,6 +17,11 @@ public final class DeferredMainThreadWork {
     }
 
     private static final Queue<Deferred> PENDING = new ConcurrentLinkedQueue<>();
+    private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
+    private static final java.util.concurrent.atomic.LongAdder SKIPPED_AT_SHUTDOWN =
+        new java.util.concurrent.atomic.LongAdder();
+    private static final java.util.concurrent.atomic.AtomicInteger FAILED_AT_SHUTDOWN =
+        new java.util.concurrent.atomic.AtomicInteger();
 
     // Incremented by every worker, so it must be atomic; see DeferredEntityCallbacks.
     private static final java.util.concurrent.atomic.LongAdder DEFERRED =
@@ -119,6 +124,10 @@ public final class DeferredMainThreadWork {
                     continue;
                 }
                 try {
+                    if (RegionTracker.shuttingDown()) {
+                        replayDuringShutdown(item);
+                        continue;
+                    }
                     Deferred replay = item;
                     MainThreadBoundaries.replay(item.boundary(), item.source(),
                         () -> PhaseStats.measure(PhaseStats.Phase.DEFERRED_COMMITS,
@@ -134,6 +143,36 @@ public final class DeferredMainThreadWork {
         } finally {
             requeueAhead(batch);
         }
+    }
+
+    // While the server stops, whole-tick reruns are dropped (nothing will tick again) and every
+    // other item runs on its own: a failure is logged and the next item runs, so the save that
+    // follows is always reached.
+    private static void replayDuringShutdown(Deferred item) {
+        if (item.boundary() == MainThreadBoundaries.Boundary.MOD_COMPATIBILITY) {
+            SKIPPED_AT_SHUTDOWN.increment();
+            return;
+        }
+        try {
+            MainThreadBoundaries.replay(item.boundary(), item.source(), item.work());
+            replayed++;
+        } catch (VirtualMachineError fatal) {
+            throw fatal;
+        } catch (RuntimeException | Error failure) {
+            if (FAILED_AT_SHUTDOWN.incrementAndGet() <= 10) {
+                LOGGER.error("tessellate: a queued {} item from {} failed while the server was "
+                    + "stopping; skipping it so the world still saves", item.boundary().label(),
+                    item.source(), failure);
+            }
+        }
+    }
+
+    public static long skippedAtShutdown() {
+        return SKIPPED_AT_SHUTDOWN.sum();
+    }
+
+    public static int failedAtShutdown() {
+        return FAILED_AT_SHUTDOWN.get();
     }
 
     // A replayed item threw. The failure goes on to the caller as before, but the items behind it
@@ -154,6 +193,8 @@ public final class DeferredMainThreadWork {
 
     public static void reset() {
         PENDING.clear();
+        SKIPPED_AT_SHUTDOWN.reset();
+        FAILED_AT_SHUTDOWN.set(0);
         DEFERRED.reset();
         replayed = 0;
         OUTSTANDING.set(0);

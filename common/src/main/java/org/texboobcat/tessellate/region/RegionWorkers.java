@@ -218,7 +218,7 @@ public final class RegionWorkers {
     // A VirtualMachineError other than StackOverflowError anywhere in the failure's causes or
     // suppressed failures; workers and the tick wrappers wrap errors on the way here.
     @javax.annotation.Nullable
-    static VirtualMachineError fatalError(Throwable failure) {
+    public static VirtualMachineError fatalError(Throwable failure) {
         java.util.ArrayDeque<Throwable> todo = new java.util.ArrayDeque<>();
         java.util.Set<Throwable> seen = java.util.Collections.newSetFromMap(
             new java.util.IdentityHashMap<>());

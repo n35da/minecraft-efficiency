@@ -354,6 +354,7 @@ public final class ParallelNaturalSpawner {
     private static volatile boolean parallelAllowed = true;
     @Nullable
     private static volatile String degradeReason;
+    private static volatile boolean forcedSerial;
 
     private ParallelNaturalSpawner() {
     }
@@ -462,7 +463,18 @@ public final class ParallelNaturalSpawner {
         if (parallelAllowed) {
             parallelAllowed = false;
             degradeReason = reason;
+            forcedSerial = true;
         }
+    }
+
+    // /tessellate parallel resume: try parallel spawning again after an incident. A
+    // compatibility override stays. Returns true if spawning is parallel afterwards.
+    public static boolean resumeParallel() {
+        if (!parallelAllowed && !forcedSerial) {
+            parallelAllowed = true;
+            degradeReason = null;
+        }
+        return parallelAllowed;
     }
 
     public static Stats stats() {
@@ -484,6 +496,7 @@ public final class ParallelNaturalSpawner {
         PEAK_OUTSTANDING.set(0);
         parallelAllowed = true;
         degradeReason = null;
+        forcedSerial = false;
         CURRENT.remove();
     }
 

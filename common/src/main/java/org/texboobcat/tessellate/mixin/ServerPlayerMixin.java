@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.texboobcat.tessellate.region.DeferredMainThreadWork;
 import org.texboobcat.tessellate.region.EntityMainThreadRetry;
@@ -60,5 +61,39 @@ public abstract class ServerPlayerMixin {
                 }
             });
         cir.setReturnValue(null);
+    }
+
+    // ServerPlayer's teleportTo(x, y, z) and teleportRelative also skip Entity's versions and go
+    // straight to the connection. They return nothing, so queuing them changes no caller's result.
+    @Inject(method = "teleportTo(DDD)V", at = @At("HEAD"), cancellable = true)
+    private void tessellate$teleportToOnMainThread(double x, double y, double z,
+                                                  CallbackInfo ci) {
+        if (!RegionWorkers.isWorkerThread()) {
+            return;
+        }
+        ServerPlayer self = (ServerPlayer) (Object) this;
+        DeferredMainThreadWork.deferGlobal(MainThreadBoundaries.Boundary.TELEPORT_DIMENSION,
+            () -> {
+                if (!self.isRemoved()) {
+                    self.teleportTo(x, y, z);
+                }
+            });
+        ci.cancel();
+    }
+
+    @Inject(method = "teleportRelative(DDD)V", at = @At("HEAD"), cancellable = true)
+    private void tessellate$teleportRelativeOnMainThread(double dx, double dy, double dz,
+                                                        CallbackInfo ci) {
+        if (!RegionWorkers.isWorkerThread()) {
+            return;
+        }
+        ServerPlayer self = (ServerPlayer) (Object) this;
+        DeferredMainThreadWork.deferGlobal(MainThreadBoundaries.Boundary.TELEPORT_DIMENSION,
+            () -> {
+                if (!self.isRemoved()) {
+                    self.teleportRelative(dx, dy, dz);
+                }
+            });
+        ci.cancel();
     }
 }

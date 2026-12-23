@@ -964,6 +964,24 @@ public final class RegionalChunkGameTestCases {
         rider.discard();
         cart.discard();
 
+        // A rider whose own tick throws moves its own type to the main thread, not the
+        // vehicle's. A giant stands in for the rider: no other test uses one.
+        Entity giant = net.minecraft.world.entity.EntityTypes.GIANT.create(level,
+            net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        helper.assertTrue(giant != null, "could not create a giant");
+        RegionWorkers.runAllAndWait(List.of(bound.apply(
+            () -> org.texboobcat.tessellate.region.CompatibilityTicks.tickPassenger(giant, () -> {
+                throw new IllegalStateException("test rider failure");
+            })), () -> { }));
+        helper.assertTrue(org.texboobcat.tessellate.region.TypeFallback.isDemoted(
+                net.minecraft.world.entity.EntityTypes.GIANT),
+            "a failing rider did not move its own type to the main thread");
+        helper.assertTrue(!org.texboobcat.tessellate.region.TypeFallback.isDemoted(
+                net.minecraft.world.entity.EntityTypes.MINECART),
+            "a failing rider moved its vehicle's type to the main thread");
+        helper.assertTrue(RegionTracker.parallelAllowed(),
+            "a failing rider switched off multithreading: " + RegionTracker.degradeReason());
+
         // A player teleport asked for on a worker waits for the main thread.
         ServerPlayer player = mockPlayerFactory.apply(level, "test-mock-pearl-owner");
         player.teleportTo(level, start.getX() + 0.5, start.getY(), start.getZ() + 0.5, Set.of(),

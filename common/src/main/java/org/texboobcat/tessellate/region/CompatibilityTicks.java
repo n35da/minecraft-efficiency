@@ -167,6 +167,13 @@ public final class CompatibilityTicks {
         if (!RegionWorkers.isWorkerThread()) {
             throwUnchecked(failure);
         }
+        // Vanilla's tick guards wrap every Throwable, out-of-memory included, in a
+        // RuntimeException. Such an error is never the ticking type's fault: pass it on so the
+        // server stops, as vanilla would.
+        VirtualMachineError fatal = RegionWorkers.fatalError(failure);
+        if (fatal != null) {
+            throw fatal;
+        }
         rethrowEntityChunkMiss(subject, failure);
         // A failure that is almost certainly a data race is not a fault of this type. Moving
         // the type to the main thread would replay its tick against the corrupted collection, so

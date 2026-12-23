@@ -102,6 +102,8 @@ public final class SharedStateHandoff {
     }
 
     private static final String THREADING_DETECTOR = "net.minecraft.util.ThreadingDetector";
+    private static final java.util.Set<String> HELPERS =
+        java.util.Set.of("java.util.Objects", "java.lang.System", "java.util.Arrays");
 
     @Nullable
     private static Race classifyOne(Throwable failure) {
@@ -114,10 +116,14 @@ public final class SharedStateHandoff {
         if (strong == null) {
             return null;
         }
-        // ArrayList.get and friends throw through Objects.checkIndex; skip those frames so the
-        // collection itself is found. Objects.requireNonNull called by a mod stays a mod bug,
-        // because the frame after it is not a collection.
-        index = skip(trace, index, "java.util.Objects", false);
+        // Collections throw through helpers: ArrayList.get through Objects.checkIndex, and a
+        // damaged ArrayList's remove or add through System.arraycopy. Skip those frames so the
+        // collection itself is found. The helper called directly by a mod (requireNonNull,
+        // Arrays.fill on a short array) stays a mod bug, because the next frame is not a
+        // collection.
+        while (index < trace.length && HELPERS.contains(trace[index].getClassName())) {
+            index++;
+        }
         if (index >= trace.length || !collectionClass(trace[index].getClassName())) {
             return null;
         }
@@ -174,6 +180,7 @@ public final class SharedStateHandoff {
             return false;
         }
         return !className.equals("java.util.Objects")
+            && !className.equals("java.util.Arrays")
             && !className.equals("java.util.Optional")
             && !className.startsWith("java.util.concurrent.")
             && !className.startsWith("java.util.function.")

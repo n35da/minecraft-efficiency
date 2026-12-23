@@ -257,6 +257,11 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
             return new ParallelNaturalSpawner.State(this.level, spawnableChunks,
                 spawnState.getMobCategoryCounts(), entities, this::tessellate$getFullChunk);
         } catch (Throwable failure) {
+            VirtualMachineError fatal =
+                org.texboobcat.tessellate.region.RegionWorkers.fatalError(failure);
+            if (fatal != null) {
+                throw fatal;
+            }
             ParallelNaturalSpawner.failed();
             ParallelNaturalSpawner.degradeToSerial(
                 "natural-spawn snapshot failed: " + failure, failure);
@@ -437,6 +442,13 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
         if (failures.isEmpty() && RegionTracker.parallelAllowed()
             && ParallelNaturalSpawner.parallelAllowed()) {
             return true;
+        }
+        for (Throwable failure : failures) {
+            VirtualMachineError fatal =
+                org.texboobcat.tessellate.region.RegionWorkers.fatalError(failure);
+            if (fatal != null) {
+                throw fatal;
+            }
         }
         Throwable first = failures.peek();
         if (first != null) {

@@ -122,6 +122,18 @@ public final class RegionTracker {
         return INDEXES.values();
     }
 
+    // Set once the server starts stopping. Queued work is then drained one item at a time and a
+    // failing item is logged and skipped, so one bad item cannot stop the world from saving.
+    private static volatile boolean shuttingDown;
+
+    public static boolean shuttingDown() {
+        return shuttingDown;
+    }
+
+    public static void beginShutdown() {
+        shuttingDown = true;
+    }
+
     // Commands, saves and shutdown all need the same consistent-world boundary.
     public static void quiesceAndDrain() {
         if (RegionWorkers.anyTaskInFlight()) {
@@ -258,6 +270,11 @@ public final class RegionTracker {
         return SERIAL_NOTICE.getAndSet(null);
     }
 
+    // No operator was online to read it: keep it for the next one who is.
+    public static void keepSerialNotice(String notice) {
+        SERIAL_NOTICE.compareAndSet(null, notice);
+    }
+
     // A worker asked for a chunk that was not already loaded.
     //
     // It cannot fetch one without blocking on the main thread, which is waiting for it, so the
@@ -281,6 +298,7 @@ public final class RegionTracker {
         parallelAllowed = true;
         degradeReason = null;
         forcedSerial = false;
+        shuttingDown = false;
         SERIAL_NOTICE.set(null);
         UNAVAILABLE_CHUNKS.set(0);
         DeferredMainThreadWork.reset();

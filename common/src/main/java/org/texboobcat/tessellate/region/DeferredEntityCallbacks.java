@@ -124,6 +124,14 @@ public final class DeferredEntityCallbacks {
                     () -> PhaseStats.measure(PhaseStats.Phase.DEFERRED_COMMITS,
                         () -> this.replay(callbacks, replay)));
                 this.replayedCount++;
+            } catch (RuntimeException | LinkageError failure) {
+                // While the server stops, one failing callback must not keep the world from saving.
+                if (!RegionTracker.shuttingDown()) {
+                    throw failure;
+                }
+                org.slf4j.LoggerFactory.getLogger(DeferredEntityCallbacks.class).error(
+                    "tessellate: an entity {} callback failed while the server was stopping; "
+                        + "skipping it so the world still saves", replay.kind(), failure);
             } finally {
                 this.outstanding.decrementAndGet();
             }
