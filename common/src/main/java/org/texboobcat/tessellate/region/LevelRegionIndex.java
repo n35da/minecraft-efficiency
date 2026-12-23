@@ -888,17 +888,9 @@ public final class LevelRegionIndex implements RegionizerListener {
         }
     }
 
-    /** For test messages: how many entities belong to no region, and the first few of them. */
-    public String orphanSummary() {
-        List<Entity> orphans = this.orphans.members();
-        StringBuilder out = new StringBuilder().append(orphans.size());
-        for (int i = 0; i < Math.min(3, orphans.size()); i++) {
-            Entity entity = orphans.get(i);
-            out.append(i == 0 ? " [" : ", ").append(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
-                .getKey(entity.getType())).append(' ').append(entity.getStringUUID(), 0, 8)
-                .append(" at ").append(entity.blockPosition().toShortString());
-        }
-        return orphans.isEmpty() ? out.toString() : out.append(']').toString();
+    /** A copy of the entities that belong to no region, for test messages. */
+    public List<Entity> orphanMembers() {
+        return this.orphans.members();
     }
 
     public boolean hasPendingTopology() {

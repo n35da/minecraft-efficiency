@@ -538,7 +538,20 @@ public final class RegionalChunkGameTestCases {
             + ", regions=" + regionId(first) + " and " + regionId(second)
             + ", pending topology=" + index.hasPendingTopology()
             + ", " + playerState(level, players[0]) + ", " + playerState(level, players[1])
-            + ", ownerless=" + index.orphanSummary();
+            + ", ownerless=" + ownerless(index.orphanMembers());
+    }
+
+    private static String ownerless(List<Entity> orphans) {
+        StringBuilder out = new StringBuilder().append(orphans.size());
+        for (int i = 0; i < Math.min(3, orphans.size()); i++) {
+            Entity entity = orphans.get(i);
+            out.append(i == 0 ? " [" : ", ")
+                .append(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                    .getKey(entity.getType()))
+                .append(' ').append(entity.getStringUUID(), 0, 8)
+                .append(" at ").append(entity.blockPosition().toShortString());
+        }
+        return orphans.isEmpty() ? out.toString() : out.append(']').toString();
     }
 
     private static String regionId(Region region) {
