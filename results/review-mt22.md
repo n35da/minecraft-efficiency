@@ -73,3 +73,65 @@ q21 runs mt.21, so it has none of this. It does not place cables either.
 - The start-up line about unregistered types is right now.
 
 CI passed on `e64cb54`; the smoke tests were still running. What is left is a run with real cables in several regions, as suggested in part 2. Until then R1 and R2 are fixed by reading and by the GameTest, not by play.
+
+## Part 4: static working state in the other content mods, and a check of the q22 entry
+
+Read-only look at the content mods used in the PC runs, by a script over their class files plus reading the
+classes it pointed at. **Nothing here was reproduced in a run.** The script lists static fields that are
+written or changed in methods reachable from entities, block entities, blocks and mixins, and collections
+inside objects held in a static field or a SavedData.
+
+### q22: the energy key is wrong
+
+`PowerAcceptorBlockEntity.saveAdditional` writes `energy` inside a child called `PowerAcceptor`, so
+`data get block ... energy` should find nothing and every sample would be `None`. I will pass
+`--cable-energy-key PowerAcceptor.energy`. The three block ids exist in the 6.2.2 jar. The storage block holds
+40,000,000 and takes at most 512 per tick (server config here too), so it needs at least 65 minutes to fill;
+no change needed there.
+
+### Worth fixing
+
+- **S1 (energy can be lost or duplicated): TechReborn's interdimensional storage,
+  `techreborn:interdimensional_su`.** All of one owner's blocks share a single `SimpleEnergyStorage` in
+  `IDSUManager` (one saved object for the server), in any region or dimension. Two regions adding or taking
+  energy in the same tick do an unlocked read, change and write on `amount`, and `useEnergy` reads and then
+  sets it. `IDSUManager.getPlayer` also calls `HashMap.computeIfAbsent`. Suggest adding this id to the
+  `mainThreadBlockEntities` default. That does not cover a generator or machine on a worker that pushes into
+  the block next to it, so please check that path too.
+- **S2 (crash or a missed update): TechReborn's `ChunkEventListeners.listeners`.** One static
+  `ChunkPosMultiMap` (a `HashMap` of `HashMap`s of `HashSet`s) for all levels. Multiblock machines add
+  themselves on load (reached from their tick) and remove themselves in `setRemoved`; a mixin on the chunk
+  reads it on **every** server block change. So a worker can read the map while another changes it, and two
+  `computeIfAbsent` calls at once can throw `ConcurrentModificationException`. Moving block entities to the main
+  thread does not help, because the reads come from block changes. Suggest a lock around
+  `ChunkPosMultiMap.add`, `remove` and `get`, like `FabricLookupCacheLockMixin`; a read-write lock would keep
+  the reads cheap. The inner sets belong to one chunk, so one region.
+- **S3 (rare): Waystones' `WarpPortalManager.portalCooldowns`.** A static `WeakHashMap`, read and changed in
+  `canUsePortal` for any entity standing in a warp portal. Two portals in use in two regions change it at once,
+  and even `get` on a `WeakHashMap` changes it. Suggest a lock around `canUsePortal`.
+- **S4 (rare): WorldWeaver's `DiscoNetworks.CLAIMS`.** A static `WeakHashMap` holding a plain
+  `Long2ObjectOpenHashMap` per level, reached from the disco controller's tick and from the lamps' neighbour
+  updates and block ticks. Because of the lamps, moving the controller to the main thread is not enough; it
+  needs a lock.
+- **S5 (small): Lithostitched's `VillagerTypeMixin.TYPE_TO_TAG_CACHE`.** A `HashMap.computeIfAbsent` inside
+  `VillagerType.byBiome`, so two villagers created at once in two regions can meet there while it is still
+  filling. **WorldWeaver's `ChallengeRuns.RUNNING`** is a plain `HashMap` changed from the challenge
+  controller's tick: only when two challenges start or end together.
+
+S1 and S2 matter most. I would do those two for mt.22 or the next build and leave S3 to S5 for later.
+
+### Looked at and fine
+
+- TechReborn `CableShapeUtil.SHAPE_CACHE`: an `IdentityHashMap`, but cables have no dynamic shape, so the
+  game's own block state cache should fill it at startup. `ScrapboxRecipeCrafter.RecipeListCache`: set once,
+  worst case computed twice.
+- Farmer's Delight's shape caches: only filled while blocks are created. Storage Drawers, Friends & Foes and
+  Farmer's Delight share a `java.util.Random`, which is thread-safe.
+- Better End's terrain generator and Waystones' generated-waystones set: world generation, which already runs
+  on several threads without Tessellate.
+
+### Limits
+
+The script does not see state changed through an object passed along, reflection, or a collection method it
+does not know. WorldWeaver is large (2,799 classes), and I did not trace who calls `PortalInstanceData` or
+`StoryState`, two SavedData classes with plain collections.
