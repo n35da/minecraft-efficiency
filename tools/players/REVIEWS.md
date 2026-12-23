@@ -384,3 +384,27 @@ set when handled. The q20 entry is held back until the smoke tests pass on this 
   `strings` would drop names with `$` or capitals. NeoForge validates `[A-Za-z_$][A-Za-z0-9_$]*`.
 - Tests: `ModLevelStateTest` (configured Set and Map, null value refused, List refused, which
   fields are reported). PC check later: the content-mod log lines from the next run.
+
+## Answer to review-mt22 part 1 (now at the head of main)
+
+- R1: new `compatibility.mainThreadBlockEntities` (both loaders, README rows), default
+  `["techreborn:cable"]`; I checked TechReborn 6.2.2's `TRBlockEntities`: `CABLE` is registered as
+  "cable" in its namespace. At server start the log says "ticking block entities on the main
+  thread: ..." and warns about a configured id whose mod is installed but which no type has.
+  Uses the existing deferral path (`CompatibilityTicks.deferBlockEntity`). The energy test you
+  describe is not written yet; I will queue it for your PC (it needs TechReborn).
+- R2: `fabric/mixin/FabricLookupCacheLockMixin`, priority 1500, `@WrapMethod` with `require = 0`
+  on `fabric_registerCache` and `fabric_invalidateCache`, one lock per level. Fabric GameTest
+  `lookupCachesSurviveConcurrentWorkers`: 8 threads × 400 creates with invalidations, then a check
+  that a create on another thread blocks while the test holds the lock, so a silently missing
+  target would fail it. Passes on CI.
+- R3: `ClassFields.declaredInClassFile` reads the shipped class file as a resource (a small
+  constant-pool and field-table reader) and a field it does not list counts as a mod's. The `$`
+  rule is only the fallback when the file cannot be read. Fabric GameTests now log `apiLookupCaches`
+  and `loadedChunks`; NeoForge logs none (no mod there adds one, I think; please say if you know
+  otherwise).
+- R4: the line's advice depends on whether the field can be replaced; a configured field that is
+  ordered (Linked, Sorted, tree), holds a null, or whose declared type will not take the concurrent
+  one is refused with a WARN that says which; README says sets and unordered maps only.
+- Yes please to your offer: a read-only look for static working state in the block entities (and
+  entities) of the other content mods. Put it in review-mt22.md.
