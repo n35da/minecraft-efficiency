@@ -133,6 +133,41 @@ public final class RegionalChunkGameTestCases {
             });
     }
 
+    // review-mt18: a hopper ticking on a worker pulls from an unopened chest whose loot table
+    // holds an explorer map. Unpacking searches for a structure, which reruns on the main
+    // thread; the items must still arrive, and parallel ticking must stay on.
+    public static void hopperUnpacksAMapChest(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos hopperPos = helper.absolutePos(new BlockPos(1, 2, 1));
+        BlockPos chestPos = hopperPos.above();
+        // GameTestRunner unforces every forced chunk when the batch ends.
+        level.setChunkForced(hopperPos.getX() >> 4, hopperPos.getZ() >> 4, true);
+        level.setBlockAndUpdate(hopperPos, Blocks.HOPPER.defaultBlockState());
+        level.setBlockAndUpdate(chestPos, Blocks.CHEST.defaultBlockState());
+        helper.assertTrue(level.getBlockEntity(chestPos)
+                instanceof net.minecraft.world.level.block.entity.ChestBlockEntity,
+            "no chest block entity");
+        net.minecraft.world.level.block.entity.ChestBlockEntity chest =
+            (net.minecraft.world.level.block.entity.ChestBlockEntity) level.getBlockEntity(chestPos);
+        chest.setLootTable(net.minecraft.resources.ResourceKey.create(
+                net.minecraft.core.registries.Registries.LOOT_TABLE,
+                net.minecraft.resources.Identifier.withDefaultNamespace("chests/shipwreck_map")),
+            20261223L);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(chest.getLootTable() == null, "the chest is not unpacked yet");
+            int items = 0;
+            for (BlockPos pos : List.of(chestPos, hopperPos)) {
+                if (level.getBlockEntity(pos) instanceof net.minecraft.world.Container container) {
+                    for (int slot = 0; slot < container.getContainerSize(); slot++) {
+                        items += container.getItem(slot).getCount();
+                    }
+                }
+            }
+            helper.assertTrue(items > 0, "the unpacked chest and hopper hold no items");
+            helper.assertTrue(RegionTracker.parallelAllowed(), "parallel ticking stopped: " + RegionTracker.degradeReason());
+        });
+    }
+
     private static void assertForeignSearchStops(GameTestHelper helper, ServerLevel level,
             LevelRegionIndex index, Region near, net.minecraft.world.phys.AABB box) {
         java.util.concurrent.atomic.AtomicReference<Throwable> withSubject =
