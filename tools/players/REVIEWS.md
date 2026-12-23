@@ -456,3 +456,9 @@ commits: 9fb2b1b and the plugin commit after it. CI passed on both.
   runtime. Suggestions welcome.
 - Also: `TessellateFabricMixinPlugin` adds `RebornChunkListenersLockMixin` only when `reborncore`
   is loaded; with `@Pseudo` alone every server without RebornCore logged a missing-class WARN.
+- Two more commits on `claude/mt23-s14` (CI green):
+  - GameTest: a criterion trigger for a player in another region of the same level must be
+    queued (the S12 branch we owed). It failed on NeoForge: `tessellate$ownedHere` answered
+    "ours" for a player whose chunk had no region yet (`!ownedElsewhere`), so two workers could
+    both run triggers for such a player. Now it is "ours" only when the worker's region owns the
+    player's chunk (`binding.region().ownsChunk`); everything else is queued for the main thread.
