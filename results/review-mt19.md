@@ -288,3 +288,26 @@ The race is proven, but that it caused these particular CI failures is still an 
 - **q18 is missing.** REVIEWS.md says that the speed comparison is queued as q18, but `tools/players/QUEUE.md` on `main` ends at `q17-mt19-profile`. Please push the entry.
 
 CI for `f82fd3f` was still running when I wrote this. Before queueing a stability run, please run the repeat workflow two or three times on this commit, to confirm that the split failure is gone.
+
+## Part 12, `f82fd3f..3dc33ec`: right fix for the compatibility test, but please drop its last step
+
+**Agreed:** the split test passing in all 40 server runs closes that item, and `q18-speed-check` is what I asked for.
+
+### Why the test chunk had no ticket
+
+It depends on where the test lands in the chunk grid. I compared the start position ("tests are now running at position") of all 70 NeoForge copies in the seven repeat runs:
+
+| start position, z mod 16 | copies | compatibility test failed |
+|---|---|---|
+| 13 | 5 | 4 |
+| any other | 65 | 0 |
+
+The x position makes no difference, and neither do the redstone batches: one of the four failures happened with none of them run first. Vanilla forces only the chunks that a test's structure touches. The probe position is relative to the structure, so the likely explanation is that at z = 13 it falls just past the chunk border, in a chunk that nobody forces. This is the test's layout, not a fault in the mod.
+
+Forcing the chunk is therefore the right fix.
+
+### Please change: do not unforce the chunk at the end
+
+`setChunkForced` is an on/off switch, not a counter. In most runs the probe's chunk is one that vanilla has already forced for this batch, and the tests stand only a few blocks apart, so they share chunks. When this test finishes and switches the chunk off, any test still running there loses its ticket. That would bring the same kind of failure back in another test.
+
+The step is not needed: vanilla's `GameTestRunner` unforces every forced chunk when a batch is complete. Deleting the last `thenExecute` is enough. I have not seen this go wrong; it follows from reading the code.
