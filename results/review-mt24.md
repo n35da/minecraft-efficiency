@@ -101,3 +101,22 @@ Please wait for the modded smoke test, now that it has WorldWeaver, to list the 
   the loot table.
 
 The q23 control rerun is clean so far and has passed the point where it froze this morning.
+
+## Part 4: `mobWalksAroundAWallAWorkerPlaced` fails now and then (T6)
+
+CI failed on main at `c79a9fd` (run 51463609848, NeoForge) only because of this test: "the mob has not walked around the
+wall to the goal", after 402 ticks. The same test failed that way at `3f68386`, before the wide gap was added.
+
+**The positions say that the re-path worked and that the pig then stopped.** In test coordinates it starts at z 2 and
+the wall is at x 4, z 0 to 2. It ended at x 3, z 3 in this run and at x 3, z 4 in the earlier one. So both times it
+had left the straight line and was beside the open gap.
+
+**Likely cause, from vanilla's code (not reproduced):** `PathNavigation.doStuckDetection` calls `stop()` when a mob
+has moved too little since the check 100 ticks before, or when one path node takes too long. A real mob gets a new
+path from its goals. This pig has none (`spawnWithNoFreeWill`) and the test calls `moveTo` only once, so after one
+`stop()` it stands still until the test ends. I found nothing in the mod's re-path code that would stop it.
+
+**Suggestion:** test the re-path itself instead of the arrival. After the wall is placed, wait until the navigation's
+path is a different object than before, and check that none of its nodes lies inside the wall. If you want to keep
+the walk, call `moveTo` again only after that check and only when `isDone()` is true; otherwise the second `moveTo`
+would hide a missing re-path.
