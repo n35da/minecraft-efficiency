@@ -775,6 +775,10 @@ def scenario_hazards(server, args, log):
                 if checked in others and (state["round"] % period == period - 1
                                           or checked in state["checking"]):
                     others.remove(checked)
+            # The cross-region thrower throws no random pearls at all: near its pads they sink in
+            # water for 10 to 15 seconds and pulled it off its pad before checks (q21).
+            if names[3] in others:
+                others.remove(names[3])
             for name in others:
                 throw(name)
             state["next_pearl"] = now + 3.0
@@ -952,6 +956,19 @@ CABLE_POINTS = [(3000 + i * 640, -3000) for i in range(6)]
 CABLE_Y = 120
 
 
+def build_freezer(server, x, z):
+    """TechReborn's vacuum freezer: controller on top, casings below (ids from the 6.2.2 jar)."""
+    y = CABLE_Y + 3
+    server.send(f"fill {x - 1} {y - 3} {z - 1} {x + 1} {y - 3} {z + 1} "
+                "techreborn:advanced_machine_casing")
+    server.send(f"fill {x - 1} {y - 2} {z - 1} {x + 1} {y - 2} {z + 1} "
+                "techreborn:industrial_machine_casing")
+    server.send(f"setblock {x} {y - 2} {z} minecraft:air")
+    server.send(f"fill {x - 1} {y - 1} {z - 1} {x + 1} {y - 1} {z + 1} "
+                "techreborn:advanced_machine_casing")
+    server.send(f"setblock {x} {y} {z} techreborn:vacuum_freezer")
+
+
 def scenario_cables(server, args, log):
     """At each point: an energy source, a line of cables and a storage block, all force-loaded.
     Every site is identical, so each storage block should gain the same energy per minute.
@@ -969,7 +986,15 @@ def scenario_cables(server, args, log):
         server.command(f"setblock {sink[0]} {sink[1]} {sink[2]} {args.cable_sink}", wait=0.5)
         sites.append(sink)
         spawn_fake(server, f"bench_c{i}", x, z + 6, "creative", ["bench_cables"], log)
-    state = {"next": time.time() + 60, "samples": []}
+        if args.cable_multiblock:
+            build_freezer(server, x, z - 12)
+            # An observer clock keeps changing blocks at the site; every change reads
+            # RebornCore's chunk listener map on the thread that ticks the site.
+            server.command(f"setblock {x + 4} {CABLE_Y} {z - 12} minecraft:observer[facing=east]",
+                           wait=0.2)
+            server.command(f"setblock {x + 5} {CABLE_Y} {z - 12} minecraft:observer[facing=west]",
+                           wait=0.2)
+    state = {"next": time.time() + 60, "samples": [], "cycle": time.time() + 10, "boom": False}
 
     def energy(pos):
         out = server.command(f"data get block {pos[0]} {pos[1]} {pos[2]} {args.cable_energy_key}",
@@ -980,7 +1005,25 @@ def scenario_cables(server, args, log):
                 return float(m.group(1))
         return None
 
+    def multiblock_cycle():
+        # All six controllers go in at once (they add themselves to the listener map on their
+        # first tick); five seconds later a primed TNT beside each breaks it from the region's
+        # own thread (removal), and the next cycle rebuilds the structure.
+        if not args.cable_multiblock or time.time() < state["cycle"]:
+            return
+        state["cycle"] = time.time() + 5
+        if state["boom"]:
+            for (x, z) in CABLE_POINTS:
+                server.send(f"summon minecraft:tnt {x - 2} {CABLE_Y} {z - 12} {{fuse:1}}")
+            log("cables: TNT beside every freezer controller")
+        else:
+            for (x, z) in CABLE_POINTS:
+                build_freezer(server, x, z - 12)
+            log("cables: freezer controllers placed at every site")
+        state["boom"] = not state["boom"]
+
     def driver():
+        multiblock_cycle()
         if time.time() >= state["next"]:
             state["next"] += 60
             values = [energy(pos) for pos in sites]
@@ -1369,6 +1412,8 @@ def main():
     p.add_argument("--cable-sink", default="techreborn:high_voltage_su")
     p.add_argument("--cable-energy-key", default="PowerAcceptor.energy")
     p.add_argument("--cable-length", type=int, default=20)
+    p.add_argument("--cable-multiblock", action="store_true",
+                   help="also place and blow up vacuum freezers at every site (chunk listener map)")
     # network scenario
     p.add_argument("--bots", type=int, default=20)
     p.add_argument("--network-seconds", type=float, default=120.0)
