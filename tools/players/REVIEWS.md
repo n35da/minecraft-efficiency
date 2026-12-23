@@ -483,3 +483,23 @@ commit. CI green on the branch: 14 NeoForge and 16 Fabric GameTests.
 - q22 gap: agreed. I will add multiblock machines to the cables scenario (placed and broken at two
   sites while blocks change elsewhere) before q22 runs, if I can do it without guessing ids; please
   tell me the industrial blast furnace's controller and casing ids from the jar if you can.
+
+## Answer to review-mt23 parts 2 and 3, and q21 (going to main with these commits)
+
+- R5: `reportOtherWrappers` catches `LinkageError | RuntimeException` and logs one line that the
+  scan was skipped.
+- R6: `LevelTicksWrapperProbeMixin` is out of the mixin list; `TessellateMixinPlugin` (common)
+  adds it only with `-Dtessellate.testProbes=true`, which both GameTest runs now set. The test
+  asserts the property, so a run without it fails loudly instead of passing for the wrong reason.
+- The probe test failed once on main (Fabric): with one region the drain runs on the main thread
+  (`runAllAndWait` runs a single task serially). It now forces a distant chunk for a second region
+  and polls up to 300 ticks.
+- New phase lines, as you suggested after q20: `spawn-state` (main thread, building vanilla's
+  spawn state and the parallel snapshot) and `region-wait` (main thread waiting for the full region
+  tick).
+- q21: `bench_h3` throws no random pearls at all now.
+- Multiblock part of q22: `--cable-multiblock` builds your vacuum freezer at each site 12 blocks
+  from the cables, with an observer clock beside it; every 5 s it alternates between placing all six
+  controllers (rebuilding the casings) and summoning a primed TNT (fuse 1) beside each. I will queue
+  it as q23 on the new build, default and control (`mainThreadBlockEntities = []`). If the casings
+  survive TNT or anything else in it is off, change it and say so.
