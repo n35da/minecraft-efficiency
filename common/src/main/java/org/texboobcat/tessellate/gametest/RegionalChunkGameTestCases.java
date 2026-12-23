@@ -735,9 +735,31 @@ public final class RegionalChunkGameTestCases {
                 RegionThreadContext.exit();
             }
         }, () -> { }));
-        helper.assertTrue(MainThreadBoundaries.snapshot(
-                MainThreadBoundaries.Boundary.CROSS_REGION_WRITES).queued() == afterHere.queued() + 1,
+        MainThreadBoundaries.Snapshot afterAway = MainThreadBoundaries.snapshot(
+            MainThreadBoundaries.Boundary.CROSS_REGION_WRITES);
+        helper.assertTrue(afterAway.queued() == afterHere.queued() + 1,
             "a trigger for a player in another level was not queued for the main thread");
+        // The same level, but outside the worker's region: also queued (the other branch of S12).
+        BlockPos farPos = start.offset(16 * 640, 0, 16 * 64);
+        level.getChunkAt(farPos);
+        ServerPlayer far = mockPlayerFactory.apply(level, "test-mock-criteria-far");
+        far.teleportTo(level, farPos.getX() + 0.5, farPos.getY(), farPos.getZ() + 0.5, Set.of(),
+            0.0F, 0.0F, false);
+        helper.assertTrue(!region.ownsChunk(farPos.getX() >> 4, farPos.getZ() >> 4),
+            "the far player's chunk belongs to the worker's region");
+        RegionWorkers.runAllAndWait(List.of(() -> {
+            RegionThreadContext.enter(region, index.levelKey(), level, index.ownerLookup());
+            try {
+                ((org.texboobcat.tessellate.mixin.SimpleCriterionTriggerInvoker)
+                    net.minecraft.advancements.triggers.CriteriaTriggers.LOCATION)
+                    .tessellate$trigger(far, instance -> true);
+            } finally {
+                RegionThreadContext.exit();
+            }
+        }, () -> { }));
+        helper.assertTrue(MainThreadBoundaries.snapshot(
+                MainThreadBoundaries.Boundary.CROSS_REGION_WRITES).queued() == afterAway.queued() + 1,
+            "a trigger for a player in another region of the same level was not queued");
         RegionTracker.quiesceAndDrain();
         level.getServer().getPlayerList().remove(here);
         level.getServer().getPlayerList().remove(away);
