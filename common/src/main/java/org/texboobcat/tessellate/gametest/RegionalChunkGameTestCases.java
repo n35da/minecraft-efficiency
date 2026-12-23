@@ -482,9 +482,17 @@ public final class RegionalChunkGameTestCases {
                         + ", time=" + level.getOverworldClockTime()
                         + ", spawning=" + PhaseStats.snapshot(PhaseStats.Phase.NATURAL_SPAWNING)
                         + ", reservations=" + ParallelNaturalSpawner.stats());
-                helper.assertTrue(monsters.size() <= 70,
+                // Count what vanilla's per-player cap counts: non-persistent monsters whose
+                // chunk centre is within 128 blocks of the player. The square above also holds
+                // monsters at the edge that the cap does not count (review-mt20 part 4).
+                ServerPlayer capPlayer = players[currentLocation];
+                long capped = monsters.stream().filter(monster -> !monster.isPersistenceRequired()
+                        && !monster.requiresCustomPersistence()
+                        && chunkCentreWithin128(monster, capPlayer)).count();
+                helper.assertTrue(capped <= 70,
                     "regional hostile mob cap exceeded vanilla's one-player limit in region "
-                        + currentLocation + ": " + monsters.size() + " (stage " + topologyStage[0]
+                        + currentLocation + ": " + capped + " counted, " + monsters.size()
+                        + " in the box (stage " + topologyStage[0]
                         + ", persistent " + monsters.stream().filter(
                             monster -> monster.isPersistenceRequired()
                                 || monster.requiresCustomPersistence()).count()
@@ -766,6 +774,13 @@ public final class RegionalChunkGameTestCases {
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
         }
+    }
+
+    private static boolean chunkCentreWithin128(Entity entity, ServerPlayer player) {
+        net.minecraft.world.level.ChunkPos chunk = entity.chunkPosition();
+        double dx = chunk.getMinBlockX() + 8.0 - player.getX();
+        double dz = chunk.getMinBlockZ() + 8.0 - player.getZ();
+        return dx * dx + dz * dz < 128.0 * 128.0;
     }
 
     private static String splitFailure(ServerLevel level, LevelRegionIndex index,
