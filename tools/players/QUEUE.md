@@ -671,3 +671,50 @@ Send back for each run: the "cables: gain in the last minute per site" lines (th
 across the six sites), the server log line "ticking block entities on the main thread", every
 WARN or ERROR from a region worker or from TechReborn, any serial fallback or type moved to the
 main thread, and the usual tick table.
+
+### q23-cables-multiblock
+
+Why: your review-mt23 part 3. q22 has no multiblock machine, so RebornCore's chunk listener map
+is never added to or removed from. `--cable-multiblock` builds your vacuum freezer at each site
+with an observer clock beside it, and every 5 s alternates between placing all six controllers and
+blowing them up with a primed TNT each. Run after q22 on the new build (dabb564, which also has
+the mt.23 points), two mod runs, no vanilla; `ownershipAudit = "demote"`.
+
+Jar: `gh run download 51341552338 -R n35da/minecraft-efficiency -n tessellate-26.3-dabb564c2110f2551a39ca27ce6d19a1852736da -D tessellate-jar-mt23`
+then `tessellate-jar-mt23\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.23.jar` (MT23_JAR).
+Scripts: the commit that adds this entry or newer.
+
+1. Default (`mainThreadBlockEntities = ["techreborn:*"]`), results `results\queue\q23-default`:
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT23_JAR> --extra-mods mods-content --scenarios cables --cable-multiblock ^
+  --variants mod --measure 900 --sprint 0 --results results\queue\q23-default
+```
+
+2. Control: the same with `mainThreadBlockEntities = []`, results `results\queue\q23-control`
+(put the default back afterwards).
+
+If the casings survive the TNT, or anything else in the cycle does not happen as described, fix
+it in the run (stronger blast, other ids) and say what you changed. Send back the same as q22,
+the counts of the "freezer controllers placed" and "TNT beside" lines, whether controllers were
+really removed (sample a few with `execute if block`), and any exception that names
+`ChunkPosMultiMap`, `ChunkEventListeners` or `reborncore`.
+
+### q24-mt23-profile
+
+Why: your q20 report; plan the next speed step from a fresh profile, not from q17. Same load and
+method as q17 (spread, content mods, 20 minutes, spark on every thread, saved to a file), on the
+mt.23 build from q23. The phase table now also has `spawn-state` (building the spawn state, main
+thread) and `region-wait` (main thread waiting for the full region tick). Run after q23, on an
+idle PC as in q18 (wait for under 15% load for two minutes, give up after 60 minutes and say so).
+`ownershipAudit = "demote"`.
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT23_JAR> --extra-mods mods-content --scenarios spread --variants mod ^
+  --measure 1200 --spark-profile --results results\queue\q24-profile
+```
+
+Send back the same as q17, with `spawn-state` and `region-wait` from the phase table, and the
+slowest regions in the end-of-run report.
