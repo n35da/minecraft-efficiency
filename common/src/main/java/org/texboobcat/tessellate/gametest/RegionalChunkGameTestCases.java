@@ -168,6 +168,63 @@ public final class RegionalChunkGameTestCases {
         });
     }
 
+    // E7: a block placed by a worker across a walking mob's path marks the path for a delayed
+    // re-path; the mob's next navigation tick finds a way around the wall and reaches its goal.
+    public static void mobWalksAroundAWallAWorkerPlaced(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        LevelRegionIndex index = RegionTracker.index(level);
+        helper.assertTrue(index != null, "test level has no region index");
+        for (int x = 0; x <= 8; x++) {
+            for (int z = 0; z <= 6; z++) {
+                level.setBlockAndUpdate(helper.absolutePos(new BlockPos(x, 0, z)),
+                    Blocks.STONE.defaultBlockState());
+                for (int y = 1; y <= 4; y++) {
+                    level.setBlockAndUpdate(helper.absolutePos(new BlockPos(x, y, z)),
+                        Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
+        BlockPos goal = helper.absolutePos(new BlockPos(7, 1, 2));
+        index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(goal));
+        Region region = index.regionForChunk(net.minecraft.world.level.ChunkPos.containing(goal));
+        helper.assertTrue(region != null, "test chunk has no region owner");
+        Mob mob = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.PIG,
+            new BlockPos(1, 1, 2));
+        boolean[] walled = new boolean[1];
+        helper.startSequence()
+            .thenWaitUntil(() -> helper.assertTrue(mob.onGround() && mob.getNavigation().moveTo(
+                    goal.getX() + 0.5, goal.getY(), goal.getZ() + 0.5, 1.0),
+                "no path to the goal before the wall"))
+            .thenWaitUntil(() -> helper.assertTrue(mob.getX() > helper.absolutePos(
+                    new BlockPos(2, 0, 0)).getX(), "the mob has not started walking"))
+            .thenExecute(() -> {
+                RegionWorkers.runAllAndWait(List.of(() -> {
+                    RegionThreadContext.enter(region, index.levelKey(), level, index.ownerLookup());
+                    try {
+                        // A wide gap at z 3 to 6, so a corner of the test area cannot trap the mob.
+                        for (int z = 0; z <= 2; z++) {
+                            for (int y = 1; y <= 2; y++) {
+                                level.setBlockAndUpdate(helper.absolutePos(new BlockPos(4, y, z)),
+                                    Blocks.OBSIDIAN.defaultBlockState());
+                            }
+                        }
+                        walled[0] = true;
+                    } finally {
+                        RegionThreadContext.exit();
+                    }
+                }, () -> { }));
+                helper.assertTrue(walled[0], "the worker did not place the wall");
+            })
+            .thenWaitUntil(() -> {
+                helper.assertTrue(mob.blockPosition().distManhattan(goal) <= 1,
+                    "the mob has not walked around the wall to the goal: at "
+                        + mob.blockPosition() + ", goal " + goal);
+                helper.assertTrue(RegionTracker.parallelAllowed(),
+                    "parallel ticking stopped: " + RegionTracker.degradeReason());
+            })
+            .thenSucceed();
+    }
+
     private static void assertForeignSearchStops(GameTestHelper helper, ServerLevel level,
             LevelRegionIndex index, Region near, net.minecraft.world.phys.AABB box) {
         java.util.concurrent.atomic.AtomicReference<Throwable> withSubject =

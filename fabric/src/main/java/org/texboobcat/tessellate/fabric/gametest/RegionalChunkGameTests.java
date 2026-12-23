@@ -116,6 +116,11 @@ public final class RegionalChunkGameTests {
         return blocked;
     }
 
+    @GameTest(maxTicks = 400)
+    public void mobWalksAroundAWallAWorkerPlaced(GameTestHelper helper) {
+        RegionalChunkGameTestCases.mobWalksAroundAWallAWorkerPlaced(helper);
+    }
+
     @GameTest(maxTicks = 300)
     public void hopperUnpacksAMapChest(GameTestHelper helper) {
         RegionalChunkGameTestCases.hopperUnpacksAMapChest(helper);
