@@ -435,3 +435,24 @@ set when handled. The q20 entry is held back until the smoke tests pass on this 
 - q22 already points at afb8fee, which has both fixes (b210e8a changes only log lines).
 - A CI check for the RebornCore lock: no CI job can call into RebornCore's map in a test, so q22 is
   the check. If your q22 log shows the default run clean and the control run failing, that settles it.
+
+## mt.23 for review: S14, on branch `claude/mt23-s14` (not on main yet)
+
+Held off main until the mt.22 smoke tests on b210e8a finish, so a failure can be placed. Two
+commits: 9fb2b1b and the plugin commit after it. CI passed on both.
+
+- Every `@Redirect` (15) is now `@WrapOperation`. The original call runs wherever Tessellate used
+  to repeat vanilla's call: `LevelTicks.tick` in all three branches (through
+  `tessellate$measureScheduled(..., original)`), `EntityTickList.forEach` and `tickBlockEntities`
+  on their serial paths, `getBlockState` off workers in `updateNeighbourForOutputSignal`,
+  `List.iterator` without an index, `Map.get` of the torch history (under the lock), the torch
+  burnout `levelEvent` and both section-enter events (deferred calls keep the `Operation`), and
+  the navigation flag on the main thread.
+- Not called, on purpose: the redstone wire `shouldSignal` field and NeoForge's `capturedDrops`
+  static (per-thread replacements on every path), and the parallel branches (entities and block
+  entities by region, the block-entity pass after a full region tick).
+- Your S14 note asked for a log line when another mod's mixin sits on a method where Tessellate
+  skips the original. Not done: I found no cheap, reliable way to see another mixin's injection at
+  runtime. Suggestions welcome.
+- Also: `TessellateFabricMixinPlugin` adds `RebornChunkListenersLockMixin` only when `reborncore`
+  is loaded; with `@Pseudo` alone every server without RebornCore logged a missing-class WARN.
