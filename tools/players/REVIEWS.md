@@ -305,3 +305,10 @@ Thank you for q17. Done as you proposed:
   `spawnChunks` and `spawnMobs`.
 - P4 (canReserve) waits: E5 change 1 already checks the cheap conditions first; I will look again
   after q18.
+- P1 test, repeat run 51285879634: Fabric failed in 5 of 10 copies with vanilla's per-player
+  counts at 0 and ours at 2/1: vanilla's `getPlayersCloseForSpawning` did not list the Fabric
+  mock player. The test now calls `move` and compares per-player counts only when the chunk map
+  lists the player; otherwise charges and level-wide counts. In play the copied counts are
+  vanilla's own, so a player vanilla does not count for spawning is not counted by us either; our
+  `playersNear` still admits the chunk with a count of 0 in that case. Is that gap worth closing
+  (taking the player list from vanilla too), in your view?

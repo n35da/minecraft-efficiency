@@ -201,13 +201,13 @@ public final class ParallelNaturalSpawner {
         }
 
         /** Global and per-player counts and the number of charges, for tests that compare two snapshots. */
-        public String countsSummary() {
+        public String countsSummary(boolean perPlayer) {
             StringBuilder out = new StringBuilder("charges=").append(this.charges.size());
             for (MobCategory category : MobCategory.values()) {
                 int ordinal = category.ordinal();
                 out.append(' ').append(category.getName()).append('=')
                     .append(this.caps.globalCount(ordinal)).append('/');
-                for (int player = 0; player < this.players.size(); player++) {
+                for (int player = 0; perPlayer && player < this.players.size(); player++) {
                     out.append(player == 0 ? "" : ",").append(this.caps.localCount(player, ordinal));
                 }
             }

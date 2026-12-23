@@ -790,6 +790,12 @@ public final class RegionalChunkGameTestCases {
         ServerPlayer watcher = mockPlayerFactory.apply(level, "test-mock-snapshot-watcher");
         watcher.teleportTo(level, start.getX() + 0.5, start.getY(), start.getZ() + 0.5, Set.of(),
             0.0F, 0.0F, false);
+        // Vanilla counts a player for spawning only once the chunk map tracks it near here.
+        level.getChunkSource().move(watcher);
+        // Fabric's mock player is not always in the chunk map's player list; then only the
+        // charges and level-wide counts can be compared.
+        boolean tracked = !level.getChunkSource().chunkMap.getPlayersCloseForSpawning(
+            watcher.chunkPosition()).isEmpty();
         List<Entity> added = new ArrayList<>();
         for (net.minecraft.world.entity.EntityType<?> type : List.of(
                 net.minecraft.world.entity.EntityTypes.ZOMBIE,
@@ -817,9 +823,9 @@ public final class RegionalChunkGameTestCases {
         List<Entity> all = new ArrayList<>();
         level.getAllEntities().forEach(all::add);
         String fromVanilla = new ParallelNaturalSpawner.State(level, 289, vanilla, chunks)
-            .countsSummary();
+            .countsSummary(tracked);
         String ownPass = new ParallelNaturalSpawner.State(level, 289,
-            vanilla.getMobCategoryCounts(), all, chunks).countsSummary();
+            vanilla.getMobCategoryCounts(), all, chunks).countsSummary(tracked);
         helper.assertTrue(fromVanilla.equals(ownPass),
             "the spawn snapshot built from vanilla's differs: " + fromVanilla + " against "
                 + ownPass);
