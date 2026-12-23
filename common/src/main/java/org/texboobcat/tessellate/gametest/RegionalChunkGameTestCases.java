@@ -87,6 +87,77 @@ public final class RegionalChunkGameTestCases {
         });
     }
 
+    // S9: an entity search from a worker whose box reaches a cell another region ticks stops
+    // that tick with a foreign-chunk miss, so it reruns on the main thread, where the search
+    // finds the same entities a serial server would. (Without a tick subject the read is only
+    // audited; not tested here, since that records an ownership violation other tests check.)
+    public static void largeSearchesIntoAnotherRegionRerun(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        LevelRegionIndex index = RegionTracker.index(level);
+        helper.assertTrue(index != null, "test level has no region index");
+        BlockPos near = helper.absolutePos(BlockPos.ZERO).above(2);
+        // Far enough that tests in between cannot join the two into one region.
+        BlockPos far = near.offset(16 * 64, 0, 0);
+        // GameTestRunner unforces every forced chunk when the batch ends.
+        level.setChunkForced(near.getX() >> 4, near.getZ() >> 4, true);
+        level.setChunkForced(far.getX() >> 4, far.getZ() >> 4, true);
+        Region[] owners = new Region[2];
+        Entity[] pig = new Entity[1];
+        net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(
+            near.getX() - 8, near.getY() - 8, near.getZ() - 8,
+            far.getX() + 8, far.getY() + 8, far.getZ() + 8);
+        helper.startSequence()
+            .thenWaitUntil(() -> {
+                helper.assertTrue(level.isPositionEntityTicking(near)
+                    && level.isPositionEntityTicking(far), "waiting for both chunks to tick");
+                index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(near));
+                index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(far));
+                owners[0] = index.regionForChunk(net.minecraft.world.level.ChunkPos.containing(near));
+                owners[1] = index.regionForChunk(net.minecraft.world.level.ChunkPos.containing(far));
+                helper.assertTrue(owners[0] != null && owners[1] != null && owners[0] != owners[1],
+                    "waiting for the two chunks to belong to two regions");
+            })
+            .thenExecute(() -> {
+                pig[0] = net.minecraft.world.entity.EntityTypes.PIG.create(level,
+                    net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                helper.assertTrue(pig[0] != null, "could not create a pig");
+                pig[0].setPos(far.getX() + 0.5, far.getY(), far.getZ() + 0.5);
+                level.addFreshEntity(pig[0]);
+            })
+            .thenWaitUntil(() -> helper.assertTrue(
+                level.getEntities((Entity) null, box, e -> e == pig[0]).contains(pig[0]),
+                "the serial search does not find the pig yet"))
+            .thenExecute(() -> {
+                assertForeignSearchStops(helper, level, index, owners[0], box);
+                helper.succeed();
+            });
+    }
+
+    private static void assertForeignSearchStops(GameTestHelper helper, ServerLevel level,
+            LevelRegionIndex index, Region near, net.minecraft.world.phys.AABB box) {
+        java.util.concurrent.atomic.AtomicReference<Throwable> withSubject =
+            new java.util.concurrent.atomic.AtomicReference<>();
+        RegionWorkers.runAllAndWait(List.of(() -> {
+            RegionThreadContext.enter(near, index.levelKey(), level, index.ownerLookup());
+            RegionThreadContext.Binding binding = RegionThreadContext.currentBinding();
+            Object previous = binding.enterSubject(net.minecraft.world.entity.EntityTypes.PIG);
+            try {
+                level.getEntities((Entity) null, box, e -> true);
+            } catch (Throwable failure) {
+                withSubject.set(failure);
+            } finally {
+                binding.exitSubject(previous);
+                RegionThreadContext.exit();
+            }
+        }, () -> { }));
+        if (Config.perTypeFallback) {
+            helper.assertTrue(withSubject.get() instanceof
+                    org.texboobcat.tessellate.region.EntityMainThreadRetry.Miss,
+                "a worker's search into another region's cell did not stop for a rerun: "
+                    + withSubject.get());
+        }
+    }
+
     @SuppressWarnings("PMD.NcssCount")
     public static void mainThreadBoundaryHandoffs(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();

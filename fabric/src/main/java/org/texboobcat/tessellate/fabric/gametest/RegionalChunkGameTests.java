@@ -116,6 +116,11 @@ public final class RegionalChunkGameTests {
         return blocked;
     }
 
+    @GameTest(maxTicks = 400)
+    public void largeSearchesIntoAnotherRegionRerun(GameTestHelper helper) {
+        RegionalChunkGameTestCases.largeSearchesIntoAnotherRegionRerun(helper);
+    }
+
     @GameTest(maxTicks = 300)
     public void otherModsWrappersStillRun(GameTestHelper helper) {
         RegionalChunkGameTestCases.otherModsWrappersStillRun(helper);
