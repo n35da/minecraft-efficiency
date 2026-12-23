@@ -20,16 +20,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: true
-      - name: Decompile
-        run: bash ./gradlew :fabric:genSourcesWithVineflower --no-daemon -q || bash ./gradlew genSources --no-daemon -q
+      - name: Resolve
+        run: bash ./gradlew :fabric:dependencies --configuration runtimeClasspath --no-daemon -q > /dev/null || true
       - name: Print audit targets
         run: |
           set +e
-          mkdir -p src
-          for j in $(find ~/.gradle "$PWD" -name "*sources*.jar" 2>/dev/null | grep -i minecraft); do
-            (cd src && unzip -qo "$j" 'net/minecraft/*' 2>/dev/null)
-          done
-          meth() { f=$(find src -name "$1" | head -1); n=$(grep -n "$2" "$f" | head -1 | cut -d: -f1); if [ -n "$n" ]; then echo "----- $f:$n"; sed -n "${n},$((n+$3))p" "$f"; else echo "----- $1: $2 NOT FOUND"; fi; }
-          SP=src/net/minecraft/server/level/ServerPlayer.java; EN=src/net/minecraft/world/entity/Entity.java
-          SC=src/net/minecraft/server/level/ServerChunkCache.java; grep -n "broadcastChangedChunks\|chunkHoldersToBroadcast\|private void tickChunks\|void tickChunks" $SC
-          n=$(grep -n "void broadcastChangedChunks" $SC | head -1 | cut -d: -f1); sed -n "${n},$((n+18))p" $SC
+          j=$(find ~/.gradle -name "fabric-api-lookup-api-v1*.jar" | grep -v sources | head -1); echo "JAR $j"
+          mkdir -p la && (cd la && unzip -qo "$j")
+          find la -name "*.class" | grep -i "mixin\|ServerLevelCache\|BlockApiCacheImpl" 
+          for c in $(find la -name "*.class" | grep -i "mixin/lookup\|ServerLevelCache\|BlockApiCacheImpl"); do echo "===== $c"; javap -p -c -cp la "${c#la/}" 2>/dev/null | sed 's/^/  /' | grep -v "^  *[0-9]*: \(aload\|astore\|iload\|dup\|pop\|return\|areturn\)" | head -120; done
+          cat la/*.mixins.json la/fabric-lookup*.json 2>/dev/null
+          curl -s "https://api.modrinth.com/v2/project/techreborn/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D" | python3 -c "import json,sys; v=json.load(sys.stdin)[0]; print(v['version_number']); print([f['url'] for f in v['files'] if f['primary']][0])" > tr.txt; cat tr.txt
+          curl -sL "$(tail -1 tr.txt)" -o tr.jar; mkdir -p trj && (cd trj && unzip -qo ../tr.jar)
+          grep -rl "CableBlockEntity" trj --include=*.class | head -5
+          c=$(find trj -name "TRBlockEntities.class" | head -1); javap -p -c -constants -cp trj "${c#trj/}" | grep -n -i "cable" | head -20
+          find trj -name "*.class" | xargs grep -l "CableTickManager" | head
