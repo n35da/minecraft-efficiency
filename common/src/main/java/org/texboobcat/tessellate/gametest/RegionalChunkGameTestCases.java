@@ -577,6 +577,113 @@ public final class RegionalChunkGameTestCases {
             + ", " + chunkLoadState(level, probe.chunkPosition().pack());
     }
 
+    private static void assertMovedSpawnIsKept(GameTestHelper helper, ServerLevel level, BlockPos start,
+            BiFunction<ServerLevel, String, ServerPlayer> mockPlayerFactory) {
+        // A naturally spawned mob that moves between its reservation and its spawn is kept, and
+        // natural spawning stays multithreaded (review-mt19 R2).
+        ParallelNaturalSpawner.Stats spawnBefore = ParallelNaturalSpawner.stats();
+        net.minecraft.world.entity.monster.zombie.Zombie spawned =
+            net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level,
+                net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+        helper.assertTrue(spawned != null, "could not create a zombie");
+        spawned.setPos(start.getX() + 0.5, start.getY(), start.getZ() + 0.5);
+        // Natural spawning admits a mob only near a player.
+        ServerPlayer watcher = mockPlayerFactory.apply(level, "test-mock-spawn-watcher");
+        watcher.teleportTo(level, start.getX() + 0.5, start.getY(), start.getZ() + 0.5, Set.of(),
+            0.0F, 0.0F, false);
+        ParallelNaturalSpawner.State spawnState = new ParallelNaturalSpawner.State(level, 289,
+            it.unimi.dsi.fastutil.objects.Object2IntMaps.emptyMap(), List.of(),
+            chunk -> level.getChunkSource().getChunkNow(
+                net.minecraft.world.level.ChunkPos.getX(chunk),
+                net.minecraft.world.level.ChunkPos.getZ(chunk)));
+        AtomicBoolean reserved = new AtomicBoolean();
+        ParallelNaturalSpawner.run(spawnState, () -> {
+            reserved.set(ParallelNaturalSpawner.reserve(spawned));
+            if (reserved.get()) {
+                spawned.setPos(spawned.getX() + 3.0, spawned.getY(), spawned.getZ());
+                ParallelNaturalSpawner.afterSpawn(spawned, () -> { });
+            }
+        });
+        helper.assertTrue(reserved.get(), "the test spawn was not admitted: "
+            + ParallelNaturalSpawner.stats());
+        helper.assertTrue(ParallelNaturalSpawner.parallelAllowed(),
+            "a mob that moved before its spawn ended parallel natural spawning: "
+                + ParallelNaturalSpawner.degradeReason());
+        helper.assertTrue(ParallelNaturalSpawner.stats().committed() == spawnBefore.committed() + 1,
+            "a mob that moved before its spawn was not committed");
+        RegionTracker.quiesceAndDrain();
+        ParallelNaturalSpawner.resetMoveLog();
+        spawned.discard();
+        level.getServer().getPlayerList().remove(watcher);
+    }
+
+    private static void assertPlayersAreNeverSliced(GameTestHelper helper, ServerLevel level, BlockPos start,
+            BiFunction<ServerLevel, String, ServerPlayer> mockPlayerFactory) {
+        // A throttled region never slices a player or what the player rides (S11).
+        ServerPlayer rower = mockPlayerFactory.apply(level, "test-mock-rower");
+        Entity boat = net.minecraft.world.entity.EntityTypes.OAK_BOAT.create(level,
+            net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        Entity sliced = net.minecraft.world.entity.EntityTypes.PIG.create(level,
+            net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        helper.assertTrue(boat != null && sliced != null, "could not create a boat and a pig");
+        boat.setPos(start.getX() + 0.5, start.getY(), start.getZ() + 4.5);
+        level.addFreshEntity(boat);
+        rower.teleportTo(level, boat.getX(), boat.getY(), boat.getZ(), Set.of(), 0.0F, 0.0F,
+            false);
+        helper.assertTrue(rower.startRiding(boat), "the player could not ride the boat");
+        int pigSlices = 0;
+        for (int slice = 0; slice < 4; slice++) {
+            helper.assertTrue(org.texboobcat.tessellate.region.ThrottleSlices.ticks(rower, 4, slice),
+                "a throttled region skipped a player on slice " + slice);
+            helper.assertTrue(org.texboobcat.tessellate.region.ThrottleSlices.ticks(boat, 4, slice),
+                "a throttled region skipped a player's boat on slice " + slice);
+            pigSlices += org.texboobcat.tessellate.region.ThrottleSlices.ticks(sliced, 4, slice)
+                ? 1 : 0;
+        }
+        helper.assertTrue(pigSlices == 1,
+            "a pig ticked on " + pigSlices + " of 4 slices of a throttled region");
+        rower.stopRiding();
+        boat.discard();
+        level.getServer().getPlayerList().remove(rower);
+    }
+
+    private static void assertZombieKillConverts(GameTestHelper helper, ServerLevel level,
+            BlockPos start, java.util.function.Function<Runnable, Runnable> bound) {
+        // A zombie that kills an unemployed villager on a worker still leaves a zombie villager.
+        net.minecraft.world.Difficulty difficulty = level.getDifficulty();
+        level.getServer().setDifficulty(net.minecraft.world.Difficulty.HARD, true);
+        try {
+            BlockPos killAt = start.above(3);
+            net.minecraft.world.entity.npc.villager.Villager victim =
+                net.minecraft.world.entity.EntityTypes.VILLAGER.create(level,
+                    net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            net.minecraft.world.entity.monster.zombie.Zombie zombie =
+                net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level,
+                    net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            helper.assertTrue(victim != null && zombie != null,
+                "could not create a villager and a zombie");
+            victim.setPos(killAt.getX() + 0.5, killAt.getY(), killAt.getZ() + 0.5);
+            zombie.setPos(victim.getX(), victim.getY(), victim.getZ());
+            level.addFreshEntity(victim);
+            level.addFreshEntity(zombie);
+            RegionWorkers.runAllAndWait(List.of(bound.apply(
+                () -> org.texboobcat.tessellate.region.CompatibilityTicks.tickEntity(zombie,
+                    e -> victim.hurtServer(level, level.damageSources().mobAttack(zombie),
+                        1000.0F))), () -> { }));
+            RegionTracker.quiesceAndDrain();
+            List<net.minecraft.world.entity.monster.zombie.ZombieVillager> converted =
+                level.getEntitiesOfClass(
+                    net.minecraft.world.entity.monster.zombie.ZombieVillager.class,
+                    new AABB(killAt).inflate(3.0));
+            helper.assertTrue(!converted.isEmpty(),
+                "a zombie's kill on a worker left no zombie villager");
+            converted.forEach(Entity::discard);
+            zombie.discard();
+        } finally {
+            level.getServer().setDifficulty(difficulty, true);
+        }
+    }
+
     private static String splitFailure(ServerLevel level, LevelRegionIndex index,
             ServerPlayer[] players, Region first, Region second, int stage) {
         return "distant players do not own separate regions: stage=" + stage
@@ -1217,103 +1324,11 @@ public final class RegionalChunkGameTestCases {
         helper.assertTrue(rolled.get() != null && rolled.get() != main,
             "an ordinary first trade roll left the worker: " + rolled.get());
 
-        // A naturally spawned mob that moves between its reservation and its spawn is kept, and
-        // natural spawning stays multithreaded (review-mt19 R2).
-        ParallelNaturalSpawner.Stats spawnBefore = ParallelNaturalSpawner.stats();
-        net.minecraft.world.entity.monster.zombie.Zombie spawned =
-            net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level,
-                net.minecraft.world.entity.EntitySpawnReason.NATURAL);
-        helper.assertTrue(spawned != null, "could not create a zombie");
-        spawned.setPos(start.getX() + 0.5, start.getY(), start.getZ() + 0.5);
-        // Natural spawning admits a mob only near a player.
-        ServerPlayer watcher = mockPlayerFactory.apply(level, "test-mock-spawn-watcher");
-        watcher.teleportTo(level, start.getX() + 0.5, start.getY(), start.getZ() + 0.5, Set.of(),
-            0.0F, 0.0F, false);
-        ParallelNaturalSpawner.State spawnState = new ParallelNaturalSpawner.State(level, 289,
-            it.unimi.dsi.fastutil.objects.Object2IntMaps.emptyMap(), List.of(),
-            chunk -> level.getChunkSource().getChunkNow(
-                net.minecraft.world.level.ChunkPos.getX(chunk),
-                net.minecraft.world.level.ChunkPos.getZ(chunk)));
-        AtomicBoolean reserved = new AtomicBoolean();
-        ParallelNaturalSpawner.run(spawnState, () -> {
-            reserved.set(ParallelNaturalSpawner.reserve(spawned));
-            if (reserved.get()) {
-                spawned.setPos(spawned.getX() + 3.0, spawned.getY(), spawned.getZ());
-                ParallelNaturalSpawner.afterSpawn(spawned, () -> { });
-            }
-        });
-        helper.assertTrue(reserved.get(), "the test spawn was not admitted: "
-            + ParallelNaturalSpawner.stats());
-        helper.assertTrue(ParallelNaturalSpawner.parallelAllowed(),
-            "a mob that moved before its spawn ended parallel natural spawning: "
-                + ParallelNaturalSpawner.degradeReason());
-        helper.assertTrue(ParallelNaturalSpawner.stats().committed() == spawnBefore.committed() + 1,
-            "a mob that moved before its spawn was not committed");
-        RegionTracker.quiesceAndDrain();
-        ParallelNaturalSpawner.resetMoveLog();
-        spawned.discard();
-        level.getServer().getPlayerList().remove(watcher);
+        assertMovedSpawnIsKept(helper, level, start, mockPlayerFactory);
 
-        // A throttled region never slices a player or what the player rides (S11).
-        ServerPlayer rower = mockPlayerFactory.apply(level, "test-mock-rower");
-        Entity boat = net.minecraft.world.entity.EntityTypes.OAK_BOAT.create(level,
-            net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-        Entity sliced = net.minecraft.world.entity.EntityTypes.PIG.create(level,
-            net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-        helper.assertTrue(boat != null && sliced != null, "could not create a boat and a pig");
-        boat.setPos(start.getX() + 0.5, start.getY(), start.getZ() + 4.5);
-        level.addFreshEntity(boat);
-        rower.teleportTo(level, boat.getX(), boat.getY(), boat.getZ(), Set.of(), 0.0F, 0.0F,
-            false);
-        helper.assertTrue(rower.startRiding(boat), "the player could not ride the boat");
-        int pigSlices = 0;
-        for (int slice = 0; slice < 4; slice++) {
-            helper.assertTrue(org.texboobcat.tessellate.region.ThrottleSlices.ticks(rower, 4, slice),
-                "a throttled region skipped a player on slice " + slice);
-            helper.assertTrue(org.texboobcat.tessellate.region.ThrottleSlices.ticks(boat, 4, slice),
-                "a throttled region skipped a player's boat on slice " + slice);
-            pigSlices += org.texboobcat.tessellate.region.ThrottleSlices.ticks(sliced, 4, slice)
-                ? 1 : 0;
-        }
-        helper.assertTrue(pigSlices == 1,
-            "a pig ticked on " + pigSlices + " of 4 slices of a throttled region");
-        rower.stopRiding();
-        boat.discard();
-        level.getServer().getPlayerList().remove(rower);
+        assertPlayersAreNeverSliced(helper, level, start, mockPlayerFactory);
 
-        // A zombie that kills an unemployed villager on a worker still leaves a zombie villager.
-        net.minecraft.world.Difficulty difficulty = level.getDifficulty();
-        level.getServer().setDifficulty(net.minecraft.world.Difficulty.HARD, true);
-        try {
-            BlockPos killAt = start.above(3);
-            net.minecraft.world.entity.npc.villager.Villager victim =
-                net.minecraft.world.entity.EntityTypes.VILLAGER.create(level,
-                    net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-            net.minecraft.world.entity.monster.zombie.Zombie zombie =
-                net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level,
-                    net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-            helper.assertTrue(victim != null && zombie != null,
-                "could not create a villager and a zombie");
-            victim.setPos(killAt.getX() + 0.5, killAt.getY(), killAt.getZ() + 0.5);
-            zombie.setPos(victim.getX(), victim.getY(), victim.getZ());
-            level.addFreshEntity(victim);
-            level.addFreshEntity(zombie);
-            RegionWorkers.runAllAndWait(List.of(bound.apply(
-                () -> org.texboobcat.tessellate.region.CompatibilityTicks.tickEntity(zombie,
-                    e -> victim.hurtServer(level, level.damageSources().mobAttack(zombie),
-                        1000.0F))), () -> { }));
-            RegionTracker.quiesceAndDrain();
-            List<net.minecraft.world.entity.monster.zombie.ZombieVillager> converted =
-                level.getEntitiesOfClass(
-                    net.minecraft.world.entity.monster.zombie.ZombieVillager.class,
-                    new AABB(killAt).inflate(3.0));
-            helper.assertTrue(!converted.isEmpty(),
-                "a zombie's kill on a worker left no zombie villager");
-            converted.forEach(Entity::discard);
-            zombie.discard();
-        } finally {
-            level.getServer().setDifficulty(difficulty, true);
-        }
+        assertZombieKillConverts(helper, level, start, bound);
 
         // Scheduled-tick questions from a worker get an answer and leave multithreading on.
         BlockPos remote = start.offset(16 * 640, 0, 0);
