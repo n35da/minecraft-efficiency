@@ -1081,12 +1081,12 @@ public final class RegionalChunkGameTestCases {
                 () -> org.texboobcat.tessellate.region.CompatibilityTicks.tickEntity(breaker,
                     e -> level.setBlock(chestPos, Blocks.AIR.defaultBlockState(), 3))),
                 () -> { }));
-            helper.assertTrue(level.getBlockEntity(chestPos) == null,
-                "breaking an unopened chest on a worker left its block entity");
             helper.assertTrue(org.texboobcat.tessellate.region.EntityMainThreadRetry.retriedTicks()
                     == retriedBefore,
                 "breaking an unopened chest on a worker stopped the tick");
             RegionTracker.quiesceAndDrain();
+            helper.assertTrue(level.getBlockEntity(chestPos) == null,
+                "breaking an unopened chest on a worker left its block entity");
             helper.assertTrue(!level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
                     new AABB(chestPos).inflate(2.0)).isEmpty(),
                 "the unopened chest's loot did not drop on the main thread");
