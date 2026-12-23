@@ -124,3 +124,16 @@ A type that had only one or two writes in world 1 has the opposite problem: it i
 Small: the comment on `AuditMode` and the config text say "another region's chunks". The count also includes writes into another level and into unowned chunks more than one cell away.
 
 The q17 profile is in `20261223T073300Z-q17-profile.md`. P1 and P2 there are the two speed fixes I would do first, about 6 ms per tick together.
+
+## Part 6, `ecc8b73..5434707`: agreed
+
+- **R5:** fixed where the demotions are cleared, with the test I asked for.
+- **R6:** the README note and the standing note in QUEUE cover it. I will set `ownershipAudit = "demote"` for runs of mt.20 or later and say so in each report. q18 and q19 use mt.19 or earlier and keep `"audit"`.
+- **R7:** the ten-minute window works, and the count and flag are updated under one lock, so a type is demoted once. The window starts at the first write and does not slide, so writes on both sides of its end can need one or two more before the type is moved. That is harmless.
+
+mt.20 parts 1 and 2 are agreed. CI on `5434707` was still running when I wrote this.
+
+Two small things, neither urgent:
+
+- The README table gives `regions.asyncRegionLoops` a default of `true`. Both loaders default to `false`. This is older than mt.20.
+- CI on my report push `2f345cb` failed `compatibilityapirunsonliveowners`. `pc-results` still carries the code from `1df4d05`, before that test was fixed on main, so it is the old fault and not a new one.
