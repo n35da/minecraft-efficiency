@@ -144,6 +144,10 @@ public final class TessellateCommand {
         if (resumed != null && !tellOperators(server, resumed)) {
             RegionTracker.keepSerialNotice(resumed);
         }
+        for (String throttle = RegionTracker.takeThrottleNotice(); throttle != null;
+             throttle = RegionTracker.takeThrottleNotice()) {
+            tellOperators(server, throttle);
+        }
         String notice = RegionTracker.takeSerialNotice();
         if (notice == null) {
             return;

@@ -1255,6 +1255,33 @@ public final class RegionalChunkGameTestCases {
         spawned.discard();
         level.getServer().getPlayerList().remove(watcher);
 
+        // A throttled region never slices a player or what the player rides (S11).
+        ServerPlayer rower = mockPlayerFactory.apply(level, "test-mock-rower");
+        Entity boat = net.minecraft.world.entity.EntityTypes.OAK_BOAT.create(level,
+            net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        Entity sliced = net.minecraft.world.entity.EntityTypes.PIG.create(level,
+            net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        helper.assertTrue(boat != null && sliced != null, "could not create a boat and a pig");
+        boat.setPos(start.getX() + 0.5, start.getY(), start.getZ() + 4.5);
+        level.addFreshEntity(boat);
+        rower.teleportTo(level, boat.getX(), boat.getY(), boat.getZ(), Set.of(), 0.0F, 0.0F,
+            false);
+        helper.assertTrue(rower.startRiding(boat), "the player could not ride the boat");
+        int pigSlices = 0;
+        for (int slice = 0; slice < 4; slice++) {
+            helper.assertTrue(org.texboobcat.tessellate.region.ThrottleSlices.ticks(rower, 4, slice),
+                "a throttled region skipped a player on slice " + slice);
+            helper.assertTrue(org.texboobcat.tessellate.region.ThrottleSlices.ticks(boat, 4, slice),
+                "a throttled region skipped a player's boat on slice " + slice);
+            pigSlices += org.texboobcat.tessellate.region.ThrottleSlices.ticks(sliced, 4, slice)
+                ? 1 : 0;
+        }
+        helper.assertTrue(pigSlices == 1,
+            "a pig ticked on " + pigSlices + " of 4 slices of a throttled region");
+        rower.stopRiding();
+        boat.discard();
+        level.getServer().getPlayerList().remove(rower);
+
         // A zombie that kills an unemployed villager on a worker still leaves a zombie villager.
         net.minecraft.world.Difficulty difficulty = level.getDifficulty();
         level.getServer().setDifficulty(net.minecraft.world.Difficulty.HARD, true);

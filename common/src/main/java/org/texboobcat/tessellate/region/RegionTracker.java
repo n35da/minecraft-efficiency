@@ -40,12 +40,38 @@ public final class RegionTracker {
         serverTickNanos = nanos;
     }
 
+    // Wall time of each level's region phase in its latest tick; see RegionPhaseClock.
+    private static final Map<LevelRegionIndex, Long> REGION_PHASE_NANOS =
+        new java.util.IdentityHashMap<>();
+
+    // Throttle notices for operators; dropped when no operator is online to read them.
+    private static final java.util.Queue<String> THROTTLE_NOTICES =
+        new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+    static void queueThrottleNotice(String notice) {
+        if (THROTTLE_NOTICES.size() < 32) {
+            THROTTLE_NOTICES.add(notice);
+        }
+    }
+
+    @javax.annotation.Nullable
+    public static String takeThrottleNotice() {
+        return THROTTLE_NOTICES.poll();
+    }
+
+    public static void recordRegionPhase(LevelRegionIndex index, long wallNanos) {
+        REGION_PHASE_NANOS.put(index, wallNanos);
+    }
+
     public static long regionWorkNanos() {
+        return RegionPhaseClock.total(REGION_PHASE_NANOS, INDEXES.values(),
+            RegionTracker::summedRegionCost);
+    }
+
+    private static long summedRegionCost(LevelRegionIndex index) {
         long total = 0L;
-        for (LevelRegionIndex index : INDEXES.values()) {
-            for (Region region : index.regionizer().regions()) {
-                total += region.lastTickNanos() + region.lastBlockEntityNanos();
-            }
+        for (Region region : index.regionizer().regions()) {
+            total += region.lastTickNanos() + region.lastBlockEntityNanos();
         }
         return total;
     }
@@ -79,7 +105,8 @@ public final class RegionTracker {
                 MainThreadBoundaries.globalSource(index.levelKey()),
                 RegionTracker::quiesceAndDrain);
         }
-        INDEXES.remove(level.dimension());
+        LevelRegionIndex removed = INDEXES.remove(level.dimension());
+        REGION_PHASE_NANOS.remove(removed);
     }
 
     // A chunk crossed the entity-ticking threshold. Main thread, from ChunkMapMixin.
@@ -379,6 +406,7 @@ public final class RegionTracker {
 
     public static void reset() {
         INDEXES.clear();
+        REGION_PHASE_NANOS.clear();
         VIOLATIONS.clear();
         parallelAllowed = true;
         degradeReason = null;

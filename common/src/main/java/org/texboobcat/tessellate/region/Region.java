@@ -35,6 +35,11 @@ public final class Region {
     // and reproduce the very spike the throttle exists to remove.
     private volatile int phase;
 
+    // Throttle notices (ThrottleNotices). Main thread only.
+    private long throttleStateSince;
+    private boolean throttleStateThrottled;
+    private boolean throttleNoticeSent;
+
     // Cost estimate: scheduled/chunk/entity work plus block-entity work for one full tick.
     private volatile long costNanos;
 
@@ -157,6 +162,37 @@ public final class Region {
     // Whether a member with this stable key belongs to the slice running on this tick.
     public boolean memberInSlice(int memberKey, int slice) {
         return slice < 0 || Math.floorMod(memberKey, this.tickDivisor) == slice;
+    }
+
+    // A notice for operators when this region has been slowed, or back at full speed after
+    // being reported slowed, for holdNanos; otherwise null.
+    String throttleNotice(long nowNanos, long holdNanos, String levelKey) {
+        boolean throttled = this.tickDivisor > 1;
+        if (throttled != this.throttleStateThrottled || this.throttleStateSince == 0L) {
+            this.throttleStateThrottled = throttled;
+            this.throttleStateSince = nowNanos;
+            return null;
+        }
+        if (nowNanos - this.throttleStateSince < holdNanos || throttled == this.throttleNoticeSent) {
+            return null;
+        }
+        this.throttleNoticeSent = throttled;
+        String where = "the area around " + describeCentre() + " in " + levelKey;
+        return throttled
+            ? "Tessellate is ticking " + where + " at " + ThrottleNotices.speed(this.tickDivisor)
+                + " normal speed to keep the server at 20 ticks per second. Players and what "
+                + "they ride are not slowed."
+            : "Tessellate is ticking " + where + " at normal speed again.";
+    }
+
+    private String describeCentre() {
+        if (this.sections.isEmpty()) {
+            return "an empty region";
+        }
+        long section = this.sections.iterator().nextLong();
+        int size = 16 << this.sectionShift;
+        return "x " + (RegionSectionPos.x(section) * size + size / 2)
+            + ", z " + (RegionSectionPos.z(section) * size + size / 2);
     }
 
     public int phase() {

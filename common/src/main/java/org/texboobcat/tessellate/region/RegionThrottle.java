@@ -21,6 +21,12 @@ public final class RegionThrottle {
     // Reads configuration and delegates. The policy itself takes its inputs as arguments so it
     // can be tested without a running game: Config builds a ModConfigSpec in its
     // static initializer and cannot even be loaded outside NeoForge.
+    public static void apply(Collection<Region> regions, String levelKey) {
+        apply(regions);
+        ThrottleNotices.update(regions, levelKey, System.nanoTime(),
+            RegionTracker::queueThrottleNotice);
+    }
+
     public static void apply(Collection<Region> regions) {
         apply(regions,
             Config.adaptiveThrottling,

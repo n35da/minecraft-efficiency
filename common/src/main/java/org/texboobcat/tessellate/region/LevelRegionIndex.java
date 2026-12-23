@@ -384,7 +384,9 @@ public final class LevelRegionIndex implements RegionizerListener {
             ? this.orphans.snapshot()
             : List.of();
 
+        long phaseStart = System.nanoTime();
         RegionWorkers.runAllAndWaitOrDegrade(tasks, "full region tick");
+        RegionTracker.recordRegionPhase(this, System.nanoTime() - phaseStart);
 
         tickUnownedRegionWork(drains, chunkWork, eventDrain);
         // Custom spawners are main-thread work. The chunk batch leases their player regions
@@ -479,6 +481,7 @@ public final class LevelRegionIndex implements RegionizerListener {
 
     private void tickEntityStates(List<RegionTickState> ordered, Consumer<Entity> consumer,
                                   boolean canParallelise) {
+        RegionTracker.recordRegionPhase(this, RegionPhaseClock.NOT_TIMED);
         if (canParallelise && ordered.size() > 1) {
             List<Runnable> tasks = new ArrayList<>(ordered.size());
             for (RegionTickState state : ordered) {
@@ -525,6 +528,7 @@ public final class LevelRegionIndex implements RegionizerListener {
                                       Consumer<Entity> entityConsumer, boolean tickEntityPhase,
                                       RegionalLevelAccess levelAccess,
                                       RegionalChunkWork chunkWork, Runnable eventDrain) {
+        RegionTracker.recordRegionPhase(this, RegionPhaseClock.NOT_TIMED);
         tickUnownedRegionWork(drains, chunkWork, eventDrain);
         chunkWork.finishGlobal().run();
         this.drainDeferredCallbacks();
@@ -664,7 +668,7 @@ public final class LevelRegionIndex implements RegionizerListener {
             if (tickEntityPhase) {
                 PhaseStats.measure(PhaseStats.Phase.ENTITIES, () -> {
                     for (Entity entity : state.currentSnapshot()) {
-                        if (run.includes(entity.getId())) {
+                        if (ThrottleSlices.ticks(entity, run.divisor(), run.slice())) {
                             tickEntity(entity, entityConsumer);
                         }
                     }
@@ -719,7 +723,7 @@ public final class LevelRegionIndex implements RegionizerListener {
                 for (Entity entity : state.currentSnapshot()) {
                     // Sliced by entity id: a stable, evenly spread key, so each entity ticks
                     // exactly once per divisor ticks regardless of list order.
-                    if (slice >= 0 && !region.memberInSlice(entity.getId(), slice)) {
+                    if (slice >= 0 && !ThrottleSlices.ticks(entity, region.tickDivisor(), slice)) {
                         continue;
                     }
                     tickEntity(entity, consumer);
@@ -853,7 +857,7 @@ public final class LevelRegionIndex implements RegionizerListener {
         }
 
         updateRegionCosts();
-        RegionThrottle.apply(this.regionizer.regions());
+        RegionThrottle.apply(this.regionizer.regions(), this.levelKey);
     }
 
     private void resetTickState() {

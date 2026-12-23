@@ -207,3 +207,19 @@ holder's level, full status and pending-unload flag, and the throttle's own debu
   tickets=no_ticket, holder=level 32, full BLOCK_TICKING`, throttle empty: the test's own chunk
   had no ticket and was only block-ticking from a neighbour, so the probe could never tick. The
   test now forces that chunk and waits until it is entity-ticking, and unforces it at the end.
+
+## mt.20 part 1: S11 throttle (for review)
+
+As in your plan, with the owner's lean (keep it on by default once changes 2 and 3 are in):
+- Change 1: `RegionPhaseClock`. Each level records the wall time around
+  `runAllAndWaitOrDegrade(... "full region tick")`; `regionWorkNanos` adds those up, and falls back
+  to the old sum of region costs for a level whose latest tick did not time the phase as a whole
+  (entity-only path, async loops). Unit test `RegionPhaseClockTest`.
+- Change 2: `ThrottleSlices.ticks` keeps players, and any entity with a player among its indirect
+  passengers, in every slice; used at both entity slicing sites. Game test in the audit test:
+  a mock player and its boat tick on all four slices at divisor 4, a pig on one.
+- Change 3: `ThrottleNotices` (state on `Region`): after 10 seconds slowed, operators get one
+  gold line naming the area ("around x, z in level") and the speed; after 10 seconds back at full
+  speed, one line saying so. A region that flickers says nothing. Dropped if no operator is online
+  (unlike the serial notice, which is kept). Unit test `ThrottleNoticesTest`.
+- Not done: redstone stays on game time, as you advised; the README note comes with the docs pass.
