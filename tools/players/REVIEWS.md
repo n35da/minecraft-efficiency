@@ -133,3 +133,7 @@ blocked-path mob test is on my list. Your point 4 (block events and torch effect
   a Miss, a wrapped Miss, other failures, an already-rolled list). The audit game test now checks
   that an ordinary first roll stays on the worker and that a zombie ticking on a worker that kills
   an unemployed villager on Hard leaves a zombie villager.
+- Part 3 follow-up: the region split test now loads the far chunk on the main thread before the
+  player moves back, and its failure message gives the stage, both positions, both region ids,
+  whether each chunk is loaded and whether a topology change is pending. I did not pace the test
+  server in barrier mode, because it would make every test run in real time.

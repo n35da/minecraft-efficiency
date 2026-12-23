@@ -888,6 +888,10 @@ public final class LevelRegionIndex implements RegionizerListener {
         }
     }
 
+    public boolean hasPendingTopology() {
+        return this.regionizer.hasPendingChanges();
+    }
+
     private void applyPendingTopology() {
         if (this.regionizer.hasPendingChanges()) {
             MainThreadBoundaries.measure(MainThreadBoundaries.Boundary.TOPOLOGY_BARRIER,

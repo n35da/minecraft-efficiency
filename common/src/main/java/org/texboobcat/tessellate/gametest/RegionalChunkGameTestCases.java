@@ -438,6 +438,9 @@ public final class RegionalChunkGameTestCases {
                 Region second = index.regionForChunk(players[1].chunkPosition());
                 helper.assertTrue(first != null && first == second,
                     "player regions did not merge after moving together");
+                // Load the far chunk now, on the main thread, so a slow machine does not spend
+                // the test's ticks waiting for it to load after the move.
+                level.getChunkAt(cropPositions[1]);
                 players[1].teleportTo(level, cropPositions[1].getX() + 0.5,
                     cropPositions[1].getY() + 2.0, cropPositions[1].getZ() + 0.5,
                     Set.of(), 0.0F, 0.0F, false);
@@ -449,7 +452,16 @@ public final class RegionalChunkGameTestCases {
             Region first = index.regionForChunk(players[0].chunkPosition());
             Region second = index.regionForChunk(players[1].chunkPosition());
             helper.assertTrue(first != null && second != null && first != second,
-                "distant players do not own separate regions");
+                "distant players do not own separate regions: stage=" + topologyStage[0]
+                    + ", positions=" + players[0].blockPosition() + " and "
+                    + players[1].blockPosition()
+                    + ", regions=" + (first == null ? "none" : first.id()) + " and "
+                    + (second == null ? "none" : second.id())
+                    + ", chunks loaded=" + level.hasChunk(players[0].chunkPosition().x(),
+                        players[0].chunkPosition().z())
+                    + " and " + level.hasChunk(players[1].chunkPosition().x(),
+                        players[1].chunkPosition().z())
+                    + ", pending topology=" + index.hasPendingTopology());
             for (int currentLocation = 0; currentLocation < cropPositions.length;
                  currentLocation++) {
                 BlockPos activeCrop = cropPositions[currentLocation];
