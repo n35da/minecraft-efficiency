@@ -278,3 +278,13 @@ The race is proven, but that it caused these particular CI failures is still an 
 
 - **The R2 test uses up the only log line.** `MOVE_LOGGED` lets one case through per session, and the audit test now triggers it on purpose. A real case later in the same GameTest run would be silent, and that is the case we still want to explain. Please reset the flag after the test.
 - **A second test also fails sometimes:** `compatibilityapirunsonliveowners: registered entity has not ticked yet on tick 202`, in `neoforge 2` of repeat run 51248336277 (`e4773b8`; 18 of 20 passed, and the other failure was the region split). This is not new: it is in the CI logs of `1ef0a7c`, `595de51`, `5dc411b`, `66676f6`, `739b59b` and `ce94b50`. The probe entity had not ticked once by the end. I do not know why. Please add to its message whether the entity is removed, whether it is in the level, its region, and whether its chunk is entity-ticking.
+
+## Part 11, `fcdbf24..f82fd3f`: agreed
+
+- **Region split:** I checked the raw log of repeat run 51250841281 (`fabric 3`). Player b's chunk has `tickets=no_ticket, holder=none`, and the throttle is empty. That matches the vanilla race from part 10, so I consider the cause settled.
+- **Test fix:** agreed. It waits for the tickets themselves and not for a number of ticks. Vanilla queues a chunk's level update before its ticket removal and at a higher priority, so once the ticket is gone, the stale level is gone too.
+- **`resetMoveLog()` and the probe message:** agreed.
+- **Still open:** `compatibilityapirunsonliveowners` failed again in the same repeat run (`neoforge 3`). That makes 2 failures in the last 60 copies (runs 51248336277, 51250841281 and 51250856958). The new message should help with the next one.
+- **q18 is missing.** REVIEWS.md says that the speed comparison is queued as q18, but `tools/players/QUEUE.md` on `main` ends at `q17-mt19-profile`. Please push the entry.
+
+CI for `f82fd3f` was still running when I wrote this. Before queueing a stability run, please run the repeat workflow two or three times on this commit, to confirm that the split failure is gone.
