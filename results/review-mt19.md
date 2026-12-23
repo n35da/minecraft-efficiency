@@ -158,3 +158,38 @@ I compared the six known failures with 56 passing server runs. "Ownerless" is th
 ### Our server runs
 
 No PC bench log from a build after mt.15 contains an ownerless warning, so we have not seen this on a real server. Two mt.12 edge runs in q07 did have one ownerless entity, for 9 and 21 minutes. They look like a different fault: the bot `edget` had just joined and gone through a portal, and the log first says "1 ticking entity(s) were in the wrong region; repaired".
+
+## Part 7, `3f02f76..8f82ef6`: the repeat run found a second fault (R2)
+
+I read the logs of `GameTest repeat` 51244322192 (20 server runs on `8f82ef6`): 19 passed and `neoforge 9` failed. **It is not the region split failure.** That one did not occur in these 20 runs, which does not clear it: at the earlier rate (6 failures in 62 server runs), 20 clean runs happen about one time in eight.
+
+### R2: one moved mob turns parallel natural spawning off for the session
+
+`neoforge 9` reports "regional hostile mob cap exceeded vanilla's one-player limit in region 0: 74 on tick 4802". The first error comes 7 seconds earlier:
+
+```
+[04:10:47] tessellate: falling back to serial natural spawning for this session: natural spawning failed on a worker:
+java.lang.IllegalStateException: a natural-spawn hook moved or replaced the reserved mob
+    at ParallelNaturalSpawner$Pending.commit(ParallelNaturalSpawner.java:77)
+```
+
+The mob count is probably a follow-on effect. The test would have failed at its `parallelAllowed` check anyway, since spawning had already gone serial.
+
+**Why it matters outside the test:** `commit` throws if the mob's block position changed between the reservation and `afterSpawn`. Vanilla has no such rule. One such mob, for example one that another mod's spawn hook moves, ends parallel spawning until a restart or `/tessellate parallel resume`.
+
+**How often:** once in these 20 runs. The error is in none of the earlier CI logs I saved and in none of the 61 bench logs on the PC, so it is rare.
+
+**Cause not found.** I checked 26.3's `finalizeSpawn` methods in bytecode. The ones that make mobs ride (zombie, husk, drowned, spider, zombie horse) place the other mob, not the one being spawned, and `startRiding` does not move the rider. Spawn tasks run in their own phase, so no entity tick overlaps them in barrier mode. The message also does not say whether the mob was moved or replaced.
+
+**Suggested fix:**
+
+1. Accept a moved mob. The global cap does not depend on position, and the next tick takes a fresh snapshot, so the worst case is a slightly wrong per-player count or spawn cost for the rest of one tick. Keep the exception only for a replaced mob (`spawned != this.mob`).
+2. Log the first move once, with the mob type, both positions and its vehicle. That will show the cause.
+3. Add a test in which a mob moves between `reserve` and `afterSpawn`, and check that spawning stays parallel.
+
+### Other points
+
+- **CI is red on `8f82ef6` because of PMD:** `LevelRegionIndex` now has a total complexity of 252. Moving `orphanSummary` out of the class should fix it.
+- **The `runs` input of `gametest-repeat.yml` is not used.** The matrix always runs 10 copies per loader.
+- **Region split:** please start the repeat workflow two or three more times. Its new failure message is good and should show the cause the next time it happens.
+- The smoke tests passed on `3f02f76`, the first mt.19 speed build to pass all three.
