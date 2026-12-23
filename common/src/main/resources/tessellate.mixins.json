@@ -22,6 +22,7 @@
     "LevelMixin",
     "accessor.LevelTicksAccessor",
     "LevelTicksMixin",
+    "accessor.PathNavigationAccessor",
     "PathNavigationPhaseMixin",
     "MinecraftServerMixin",
     "NaturalSpawnerMixin",

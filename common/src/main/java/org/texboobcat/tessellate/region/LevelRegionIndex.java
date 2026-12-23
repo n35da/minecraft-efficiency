@@ -410,7 +410,11 @@ public final class LevelRegionIndex implements RegionizerListener {
             RegionalLevelAccess levelAccess, RegionalChunkWork chunkWork, Runnable eventDrain) {
         List<Runnable> tasks = new ArrayList<>(regions.size());
         int throttled = 0;
-        for (Region region : regions) {
+        // Costliest regions first (E6): with more regions than workers, a long region started
+        // last would hold the barrier open while the other workers sit idle.
+        List<Region> byCost = new ArrayList<>(regions);
+        byCost.sort(java.util.Comparator.comparingLong(Region::costNanos).reversed());
+        for (Region region : byCost) {
             RegionTickState state = this.states.computeIfAbsent(region.id(), RegionTickState::new);
             if (region.tickDivisor() > 1) {
                 throttled++;
@@ -1030,6 +1034,11 @@ public final class LevelRegionIndex implements RegionizerListener {
     }
 
     private boolean callbackReady(Entity entity) {
+        // In barrier mode callbacks drain after every region has finished, so nothing is in
+        // flight (E8).
+        if (!Config.asyncRegionLoops) {
+            return true;
+        }
         RegionTickState owner = findOwnerWithoutPosition(entity);
         if (owner != null && owner.isInFlight()) {
             return false;

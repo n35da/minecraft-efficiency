@@ -98,3 +98,13 @@ Implements the mt.18 batch from the merged plan:
   breaks an unopened `chests/simple_dungeon` chest inside an entity tick on a worker and expects
   no rerun, the block entity gone at once and items on the ground after the drain. The TNT case
   is the same call path.
+
+## mt.19 speed, part 1 (for review)
+
+Small items from the plan that do not depend on the q17 profile:
+- E6 change 1: region tasks are submitted costliest first (`Region.costNanos`).
+- E7: block-change re-paths set vanilla's `hasDelayedRecomputation` flag for navigations in
+  `net.minecraft`, so the path is computed in the mob's own tick on its worker; other
+  navigations still re-path at once.
+- E8: `callbackReady` returns true at once in barrier mode.
+E3 step 1, E2 step 1, E5 change 2 and the rest of E8 wait for the profile.

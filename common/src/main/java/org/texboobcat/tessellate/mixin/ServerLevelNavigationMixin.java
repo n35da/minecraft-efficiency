@@ -89,7 +89,16 @@ public abstract class ServerLevelNavigationMixin {
         this.isUpdatingNavigations = true;
         try {
             for (PathNavigation navigation : toUpdate) {
-                navigation.recomputePath();
+                // Vanilla's own delayed re-path (E7): the mob's next navigation tick computes the
+                // path on its own region worker, instead of every mob near a busy block change
+                // computing one here on the main thread. A modded navigation may override tick
+                // without that check, so it still re-paths at once.
+                if (navigation.getClass().getName().startsWith("net.minecraft.")) {
+                    ((org.texboobcat.tessellate.mixin.accessor.PathNavigationAccessor) navigation)
+                        .tessellate$setHasDelayedRecomputation(true);
+                } else {
+                    navigation.recomputePath();
+                }
             }
         } finally {
             this.isUpdatingNavigations = false;
