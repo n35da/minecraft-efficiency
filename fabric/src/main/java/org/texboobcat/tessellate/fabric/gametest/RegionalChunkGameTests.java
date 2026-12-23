@@ -36,6 +36,48 @@ public final class RegionalChunkGameTests {
         org.texboobcat.tessellate.gametest.RedstoneGameTestCases.circuitsAndConcurrentSignals(helper);
     }
 
+    // Fabric API's lookup cache map is changed from several threads at once, as region workers
+    // would; with Tessellate's lock no write is lost and nothing throws (review-mt22 R2).
+    @GameTest(maxTicks = 100)
+    public void lookupCachesSurviveConcurrentWorkers(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        java.util.List<Throwable> failures = java.util.Collections.synchronizedList(
+            new java.util.ArrayList<>());
+        java.util.List<Object> keep = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+        java.util.List<Thread> threads = new java.util.ArrayList<>();
+        for (int t = 0; t < 8; t++) {
+            int lane = t;
+            threads.add(new Thread(() -> {
+                try {
+                    for (int i = 0; i < 400; i++) {
+                        net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(
+                            30_000 + lane * 64 + i % 16, 64, 30_000 + i / 16);
+                        keep.add(net.fabricmc.fabric.api.lookup.v1.block.BlockApiCache.create(
+                            net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED, level, pos));
+                        if (i % 7 == 0) {
+                            ((net.fabricmc.fabric.impl.lookup.block.ServerLevelCache) level)
+                                .fabric_invalidateCache(pos);
+                        }
+                    }
+                } catch (Throwable failure) {
+                    failures.add(failure);
+                }
+            }, "tessellate-lookup-test-" + t));
+        }
+        threads.forEach(Thread::start);
+        for (Thread thread : threads) {
+            try {
+                thread.join(20_000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                failures.add(e);
+            }
+        }
+        helper.assertTrue(failures.isEmpty(), "lookup cache writes failed: " + failures);
+        helper.assertTrue(keep.size() == 8 * 400, "every cache was created");
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 100)
     public void mainThreadBoundaryHandoffs(GameTestHelper helper) {
         RegionalChunkGameTestCases.mainThreadBoundaryHandoffs(helper);

@@ -76,15 +76,22 @@ public final class Tessellate {
     // Says which configured block entities are kept on the main thread, and which ids match no
     // registered type (a typo, or a mod that is not installed).
     private static void reportConfiguredBlockEntities() {
-        java.util.List<String> missing = TessellateApiInternal.unregisteredConfiguredBlockEntities();
+        // An id whose mod is not installed is expected (the default names TechReborn's cable);
+        // only one whose mod is installed points at a typo or a renamed type.
+        java.util.List<String> missing = TessellateApiInternal.unregisteredConfiguredBlockEntities()
+            .stream()
+            .filter(id -> dev.architectury.platform.Platform.isModLoaded(id.substring(0, id.indexOf(':'))))
+            .toList();
+        java.util.List<String> unregistered =
+            TessellateApiInternal.unregisteredConfiguredBlockEntities();
         java.util.List<String> applied = Config.mainThreadBlockEntities.stream()
-            .filter(id -> !missing.contains(id)).toList();
+            .filter(id -> !unregistered.contains(id)).toList();
         if (!applied.isEmpty()) {
             LOGGER.info("tessellate: ticking block entities on the main thread: {}",
                 String.join(", ", applied));
         }
         if (!missing.isEmpty()) {
-            LOGGER.info("tessellate: mainThreadBlockEntities names no registered type for: {}",
+            LOGGER.warn("tessellate: mainThreadBlockEntities names no registered type for: {}",
                 String.join(", ", missing));
         }
     }
