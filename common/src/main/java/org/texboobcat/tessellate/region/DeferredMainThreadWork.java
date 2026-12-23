@@ -123,25 +123,27 @@ public final class DeferredMainThreadWork {
                     PENDING.add(item);
                     continue;
                 }
-                try {
-                    if (RegionTracker.shuttingDown()) {
-                        replayDuringShutdown(item);
-                        continue;
-                    }
-                    Deferred replay = item;
-                    MainThreadBoundaries.replay(item.boundary(), item.source(),
-                        () -> PhaseStats.measure(PhaseStats.Phase.DEFERRED_COMMITS,
-                            replay.work()));
-                    replayed++;
-                } finally {
-                    OUTSTANDING.decrementAndGet();
-                    if (item.global()) {
-                        GLOBAL_OUTSTANDING.decrementAndGet();
-                    }
-                }
+                replayOne(item);
             }
         } finally {
             requeueAhead(batch);
+        }
+    }
+
+    private static void replayOne(Deferred item) {
+        try {
+            if (RegionTracker.shuttingDown()) {
+                replayDuringShutdown(item);
+                return;
+            }
+            MainThreadBoundaries.replay(item.boundary(), item.source(),
+                () -> PhaseStats.measure(PhaseStats.Phase.DEFERRED_COMMITS, item.work()));
+            replayed++;
+        } finally {
+            OUTSTANDING.decrementAndGet();
+            if (item.global()) {
+                GLOBAL_OUTSTANDING.decrementAndGet();
+            }
         }
     }
 

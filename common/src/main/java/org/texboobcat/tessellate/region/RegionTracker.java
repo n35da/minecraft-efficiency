@@ -213,17 +213,24 @@ public final class RegionTracker {
     // Several workers can fail in the same tick; only the first one switches and reports.
     private static void degradeToSerial(String reasonCode, String reason,
                                         @Nullable Throwable failure) {
+        if (markSerial(reason)) {
+            CompatibilityReporter.report("region-ticking", "serial-fallback",
+                "falling back to serial region ticking: " + reason, failure, reasonCode);
+        }
+    }
+
+    // Switches to serial ticking; true only for the call that made the switch.
+    static boolean markSerial(String reason) {
         synchronized (MODE_LOCK) {
             if (!parallelAllowed) {
-                return;
+                return false;
             }
             parallelAllowed = false;
             degradeReason = reason;
             SERIAL_NOTICE.set("Tessellate switched to single-threaded ticking: " + reason
                 + ". Use /tessellate parallel resume to try multithreaded ticking again.");
+            return true;
         }
-        CompatibilityReporter.report("region-ticking", "serial-fallback",
-            "falling back to serial region ticking: " + reason, failure, reasonCode);
     }
 
     public static void forceSerial(String reason) {

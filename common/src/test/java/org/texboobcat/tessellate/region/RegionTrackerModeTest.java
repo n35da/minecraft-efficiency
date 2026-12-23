@@ -17,8 +17,8 @@ class RegionTrackerModeTest {
 
     @Test
     void anIncidentCanBeResumedOnceAndIsReportedOnce() {
-        RegionTracker.degradeToSerial("test_incident", "first incident");
-        RegionTracker.degradeToSerial("test_incident", "second incident");
+        assertTrue(RegionTracker.markSerial("first incident"));
+        assertFalse(RegionTracker.markSerial("second incident"));
         assertFalse(RegionTracker.parallelAllowed());
         String notice = RegionTracker.takeSerialNotice();
         assertNotNull(notice);

@@ -121,9 +121,7 @@ public final class SharedStateHandoff {
         // collection itself is found. The helper called directly by a mod (requireNonNull,
         // Arrays.fill on a short array) stays a mod bug, because the next frame is not a
         // collection.
-        while (index < trace.length && HELPERS.contains(trace[index].getClassName())) {
-            index++;
-        }
+        index = skipHelpers(trace, index);
         if (index >= trace.length || !collectionClass(trace[index].getClassName())) {
             return null;
         }
@@ -160,6 +158,14 @@ public final class SharedStateHandoff {
         String caller = callerIndex < trace.length ? frame(trace[callerIndex]) : "unknown";
         return new Race("multiple threads accessed a vanilla container, detected in "
             + frame(trace[index]) + ", called from " + caller, true, caller);
+    }
+
+    private static int skipHelpers(StackTraceElement[] trace, int from) {
+        int index = from;
+        while (index < trace.length && HELPERS.contains(trace[index].getClassName())) {
+            index++;
+        }
+        return index;
     }
 
     // First index at or after from whose class does not match name (a prefix when prefix is set).

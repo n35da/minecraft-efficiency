@@ -167,25 +167,9 @@ public final class CompatibilityTicks {
         if (!RegionWorkers.isWorkerThread()) {
             throwUnchecked(failure);
         }
-        // Vanilla's tick guards wrap every Throwable, out-of-memory included, in a
-        // RuntimeException. Such an error is never the ticking type's fault: pass it on so the
-        // server stops, as vanilla would.
-        VirtualMachineError fatal = RegionWorkers.fatalError(failure);
-        if (fatal != null) {
-            throw fatal;
-        }
+        rethrowFatal(failure);
         rethrowEntityChunkMiss(subject, failure);
-        // A failure that is almost certainly a data race is not a fault of this type. Moving
-        // the type to the main thread would replay its tick against the corrupted collection, so
-        // stop parallel ticking instead and let the failure reach the region tick's handler.
-        // A failure that only might be a race (an ordinary bug throws the same errors) moves this
-        // type to the main thread, unless a second type has already failed at the same place.
-        SharedStateHandoff.Race race = SharedStateHandoff.classifyRace(failure);
-        if (race != null && (race.strong()
-                || SharedStateHandoff.weakRaceRepeats(race.caller(), subject))) {
-            SharedStateHandoff.recordRace(race.description());
-            RegionTracker.degradeToSerial("a region worker hit a likely data race on shared "
-                + "state (" + race.description() + ")", failure);
+        if (isRace(subject, failure)) {
             throw wrap.apply(failure);
         }
         if (failure instanceof RuntimeException && TypeFallback.demoteSubject(subject,
@@ -193,6 +177,33 @@ public final class CompatibilityTicks {
             return;
         }
         throw wrap.apply(failure);
+    }
+
+    // Vanilla's tick guards wrap every Throwable, out-of-memory included, in a RuntimeException.
+    // Such an error is never the ticking type's fault: pass it on so the server stops, as
+    // vanilla would.
+    private static void rethrowFatal(Throwable failure) {
+        VirtualMachineError fatal = RegionWorkers.fatalError(failure);
+        if (fatal != null) {
+            throw fatal;
+        }
+    }
+
+    // A failure that is almost certainly a data race is not a fault of this type. Moving the
+    // type to the main thread would replay its tick against the corrupted collection, so parallel
+    // ticking stops instead and the failure reaches the region tick's handler. A failure that
+    // only might be a race (an ordinary bug throws the same errors) moves this type to the main
+    // thread, unless a second type has already failed at the same place.
+    private static boolean isRace(Object subject, Throwable failure) {
+        SharedStateHandoff.Race race = SharedStateHandoff.classifyRace(failure);
+        if (race == null || !race.strong()
+                && !SharedStateHandoff.weakRaceRepeats(race.caller(), subject)) {
+            return false;
+        }
+        SharedStateHandoff.recordRace(race.description());
+        RegionTracker.degradeToSerial("a region worker hit a likely data race on shared "
+            + "state (" + race.description() + ")", failure);
+        return true;
     }
 
     // An entity tick that asked for an unloaded chunk is run again on the main thread by
