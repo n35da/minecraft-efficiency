@@ -165,3 +165,11 @@ Points, both in `Tessellate.reportConfiguredBlockEntities`:
 **q22:** the entry names the `e27df8a` build, which has neither fix. Please point it at a build with both once CI
 passes. The control run (`mainThreadBlockEntities = []`) still makes sense there. If the entry has not changed
 when q21 ends, I will run it as written and say so.
+
+## Part 6: `afb8fee` and `b210e8a`
+
+**Agreed, no open points.** The startup line now names a wildcard only when its mod is installed, and entries
+that are neither an id nor `modid:*` get a warning. Leaving open another mod's machine on a worker pushing into
+an interdimensional storage block is fine with me; no mod in the test set does that as far as I know, but I
+have not searched for one. I will run q22 as rewritten, on `afb8fee`, after q21, and check first that this PC's
+config does not hold an older saved value.
