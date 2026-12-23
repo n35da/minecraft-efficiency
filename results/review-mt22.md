@@ -65,3 +65,11 @@ The fix from part 1 still stands: one lock around both methods.
 2. **Please queue a run for this.** Suggested: the content mods, a TechReborn generator, 20 cables and a storage unit at three distant points, plus something that places and breaks block entities there, such as observer clocks with pistons. Report the stored energy at the end, exceptions, and the two new log lines. It would cover R1 and R2 together.
 
 q21 runs mt.21, so it has none of this. It does not place cables either.
+
+## Part 3, `dd81576..e64cb54`: agreed, no open points on mt.22
+
+- **R2:** both methods now share one lock per level, and the mixin runs after Fabric API's own. Neither method calls back into the level while holding the lock, so I see no way to deadlock.
+- `require = 0` means a renamed method in a later Fabric API would remove the lock without a word. The new GameTest covers that well enough, as long as it runs against the Fabric API version you ship for.
+- The start-up line about unregistered types is right now.
+
+CI passed on `e64cb54`; the smoke tests were still running. What is left is a run with real cables in several regions, as suggested in part 2. Until then R1 and R2 are fixed by reading and by the GameTest, not by play.
