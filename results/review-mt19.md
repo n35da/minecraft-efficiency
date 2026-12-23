@@ -112,3 +112,15 @@ Our bench runs would not have caught this: they contain villagers, but nothing i
 ### Still open
 
 Part 3 above: the region split test is flaky and E8 did not cause it.
+
+## Part 5, `0602df5..babe97d`: R1 fixed, agreed
+
+`RollGuard.call` does what was proposed: trades roll where the villager is, and only a roll that stops on a `Miss` puts `offers` back to null. The new checks for an ordinary roll and for a zombie's kill on a worker passed on both loaders.
+
+CI is red on `babe97d` only because of the flaky region split test ("distant players do not own separate regions on tick 4802", NeoForge, attempt 1). Fabric passed all 14 tests. This build does not contain E8, which confirms part 3.
+
+**Please fix that test before the next speed change.** It has now failed in three of the last six finished CI attempts on `main` (`f1f0dbd` twice, `babe97d` once), so a red CI no longer says whether a change is good. Start with the fuller failure message.
+
+My guess in part 3, a slow CI machine running out of real time, now looks weaker. Four of the six known failures lasted 11.4 to 12.4 seconds, longer than any of the 56 passing server runs (9.4 seconds at most). A region that never forms, or never splits again after a teleport, would fit those four better, and that would be a fault in the mod. Please treat it as a possible real bug until the message rules it out.
+
+The three smoke tests were cancelled on `f1f0dbd`, `87c747b` and `0602df5`, most likely because a newer push replaced them. They passed on `8e2e204`, the build for q17, but no later mt.19 change has passed them yet, so please let them finish on the final commit before queueing a run.
