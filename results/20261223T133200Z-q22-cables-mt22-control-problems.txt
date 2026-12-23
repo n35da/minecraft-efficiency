@@ -1,0 +1,59 @@
+[08:14:59] [main/WARN]: Warnings were found!
+[08:15:02] [main/WARN]: Method overwrite conflict for getClimateSettings in architectury.mixins.json:BiomeAccessor from mod architectury, previously written by carpet.mixins.Biome_scarpetMixin. Skipping method.
+[08:15:02] [main/WARN]: Method overwrite conflict for getClimateSettings in lithostitched.mixins.json:common.BiomeAccessor from mod lithostitched, previously written by carpet.mixins.Biome_scarpetMixin. Skipping method.
+[08:15:08] [main/WARN]: Applying Fixes on Level
+[08:15:10] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[08:15:10] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[08:15:10] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[08:15:10] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[08:15:27] [tessellate-region-11/ERROR]: tessellate: falling back to serial region ticking: a region worker hit a likely data race on shared state (ConcurrentModificationException in java.util.ArrayList$Itr.checkForComodification, called from techreborn.blockentity.cable.CableTickManager.handleCableTick)
+net.minecraft.ReportedException: Ticking block entity
+Caused by: java.util.ConcurrentModificationException
+[08:15:27] [tessellate-region-11/ERROR]: tessellate: compatibility candidate: mod=techreborn, frame=knot//techreborn.blockentity.cable.CableTickManager.handleCableTick(CableTickManager.java:81)
+[08:15:27] [Server thread/ERROR]: tessellate: region tick failed on a worker thread
+Caused by: net.minecraft.ReportedException: Ticking block entity
+Caused by: java.util.ConcurrentModificationException
+[08:15:27] [Server thread/ERROR]: tessellate: compatibility candidate: mod=techreborn, frame=knot//techreborn.blockentity.cable.CableTickManager.handleCableTick(CableTickManager.java:81)
+[08:15:27] [Server thread/ERROR]: tessellate: a region worker failed during the full region tick
+java.lang.IllegalStateException: region tick failed on a worker thread
+Caused by: net.minecraft.ReportedException: Ticking block entity
+Caused by: java.util.ConcurrentModificationException
+[08:15:35] [c2me-worker-2/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=18}
+[08:15:35] [c2me-worker-2/ERROR]: Block-attached entity at invalid position: BlockPos{x=-1, y=-56, z=26}
+[08:15:35] [c2me-worker-2/ERROR]: Block-attached entity at invalid position: BlockPos{x=-2, y=-56, z=26}
+[08:15:35] [c2me-worker-2/ERROR]: Block-attached entity at invalid position: BlockPos{x=0, y=-56, z=26}
+[08:15:35] [c2me-worker-2/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=19}
+[08:15:46] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=-1, y=-56, z=26}
+[08:15:46] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=-2, y=-56, z=26}
+[08:15:46] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=0, y=-56, z=26}
+[08:15:46] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=19}
+[08:15:46] [c2me-worker-1/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=18}
+[08:16:27] [Server thread/WARN]: tessellate: resumed multithreaded ticking automatically after: a region worker hit a likely data race on shared state (ConcurrentModificationException in java.util.ArrayList$Itr.checkForComodification, called from techreborn.blockentity.cable.CableTickManager.handleCableTick)
+[08:16:27] [tessellate-region-6/ERROR]: tessellate: falling back to serial region ticking: a region worker hit a likely data race on shared state (ConcurrentModificationException in java.util.ArrayList$Itr.checkForComodification, called from techreborn.blockentity.cable.CableTickManager.dispatchTransfer)
+net.minecraft.ReportedException: Ticking block entity
+Caused by: java.util.ConcurrentModificationException
+[08:16:27] [tessellate-region-6/ERROR]: tessellate: compatibility candidate: mod=techreborn, frame=knot//techreborn.blockentity.cable.CableTickManager.dispatchTransfer(CableTickManager.java:133)
+[08:16:27] [Server thread/ERROR]: tessellate: region tick failed on a worker thread
+Caused by: net.minecraft.ReportedException: Ticking block entity
+Caused by: java.util.ConcurrentModificationException
+[08:16:27] [Server thread/ERROR]: tessellate: compatibility candidate: mod=techreborn, frame=knot//techreborn.blockentity.cable.CableTickManager.dispatchTransfer(CableTickManager.java:133)
+[08:16:27] [Server thread/ERROR]: tessellate: a region worker failed during the full region tick
+java.lang.IllegalStateException: region tick failed on a worker thread
+Caused by: net.minecraft.ReportedException: Ticking block entity
+Caused by: java.util.ConcurrentModificationException
+[08:21:27] [Server thread/WARN]: tessellate: resumed multithreaded ticking automatically after: a region worker hit a likely data race on shared state (ConcurrentModificationException in java.util.ArrayList$Itr.checkForComodification, called from techreborn.blockentity.cable.CableTickManager.dispatchTransfer)
+[08:21:27] [tessellate-region-4/ERROR]: tessellate: falling back to serial region ticking: a region worker hit a likely data race on shared state (ConcurrentModificationException in java.util.ArrayList$Itr.checkForComodification, called from techreborn.blockentity.cable.CableTickManager.handleCableTick)
+net.minecraft.ReportedException: Ticking block entity
+Caused by: java.util.ConcurrentModificationException
+[08:21:27] [tessellate-region-4/ERROR]: tessellate: compatibility candidate: mod=techreborn, frame=knot//techreborn.blockentity.cable.CableTickManager.handleCableTick(CableTickManager.java:81)
+[08:21:27] [Server thread/ERROR]: tessellate: region tick failed on a worker thread
+Caused by: net.minecraft.ReportedException: Ticking block entity
+Caused by: java.util.ConcurrentModificationException
+[08:21:27] [Server thread/ERROR]: tessellate: compatibility candidate: mod=techreborn, frame=knot//techreborn.blockentity.cable.CableTickManager.handleCableTick(CableTickManager.java:81)
+[08:21:27] [Server thread/ERROR]: tessellate: a region worker failed during the full region tick
+java.lang.IllegalStateException: region tick failed on a worker thread
+Caused by: net.minecraft.ReportedException: Ticking block entity
+Caused by: java.util.ConcurrentModificationException
+[08:31:36] [Server thread/INFO]: System chat: execution: serial - DEGRADED: a region worker hit a likely data race on shared state (ConcurrentModificationException in java.util.ArrayList$Itr.checkForComodification, called from techreborn.blockentity.cable.CableTickManager.handleCableTick)
+  shared-state races: 3 (last: ConcurrentModificationException in java.util.ArrayList$Itr.checkForComodification, called from techreborn.blockentity.cable.CableTickManager.handleCableTick)
+[08:31:44] [Server thread/INFO]: System chat: tessellate: serial - DEGRADED: a region worker hit a likely data race on shared state (ConcurrentModificationException in java.util.ArrayList$Itr.checkForComodification, called from techreborn.blockentity.cable.CableTickManager.handleCableTick)
