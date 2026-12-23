@@ -832,10 +832,16 @@ def new_work(args, base, mods, label, name, datapacks):
         "simulation-distance=8", f"level-seed={args.seed}", "spawn-protection=0",
         "max-tick-time=-1", "difficulty=hard", "allow-nether=true", "enable-command-block=true",
         *getattr(args, "property", []), ""]))
-    if getattr(args, "worker_threads", 0) and "mod" in name:
+    if "mod" in name:
+        # The throttle slows a costly region on purpose, so on a slow runner a farm's hoppers
+        # fall behind vanilla's at random. This test compares exact counts with vanilla, so it
+        # runs without the throttle; GameTests and the PC's runs cover the throttle itself
+        # (review-mt21 part 5).
+        lines = ["[regions]", "adaptiveThrottling = false"]
+        if getattr(args, "worker_threads", 0):
+            lines.append(f"workerThreads = {args.worker_threads}")
         (work / "config").mkdir(exist_ok=True)
-        (work / "config" / "tessellate-common.toml").write_text(
-            f"[regions]\nworkerThreads = {args.worker_threads}\n")
+        (work / "config" / "tessellate-common.toml").write_text("\n".join(lines) + "\n")
     world = work / "world"
     write_datapack(world, args.pack_format)
     for dp in datapacks:
@@ -1277,7 +1283,8 @@ def summary(r):
             "datapack_loaded", "datapack_ticks", "score_edgekills", "score_edgezk", "snapshot",
             "after_restart", "nether_portal_lit", "actors", "datapack_lines", "player_notes",
             "mechanics_ticking_seconds", "worldgen_match", "worldgen_per_dim", "lithium_unknown_options",
-            "worldgen_inhabited")
+            "worldgen_inhabited", "chain_totals", "throttled_before_steps",
+            "throttled_after_steps", "throttled_at_snapshot")
     out = {k: r.get(k) for k in keys}
     out["error_lines"] = r.get("error_lines", [])[:15]
     out["exception_lines"] = r.get("exception_lines", [])[:10]

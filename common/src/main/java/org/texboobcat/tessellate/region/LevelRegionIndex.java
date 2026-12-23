@@ -936,12 +936,14 @@ public final class LevelRegionIndex implements RegionizerListener {
         // Refresh each region's cost estimate from the last tick it actually ran, then decide who
         // runs on this one. Done here, before any subsystem, so entities, block entities and
         // scheduled ticks all act on the same decision.
+        long floorNanos = (long) (Config.minThrottleMillis * 1_000_000.0);
         for (Region region : this.regionizer.regions()) {
             // lastTickNanos measures only the slice that ran, so scale back up to a
             // whole-region estimate or the throttle would immediately undo itself.
             region.updateCost(
                 region.scaledTickNanos(),
-                region.lastBlockEntityNanos() * region.tickDivisor());
+                region.lastBlockEntityNanos() * region.tickDivisor(),
+                floorNanos);
         }
     }
 

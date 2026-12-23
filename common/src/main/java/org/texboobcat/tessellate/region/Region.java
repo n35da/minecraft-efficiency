@@ -226,8 +226,23 @@ public final class Region {
         return this.costNanos;
     }
 
-    public void updateCost(long entityNanos, long blockEntityNanos) {
-        long observed = entityNanos + blockEntityNanos;
+    // Tests set an estimate directly, without the per-sample limit.
+    void seedCostForTests(long nanos) {
+        this.costNanos = nanos;
+    }
+
+    // Below this, a sample is never cut down: tiny regions need room to grow from nothing.
+    private static final long MIN_SAMPLE_CAP_NANOS = 1_000_000L;
+
+    // floorNanos: the throttle's minimum region cost (minThrottleMillis).
+    public void updateCost(long entityNanos, long blockEntityNanos, long floorNanos) {
+        // One sample counts at most four times the current estimate (and, for a new region, at
+        // most the floor). Cost is wall time, so a garbage collection pause or a worker losing
+        // its CPU would otherwise read as an expensive region and throttle it for several ticks
+        // after the stall was over (review-mt21 T1). A region that really is expensive still
+        // reaches its true cost within a few ticks: the estimate can grow 1.75 times a tick.
+        long cap = Math.max(Math.max(4 * this.costNanos, floorNanos), MIN_SAMPLE_CAP_NANOS);
+        long observed = Math.min(entityNanos + blockEntityNanos, cap);
         // Exponential moving average: a single expensive tick should nudge the divisor, not swing
         // it, or the throttle oscillates and the region visibly stutters.
         this.costNanos = this.costNanos == 0 ? observed : (this.costNanos * 3 + observed) / 4;

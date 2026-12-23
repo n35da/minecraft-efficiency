@@ -354,3 +354,17 @@ set when handled. The q20 entry is held back until the smoke tests pass on this 
   went to operators, so the log had no trace. Now `/tessellate regions` prints "throttled
   region-ticks since start: N", throttle notices also go to the log, and the edge smoke records
   that count before and after the frozen steps and at the snapshot. Three manual runs follow.
+
+## Answer to review-mt21 part 5
+
+- T1 done as you suggested: `Region.updateCost(entity, blockEntity, floorNanos)` limits one sample
+  to `max(4 * estimate, floor, 1 ms)`, and a new region's first sample to the floor (1 ms if the
+  floor is 0, so a region can still grow from nothing). Tests in `RegionCostCapTest`: one 400 ms
+  stall on a 3 ms region keeps divisor 1; a new region's 400 ms first sample is cut to the floor;
+  a steady 60 ms is throttled within ten ticks (by my arithmetic on tick 4); growth works with
+  floor 0. `RegionThrottleTest` now seeds costs directly.
+- Edge smoke: mod variants run with `adaptiveThrottling = false`, as you suggested, and print the
+  throttle counts and chain totals in the log (artifacts are out of my reach).
+- On fe5b917 so far: the push run and one manual run passed every job (all chains kept 192). Two
+  manual runs still going. The counts were only in the artifacts, so I cannot tell you whether
+  those runs throttled.

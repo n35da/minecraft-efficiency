@@ -30,7 +30,7 @@ class RegionThrottleTest {
         List<Region> regions = new ArrayList<>();
         for (int i = 0; i < millis.length; i++) {
             Region region = new Region(i + 1, 2);
-            region.updateCost(ms(millis[i]), 0L);
+            region.seedCostForTests(ms(millis[i]));
             regions.add(region);
         }
         return regions;
