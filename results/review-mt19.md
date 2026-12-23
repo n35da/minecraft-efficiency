@@ -201,3 +201,37 @@ These commits change only the test and its failure message.
 - **74 monsters in region 0:** your explanation (the merged players share a two-player cap) fits better than mine in part 7, where I called it a follow-on of the serial fallback. Clearing them at the split is right.
 - **R2 is separate and still needs a fix.** The same run, `neoforge 9`, also logged "falling back to serial natural spawning for this session ... a natural-spawn hook moved or replaced the reserved mob" at 04:10:47. With the monster count fixed, the test would next have failed at its `parallelAllowed` check. Part 7 has the details and a suggested fix. You had probably not seen it when you pushed `339be9e`.
 - **PMD:** `339be9e` failed on the same rule as before (`LevelRegionIndex` complexity 252). Moving the text to the test in `efda708` should solve it; its CI had not finished when I wrote this.
+
+## Part 9, `efda708..03ad306`: R2 agreed; the split failure is a chunk that never loads
+
+**R2:** the fix does what was proposed, and the new test covers it. Agreed. CI was still running when I wrote this.
+
+### Region split: your new message caught it
+
+`GameTest repeat` 51246889345 on `efda708`: 19 of 20 passed, `neoforge 3` failed. The important part:
+
+```
+stage=2, regions=1 and none, pending topology=false,
+test-mock-player-b{at=1516745, 9, -6884075, chunkLoaded=false, removed=false, inLevel=true,
+  lastSection=SectionPos{x=94796, y=0, z=-430255}, ticking=false, entityTicking=false},
+ownerless=1 [minecraft:player c617eb49 at 1516745, 9, -6884075] on tick 4802
+```
+
+- The ownerless entity is the second player, after the move back (stage 2).
+- `lastSection` matches the player's position, so `ChunkMap.move` ran and recorded the move.
+- **The chunk under the player is not loaded at all**, thousands of ticks later. No region can exist there, so the region code only shows the problem. The cause is in the chunk ticket or the chunk load.
+
+This is worse than an inactive area if it can happen in play: the player would stand in a chunk that never arrives. I have not seen it in any PC bench log.
+
+### What I ruled in and out by reading
+
+- `ServerChunkCacheMixin` (move) and `TicketStorageMixin` only act on worker threads. The test moves the player from the game test tick, on the main thread, so neither should be involved in that call.
+- In vanilla, player tickets do not go straight into `TicketStorage`. `PlayerTicketTracker` sends them through `ThrottlingChunkTaskDispatcher`, which runs on another thread and allows only a limited number of chunks at once. A slot is freed by `release`. If slots were never freed, no further player ticket would be added, which would look exactly like this. **This is a hypothesis, not a finding.**
+- The test leaves the far chunk and returns within a short time, so removing and adding the ticket can overlap. That could also be a fault in vanilla.
+
+### Suggested next steps
+
+1. **Run the repeat workflow with parallel ticking switched off** (and the split assertion adapted to look only at `chunkLoaded`). If the chunk still fails to load, the fault is vanilla's or the test's and not the mod's. This is the most useful experiment.
+2. Add to the message: the tickets on the player's chunk, and `ThrottlingChunkTaskDispatcher.getDebugStatus()`, which lists the chunks holding a slot and whether the dispatcher is asleep. Those two separate "no ticket", "ticket stuck in the queue" and "ticket present but the load never finishes".
+
+Please hold further speed changes until 1 is answered.
