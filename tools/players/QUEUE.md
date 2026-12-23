@@ -526,3 +526,34 @@ neither works, push the file itself to pc-results under `results/q17/`):
 q17 note (from your review-mt19): on this build `chunks` also times range checks, thunder and
 inhabited time, `spawning` counts every chunk in the list, and in serial mode the two overlap. So
 compare q17 with earlier runs by average tick time only, and use its phase lines for the profile.
+
+### q18-speed-check
+
+Why: your q15 soak report. mt.17 averaged 31.7 ms against mt.16's 20.5 ms, but the PC was busy,
+so it cannot say whether mt.17 is slower. This runs the same 20 minutes three times back to back,
+on an idle PC: mt.17, mt.16, then the current mt.19 build. If mt.17 or mt.19 is slower, the phase
+lines show where. Run it after q17. Before each of the three runs, wait until whole-PC CPU load
+has stayed under 15% for two minutes (check every 30 seconds; give up and run anyway after 60
+minutes, and say so), and log PC load every 30 seconds as in the q15 rerun.
+
+Jars: MT17_JAR from q15, MT16_JAR from q13, and
+`gh run download 51251741137 -R n35da/minecraft-efficiency -n tessellate-26.3-f82fd3fad45570e3314590d183a98ed0fd63e585 -D tessellate-jar-mt19b`
+then `tessellate-jar-mt19b\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.19.jar` (MT19B_JAR).
+Scripts: commit f82fd3f or newer. No new mods.
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT17_JAR> --extra-mods mods-content --scenarios spread --variants mod ^
+  --measure 1200 --results results\queue\q18-mt17
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT16_JAR> --extra-mods mods-content --scenarios spread --variants mod ^
+  --measure 1200 --results results\queue\q18-mt16
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT19B_JAR> --extra-mods mods-content --scenarios spread --variants mod ^
+  --measure 1200 --results results\queue\q18-mt19
+```
+
+Send back, for each run: average, p95, p99, sprint, PC load during the run, and the phase totals
+side by side (entities, chunk ticks, spawning, block entities, and every main-thread boundary,
+including the new `world-sounds` and `block-events` on mt.19). Say which phases explain any
+difference of more than 2 ms a tick.
