@@ -438,9 +438,6 @@ public final class RegionalChunkGameTestCases {
                 Region second = index.regionForChunk(players[1].chunkPosition());
                 helper.assertTrue(first != null && first == second,
                     "player regions did not merge after moving together");
-                // Load the far chunk now, on the main thread, so a slow machine does not spend
-                // the test's ticks waiting for it to load after the move.
-                level.getChunkAt(cropPositions[1]);
                 players[1].teleportTo(level, cropPositions[1].getX() + 0.5,
                     cropPositions[1].getY() + 2.0, cropPositions[1].getZ() + 0.5,
                     Set.of(), 0.0F, 0.0F, false);
@@ -461,7 +458,9 @@ public final class RegionalChunkGameTestCases {
                         players[0].chunkPosition().z())
                     + " and " + level.hasChunk(players[1].chunkPosition().x(),
                         players[1].chunkPosition().z())
-                    + ", pending topology=" + index.hasPendingTopology());
+                    + ", pending topology=" + index.hasPendingTopology()
+                    + ", " + playerState(level, players[0]) + ", " + playerState(level, players[1])
+                    + ", ownerless=" + index.orphanSummary());
             for (int currentLocation = 0; currentLocation < cropPositions.length;
                  currentLocation++) {
                 BlockPos activeCrop = cropPositions[currentLocation];
@@ -537,6 +536,15 @@ public final class RegionalChunkGameTestCases {
                 level.getServer().getPlayerList().remove(player);
             }
         });
+    }
+
+    private static String playerState(ServerLevel level, ServerPlayer player) {
+        long chunk = player.chunkPosition().pack();
+        return player.getScoreboardName() + "{removed=" + player.isRemoved()
+            + ", inLevel=" + (level.getEntity(player.getId()) == player)
+            + ", lastSection=" + player.getLastSectionPos()
+            + ", ticking=" + level.getChunkSource().isPositionTicking(chunk)
+            + ", entityTicking=" + level.isPositionEntityTicking(player.blockPosition()) + "}";
     }
 
     public static void pathfindingIsConcurrentOnRegionWorkers(GameTestHelper helper) {

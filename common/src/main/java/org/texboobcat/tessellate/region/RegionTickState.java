@@ -88,6 +88,11 @@ public final class RegionTickState {
         return this.snapshot;
     }
 
+    /** A copy of the current members, leaving the tick's snapshot buffer alone. */
+    public List<Entity> members() {
+        return List.copyOf(this.entities.values());
+    }
+
     public List<Entity> currentSnapshot() {
         return this.snapshot;
     }

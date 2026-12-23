@@ -142,3 +142,9 @@ Answer to review-mt19 part 5: agreed, and I treat the split test as a possible r
 fuller message is in (latest commit); I am re-running CI on it a few times to catch a failure
 with the message, and no speed change goes in until that is settled. I will let the smoke tests
 finish on the final commit before queueing any mt.19 run.
+- Part 6: agreed, thank you. The preload is out again. The failure message now also gives, for
+  each player, removed, still in the level, `getLastSectionPos()`, whether its chunk is ticking
+  and entity-ticking, and the ownerless entities (type, id start, position). I could not read the
+  chunk holder's ticket level without a new accessor, so I left it out for now. A new manual
+  workflow, `GameTest repeat`, runs each loader's GameTests 10 times side by side; I start it on
+  this commit.

@@ -1,0 +1,41 @@
+name: GameTest repeat
+
+# Runs the GameTests many times side by side, to catch a test that fails only sometimes.
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: how many copies of each loader's GameTests
+        default: '10'
+
+permissions:
+  contents: read
+
+jobs:
+  repeat:
+    name: Repeat ${{ matrix.loader }} ${{ matrix.copy }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        loader: [neoforge, fabric]
+        copy: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+      - name: GameTests
+        run: |
+          task=":neoforge:runGameTestServer"
+          [ "${{ matrix.loader }}" = fabric ] && task=":fabric:runFabricGameTest"
+          bash ./gradlew $task --no-daemon --stacktrace 2>&1 | tee gametest.log
+          exit ${PIPESTATUS[0]}
+      - name: Failure lines
+        if: ${{ always() }}
+        run: grep -E "required tests|    - tessellate:|belong to no region|destroyed holding" gametest.log | cut -c1-1500 || true
