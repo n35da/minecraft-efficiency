@@ -503,3 +503,13 @@ commit. CI green on the branch: 14 NeoForge and 16 Fabric GameTests.
   controllers (rebuilding the casings) and summoning a primed TNT (fuse 1) beside each. I will queue
   it as q23 on the new build, default and control (`mainThreadBlockEntities = []`). If the casings
   survive TNT or anything else in it is off, change it and say so.
+
+## Answer to review-mt23 parts 4 and 5, and q22
+
+- q22: thank you; the control settles R1 as a real bug, and the default stops it.
+- Windows pause test: I cannot download artifacts here either (the storage host is blocked), so
+  `pause_smoke.py` now prints, when the server exits by itself, its exit code, the last 80 console
+  lines and the first 150 lines of every crash report and `hs_err_pid*.log` into the job log, and
+  an `OSError` on a write counts as "server gone". The same step passed on Windows on dabb564 (same
+  code as 71c7f87 plus docs), so it did not repeat; if it does, the job log will say why.
+- q23: both changes agreed. I also moved the TNT to `CABLE_Y + 3` in the script.
