@@ -140,14 +140,11 @@ public final class ModLevelState {
             if (!(current instanceof java.util.Map<?, ?> map) || current instanceof ConcurrentHashMap) {
                 return false;
             }
-            ConcurrentHashMap<Object, Object> concurrent = new ConcurrentHashMap<>();
-            for (java.util.Map.Entry<?, ?> entry : map.entrySet()) {
-                if (entry.getKey() == null || entry.getValue() == null) {
-                    LOGGER.warn("tessellate: {} holds a null key or value; left as it is",
-                        field.getName());
-                    return false;
-                }
-                concurrent.put(entry.getKey(), entry.getValue());
+            ConcurrentHashMap<Object, Object> concurrent = concurrentCopy(map);
+            if (concurrent == null) {
+                LOGGER.warn("tessellate: {} holds a null key or value; left as it is",
+                    field.getName());
+                return false;
             }
             if (!field.getType().isInstance(concurrent)) {
                 return false;
@@ -159,6 +156,19 @@ public final class ModLevelState {
                 field.getDeclaringClass().getSimpleName(), field.getName(), e);
             return false;
         }
+    }
+
+    // Null when the map holds a null key or value, which ConcurrentHashMap refuses.
+    @javax.annotation.Nullable
+    private static ConcurrentHashMap<Object, Object> concurrentCopy(java.util.Map<?, ?> map) {
+        ConcurrentHashMap<Object, Object> copy = new ConcurrentHashMap<>();
+        for (java.util.Map.Entry<?, ?> entry : map.entrySet()) {
+            if (entry.getKey() == null || entry.getValue() == null) {
+                return null;
+            }
+            copy.put(entry.getKey(), entry.getValue());
+        }
+        return copy;
     }
 
     static boolean replaceSet(Object owner, Field field) {
