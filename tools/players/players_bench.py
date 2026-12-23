@@ -1014,7 +1014,8 @@ def scenario_cables(server, args, log):
         state["cycle"] = time.time() + 5
         if state["boom"]:
             for (x, z) in CABLE_POINTS:
-                server.send(f"summon minecraft:tnt {x - 2} {CABLE_Y} {z - 12} {{fuse:1}}")
+                # At the controller's height: from the bottom layer the casings shield it (q23).
+                server.send(f"summon minecraft:tnt {x - 2} {CABLE_Y + 3} {z - 12} {{fuse:1}}")
             log("cables: TNT beside every freezer controller")
         else:
             for (x, z) in CABLE_POINTS:

@@ -116,6 +116,20 @@ def jstack(java, pid, out):
                 f.write(f"{cmd[0]} failed: {e}\n")
 
 
+def print_console_and_crashes(name, console, work):
+    """For a server that ended by itself: the end of its console and any crash report or JVM
+    error file, in the job log, which CI readers can always reach."""
+    lines = console.read_text(errors="replace").splitlines() if console.exists() else []
+    print(f"===== {name}: last console lines =====")
+    print("\n".join(lines[-80:]))
+    reports = list((work / "crash-reports").glob("*.txt")) if (work / "crash-reports").exists() else []
+    reports += list(work.glob("hs_err_pid*.log"))
+    for report in reports:
+        print(f"===== {name}: {report.name} =====")
+        print("\n".join(report.read_text(errors="replace").splitlines()[:150]))
+    sys.stdout.flush()
+
+
 def print_dump(name, dump, console):
     """Job logs are the only output CI readers can always reach, so print the evidence."""
     print(f"===== {name}: last console lines =====")
@@ -241,7 +255,15 @@ def run_variant(name, args, base, mods, results):
             checks["answers_repeatedly"] = ok
             checks["save_all"] = server.command(
                 "save-all flush", r"Saved the game", 60) is not None
+    except OSError as e:
+        # On Windows a write to a server that has exited fails with EINVAL: the server is gone.
+        checks["server_alive"] = False
+        print(f"===== {name}: the server process went away ({e}) =====")
     finally:
+        if not server.alive() and "stopped_cleanly" not in checks:
+            server.proc.wait()
+            print(f"===== {name}: server exited by itself, exit code {server.proc.returncode} =====")
+            print_console_and_crashes(name, out / "console.log", work)
         if server.alive():
             try:
                 server.send("stop")
