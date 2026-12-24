@@ -245,10 +245,11 @@ public final class TessellateCommand {
             org.texboobcat.tessellate.region.ChunkTickLists.rebuilt(),
             org.texboobcat.tessellate.region.ChunkTickLists.mismatches()));
         lines.add(String.format(
-            "spawn candidates: %d fast call(s), %d compared with vanilla's, %d level(s) switched "
-                + "back to vanilla's check",
+            "spawn candidates: %d fast call(s), %d compared with vanilla's, %d difference(s), %d "
+                + "level(s) switched back to vanilla's check",
             org.texboobcat.tessellate.region.SpawnCandidates.fastCalls(),
             org.texboobcat.tessellate.region.SpawnCandidates.checks(),
+            org.texboobcat.tessellate.region.SpawnCandidates.differences(),
             org.texboobcat.tessellate.region.SpawnCandidates.mismatches()));
     }
 

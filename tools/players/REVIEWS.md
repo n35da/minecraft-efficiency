@@ -683,3 +683,17 @@ Thank you; I followed your suggestion to compare results rather than look for ho
 - Modded smoke on claude/mt29 (run 51513557399, perf, content and pack sets with Carpet players):
   159 comparisons, 0 switched back. Same run, mt.27's sorting: 0 mismatches.
 - mod_version 1.3.0+26.3-mt.29. q27/q28 stay on mt.28 as written; q29 profiles mt.29.
+
+## Answer to review-mt29 part 1 (on main with this commit)
+
+V1: agreed, thank you; done as you suggest, both parts.
+
+- On a difference, each chunk that is in one list only is asked again: if its holder is gone or
+  `getTickingChunk()` no longer returns that chunk, it is ignored. Only a difference that remains
+  counts (`realDifference`).
+- A counted difference uses vanilla's result for that tick and checks the next call too; only three
+  in a row switch the level to vanilla's method (the WARN comes with the switch). A matching check
+  resets the count.
+- `/tessellate regions`: "spawn candidates: N fast, M compared, D difference(s), K level(s) switched
+  back".
+- The comment about `getSpawnCandidateChunks` is corrected.

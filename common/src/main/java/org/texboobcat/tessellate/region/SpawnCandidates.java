@@ -20,8 +20,9 @@ import org.slf4j.Logger;
 // the largest self time on the main thread). The test per candidate is vanilla's: players who are
 // not spectators, x and z only, from the chunk's centre, strictly below 128 blocks. Because a mod
 // or platform patch may change vanilla's check, the first call and every CHECK_INTERVAL calls also
-// run vanilla's method and compare; on any difference vanilla's result is used and this level
-// stays on vanilla's method until the restart (review-mt28).
+// run vanilla's method and compare. On a difference vanilla's result is used and the next call is
+// checked too; three in a row keep this level on vanilla's method until the restart (review-mt28,
+// review-mt29 V1).
 public final class SpawnCandidates {
 
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -30,14 +31,17 @@ public final class SpawnCandidates {
     private static final AtomicLong FAST = new AtomicLong();
     private static final AtomicLong CHECKED = new AtomicLong();
     private static final AtomicLong MISMATCHES = new AtomicLong();
+    private static final AtomicLong DIFFERENCES = new AtomicLong();
+    private static final int DIFFERENCES_TO_SWITCH = 3;
 
     private boolean vanillaOnly;
+    private int differencesInARow;
     private int callsSinceCheck = CHECK_INTERVAL;
     private double[] xs = new double[8];
     private double[] zs = new double[8];
 
     // Main thread. candidates is vanilla's getSpawnCandidateChunks (it runs the tracker's pending
-    // updates first, so it is called exactly once here, as vanilla does); vanilla collects with
+    // updates first; a check also calls it again through vanilla's method, which is harmless); vanilla collects with
     // ChunkMap.collectSpawningChunks into the given list.
     public void collect(LongIterator candidates, Long2ObjectMap<ChunkHolder> visible,
                         Collection<ServerPlayer> players, Consumer<List<LevelChunk>> vanilla,
@@ -63,14 +67,58 @@ public final class SpawnCandidates {
             List<LevelChunk> reference = new ArrayList<>();
             vanilla.accept(reference);
             CHECKED.incrementAndGet();
-            if (!sameMembers(fast, reference)) {
-                switchToVanilla(fast.size(), reference.size());
+            if (realDifference(fast, reference, visible)) {
+                onDifference(fast.size(), reference.size());
                 out.addAll(reference);
                 return;
             }
+            this.differencesInARow = 0;
         }
         FAST.incrementAndGet();
         out.addAll(fast);
+    }
+
+    // A chunk in only one list that has stopped ticking since the first pass is no difference: with
+    // C2ME a chunk can be lowered on a background thread between the two passes (review-mt29 V1).
+    static boolean realDifference(List<LevelChunk> fast, List<LevelChunk> reference,
+                                  Long2ObjectMap<ChunkHolder> visible) {
+        if (sameMembers(fast, reference)) {
+            return false;
+        }
+        Set<LevelChunk> inFast = identitySet(fast);
+        Set<LevelChunk> inReference = identitySet(reference);
+        for (LevelChunk chunk : fast) {
+            if (!inReference.contains(chunk) && stillTicking(chunk, visible)) {
+                return true;
+            }
+        }
+        for (LevelChunk chunk : reference) {
+            if (!inFast.contains(chunk) && stillTicking(chunk, visible)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean stillTicking(LevelChunk chunk, Long2ObjectMap<ChunkHolder> visible) {
+        ChunkHolder holder = visible.get(chunk.getPos().pack());
+        return holder != null && holder.getTickingChunk() == chunk;
+    }
+
+    private static Set<LevelChunk> identitySet(List<LevelChunk> chunks) {
+        Set<LevelChunk> set = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+        set.addAll(chunks);
+        return set;
+    }
+
+    // Vanilla's result is used for this tick and the next call is checked again; only three
+    // differences in a row switch the level to vanilla's method (review-mt29 V1).
+    private void onDifference(int fastCount, int vanillaCount) {
+        DIFFERENCES.incrementAndGet();
+        this.callsSinceCheck = CHECK_INTERVAL;
+        if (++this.differencesInARow >= DIFFERENCES_TO_SWITCH) {
+            switchToVanilla(fastCount, vanillaCount);
+        }
     }
 
     private int snapshot(Collection<ServerPlayer> players) {
@@ -116,9 +164,9 @@ public final class SpawnCandidates {
     private void switchToVanilla(int fastCount, int vanillaCount) {
         this.vanillaOnly = true;
         MISMATCHES.incrementAndGet();
-        LOGGER.warn("tessellate: the fast spawn-candidate check found {} chunk(s), vanilla's {}; "
-            + "another mod probably changes vanilla's check, so this level uses vanilla's from now on",
-            fastCount, vanillaCount);
+        LOGGER.warn("tessellate: the fast spawn-candidate check differed from vanilla's {} times in "
+            + "a row (last: {} chunk(s) against {}); another mod probably changes vanilla's check, so "
+            + "this level uses vanilla's from now on", DIFFERENCES_TO_SWITCH, fastCount, vanillaCount);
     }
 
     public static long fastCalls() {
@@ -127,6 +175,10 @@ public final class SpawnCandidates {
 
     public static long checks() {
         return CHECKED.get();
+    }
+
+    public static long differences() {
+        return DIFFERENCES.get();
     }
 
     public static long mismatches() {
