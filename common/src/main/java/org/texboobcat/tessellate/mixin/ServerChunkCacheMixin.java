@@ -440,27 +440,31 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
                 continue;
             }
             int slice = region.sliceOn(index.serverTick());
-            List<LevelChunk> chunks = tessellate$spawnChunks(
-                regional.getOrDefault(region.id(), List.of()), region, slice, eligibleChunks);
-            if (chunks.isEmpty()) {
+            List<LevelChunk> source = regional.getOrDefault(region.id(), List.of());
+            if (!org.texboobcat.tessellate.region.TickingChunks.mayHaveChunks(source)) {
                 continue;
             }
-            tasks.add(tessellate$spawnTask(region, index, chunks, spawnState,
-                parallelState, periodicSpawnTick, failures));
+            // The chunks are picked inside the task (mt.32): asking the holders and filtering by
+            // eligibility and slice no longer runs on the main thread.
+            tasks.add(tessellate$spawnTask(region, index, source, slice, eligibleChunks,
+                spawnState, parallelState, periodicSpawnTick, failures));
         }
     }
 
     @Unique
     private Runnable tessellate$spawnTask(Region region, LevelRegionIndex index,
-            List<LevelChunk> chunks,
+            List<LevelChunk> source, int slice, LongSet eligibleChunks,
             NaturalSpawner.SpawnState spawnState, ParallelNaturalSpawner.State parallelState,
             boolean periodicSpawnTick, Queue<Throwable> failures) {
         return () -> {
             RegionThreadContext.enter(region, index.levelKey(), index.level(),
                 index.ownerLookup());
             long start = PhaseStats.begin(PhaseStats.Phase.NATURAL_SPAWNING);
+            int count = 0;
             try {
-                for (LevelChunk chunk : chunks) {
+                for (LevelChunk chunk : tessellate$spawnChunks(source, region, slice,
+                        eligibleChunks)) {
+                    count++;
                     tessellate$spawnForChunkParallel(chunk, spawnState, parallelState,
                         periodicSpawnTick);
                 }
@@ -470,7 +474,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
                 failures.add(failure);
             } finally {
                 PhaseStats.end(PhaseStats.Phase.NATURAL_SPAWNING, start);
-                PhaseStats.addCalls(PhaseStats.Phase.NATURAL_SPAWNING, chunks.size() - 1L);
+                PhaseStats.addCalls(PhaseStats.Phase.NATURAL_SPAWNING, count - 1L);
                 RegionThreadContext.exit();
             }
         };

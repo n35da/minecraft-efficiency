@@ -245,6 +245,10 @@ public final class TessellateCommand {
             org.texboobcat.tessellate.region.ChunkTickLists.rebuilt(),
             org.texboobcat.tessellate.region.ChunkTickLists.mismatches()));
         lines.add(String.format(
+            "ticking chunks asked: %d region list(s) on workers, %d on the main thread",
+            org.texboobcat.tessellate.region.TickingChunks.filledOnWorkers(),
+            org.texboobcat.tessellate.region.TickingChunks.filledOnMain()));
+        lines.add(String.format(
             "spawn candidates: %d fast call(s), %d compared with vanilla's, %d difference(s), %d "
                 + "level(s) switched back to vanilla's check",
             org.texboobcat.tessellate.region.SpawnCandidates.fastCalls(),

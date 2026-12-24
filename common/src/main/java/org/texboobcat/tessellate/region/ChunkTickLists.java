@@ -18,7 +18,7 @@ import org.slf4j.Logger;
 // with a new one whenever a holder is added or removed, and LevelRegionIndex counts region
 // changes, so the kept sorting is reused while both are unchanged. Whether a holder's chunk is
 // ticking is still asked every tick, exactly as vanilla does, so a chunk that starts or stops
-// ticking is never late. Every CHECK_INTERVAL ticks a kept sorting is rebuilt and compared, so a
+// ticking is never late; for the regions that is done in their tasks (TickingChunks, mt.32). Every CHECK_INTERVAL ticks a kept sorting is rebuilt and compared, so a
 // missed change is logged and corrected instead of lasting.
 public final class ChunkTickLists {
 
@@ -39,7 +39,7 @@ public final class ChunkTickLists {
     private List<ChunkHolder> unowned = List.of();
 
     // Main thread. Fills outRegional and outUnowned with this tick's ticking chunks, in lists the
-    // caller may change.
+    // caller may reorder; a region's list asks its holders when first used (TickingChunks).
     public void fill(LevelRegionIndex index, Map<Long, ChunkHolder> holders,
                      Map<Integer, List<LevelChunk>> outRegional, List<LevelChunk> outUnowned) {
         boolean current = this.topologyVersion == index.topologyVersion()
@@ -51,12 +51,9 @@ public final class ChunkTickLists {
             resort(index, holders, check);
         }
         for (Map.Entry<Integer, List<ChunkHolder>> entry : this.regional.entrySet()) {
-            List<LevelChunk> chunks = tickingChunks(entry.getValue());
-            if (!chunks.isEmpty()) {
-                outRegional.put(entry.getKey(), chunks);
-            }
+            outRegional.put(entry.getKey(), new TickingChunks(entry.getValue()));
         }
-        outUnowned.addAll(tickingChunks(this.unowned));
+        outUnowned.addAll(TickingChunks.ask(this.unowned));
     }
 
     private void resort(LevelRegionIndex index, Map<Long, ChunkHolder> holders, boolean check) {
@@ -88,17 +85,6 @@ public final class ChunkTickLists {
                 regional.computeIfAbsent(region.id(), ignored -> new ArrayList<>()).add(holder);
             }
         }
-    }
-
-    private static List<LevelChunk> tickingChunks(List<ChunkHolder> holders) {
-        List<LevelChunk> chunks = new ArrayList<>(holders.size());
-        for (ChunkHolder holder : holders) {
-            LevelChunk chunk = holder.getTickingChunk();
-            if (chunk != null) {
-                chunks.add(chunk);
-            }
-        }
-        return chunks;
     }
 
     static <T> boolean sameMembers(Map<Integer, List<T>> keptRegional, List<T> keptUnowned,
