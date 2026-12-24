@@ -254,28 +254,22 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
     private final org.texboobcat.tessellate.region.ChunkTickLists tessellate$chunkTickLists =
         new org.texboobcat.tessellate.region.ChunkTickLists();
 
-    // Vanilla's createState, with the spawn settings at each counted entity looked up on the
-    // region workers first (q28); createState takes them in order and asks vanilla for any other.
+    // Vanilla's createState, which skips the spawn-settings lookup for entity types that no biome
+    // gives a spawn cost (q28, createstate-breakdown).
     @Unique
     private NaturalSpawner.SpawnState tessellate$createSpawnState(int spawnableChunks) {
-        long prefetchStart = PhaseStats.begin(PhaseStats.Phase.SPAWN_PREFETCH);
-        boolean prepared = RegionTracker.parallelAllowed() && RegionWorkers.isRunning()
-            && !RegionWorkers.anyTaskInFlight()
-            && this.tessellate$spawnStatePrefetch.prepare(this.level);
-        PhaseStats.end(PhaseStats.Phase.SPAWN_PREFETCH, prefetchStart);
+        this.tessellate$spawnCostLookups.begin(this.level);
         try {
             return NaturalSpawner.createState(spawnableChunks, this.level,
                 this::tessellate$getFullChunk, new LocalMobCapCalculator(this.chunkMap));
         } finally {
-            if (prepared) {
-                this.tessellate$spawnStatePrefetch.finish();
-            }
+            this.tessellate$spawnCostLookups.finish();
         }
     }
 
     @Unique
-    private final org.texboobcat.tessellate.region.SpawnStatePrefetch tessellate$spawnStatePrefetch =
-        new org.texboobcat.tessellate.region.SpawnStatePrefetch();
+    private final org.texboobcat.tessellate.region.SpawnCostLookups tessellate$spawnCostLookups =
+        new org.texboobcat.tessellate.region.SpawnCostLookups();
 
     @Unique
     private boolean tessellate$canRunParallelSpawning(int spawnableChunks) {

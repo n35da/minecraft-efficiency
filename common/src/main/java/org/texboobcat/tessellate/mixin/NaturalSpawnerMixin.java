@@ -13,7 +13,7 @@ import net.minecraft.world.level.NaturalSpawner;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.texboobcat.tessellate.region.ParallelNaturalSpawner;
-import org.texboobcat.tessellate.region.SpawnStatePrefetch;
+import org.texboobcat.tessellate.region.SpawnCostLookups;
 
 // Takes the cap reservation only after vanilla and NeoForge accept the mob, but before
 // finalizeSpawn or entity insertion can have side effects.
@@ -39,9 +39,9 @@ public abstract class NaturalSpawnerMixin {
             || ParallelNaturalSpawner.reserve(mob));
     }
 
-    // createState's per-entity spawn-settings lookup takes the value prepared on the region workers
-    // (SpawnStatePrefetch). require = 0: if a platform changes the lambda, the prefetch sees that
-    // createState never asks and stops preparing.
+    // createState's per-entity spawn-settings lookup is skipped for types that no biome gives a
+    // spawn cost (SpawnCostLookups). require = 0: if a platform changes the lambda, vanilla's
+    // lookup simply runs for every entity.
     @WrapOperation(
         method = "lambda$createState$0",
         at = @At(
@@ -53,6 +53,6 @@ public abstract class NaturalSpawnerMixin {
     private static Object tessellate$preparedSpawnSettings(EnvironmentAttributeSystem system,
             EnvironmentAttribute<?> attribute, BlockPos pos, Operation<Object> original,
             @Local(argsOnly = true) Entity entity) {
-        return SpawnStatePrefetch.valueFor(entity, pos, () -> original.call(system, attribute, pos));
+        return SpawnCostLookups.valueFor(entity, () -> original.call(system, attribute, pos));
     }
 }

@@ -361,25 +361,29 @@ public final class RegionalChunkGameTestCases {
         helper.succeed();
     }
 
-    // mt.31: the spawn settings that createState takes from the region workers match vanilla's for
-    // every entity (each call compared first), and are then used without a difference.
+    // mt.31: createState skips the spawn-settings lookup for pigs (no biome gives them a spawn
+    // cost) and gets the same costs as vanilla: each call is compared first, then skipped.
     public static void spawnStateLookupsMatchVanilla(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         List<Entity> pigs = new ArrayList<>();
-        int minBefore = org.texboobcat.tessellate.region.SpawnStatePrefetch.minPerTask;
-        long checksBefore = org.texboobcat.tessellate.region.SpawnStatePrefetch.checks();
-        long differencesBefore = org.texboobcat.tessellate.region.SpawnStatePrefetch.differences();
-        long stoppedBefore = org.texboobcat.tessellate.region.SpawnStatePrefetch.stoppedLevels();
-        long[] usedBefore = new long[1];
+        long checksBefore = org.texboobcat.tessellate.region.SpawnCostLookups.checks();
+        long differencesBefore = org.texboobcat.tessellate.region.SpawnCostLookups.differences();
+        long stoppedBefore = org.texboobcat.tessellate.region.SpawnCostLookups.stoppedLevels();
+        long[] skippedBefore = new long[1];
+        helper.assertFalse(org.texboobcat.tessellate.region.SpawnCostLookups
+                .collectTypesWithCost(level).contains(net.minecraft.world.entity.EntityTypes.PIG),
+            "pigs have a spawn cost in some biome");
+        helper.assertTrue(org.texboobcat.tessellate.region.SpawnCostLookups
+                .collectTypesWithCost(level).contains(net.minecraft.world.entity.EntityTypes.ENDERMAN),
+            "endermen have no spawn cost in any biome (soul sand valley gives them one)");
         helper.startSequence()
             .thenExecute(() -> {
-                org.texboobcat.tessellate.region.SpawnStatePrefetch.minPerTask = 2;
-                org.texboobcat.tessellate.region.SpawnStatePrefetch.checkEveryCall = true;
-                for (int i = 0; i < 24; i++) {
+                org.texboobcat.tessellate.region.SpawnCostLookups.checkEveryCall = true;
+                for (int i = 0; i < 12; i++) {
                     Entity pig = net.minecraft.world.entity.EntityTypes.PIG.create(level,
                         net.minecraft.world.entity.EntitySpawnReason.COMMAND);
                     helper.assertTrue(pig != null, "no pig");
-                    BlockPos pos = helper.absolutePos(new BlockPos(1 + i % 6, 1, 1 + i / 6));
+                    BlockPos pos = helper.absolutePos(new BlockPos(1 + i % 4, 1, 1 + i / 4));
                     pig.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
                     level.addFreshEntity(pig);
                     pigs.add(pig);
@@ -387,21 +391,20 @@ public final class RegionalChunkGameTestCases {
             })
             .thenIdle(20)
             .thenExecute(() -> {
-                org.texboobcat.tessellate.region.SpawnStatePrefetch.checkEveryCall = false;
-                usedBefore[0] = org.texboobcat.tessellate.region.SpawnStatePrefetch.used();
+                org.texboobcat.tessellate.region.SpawnCostLookups.checkEveryCall = false;
+                skippedBefore[0] = org.texboobcat.tessellate.region.SpawnCostLookups.skipped();
             })
             .thenIdle(20)
             .thenExecute(() -> {
-                org.texboobcat.tessellate.region.SpawnStatePrefetch.minPerTask = minBefore;
                 pigs.forEach(Entity::discard);
-                helper.assertTrue(org.texboobcat.tessellate.region.SpawnStatePrefetch.checks()
-                    > checksBefore, "no spawn-state call was prepared on the workers and checked");
-                helper.assertTrue(org.texboobcat.tessellate.region.SpawnStatePrefetch.differences()
-                    == differencesBefore, "a prepared spawn setting differed from vanilla's");
-                helper.assertTrue(org.texboobcat.tessellate.region.SpawnStatePrefetch.stoppedLevels()
-                    == stoppedBefore, "a level stopped preparing the spawn-state lookups");
-                helper.assertTrue(org.texboobcat.tessellate.region.SpawnStatePrefetch.used()
-                    > usedBefore[0], "createState never used a prepared value");
+                helper.assertTrue(org.texboobcat.tessellate.region.SpawnCostLookups.checks()
+                    > checksBefore, "no spawn-state call was compared with vanilla's");
+                helper.assertTrue(org.texboobcat.tessellate.region.SpawnCostLookups.differences()
+                    == differencesBefore, "a skipped lookup differed from vanilla's spawn cost");
+                helper.assertTrue(org.texboobcat.tessellate.region.SpawnCostLookups.stoppedLevels()
+                    == stoppedBefore, "a level stopped skipping the spawn-settings lookup");
+                helper.assertTrue(org.texboobcat.tessellate.region.SpawnCostLookups.skipped()
+                    > skippedBefore[0], "createState never skipped a lookup");
             })
             .thenSucceed();
     }
