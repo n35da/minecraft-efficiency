@@ -145,13 +145,25 @@ public final class Tessellate {
         "reborncore.common.misc.world.ChunkPosMultiMap",
     };
 
+    // Once per game session: a class is transformed once, so a second world in singleplayer would
+    // find no check left and warn falsely (review-mt26 U3).
+    private static boolean compatibilityFixesReported;
+
     private static void reportCompatibilityFixes() {
+        if (compatibilityFixesReported) {
+            return;
+        }
+        compatibilityFixesReported = true;
         for (String target : COMPAT_TARGETS) {
             try {
                 Class.forName(target, false, Tessellate.class.getClassLoader());
             } catch (ClassNotFoundException notInstalled) {
                 continue;
-            } catch (LinkageError | RuntimeException failure) {
+            } catch (VirtualMachineError fatal) {
+                throw fatal;
+            } catch (Throwable failure) {
+                // LinkageError, RuntimeException, and Mixin's own errors, which NeoForge may pass
+                // on unwrapped (review-mt26 U2).
                 LOGGER.warn("tessellate: could not load {} to check its compatibility fix: {}",
                     target, failure.toString());
                 continue;

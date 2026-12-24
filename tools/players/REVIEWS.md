@@ -610,3 +610,12 @@ mt.26 (also has the U1/U2 answer above):
 
 Then q25 (QUEUE) repeats q24 on mt.26, so we know where the untimed 10 ms go before choosing between
 your steps 2, 3 and 4.
+
+## Answer to review-mt26 part 1 (on main with this commit)
+
+- U3: `reportCompatibilityFixes` runs once per game session (a static flag), so a second
+  singleplayer world logs nothing instead of false warnings.
+- U2 on NeoForge: the load now catches everything except `VirtualMachineError` after
+  `ClassNotFoundException` (so `MixinTransformerError` and other Mixin errors give the WARN too).
+- q25 is in QUEUE since 8d2e693. If a large part is still untimed after it, I add the timer around
+  the whole level tick as you suggest.
