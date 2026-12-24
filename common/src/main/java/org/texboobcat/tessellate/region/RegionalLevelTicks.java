@@ -55,7 +55,6 @@ public final class RegionalLevelTicks<T> extends LevelTicks<T> {
     private final Map<Long, OwnedContainer<T>> containers = new ConcurrentHashMap<>();
     private volatile LevelRegionIndex index;
     private volatile boolean regionalRouting = Config.scopedScheduledTicks;
-    private boolean containersChanged = true;
     private long topologyVersion = Long.MIN_VALUE;
     // Containers added since the last reconcile. When only containers changed, these are the only
     // ones that can be in the wrong scheduler (q30: going through every container after each
@@ -83,15 +82,15 @@ public final class RegionalLevelTicks<T> extends LevelTicks<T> {
         locked(this.unowned, () -> this.unowned.addContainer(chunkPos, chunkTicks));
         this.containers.put(key, new OwnedContainer<>(chunkTicks, this.unowned, UNOWNED));
         this.addedSinceReconcile.add(key);
-        this.containersChanged = true;
     }
 
     @Override
     public void removeContainer(ChunkPos chunkPos) {
         OwnedContainer<T> owned = this.containers.remove(chunkPos.pack());
         if (owned != null) {
+            // A removal alone needs no pass: nothing else moves, and schedulers left without
+            // containers are dropped in the next full pass (review-mt34 W1).
             locked(owned.ticks(), () -> owned.ticks().removeContainer(chunkPos));
-            this.containersChanged = true;
         }
     }
 
@@ -221,7 +220,9 @@ public final class RegionalLevelTicks<T> extends LevelTicks<T> {
         this.index = index;
         boolean regional = Config.scopedScheduledTicks;
         long currentTopologyVersion = index.topologyVersion();
-        if (!this.containersChanged && this.topologyVersion == currentTopologyVersion
+        // The set itself says whether containers were added, so an add from another thread is
+        // never lost between the check and the end of a pass (review-mt34 W1).
+        if (this.addedSinceReconcile.isEmpty() && this.topologyVersion == currentTopologyVersion
             && this.regionalRouting == regional) {
             return;
         }
@@ -243,9 +244,6 @@ public final class RegionalLevelTicks<T> extends LevelTicks<T> {
         }
         this.regionalRouting = regional;
         this.topologyVersion = currentTopologyVersion;
-        // A container added by another thread during this pass is still listed, so the next
-        // reconcile places it.
-        this.containersChanged = !this.addedSinceReconcile.isEmpty();
     }
 
     private void rehomeAdded(LevelRegionIndex index, boolean regional) {
