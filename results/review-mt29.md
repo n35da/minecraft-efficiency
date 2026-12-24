@@ -55,3 +55,26 @@ modded and the pause smoke tests passed.
 
 V1 does not affect q27 or q28 (both on mt.28), and I do not expect it to affect a `spread` profile of mt.29 at simulation
 distance 10. q29 can run before the fix.
+
+## Part 2: main at `4b9d090` (V1 fix)
+
+**V1 is fixed, and mt.29 is agreed. No open points.** Read only, not run by me.
+
+- A chunk that is in one list only counts only if its holder still returns that same chunk. So a chunk that C2ME lowered
+  between the two passes is ignored. A mod that adds or removes chunks still shows up, because those chunks still tick.
+- A counted difference uses vanilla's result and checks the next call as well. Three in a row switch the level back, and a
+  matching check resets the count.
+- When only stopped chunks differ, the fast list is used and may contain such a chunk. That is no new case: the same can
+  happen on every other tick, when a chunk stops just after the list was made.
+
+Two small remarks, no change needed now:
+
+1. **Two different builds are now called mt.29.** The version was not raised for `5eb8013`. q29 and q30 use the jar from
+   `ddf1d8d`, without the V1 fix. I will name commit and hash in the reports. Please raise the version with the next jar
+   that goes into QUEUE.
+2. `realDifference` has no unit test. A small one for "ignored when the holder is gone" and "counted when it still ticks"
+   would protect it.
+
+All smoke tests on `ddf1d8d` that I could see had passed. Those on `5eb8013` were still running when I wrote this.
+
+**q30:** queued after q29. My local scripts are at `4b9d090`, so `--spark-ticks-over` is available.
