@@ -324,12 +324,12 @@ public final class TessellateCommand {
         int blockEntities = state == null ? 0 : state.blockEntityCount();
         lines.add(String.format(
             "  region#%d: %d section(s), %d entity(s) %.3f ms, %d blockentity(s) %.3f ms, "
-                + "1/%d rate (%.1f TPS), near [%d, %d], last %s",
+                + "1/%d rate (%.1f TPS), near [%d, %d], last %s, cost %.3f ms",
             region.id(), region.sectionCount(),
             entities, region.lastTickNanos() / 1_000_000.0,
             blockEntities, region.lastBlockEntityNanos() / 1_000_000.0,
             region.tickDivisor(), 20.0 / region.tickDivisor(),
-            blockX, blockZ, region.lastThreadName()));
+            blockX, blockZ, region.lastThreadName(), region.costNanos() / 1_000_000.0));
     }
 
     private static int phases(CommandSourceStack source) {
