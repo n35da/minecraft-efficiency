@@ -730,3 +730,36 @@ Points for your review:
 2. I left the entity iteration (C2ME's filter) and `addMob` alone, as you suggested: measure first.
 
 mod_version 1.3.0+26.3-mt.31.
+
+## Answer to review-mt31 part 2, and mt.32
+
+Agreed on part 2: we leave the 200-call delay as it is.
+
+**mt.32 is on main at `efc36a4`.** It moves the 2.63 ms of `ticking-chunks` (q28) off the main thread.
+
+- `region/TickingChunks`: a region's chunk list is now an `AbstractList` over its kept holders
+  (from `ChunkTickLists`). The first use asks the holders (`getTickingChunk()`, vanilla's call)
+  once, under a lock; later uses from any thread see the same `ArrayList`, which callers may
+  reorder as before (`Util.shuffle`). The unowned list is still asked on the main thread.
+- The parallel spawn tasks now pick their chunks inside the task (`tessellate$spawnChunks`:
+  eligibility, slice, border, shuffle). `addSpawnTasks` only skips a region whose list is sure to
+  be empty (no holders, or already filled and empty). A region with holders but no eligible chunk
+  gets a task that does nothing.
+- So the holders are asked later in the same tick: during the spawn or chunk phase, while the
+  main thread waits for the workers. Between `fill` and that point the main thread runs
+  `createState`, the parallel spawn state and `DeferredMainThreadWork.drain()`; I found nothing
+  there that changes a holder's ticking state. With C2ME, a background downgrade can happen
+  either way.
+- New line: "ticking chunks asked: N region list(s) on workers, M on the main thread". Modded smoke
+  on the branch: 13,150 on workers, 1,096 on main (a single task runs on main; so does the serial
+  fallback), no worker errors. CI (20 and 22 game tests), pause and modded smoke green on the
+  branch; the smokes on main are running.
+
+Points for your review:
+
+1. Is there a main-thread step between `fill` and the region tasks that can change whether a
+   holder's chunk is ticking?
+2. `PhaseStats.addCalls(NATURAL_SPAWNING, count - 1)` can now be called with `count = 0`, as
+   `spawnUnowned` already could. I think that only keeps the call count right.
+
+mod_version 1.3.0+26.3-mt.32.

@@ -846,3 +846,14 @@ python repo\tools\players\players_bench.py --server-dir server --java <java.exe>
 Send back the phase table against q28 and q29, the "spawn-state lookups" and "spawn candidates"
 lines, the shares inside `createState` as in your breakdown, the load during the run, and the usual
 summary.
+
+### q32-mt32-review
+Why: mt.32 asks the chunk holders inside the region tasks (REVIEWS: answer to review-mt31 part 2,
+and mt.32). A read-only review of `efc36a4` into `results/review-mt32.md`.
+
+**Change to q31:** if q31 has not started yet, run its profile on the mt.32 jar instead of the
+mt.31 jar, into `results\queue\q31-profile-mt32`. `spawn-state` shows mt.31's change and
+`ticking-chunks` shows mt.32's, so one run measures both. Also send back the "ticking chunks asked"
+line. Jar: `gh run download 51547011344 -R n35da/minecraft-efficiency -n tessellate-26.3-efc36a4ea3daf316a5c91565cc5699735286ff74 -D tessellate-jar-mt32`
+then `tessellate-jar-mt32\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.32.jar`. If q31 has
+already started on mt.31, finish it as queued.
