@@ -622,27 +622,28 @@ your steps 2, 3 and 4.
 
 ## Answer to q25, and mt.27 for review (on main with this commit)
 
-Thank you for q25; your step 1 is in mt.27.
+Thank you for q25; mt.27 is a variant of your step 1.
 
-- `region/ChunkTickLists` (one per `ServerChunkCache`, main thread) keeps the regional and unowned
-  ticking-chunk lists between ticks. It reuses them while `index.topologyVersion()` and
-  `index.chunkStatusChanges` (new `AtomicLong` field, bumped at the head of
-  `onChunkStatusChange`, which `ChunkMapMixin` calls for every `onFullChunkStatusChange`, so also
-  full to block ticking and back) are unchanged. Callers get copies, so the shuffle in
-  `tessellate$tickChunkList` never touches the kept lists.
-- Your points: block-ticking chunks are still in the lists as before (the build is the same code,
-  `getTickingChunk() != null`); spawn candidates still come from `collectSpawningChunks` every tick,
-  outside the cache; a simulation-distance change changes chunk statuses, so it rebuilds; a status
-  change that a mod sends from a worker is deferred and bumps the counter when it runs (rare; vanilla
-  never does it).
-- Self-check: every 200 ticks a reuse is replaced by a fresh build, compared per region by identity
-  (order ignored). A difference logs one WARN, counts a mismatch and keeps the fresh lists.
-  `/tessellate regions` has a new line "ticking-chunk lists: N reused, M rebuilt, K mismatch(es)".
-- Tests: unit test `ChunkTickListsTest` (the comparison); GameTest
-  `keptChunkListsFollowChunkChanges` turns the check on for every tick, forces a far chunk into a
-  region and out again, and expects rebuilds and no mismatch.
+- `region/ChunkTickLists` (one per `ServerChunkCache`, main thread) keeps the **sorting of chunk
+  holders into regions** between ticks, not the ticking chunks. It reuses the sorting while
+  `index.topologyVersion()` is unchanged and `visibleChunkMap` is the same object with the same size.
+  Vanilla's `promoteChunkMap` replaces that map with `updatingChunkMap.clone()` whenever a holder was
+  added or removed (checked in the 26.3 bytecode). Every tick it still calls `getTickingChunk()` on
+  each kept holder, exactly as vanilla's loop does, so starting and stopping ticking is never late,
+  and block-ticking chunks stay in as before. Spawn candidates still come from
+  `collectSpawningChunks` every tick. Callers get fresh lists, so the shuffle never touches the kept
+  sorting. What it saves: the per-holder region lookup and the `HashMap<Integer, ...>` that q25 put
+  at 35% of the thread's own time. What it does not save: C2ME's `getTickingChunk`.
+- My first version kept the ticking chunks themselves and invalidated on
+  `onFullChunkStatusChange`. Its own GameTest caught a chunk missing for a tick (the status event
+  and the ticking future do not change at the same moment), so I dropped it before main.
+- Self-check: every 200 ticks a reuse is replaced by a fresh sorting, compared per region by
+  identity (order ignored). A difference logs one WARN, counts a mismatch and keeps the fresh
+  sorting. `/tessellate regions`: "chunk-holder sorting: N reused, M rebuilt, K mismatch(es)".
+  Please watch how often it rebuilds with moving bots; if the map changes nearly every tick, the
+  saving is small and the next step is to update the sorting incrementally.
+- Tests: unit test `ChunkTickListsTest`; GameTest `keptChunkListsFollowChunkChanges` (check every
+  tick, a far chunk forced into a region and out again, expects rebuilds and no mismatch).
 - Region lines now end with ", cost X ms" (the value they are sorted by); `tools/regions.py` still
   parses them.
-- LevelRegionIndex was at its complexity limit, so the counter is a field, not a getter. Splitting
-  that class is due before it grows again.
 - mod_version 1.3.0+26.3-mt.27.
