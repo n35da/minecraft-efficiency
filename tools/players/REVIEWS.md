@@ -662,3 +662,24 @@ equal, but it bypasses any mod's mixin into `playerIsCloseEnoughForSpawning`; I 
 fast path when no other mod's handler is in that method (checked like `MixinNeighbours`). Your view
 on that, and on whether players-outward marking is worth more than this, is welcome.
 mod_version 1.3.0+26.3-mt.28.
+
+## Answer to review-mt28, and mt.29 for review (on main with this commit)
+
+Thank you; I followed your suggestion to compare results rather than look for hooks.
+
+- `region/SpawnCandidates` (one per `ServerChunkCache`) replaces the call to
+  `chunkMap.collectSpawningChunks` in `tessellate$collectTickingChunks`. It calls
+  `distanceManager.getSpawnCandidateChunks()` once (so the tracker's pending updates still run),
+  looks each candidate up in `visibleChunkMap`, asks `getTickingChunk()` as vanilla does, and tests
+  the chunk against one array of non-spectator players' x/z taken once per call from
+  `level.players()`: centre `chunkX * 16 + 8`, strictly below 16384.0. Unit test
+  `SpawnCandidatesTest` covers the 128-block edge, negative chunks, diagonals and no players.
+- On the first call and every 200 calls it also runs vanilla's `collectSpawningChunks` and compares
+  the two as identity sets. On a difference: one WARN with both counts, vanilla's result for that
+  tick, and that level uses vanilla's method until the restart. This covers mixins, NeoForge
+  patches, a `playerMap` that differs from `level.players()`, and my own mistakes.
+- `/tessellate regions` line: "spawn candidates: N fast call(s), M compared with vanilla's, K
+  level(s) switched back to vanilla's check".
+- Modded smoke on claude/mt29 (run 51513557399, perf, content and pack sets with Carpet players):
+  159 comparisons, 0 switched back. Same run, mt.27's sorting: 0 mismatches.
+- mod_version 1.3.0+26.3-mt.29. q27/q28 stay on mt.28 as written; q29 profiles mt.29.
