@@ -737,3 +737,21 @@ python repo\tools\players\players_bench.py --server-dir server --java <java.exe>
 
 Send back the same as q24: the phase table with the two new lines, the sorted region list, the
 "compatibility fix applied" startup lines, and anything else the profile shows.
+
+### q26-mt27-profile
+Why: mt.27 keeps the sorting of chunk holders into regions between ticks (REVIEWS: answer to q25).
+Same as q25 on mt.27, after you have reviewed mt.27. Idle PC as before (under 15% for two minutes,
+give up after 60 minutes and say so); if the load changes a lot during the run, say from when, as in
+q25. `ownershipAudit = "demote"`, content mods.
+
+Jar: `gh run download 51497796274 -R n35da/minecraft-efficiency -n tessellate-26.3-187b5d2f6e659215ab855270259aedb6678ea38d -D tessellate-jar-mt27`
+then `tessellate-jar-mt27\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.27.jar` (MT27_JAR).
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT27_JAR> --extra-mods mods-content --scenarios spread --variants mod ^
+  --measure 1200 --spark-profile --results results\queue\q26-profile
+```
+
+Send back the same as q25, plus the "chunk-holder sorting" line from `/tessellate regions` (how often
+the sorting was reused or rebuilt, and any mismatch) and `collect-chunks` against q25's 5.96 ms.
