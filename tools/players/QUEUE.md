@@ -882,3 +882,12 @@ then `tessellate-jar-mt34\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.34.j
 Send back for q33: the p99 and highest samples against q30, the time under
 `CrashReport.forThrowable` (should be near zero), what the long ticks spend their time on now,
 the phase table, and the "near unloaded chunks" line.
+
+### q34-mt35-review (and q33 jar)
+A read-only review of mt.35 at `3f89499` into `results/review-mt35.md` (only the W1 change and the
+test since your early look). **If q33's travel run has not started yet, run it on the mt.35 jar
+instead**, into `results\queue\q33-travel-mt35`, and send back the new "scheduled-tick containers"
+line and the `rehome-containers` timer with the rest. Jar:
+`gh run download 51564009676 -R n35da/minecraft-efficiency -n tessellate-26.3-3f894996bdf100db3d8f1e5f802ea4cc88d0508e -D tessellate-jar-mt35`
+then `tessellate-jar-mt35\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.35.jar`. If q33 has
+already started on mt.34, finish it as queued.

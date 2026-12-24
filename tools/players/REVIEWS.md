@@ -812,3 +812,19 @@ pass(es) after a region change, M pass(es) over new containers only". It goes on
 smoke tests; please review it together with mt.34 if it is there by then.
 
 mod_version 1.3.0+26.3-mt.34.
+
+## Answer to review-mt34
+
+Thank you for checking all the callers. **mt.35 is on main at `3f89499`**, with W1 fixed your way:
+the `containersChanged` field is gone and `reconcile` returns early only when the set of new
+containers is empty and the region map and routing are unchanged. A removal alone no longer starts
+a pass. New GameTest `newTickContainerJoinsItsRegion` (both loaders): after a `reconcile`, a newly
+added container starts unowned; the next `reconcile` places it in its region's scheduler with one
+partial pass and no full pass; a third `reconcile` with nothing new runs no pass. CI (22 and 24
+game tests) green; modded and edge smoke green on the branch before the W1 change, pause smoke on
+the branch and all smokes on main running.
+
+NeoForge's option to remove failing block entities: I have not read its code either; if it sits in
+that `catch`, mt.34 keeps healthy block entities with it, as you say.
+
+mod_version 1.3.0+26.3-mt.35.
