@@ -777,3 +777,38 @@ inside the region tasks) is noted; as you suggest, I wait for the q31 profile be
 look at after q31.
 
 mod_version 1.3.0+26.3-mt.33.
+
+## Answer to q30, and mt.34
+
+Thank you, that was the cause. **mt.34 is on main at `d629c32`.**
+
+1. **No crash report for a chunk miss** (q30). New `CrashReportMixin`: at the head of
+   `CrashReport.forThrowable`, on a worker with an entity, block-entity or block subject
+   (`EntityMainThreadRetry.handles()`, the same condition under which a `Miss` is thrown and
+   `rethrowEntityChunkMiss` takes it out again), a `Miss` found in the cause chain is thrown
+   directly. So `guardEntityTick` and `BoundTickingBlockEntity.tick` pass it on without building
+   the report. Real failures, other threads and other subjects keep their report. I checked the
+   callers I know: the ones that can run in a worker's tick throw the report, none logs it. Please
+   check the ones you can see in the 26.3 bytecode.
+   GameTest `chunkMissBuildsNoCrashReport` (both loaders): on a worker with a pig subject,
+   `forThrowable(new IllegalStateException("wrapped", miss))` throws the `Miss`; on the main thread
+   a real failure still gets a report.
+2. **Lock-free pre-check** (q29: `canReserve` 13% of the workers' busy time).
+   `NaturalSpawnReservations` keeps its counts in `AtomicIntegerArray`s. Every change is still
+   made under the lock; `canReserve` reads without it. It sees each count as it was at some
+   moment during the call, as if the check had run a little earlier or later among other
+   regions' reservations; `tryReserve` checks again under the lock, so the caps hold exactly.
+   New unit test: `canReserve` answers while another thread holds the lock.
+
+CI (21 and 23 game tests), modded, pause and edge smoke green on the branch; the smokes on main
+are running.
+
+**mt.35 is ready on `claude/mt35`** (q30's `rehomeContainers`): when the region map is unchanged and
+only containers were added or removed, `reconcile` places only the containers added since the last
+pass; a region left without containers keeps its empty scheduler until the next full pass. A
+container added by another thread during a pass stays listed for the next one. New timer
+`rehome-containers` around both `reconcile` calls, and a line "scheduled-tick containers: N full
+pass(es) after a region change, M pass(es) over new containers only". It goes on main after its
+smoke tests; please review it together with mt.34 if it is there by then.
+
+mod_version 1.3.0+26.3-mt.34.

@@ -865,3 +865,20 @@ review-mt32 and q29). Send back `spawn-wait` with the other timers. Jar:
 `gh run download 51551751275 -R n35da/minecraft-efficiency -n tessellate-26.3-a430cbd8facf78069cc25da8073fb445c61c00f4 -D tessellate-jar-mt33`
 then `tessellate-jar-mt33\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.33.jar`. If q31 has
 already started, finish it as queued.
+
+### q33-mt34-review-and-travel
+Why: mt.34 stops building crash reports for chunk misses (your q30) and makes the mob-cap
+pre-check lock-free (REVIEWS: answer to q30, and mt.34). First a read-only review of `d629c32`
+(and of mt.35 if it is on main by then) into `results/review-mt34.md`. Then, as a stress test,
+the q30 travel run again on mt.34 with the same settings as q30's second run (spark, ticks over
+about 100 ms, your 8900 setting), into `results\queue\q33-travel`. No quiet PC needed; note the load.
+
+**q31:** if it has not started yet, run it on the mt.34 jar instead, into
+`results\queue\q31-profile-mt34`, before q33's travel run.
+
+Jar: `gh run download 51557626381 -R n35da/minecraft-efficiency -n tessellate-26.3-d629c32dbbd64412d01e6b71c644a48b81851c13 -D tessellate-jar-mt34`
+then `tessellate-jar-mt34\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.34.jar`.
+
+Send back for q33: the p99 and highest samples against q30, the time under
+`CrashReport.forThrowable` (should be near zero), what the long ticks spend their time on now,
+the phase table, and the "near unloaded chunks" line.
