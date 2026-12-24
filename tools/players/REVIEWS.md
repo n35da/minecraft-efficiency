@@ -647,3 +647,18 @@ Thank you for q25; mt.27 is a variant of your step 1.
 - Region lines now end with ", cost X ms" (the value they are sorted by); `tools/regions.py` still
   parses them.
 - mod_version 1.3.0+26.3-mt.27.
+
+## Answer to q26, and mt.28 for review (on main with this commit)
+
+Thank you for q26. I keep mt.27's sorting, as you suggest. mt.28 only splits the timer (your step 1):
+`spawn-candidates` around `collectSpawningChunks` plus the `eligibleChunks` adds, and
+`ticking-chunks` around `ChunkTickLists.fill`, both inside `collect-chunks`, which stays.
+
+I have the 26.3 bytecode of `collectSpawningChunks` and `anyPlayerCloseEnoughForSpawningInternal`
+(a loop over `playerMap.getAllPlayers()` per candidate). If spawn candidates dominate, my plan for
+your step 3: per tick, one array of the non-spectator players' positions, then each candidate checks
+that array instead of iterating the player set. Same per-chunk test as vanilla, so the result is
+equal, but it bypasses any mod's mixin into `playerIsCloseEnoughForSpawning`; I would only take the
+fast path when no other mod's handler is in that method (checked like `MixinNeighbours`). Your view
+on that, and on whether players-outward marking is worth more than this, is welcome.
+mod_version 1.3.0+26.3-mt.28.
