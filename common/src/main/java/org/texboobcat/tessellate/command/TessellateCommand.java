@@ -251,6 +251,15 @@ public final class TessellateCommand {
             org.texboobcat.tessellate.region.SpawnCandidates.checks(),
             org.texboobcat.tessellate.region.SpawnCandidates.differences(),
             org.texboobcat.tessellate.region.SpawnCandidates.mismatches()));
+        lines.add(String.format(
+            "spawn-state lookups: %d tick(s) prepared on workers, %d value(s) used, %d asked of "
+                + "vanilla, %d compared with vanilla's, %d difference(s), %d level(s) stopped",
+            org.texboobcat.tessellate.region.SpawnStatePrefetch.prepared(),
+            org.texboobcat.tessellate.region.SpawnStatePrefetch.used(),
+            org.texboobcat.tessellate.region.SpawnStatePrefetch.askedOfVanilla(),
+            org.texboobcat.tessellate.region.SpawnStatePrefetch.checks(),
+            org.texboobcat.tessellate.region.SpawnStatePrefetch.differences(),
+            org.texboobcat.tessellate.region.SpawnStatePrefetch.stoppedLevels()));
     }
 
     private static int sendIndexSummary(List<String> lines, LevelRegionIndex index,

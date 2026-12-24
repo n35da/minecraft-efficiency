@@ -39,6 +39,7 @@ public final class RegionalChunkGameTests {
         FUNCTIONS.register("othermodswrappersstillrun", () -> RegionalChunkGameTests::otherModsWrappersStillRun);
         FUNCTIONS.register("largesearchesintoanotherregionrerun", () -> RegionalChunkGameTests::largeSearchesIntoAnotherRegionRerun);
         FUNCTIONS.register("hopperunpacksamapchest", () -> RegionalChunkGameTests::hopperUnpacksAMapChest);
+        FUNCTIONS.register("spawnstatelookupsmatchvanilla", () -> RegionalChunkGameTests::spawnStateLookupsMatchVanilla);
         FUNCTIONS.register("realdifferenceignoresonlystoppedchunks", () -> RegionalChunkGameTests::realDifferenceIgnoresOnlyStoppedChunks);
         FUNCTIONS.register("keptchunklistsfollowchunkchanges", () -> RegionalChunkGameTests::keptChunkListsFollowChunkChanges);
         FUNCTIONS.register("mobwalksaroundawallaworkerplaced", () -> RegionalChunkGameTests::mobWalksAroundAWallAWorkerPlaced);
@@ -103,6 +104,16 @@ public final class RegionalChunkGameTests {
                 name -> event.registerEnvironment(Identifier.fromNamespaceAndPath("tessellate", name)));
             var data = new TestData<>(environment, Level.OVERWORLD,
                 Identifier.withDefaultNamespace("bastion/blocks/air"), 400, 20, true,
+                Rotation.NONE, false, 1, 1, false, 1);
+            event.registerTest(id, new FunctionGameTestInstance(
+                net.minecraft.resources.ResourceKey.create(Registries.TEST_FUNCTION, id), data));
+        }
+        {
+            Identifier id = Identifier.fromNamespaceAndPath("tessellate", "spawnstatelookupsmatchvanilla");
+            var environment = environments.computeIfAbsent("default",
+                name -> event.registerEnvironment(Identifier.fromNamespaceAndPath("tessellate", name)));
+            var data = new TestData<>(environment, Level.OVERWORLD,
+                Identifier.withDefaultNamespace("bastion/blocks/air"), 200, 20, true,
                 Rotation.NONE, false, 1, 1, false, 1);
             event.registerTest(id, new FunctionGameTestInstance(
                 net.minecraft.resources.ResourceKey.create(Registries.TEST_FUNCTION, id), data));
@@ -270,6 +281,10 @@ public final class RegionalChunkGameTests {
 
     public static void mobWalksAroundAWallAWorkerPlaced(GameTestHelper helper) {
         RegionalChunkGameTestCases.mobWalksAroundAWallAWorkerPlaced(helper);
+    }
+
+    public static void spawnStateLookupsMatchVanilla(GameTestHelper helper) {
+        RegionalChunkGameTestCases.spawnStateLookupsMatchVanilla(helper);
     }
 
     public static void realDifferenceIgnoresOnlyStoppedChunks(GameTestHelper helper) {

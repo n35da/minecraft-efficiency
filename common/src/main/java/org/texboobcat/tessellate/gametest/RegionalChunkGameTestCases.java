@@ -361,6 +361,51 @@ public final class RegionalChunkGameTestCases {
         helper.succeed();
     }
 
+    // mt.31: the spawn settings that createState takes from the region workers match vanilla's for
+    // every entity (each call compared first), and are then used without a difference.
+    public static void spawnStateLookupsMatchVanilla(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<Entity> pigs = new ArrayList<>();
+        int minBefore = org.texboobcat.tessellate.region.SpawnStatePrefetch.minPerTask;
+        long checksBefore = org.texboobcat.tessellate.region.SpawnStatePrefetch.checks();
+        long differencesBefore = org.texboobcat.tessellate.region.SpawnStatePrefetch.differences();
+        long stoppedBefore = org.texboobcat.tessellate.region.SpawnStatePrefetch.stoppedLevels();
+        long[] usedBefore = new long[1];
+        helper.startSequence()
+            .thenExecute(() -> {
+                org.texboobcat.tessellate.region.SpawnStatePrefetch.minPerTask = 2;
+                org.texboobcat.tessellate.region.SpawnStatePrefetch.checkEveryCall = true;
+                for (int i = 0; i < 24; i++) {
+                    Entity pig = net.minecraft.world.entity.EntityTypes.PIG.create(level,
+                        net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                    helper.assertTrue(pig != null, "no pig");
+                    BlockPos pos = helper.absolutePos(new BlockPos(1 + i % 6, 1, 1 + i / 6));
+                    pig.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+                    level.addFreshEntity(pig);
+                    pigs.add(pig);
+                }
+            })
+            .thenIdle(20)
+            .thenExecute(() -> {
+                org.texboobcat.tessellate.region.SpawnStatePrefetch.checkEveryCall = false;
+                usedBefore[0] = org.texboobcat.tessellate.region.SpawnStatePrefetch.used();
+            })
+            .thenIdle(20)
+            .thenExecute(() -> {
+                org.texboobcat.tessellate.region.SpawnStatePrefetch.minPerTask = minBefore;
+                pigs.forEach(Entity::discard);
+                helper.assertTrue(org.texboobcat.tessellate.region.SpawnStatePrefetch.checks()
+                    > checksBefore, "no spawn-state call was prepared on the workers and checked");
+                helper.assertTrue(org.texboobcat.tessellate.region.SpawnStatePrefetch.differences()
+                    == differencesBefore, "a prepared spawn setting differed from vanilla's");
+                helper.assertTrue(org.texboobcat.tessellate.region.SpawnStatePrefetch.stoppedLevels()
+                    == stoppedBefore, "a level stopped preparing the spawn-state lookups");
+                helper.assertTrue(org.texboobcat.tessellate.region.SpawnStatePrefetch.used()
+                    > usedBefore[0], "createState never used a prepared value");
+            })
+            .thenSucceed();
+    }
+
     private static void assertForeignSearchStops(GameTestHelper helper, ServerLevel level,
             LevelRegionIndex index, Region near, net.minecraft.world.phys.AABB box) {
         java.util.concurrent.atomic.AtomicReference<Throwable> withSubject =

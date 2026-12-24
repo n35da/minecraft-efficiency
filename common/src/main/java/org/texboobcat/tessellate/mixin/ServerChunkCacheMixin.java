@@ -183,8 +183,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
         if (chunksRunNormally) {
             int spawnableChunks = this.distanceManager.getNaturalSpawnChunkCount();
             long spawnStateStart = PhaseStats.begin(PhaseStats.Phase.SPAWN_STATE);
-            spawnState = NaturalSpawner.createState(spawnableChunks, this.level,
-                this::tessellate$getFullChunk, new LocalMobCapCalculator(this.chunkMap));
+            spawnState = tessellate$createSpawnState(spawnableChunks);
             this.lastSpawnState = spawnState;
             boolean parallelSpawning = tessellate$canRunParallelSpawning(spawnableChunks);
             ParallelNaturalSpawner.State parallelState = parallelSpawning
@@ -254,6 +253,29 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
     @Unique
     private final org.texboobcat.tessellate.region.ChunkTickLists tessellate$chunkTickLists =
         new org.texboobcat.tessellate.region.ChunkTickLists();
+
+    // Vanilla's createState, with the spawn settings at each counted entity looked up on the
+    // region workers first (q28); createState takes them in order and asks vanilla for any other.
+    @Unique
+    private NaturalSpawner.SpawnState tessellate$createSpawnState(int spawnableChunks) {
+        long prefetchStart = PhaseStats.begin(PhaseStats.Phase.SPAWN_PREFETCH);
+        boolean prepared = RegionTracker.parallelAllowed() && RegionWorkers.isRunning()
+            && !RegionWorkers.anyTaskInFlight()
+            && this.tessellate$spawnStatePrefetch.prepare(this.level);
+        PhaseStats.end(PhaseStats.Phase.SPAWN_PREFETCH, prefetchStart);
+        try {
+            return NaturalSpawner.createState(spawnableChunks, this.level,
+                this::tessellate$getFullChunk, new LocalMobCapCalculator(this.chunkMap));
+        } finally {
+            if (prepared) {
+                this.tessellate$spawnStatePrefetch.finish();
+            }
+        }
+    }
+
+    @Unique
+    private final org.texboobcat.tessellate.region.SpawnStatePrefetch tessellate$spawnStatePrefetch =
+        new org.texboobcat.tessellate.region.SpawnStatePrefetch();
 
     @Unique
     private boolean tessellate$canRunParallelSpawning(int spawnableChunks) {

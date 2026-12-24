@@ -35,7 +35,10 @@ public final class PhaseStats {
         // Main thread, inside collect-chunks: vanilla's spawn candidates and their set (q26).
         SPAWN_CANDIDATES("spawn-candidates"),
         // Main thread, inside collect-chunks: asking each kept holder for its ticking chunk (q26).
-        TICKING_CHUNKS("ticking-chunks");
+        TICKING_CHUNKS("ticking-chunks"),
+        // Main thread, inside spawn-state: the spawn settings at each counted entity, looked up on
+        // the region workers before createState (q28).
+        SPAWN_PREFETCH("spawn-prefetch");
 
         private final String label;
 
