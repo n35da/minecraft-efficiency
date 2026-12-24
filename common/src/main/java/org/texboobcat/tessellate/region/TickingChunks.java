@@ -12,8 +12,10 @@ import net.minecraft.world.level.chunk.LevelChunk;
 // normally inside that region's task on a worker (q28: asking every holder on the main thread cost
 // 2.6 ms a tick). The first use fills the list once; every later use, from any thread, sees the
 // same chunks, and callers may reorder them as with an ArrayList. A holder is asked exactly as
-// vanilla asks it (getTickingChunk), only later in the same tick, while the main thread waits
-// for the workers.
+// vanilla asks it (getTickingChunk), only later in the same tick: in barrier mode while the main
+// thread waits for the workers; with asyncRegionLoops a list no spawn task used may be filled while
+// the main thread goes on, which is still safe because the holder lists are never changed in place
+// and asking does not wait for the main thread (review-mt32).
 public final class TickingChunks extends AbstractList<LevelChunk> implements RandomAccess {
 
     private static final AtomicLong ON_WORKERS = new AtomicLong();

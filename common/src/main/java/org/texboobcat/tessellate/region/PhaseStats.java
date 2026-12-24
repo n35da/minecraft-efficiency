@@ -35,7 +35,10 @@ public final class PhaseStats {
         // Main thread, inside collect-chunks: vanilla's spawn candidates and their set (q26).
         SPAWN_CANDIDATES("spawn-candidates"),
         // Main thread, inside collect-chunks: asking each kept holder for its ticking chunk (q26).
-        TICKING_CHUNKS("ticking-chunks");
+        TICKING_CHUNKS("ticking-chunks"),
+        // Main thread: waiting for the parallel spawn tasks, which since mt.32 also ask the
+        // holders and pick their chunks (review-mt32).
+        SPAWN_WAIT("spawn-wait");
 
         private final String label;
 

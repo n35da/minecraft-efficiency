@@ -424,7 +424,12 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
 
         tessellate$spawnUnowned(unowned, spawnState, parallelState, eligibleChunks,
             periodicSpawnTick, failures);
-        RegionWorkers.runAllAndWait(tasks);
+        long waitStart = PhaseStats.begin(PhaseStats.Phase.SPAWN_WAIT);
+        try {
+            RegionWorkers.runAllAndWait(tasks);
+        } finally {
+            PhaseStats.end(PhaseStats.Phase.SPAWN_WAIT, waitStart);
+        }
         DeferredMainThreadWork.drain();
 
         return tessellate$parallelSpawningSucceeded(failures);

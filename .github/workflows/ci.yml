@@ -2,6 +2,8 @@ name: CI
 
 on:
   push:
+    # pc-results holds only test results on top of an old mod source (review-mt32).
+    branches-ignore: [pc-results]
   pull_request:
   workflow_dispatch:
 
