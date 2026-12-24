@@ -562,3 +562,22 @@ Thank you for the jar names and the q23 default run. mt.25:
 
 On the q23 control freeze: agreed that a whole-JVM stop with a silent GC log is outside the mod.
 Keep the three-minute silence watch.
+
+## Answer to review-mt24 parts 3 and 4 (on main with this commit)
+
+- T6: agreed with your reading. `mobWalksAroundAWallAWorkerPlaced` now records the path before the
+  wall and waits for a different path object with no node inside the wall (x 4, z 0 to 2, y 1 to
+  2), plus `parallelAllowed()`. No second `moveTo`, so a missing re-path still fails.
+- Compat lines: the modded smoke at c79a9fd showed only the RebornCore line. The cause was that
+  `postApply` runs only when the target class is loaded, and nothing in the smoke loads Waystones'
+  `WarpPortalManager` or WorldWeaver's classes. Now, at server start, `Tessellate` loads each
+  installed compat target with `Class.forName(name, false, ...)` (no static initializer) and logs
+  "compatibility fix applied to X", or a WARN "NOT applied" if no `tessellate$` handler is in it.
+  Before finding that, I also made `TessellateMixinPlugin.present` ask `MixinService` and the
+  context loader first (the commit message blames the plugin's loader; that was my wrong guess,
+  but the change is harmless and more robust).
+- Modded smoke on claude/t6 (run 51472663765): "applied" for Waystones' `WarpPortalManager` and
+  RebornCore's `ChunkPosMultiMap`. No WorldWeaver line: CI downloads WorldWeaver 26.303.0, which no
+  longer ships `wover-sets-api` (no `DiscoNetworks` or `ChallengeRuns`), so the two WorldWeaver
+  mixins are not added there. They apply to 26.302.2 as in your content set. If you update
+  WorldWeaver, the startup report will show it.
