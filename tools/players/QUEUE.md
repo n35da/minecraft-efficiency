@@ -802,3 +802,19 @@ python repo\tools\players\players_bench.py --server-dir server --java <java.exe>
 
 Send back the phase table against q28, the "spawn candidates" line (any level switched back to
 vanilla's check?), the load during the run, and the usual summary.
+
+### q30-mt29-travel-spikes
+Why: your q27, the long spikes while travelling (p99 224 ms). After q29, a `travel` run on mt.29
+(MT29_JAR from q29) with a spark profile that records only ticks over 100 ms. No quiet PC needed,
+but please note the load. `ownershipAudit = "demote"`, content mods. Scripts from this commit or newer
+(`--spark-ticks-over` is new).
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT29_JAR> --extra-mods mods-content --scenarios travel --variants mod ^
+  --measure 600 --sprint 0 --spark-profile --spark-ticks-over 100 --results results\queue\q30-spikes
+```
+
+Send back what the long ticks spend their time on (main thread and workers), the phase table, the
+"spawn candidates" and "chunk-holder sorting" lines, and the `mod-compatibility` boundary with its
+count. If the near-unloaded reruns show chunk loads or waits in the long ticks, say so.

@@ -1270,7 +1270,9 @@ def run_one(args, scenario, variant, run_dir):
         if args.spark_profile:
             # All threads, so the server thread and the region workers are in one profile. The
             # result is saved under the server's spark folder, not uploaded.
-            server.command("spark profiler start --thread * --interval 10", wait=3.0)
+            server.command("spark profiler start --thread * --interval 10"
+                           + (f" --only-ticks-over {args.spark_ticks_over}"
+                              if args.spark_ticks_over else ""), wait=3.0)
         samples = sample_ticks(server, seconds, during=driver)
         if args.spark_profile:
             summary["spark_profile"] = server.command("spark profiler stop --save-to-file",
@@ -1407,6 +1409,8 @@ def main():
     p.add_argument("--spread-players", type=int, default=16)
     p.add_argument("--spark-profile", action="store_true",
                    help="profile all threads with spark during the measurement and save it")
+    p.add_argument("--spark-ticks-over", type=int, default=0,
+                   help="with --spark-profile: record only ticks longer than this many ms")
     # cables scenario (TechReborn); check the ids and the energy key against the jar
     p.add_argument("--cable-source", default="techreborn:creative_solar_panel")
     p.add_argument("--cable-wire", default="techreborn:copper_cable")
