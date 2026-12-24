@@ -718,3 +718,22 @@ python repo\tools\players\players_bench.py --server-dir server --java <java.exe>
 
 Send back the same as q17, with `spawn-state` and `region-wait` from the phase table, and the
 slowest regions in the end-of-run report.
+
+### q25-mt26-profile
+Why: q24 left about 10 ms of the main thread's tick without a timer. mt.26 adds `collect-chunks` and
+`entity-tracking` phase lines, and `/tessellate regions` now lists the slowest regions first. Same as
+q24 otherwise, on mt.26, after you have reviewed mt.26 (REVIEWS.md). Idle PC as in q18 (under 15% load
+for two minutes, give up after 60 minutes and say so). `ownershipAudit = "demote"`, content mods
+(WorldWeaver 26.302.2 as before).
+
+Jar: `gh run download 51482021445 -R n35da/minecraft-efficiency -n tessellate-26.3-e83e8549352d00d6d65170f871a0bc7976a54bca -D tessellate-jar-mt26`
+then `tessellate-jar-mt26\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.26.jar` (MT26_JAR).
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT26_JAR> --extra-mods mods-content --scenarios spread --variants mod ^
+  --measure 1200 --spark-profile --results results\queue\q25-profile
+```
+
+Send back the same as q24: the phase table with the two new lines, the sorted region list, the
+"compatibility fix applied" startup lines, and anything else the profile shows.
