@@ -166,14 +166,8 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
             && this.level.tickRateManager().runsNormally();
         Map<Integer, List<LevelChunk>> regional = new HashMap<>();
         List<LevelChunk> unowned = new ArrayList<>();
-        org.texboobcat.tessellate.region.SpawnEligibility eligibleChunks =
-            org.texboobcat.tessellate.region.SpawnEligibility.NONE;
-        if (!this.level.isDebug()) {
-            long collectStart = PhaseStats.begin(PhaseStats.Phase.COLLECT_CHUNKS);
-            eligibleChunks = tessellate$collectTickingChunks(index, regional, unowned,
-                chunksRunNormally);
-            PhaseStats.end(PhaseStats.Phase.COLLECT_CHUNKS, collectStart);
-        }
+        final org.texboobcat.tessellate.region.SpawnEligibility eligibleChunks =
+            tessellate$collectIfNotDebug(index, regional, unowned, chunksRunNormally);
         int randomTickSpeed = this.level.getGameRules().get(GameRules.RANDOM_TICK_SPEED);
         boolean periodicSpawnTick = this.level.getLevelData().getGameTime() % 400L == 0L;
 
@@ -221,6 +215,21 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
             region -> tessellate$broadcastChanged(index, region,
                 MainThreadBoundaries.source(index.levelKey(), region.id())),
             () -> tessellate$finishGlobalChunkWork(index, unowned, chunksRunNormally));
+    }
+
+    @Unique
+    private org.texboobcat.tessellate.region.SpawnEligibility tessellate$collectIfNotDebug(
+            LevelRegionIndex index, Map<Integer, List<LevelChunk>> regional,
+            List<LevelChunk> unowned, boolean chunksRunNormally) {
+        if (this.level.isDebug()) {
+            return org.texboobcat.tessellate.region.SpawnEligibility.NONE;
+        }
+        long collectStart = PhaseStats.begin(PhaseStats.Phase.COLLECT_CHUNKS);
+        try {
+            return tessellate$collectTickingChunks(index, regional, unowned, chunksRunNormally);
+        } finally {
+            PhaseStats.end(PhaseStats.Phase.COLLECT_CHUNKS, collectStart);
+        }
     }
 
     @Unique
