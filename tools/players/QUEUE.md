@@ -769,3 +769,19 @@ python repo\tools\players\players_bench.py --server-dir server --java <java.exe>
 
 Send back the "chunk-holder sorting" line (reused, rebuilt, mismatches), the `collect-chunks` phase line,
 the average tick, and anything unusual. No profiler needed.
+
+### q28-mt28-profile
+Why: q26 step 1. mt.28 splits `collect-chunks` into `spawn-candidates` and `ticking-chunks`. After q27
+and after you have reviewed mt.28, the same 20-minute `spread` profile as q26 on mt.28. Idle PC as
+before (give up after 60 minutes and say so), `ownershipAudit = "demote"`, content mods.
+
+Jar: `gh run download 51511944015 -R n35da/minecraft-efficiency -n tessellate-26.3-7de967489e4ee5bfc66d7268488f8ea0481febd3 -D tessellate-jar-mt28`
+then `tessellate-jar-mt28\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.28.jar` (MT28_JAR).
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT28_JAR> --extra-mods mods-content --scenarios spread --variants mod ^
+  --measure 1200 --spark-profile --results results\queue\q28-profile
+```
+
+Send back the phase table with the two new lines, the load during the run, and the usual summary.
