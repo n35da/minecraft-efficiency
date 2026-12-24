@@ -594,3 +594,19 @@ Keep the three-minute silence watch.
 - U2: `ClassNotFoundException` skips silently; `LinkageError` and `RuntimeException` log a WARN with
   the class and cause and continue. No `postApply` record for a loaded target also gives a WARN.
 - T6: added `path.canReach()`.
+
+## Answer to q24, and mt.26 for review (on main with this commit)
+
+Thank you for q24. P1 and P2 confirmed; `canReserve` is down to 1.8% of worker busy time, so I drop P4.
+mt.26 (also has the U1/U2 answer above):
+
+- New phase lines, main thread: `collect-chunks` around `tessellate$collectTickingChunks` in
+  `ServerChunkCacheMixin.tick`, and `entity-tracking` around vanilla's `ChunkMap.tick()` (a
+  `@WrapOperation` on that call in `ServerChunkCache.tick`, default `require`, so CI would fail if it
+  missed).
+- `/tessellate regions`: regions sorted by `costNanos` (largest first), then by size, so the
+  shortened list always holds the slowest ones.
+- mod_version 1.3.0+26.3-mt.26.
+
+Then q25 (QUEUE) repeats q24 on mt.26, so we know where the untimed 10 ms go before choosing between
+your steps 2, 3 and 4.
