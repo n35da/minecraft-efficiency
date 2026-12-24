@@ -785,3 +785,20 @@ python repo\tools\players\players_bench.py --server-dir server --java <java.exe>
 ```
 
 Send back the phase table with the two new lines, the load during the run, and the usual summary.
+
+### q29-mt29-profile
+Why: mt.29 replaces vanilla's per-candidate player loop (REVIEWS: answer to review-mt28). After q28 and
+after you have reviewed mt.29, the same 20-minute `spread` profile on mt.29, so q28 and q29 compare
+`spawn-candidates` directly. Idle PC as before, `ownershipAudit = "demote"`, content mods.
+
+Jar: `gh run download 51517604270 -R n35da/minecraft-efficiency -n tessellate-26.3-ddf1d8d73df0b1be24e6e60d9e8d9450fdbca590 -D tessellate-jar-mt29`
+then `tessellate-jar-mt29\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.29.jar` (MT29_JAR).
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT29_JAR> --extra-mods mods-content --scenarios spread --variants mod ^
+  --measure 1200 --spark-profile --results results\queue\q29-profile
+```
+
+Send back the phase table against q28, the "spawn candidates" line (any level switched back to
+vanilla's check?), the load during the run, and the usual summary.
