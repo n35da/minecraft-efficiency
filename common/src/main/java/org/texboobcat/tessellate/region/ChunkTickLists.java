@@ -48,22 +48,7 @@ public final class ChunkTickLists {
         if (current && !check) {
             REUSED.incrementAndGet();
         } else {
-            Map<Integer, List<ChunkHolder>> freshRegional = new Int2ObjectOpenHashMap<>();
-            List<ChunkHolder> freshUnowned = new ArrayList<>();
-            sort(index, holders.values(), freshRegional, freshUnowned);
-            if (check) {
-                this.ticksSinceCheck = 0;
-                if (!sameMembers(this.regional, this.unowned, freshRegional, freshUnowned)) {
-                    reportMismatch();
-                }
-            } else {
-                REBUILT.incrementAndGet();
-            }
-            this.regional = freshRegional;
-            this.unowned = freshUnowned;
-            this.topologyVersion = index.topologyVersion();
-            this.holdersMap = holders;
-            this.holdersSize = holders.size();
+            resort(index, holders, check);
         }
         for (Map.Entry<Integer, List<ChunkHolder>> entry : this.regional.entrySet()) {
             List<LevelChunk> chunks = tickingChunks(entry.getValue());
@@ -72,6 +57,25 @@ public final class ChunkTickLists {
             }
         }
         outUnowned.addAll(tickingChunks(this.unowned));
+    }
+
+    private void resort(LevelRegionIndex index, Map<Long, ChunkHolder> holders, boolean check) {
+        Map<Integer, List<ChunkHolder>> freshRegional = new Int2ObjectOpenHashMap<>();
+        List<ChunkHolder> freshUnowned = new ArrayList<>();
+        sort(index, holders.values(), freshRegional, freshUnowned);
+        if (check) {
+            this.ticksSinceCheck = 0;
+            if (!sameMembers(this.regional, this.unowned, freshRegional, freshUnowned)) {
+                reportMismatch();
+            }
+        } else {
+            REBUILT.incrementAndGet();
+        }
+        this.regional = freshRegional;
+        this.unowned = freshUnowned;
+        this.topologyVersion = index.topologyVersion();
+        this.holdersMap = holders;
+        this.holdersSize = holders.size();
     }
 
     private static void sort(LevelRegionIndex index, Iterable<ChunkHolder> holders,
