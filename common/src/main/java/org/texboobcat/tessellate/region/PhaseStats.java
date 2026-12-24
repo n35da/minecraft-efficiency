@@ -38,7 +38,10 @@ public final class PhaseStats {
         TICKING_CHUNKS("ticking-chunks"),
         // Main thread: waiting for the parallel spawn tasks, which since mt.32 also ask the
         // holders and pick their chunks (review-mt32).
-        SPAWN_WAIT("spawn-wait");
+        SPAWN_WAIT("spawn-wait"),
+        // Main thread: moving scheduled-tick containers to their regions' schedulers after chunk
+        // loads or region changes (q30).
+        REHOME_CONTAINERS("rehome-containers");
 
         private final String label;
 
