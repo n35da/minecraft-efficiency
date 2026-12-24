@@ -26,4 +26,4 @@ jobs:
         run: |
           set +e
           jar=$(find ~/.gradle -name "minecraft-merged*.jar" -o -name "minecraft-common*.jar" -o -name "*minecraft*server*.jar" 2>/dev/null | grep -v sources | head -1); echo "$jar"
-          for j in $jar; do javap -p -c -cp "$j" net.minecraft.server.level.ChunkMap 2>/dev/null | sed -n '/void collectSpawningChunks/,/^$/p;/anyPlayerCloseEnoughForSpawning/,/^$/p;/playerIsCloseEnoughForSpawning/,/^$/p' | head -160; done
+          for j in $jar; do javap -p -c -cp "$j" net.minecraft.server.level.ChunkMap 2>/dev/null | sed -n '/void collectSpawningChunks/,/^$/p;/anyPlayerCloseEnoughForSpawning/,/^$/p;/playerIsCloseEnoughForSpawning/,/^$/p' | head -400; done
