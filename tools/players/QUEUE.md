@@ -818,3 +818,11 @@ python repo\tools\players\players_bench.py --server-dir server --java <java.exe>
 Send back what the long ticks spend their time on (main thread and workers), the phase table, the
 "spawn candidates" and "chunk-holder sorting" lines, and the `mod-compatibility` boundary with its
 count. If the near-unloaded reruns show chunk loads or waits in the long ticks, say so.
+
+### q29-addendum (no new run)
+For the q29 report, read from the profile you already take: the children of
+`NaturalSpawner.createState` (spawn-state, 6.9 ms in q28) with their shares, at least the biome
+lookup (`getRoughBiome` / `getNoiseBiome`), `LocalMobCapCalculator.addMob` and the players-near
+lookup it does, `PotentialCalculator.addCharge`, the chunk lookup, and the entity loop itself. Also
+the children of `tessellate$collectTickingChunks`. These pick the next main-thread fix. If q29 is
+already written, add them as a short part 2.
