@@ -233,7 +233,9 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
         List<LevelChunk> spawning = new ArrayList<>();
         if (chunksRunNormally) {
             long candidatesStart = PhaseStats.begin(PhaseStats.Phase.SPAWN_CANDIDATES);
-            this.chunkMap.collectSpawningChunks(spawning);
+            this.tessellate$spawnCandidates.collect(this.distanceManager.getSpawnCandidateChunks(),
+                ((ChunkMapInvoker) this.chunkMap).tessellate$getVisibleChunks(),
+                this.level.players(), this.chunkMap::collectSpawningChunks, spawning);
             for (LevelChunk chunk : spawning) {
                 eligibleChunks.add(chunk.getPos().pack());
             }
@@ -244,6 +246,10 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
             ((ChunkMapInvoker) this.chunkMap).tessellate$getVisibleChunks(), regional, unowned);
         PhaseStats.end(PhaseStats.Phase.TICKING_CHUNKS, tickingStart);
     }
+
+    @Unique
+    private final org.texboobcat.tessellate.region.SpawnCandidates tessellate$spawnCandidates =
+        new org.texboobcat.tessellate.region.SpawnCandidates();
 
     @Unique
     private final org.texboobcat.tessellate.region.ChunkTickLists tessellate$chunkTickLists =
