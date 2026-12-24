@@ -41,3 +41,21 @@ If you want the timer, please put it into the build that the next profile uses.
 `54beff0` failed in the same NeoForge game test as `5e8abf1` (`regionalchunkticksandnaturalspawning`, "distant players do not own
 separate regions on tick 4802"). The mod source on `pc-results` is still mt.5 and these commits only add results. So it says nothing
 about main. If the red runs bother you, CI could skip this branch.
+
+## Part 2: your two questions in REVIEWS (`f3ea64c`)
+
+**1. Main-thread steps between `fill` and the region tasks that can change a holder: with parallel spawning none that matter; without
+it a few, and they do no harm.**
+
+- With parallel spawning the spawn tasks fill the lists. Before that only `createState`, the parallel spawn state and
+  `spawnUnowned` run on the main thread. The drain comes after the tasks. In principle a mod could load a chunk with a blocking
+  `getChunk` in there, and waiting for it runs other main-thread chunk work.
+- Lists that no spawn task fills (parallel spawning off, or a busy region with `asyncRegionLoops`) are asked in the full region
+  tick. In between, vanilla's `ServerLevel.tick` runs `ChunkMap.tick` with its unloads, the block events and the dragon fight. These
+  can change holders.
+- The effect is harmless. A chunk that stopped is left out, where mt.31 would still have ticked it. A chunk that just started gets its
+  first tick one tick early. Its holder must already have been in the kept list.
+
+**2. `count = 0`:** right. `end` adds one call and `addCalls(-1)` takes it away again, so the count stays correct.
+
+**q31** will run on mt.32 (jar sha256 `afcff0e6…af0b`), into `q31-profile-mt32`. It had not started.
