@@ -755,3 +755,17 @@ python repo\tools\players\players_bench.py --server-dir server --java <java.exe>
 
 Send back the same as q25, plus the "chunk-holder sorting" line from `/tessellate regions` (how often
 the sorting was reused or rebuilt, and any mismatch) and `collect-chunks` against q25's 5.96 ms.
+
+### q27-mt27-travel
+Why: your review-mt27 part 1. `spread` may hardly change the visible chunk map, so it cannot show
+how often the kept sorting rebuilds on a normal server. After q26, a short `travel` run on the same
+mt.27 jar (MT27_JAR), idle PC as before, `ownershipAudit = "demote"`, content mods:
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT27_JAR> --extra-mods mods-content --scenarios travel --variants mod ^
+  --measure 600 --sprint 0 --results results\queue\q27-travel
+```
+
+Send back the "chunk-holder sorting" line (reused, rebuilt, mismatches), the `collect-chunks` phase line,
+the average tick, and anything unusual. No profiler needed.
