@@ -243,7 +243,9 @@ public final class TessellateCommand {
     private static int sendIndexSummary(List<String> lines, LevelRegionIndex index,
                                         boolean verbose) {
         List<Region> regions = new ArrayList<>(index.regionizer().regions());
-        regions.sort(Comparator.comparingInt(Region::sectionCount).reversed());
+        // Most expensive first, so the shortened list always holds the slowest regions (q24).
+        regions.sort(Comparator.comparingLong(Region::costNanos).reversed()
+            .thenComparing(Comparator.comparingInt(Region::sectionCount).reversed()));
 
         lines.add(String.format(
             "%s: %d region(s), %d ticking chunk(s), update %.3f ms, "

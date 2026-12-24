@@ -27,7 +27,11 @@ public final class PhaseStats {
         SPAWN_STATE("spawn-state"),
         // Main thread: waiting for every region of the full region tick (barrier mode); the
         // slowest region decides it.
-        REGION_WAIT("region-wait");
+        REGION_WAIT("region-wait"),
+        // Main thread: sorting the ticking chunks into regions before the chunk tick (q24).
+        COLLECT_CHUNKS("collect-chunks"),
+        // Main thread: vanilla's entity tracking, ChunkMap.tick() (q24).
+        ENTITY_TRACKING("entity-tracking");
 
         private final String label;
 

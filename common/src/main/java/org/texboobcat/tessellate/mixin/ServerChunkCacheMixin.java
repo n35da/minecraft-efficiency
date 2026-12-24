@@ -170,8 +170,10 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
         List<LevelChunk> unowned = new ArrayList<>();
         LongSet eligibleChunks = new LongOpenHashSet();
         if (!this.level.isDebug()) {
+            long collectStart = PhaseStats.begin(PhaseStats.Phase.COLLECT_CHUNKS);
             tessellate$collectTickingChunks(index, regional, unowned, eligibleChunks,
                 chunksRunNormally);
+            PhaseStats.end(PhaseStats.Phase.COLLECT_CHUNKS, collectStart);
         }
         int randomTickSpeed = this.level.getGameRules().get(GameRules.RANDOM_TICK_SPEED);
         boolean periodicSpawnTick = this.level.getLevelData().getGameTime() % 400L == 0L;
@@ -731,5 +733,19 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
     @Nullable
     private ChunkHolder tessellate$getVisibleChunkIfPresent(long chunkPos) {
         return ((ChunkMapInvoker) this.chunkMap).tessellate$getVisibleChunkIfPresent(chunkPos);
+    }
+
+    // Times vanilla's entity tracking on the main thread (q24: about 1.4 ms in the profile, no
+    // timer).
+    @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "tick", at = @At(
+        value = "INVOKE", target = "Lnet/minecraft/server/level/ChunkMap;tick()V"))
+    private void tessellate$timeEntityTracking(ChunkMap chunkMap,
+            com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
+        long start = PhaseStats.begin(PhaseStats.Phase.ENTITY_TRACKING);
+        try {
+            original.call(chunkMap);
+        } finally {
+            PhaseStats.end(PhaseStats.Phase.ENTITY_TRACKING, start);
+        }
     }
 }
