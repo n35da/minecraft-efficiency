@@ -122,6 +122,11 @@ public final class RegionalChunkGameTests {
     }
 
     @GameTest(maxTicks = 100)
+    public void newTickContainerJoinsItsRegion(GameTestHelper helper) {
+        RegionalChunkGameTestCases.newTickContainerJoinsItsRegion(helper);
+    }
+
+    @GameTest(maxTicks = 100)
     public void chunkMissBuildsNoCrashReport(GameTestHelper helper) {
         RegionalChunkGameTestCases.chunkMissBuildsNoCrashReport(helper);
     }

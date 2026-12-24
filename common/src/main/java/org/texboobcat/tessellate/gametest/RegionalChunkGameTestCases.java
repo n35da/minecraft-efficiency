@@ -444,6 +444,41 @@ public final class RegionalChunkGameTestCases {
         helper.succeed();
     }
 
+    // mt.35: with the region map unchanged, reconcile places a newly added scheduled-tick
+    // container in its region's scheduler without a full pass.
+    @SuppressWarnings("unchecked")
+    public static void newTickContainerJoinsItsRegion(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        LevelRegionIndex index = RegionTracker.index(level);
+        helper.assertTrue(index != null, "test level has no region index");
+        BlockPos pos = helper.absolutePos(BlockPos.ZERO);
+        net.minecraft.world.level.ChunkPos chunkPos = net.minecraft.world.level.ChunkPos.containing(pos);
+        Region region = index.regionForChunk(chunkPos);
+        helper.assertTrue(region != null, "the test area has no region");
+        helper.assertTrue(level.getBlockTicks() instanceof RegionalLevelTicks<?>,
+            "block ticks are not regional");
+        RegionalLevelTicks<net.minecraft.world.level.block.Block> ticks =
+            (RegionalLevelTicks<net.minecraft.world.level.block.Block>) level.getBlockTicks();
+        var chunkTicks = (net.minecraft.world.ticks.LevelChunkTicks<net.minecraft.world.level.block.Block>)
+            level.getChunkAt(pos).getBlockTicks();
+        ticks.reconcile(index);
+        long fullBefore = RegionalLevelTicks.fullRehomes();
+        long partialBefore = RegionalLevelTicks.partialRehomes();
+        ticks.addContainer(chunkPos, chunkTicks);
+        helper.assertFalse(ticks.isOwnedBy(chunkPos.pack(), region),
+            "a new container should start unowned");
+        ticks.reconcile(index);
+        helper.assertTrue(ticks.isOwnedBy(chunkPos.pack(), region),
+            "the new container was not placed in its region's scheduler");
+        helper.assertTrue(RegionalLevelTicks.partialRehomes() == partialBefore + 1
+                && RegionalLevelTicks.fullRehomes() == fullBefore,
+            "placing one new container took a full pass");
+        ticks.reconcile(index);
+        helper.assertTrue(RegionalLevelTicks.partialRehomes() == partialBefore + 1,
+            "reconcile ran a pass with nothing new");
+        helper.succeed();
+    }
+
     private static void assertForeignSearchStops(GameTestHelper helper, ServerLevel level,
             LevelRegionIndex index, Region near, net.minecraft.world.phys.AABB box) {
         java.util.concurrent.atomic.AtomicReference<Throwable> withSubject =
