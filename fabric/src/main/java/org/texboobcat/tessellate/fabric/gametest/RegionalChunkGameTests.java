@@ -121,6 +121,11 @@ public final class RegionalChunkGameTests {
         RegionalChunkGameTestCases.mobWalksAroundAWallAWorkerPlaced(helper);
     }
 
+    @GameTest(maxTicks = 100)
+    public void chunkMissBuildsNoCrashReport(GameTestHelper helper) {
+        RegionalChunkGameTestCases.chunkMissBuildsNoCrashReport(helper);
+    }
+
     @GameTest(maxTicks = 200)
     public void spawnStateLookupsMatchVanilla(GameTestHelper helper) {
         RegionalChunkGameTestCases.spawnStateLookupsMatchVanilla(helper);

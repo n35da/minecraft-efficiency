@@ -409,6 +409,41 @@ public final class RegionalChunkGameTestCases {
             .thenSucceed();
     }
 
+    // mt.34 (q30): a chunk miss on a worker leaves CrashReport.forThrowable before any report is
+    // built, so vanilla's tick guards pass it on without the costly system report.
+    public static void chunkMissBuildsNoCrashReport(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        LevelRegionIndex index = RegionTracker.index(level);
+        helper.assertTrue(index != null, "test level has no region index");
+        Region region = index.regionForChunk(
+            net.minecraft.world.level.ChunkPos.containing(helper.absolutePos(BlockPos.ZERO)));
+        helper.assertTrue(region != null, "the test area has no region");
+        AtomicReference<Object> outcome = new AtomicReference<>();
+        RegionWorkers.runAllAndWait(List.of(() -> {
+            RegionThreadContext.enter(region, index.levelKey(), level, index.ownerLookup());
+            RegionThreadContext.Binding binding = RegionThreadContext.currentBinding();
+            Object previous = binding.enterSubject(net.minecraft.world.entity.EntityTypes.PIG);
+            try {
+                RuntimeException miss = org.texboobcat.tessellate.region.EntityMainThreadRetry
+                    .miss(1_000_000, 1_000_000, net.minecraft.world.level.chunk.status.ChunkStatus.FULL);
+                outcome.set(net.minecraft.CrashReport.forThrowable(
+                    new IllegalStateException("wrapped", miss), "Ticking entity"));
+            } catch (Throwable failure) {
+                outcome.set(failure);
+            } finally {
+                binding.exitSubject(previous);
+                RegionThreadContext.exit();
+            }
+        }, () -> { }));
+        helper.assertTrue(outcome.get() instanceof
+                org.texboobcat.tessellate.region.EntityMainThreadRetry.Miss,
+            "a chunk miss on a worker built a crash report: " + outcome.get());
+        net.minecraft.CrashReport real = net.minecraft.CrashReport.forThrowable(
+            new IllegalStateException("real"), "Ticking entity");
+        helper.assertTrue(real != null, "a real failure got no crash report");
+        helper.succeed();
+    }
+
     private static void assertForeignSearchStops(GameTestHelper helper, ServerLevel level,
             LevelRegionIndex index, Region near, net.minecraft.world.phys.AABB box) {
         java.util.concurrent.atomic.AtomicReference<Throwable> withSubject =

@@ -30,6 +30,7 @@
     "accessor.LocalMobCapCalculatorAccessor",
     "accessor.MobCountsAccessor",
     "PathNavigationPhaseMixin",
+    "CrashReportMixin",
     "MinecraftServerMixin",
     "NaturalSpawnerMixin",
     "OptionalDispenseItemBehaviorMixin",
