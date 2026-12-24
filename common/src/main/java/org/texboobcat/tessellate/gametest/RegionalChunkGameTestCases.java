@@ -297,9 +297,9 @@ public final class RegionalChunkGameTestCases {
             "parallel ticking stopped: " + RegionTracker.degradeReason());
     }
 
-    // q25: the ticking-chunk lists are kept between ticks. With the self-check on every tick, a
-    // chunk that starts ticking in a new region and then stops must never leave a kept list that
-    // differs from a fresh build.
+    // q25: the chunk holders' sorting into regions is kept between ticks. With the self-check on
+    // every tick, a chunk that starts ticking in a new region and then stops must never leave a
+    // kept sorting that differs from a fresh build.
     public static void keptChunkListsFollowChunkChanges(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         LevelRegionIndex index = RegionTracker.index(level);
@@ -324,7 +324,7 @@ public final class RegionalChunkGameTestCases {
                 helper.assertTrue(org.texboobcat.tessellate.region.ChunkTickLists.rebuilt()
                         > rebuiltBefore, "the lists were never rebuilt after a chunk change");
                 helper.assertTrue(org.texboobcat.tessellate.region.ChunkTickLists.mismatches()
-                        == mismatchesBefore, "a kept ticking-chunk list differed from a fresh build");
+                        == mismatchesBefore, "a kept chunk-holder sorting differed from a fresh build");
             })
             .thenSucceed();
     }

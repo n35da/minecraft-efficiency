@@ -239,7 +239,7 @@ public final class TessellateCommand {
             org.texboobcat.tessellate.region.NavigationUpdates.passes(),
             org.texboobcat.tessellate.region.NavigationUpdates.millis()));
         lines.add(String.format(
-            "ticking-chunk lists: %d tick(s) reused, %d rebuilt after a change, %d mismatch(es) "
+            "chunk-holder sorting: %d tick(s) reused, %d rebuilt after a change, %d mismatch(es) "
                 + "found by the self-check",
             org.texboobcat.tessellate.region.ChunkTickLists.reused(),
             org.texboobcat.tessellate.region.ChunkTickLists.rebuilt(),

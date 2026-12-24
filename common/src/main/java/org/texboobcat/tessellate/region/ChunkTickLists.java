@@ -1,8 +1,8 @@
 package org.texboobcat.tessellate.region;
 
 import com.mojang.logging.LogUtils;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -12,11 +12,14 @@ import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.slf4j.Logger;
 
-// The ticking chunks of one level, sorted into regions, kept between ticks (q25: rebuilding them
-// every tick cost about 6 ms of main-thread time with C2ME). The lists change only when a chunk's
-// full status changes or the region map changes, and LevelRegionIndex counts both. Every
-// CHECK_INTERVAL ticks a kept result is rebuilt and compared, so a missed change is logged and
-// corrected instead of lasting. Callers get copies, because they shuffle the lists.
+// The chunk holders of one level, sorted into regions, kept between ticks (q25: sorting every
+// holder every tick cost about 6 ms of main-thread time, mostly hash lookups). The sorting depends
+// only on which holders are visible and on the region map: vanilla replaces the visible-holder map
+// with a new one whenever a holder is added or removed, and LevelRegionIndex counts region
+// changes, so the kept sorting is reused while both are unchanged. Whether a holder's chunk is
+// ticking is still asked every tick, exactly as vanilla does, so a chunk that starts or stops
+// ticking is never late. Every CHECK_INTERVAL ticks a kept sorting is rebuilt and compared, so a
+// missed change is logged and corrected instead of lasting.
 public final class ChunkTickLists {
 
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -29,65 +32,73 @@ public final class ChunkTickLists {
     public static volatile boolean checkEveryTick;
 
     private long topologyVersion = Long.MIN_VALUE;
-    private long statusVersion = Long.MIN_VALUE;
+    private Object holdersMap;
+    private int holdersSize = -1;
     private int ticksSinceCheck;
-    private Map<Integer, List<LevelChunk>> regional = Map.of();
-    private List<LevelChunk> unowned = List.of();
+    private Map<Integer, List<ChunkHolder>> regional = Map.of();
+    private List<ChunkHolder> unowned = List.of();
 
-    // Main thread. Fills outRegional and outUnowned with fresh lists the caller may change.
-    public void fill(LevelRegionIndex index, Iterable<ChunkHolder> holders,
+    // Main thread. Fills outRegional and outUnowned with this tick's ticking chunks, in lists the
+    // caller may change.
+    public void fill(LevelRegionIndex index, Map<Long, ChunkHolder> holders,
                      Map<Integer, List<LevelChunk>> outRegional, List<LevelChunk> outUnowned) {
         boolean current = this.topologyVersion == index.topologyVersion()
-            && this.statusVersion == index.chunkStatusChanges.get();
+            && this.holdersMap == holders && this.holdersSize == holders.size();
         boolean check = current && (checkEveryTick || ++this.ticksSinceCheck >= CHECK_INTERVAL);
         if (current && !check) {
             REUSED.incrementAndGet();
-            copyInto(outRegional, outUnowned);
-            return;
-        }
-        Map<Integer, List<LevelChunk>> freshRegional = new HashMap<>();
-        List<LevelChunk> freshUnowned = new ArrayList<>();
-        build(index, holders, freshRegional, freshUnowned);
-        if (check) {
-            this.ticksSinceCheck = 0;
-            if (!sameChunks(this.regional, this.unowned, freshRegional, freshUnowned)) {
-                reportMismatch();
-            }
         } else {
-            REBUILT.incrementAndGet();
+            Map<Integer, List<ChunkHolder>> freshRegional = new Int2ObjectOpenHashMap<>();
+            List<ChunkHolder> freshUnowned = new ArrayList<>();
+            sort(index, holders.values(), freshRegional, freshUnowned);
+            if (check) {
+                this.ticksSinceCheck = 0;
+                if (!sameMembers(this.regional, this.unowned, freshRegional, freshUnowned)) {
+                    reportMismatch();
+                }
+            } else {
+                REBUILT.incrementAndGet();
+            }
+            this.regional = freshRegional;
+            this.unowned = freshUnowned;
+            this.topologyVersion = index.topologyVersion();
+            this.holdersMap = holders;
+            this.holdersSize = holders.size();
         }
-        this.regional = freshRegional;
-        this.unowned = freshUnowned;
-        this.topologyVersion = index.topologyVersion();
-        this.statusVersion = index.chunkStatusChanges.get();
-        copyInto(outRegional, outUnowned);
+        for (Map.Entry<Integer, List<ChunkHolder>> entry : this.regional.entrySet()) {
+            List<LevelChunk> chunks = tickingChunks(entry.getValue());
+            if (!chunks.isEmpty()) {
+                outRegional.put(entry.getKey(), chunks);
+            }
+        }
+        outUnowned.addAll(tickingChunks(this.unowned));
     }
 
-    private static void build(LevelRegionIndex index, Iterable<ChunkHolder> holders,
-                              Map<Integer, List<LevelChunk>> regional, List<LevelChunk> unowned) {
+    private static void sort(LevelRegionIndex index, Iterable<ChunkHolder> holders,
+                             Map<Integer, List<ChunkHolder>> regional, List<ChunkHolder> unowned) {
+        for (ChunkHolder holder : holders) {
+            Region region = index.regionForChunk(holder.getPos());
+            if (region == null) {
+                unowned.add(holder);
+            } else {
+                regional.computeIfAbsent(region.id(), ignored -> new ArrayList<>()).add(holder);
+            }
+        }
+    }
+
+    private static List<LevelChunk> tickingChunks(List<ChunkHolder> holders) {
+        List<LevelChunk> chunks = new ArrayList<>(holders.size());
         for (ChunkHolder holder : holders) {
             LevelChunk chunk = holder.getTickingChunk();
-            if (chunk == null) {
-                continue;
-            }
-            Region region = index.regionForChunk(chunk.getPos());
-            if (region == null) {
-                unowned.add(chunk);
-            } else {
-                regional.computeIfAbsent(region.id(), ignored -> new ArrayList<>()).add(chunk);
+            if (chunk != null) {
+                chunks.add(chunk);
             }
         }
+        return chunks;
     }
 
-    private void copyInto(Map<Integer, List<LevelChunk>> outRegional, List<LevelChunk> outUnowned) {
-        for (Map.Entry<Integer, List<LevelChunk>> entry : this.regional.entrySet()) {
-            outRegional.put(entry.getKey(), new ArrayList<>(entry.getValue()));
-        }
-        outUnowned.addAll(this.unowned);
-    }
-
-    static <T> boolean sameChunks(Map<Integer, List<T>> keptRegional, List<T> keptUnowned,
-                                  Map<Integer, List<T>> freshRegional, List<T> freshUnowned) {
+    static <T> boolean sameMembers(Map<Integer, List<T>> keptRegional, List<T> keptUnowned,
+                                   Map<Integer, List<T>> freshRegional, List<T> freshUnowned) {
         if (!keptRegional.keySet().equals(freshRegional.keySet())
                 || !sameMembers(keptUnowned, freshUnowned)) {
             return false;
@@ -111,8 +122,8 @@ public final class ChunkTickLists {
 
     private static void reportMismatch() {
         if (MISMATCHES.getAndIncrement() == 0) {
-            LOGGER.warn("tessellate: the kept ticking-chunk lists differed from a fresh build; they "
-                + "were rebuilt. Please report this (a chunk or region change was missed).");
+            LOGGER.warn("tessellate: the kept chunk-holder sorting differed from a fresh build; it "
+                + "was rebuilt. Please report this (a holder or region change was missed).");
         }
     }
 

@@ -238,8 +238,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
             }
         }
         this.tessellate$chunkTickLists.fill(index,
-            ((ChunkMapInvoker) this.chunkMap).tessellate$getVisibleChunks().values(), regional,
-            unowned);
+            ((ChunkMapInvoker) this.chunkMap).tessellate$getVisibleChunks(), regional, unowned);
     }
 
     @Unique

@@ -16,23 +16,23 @@ class ChunkTickListsTest {
 
     @Test
     void sameChunksInAnotherOrderMatch() {
-        assertTrue(ChunkTickLists.sameChunks(Map.of(1, List.of(a, b)), List.of(c),
+        assertTrue(ChunkTickLists.sameMembers(Map.of(1, List.of(a, b)), List.of(c),
             Map.of(1, List.of(b, a)), List.of(c)));
     }
 
     @Test
     void aChunkInAnotherRegionOrMissingDoesNotMatch() {
-        assertFalse(ChunkTickLists.sameChunks(Map.of(1, List.of(a), 2, List.of(b)), List.of(),
+        assertFalse(ChunkTickLists.sameMembers(Map.of(1, List.of(a), 2, List.of(b)), List.of(),
             Map.of(1, List.of(a, b)), List.of()));
-        assertFalse(ChunkTickLists.sameChunks(Map.of(1, List.of(a, b)), List.of(),
+        assertFalse(ChunkTickLists.sameMembers(Map.of(1, List.of(a, b)), List.of(),
             Map.of(1, List.of(a)), List.of()));
-        assertFalse(ChunkTickLists.sameChunks(Map.of(1, List.of(a)), List.of(),
+        assertFalse(ChunkTickLists.sameMembers(Map.of(1, List.of(a)), List.of(),
             Map.of(1, List.of(a)), List.of(c)));
     }
 
     @Test
     void anEqualButDifferentObjectDoesNotMatch() {
-        assertFalse(ChunkTickLists.sameChunks(Map.of(1, List.of(a)), List.of(),
+        assertFalse(ChunkTickLists.sameMembers(Map.of(1, List.of(a)), List.of(),
             Map.of(1, List.of(new String("a"))), List.of()));
     }
 }
