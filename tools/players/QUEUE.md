@@ -759,15 +759,15 @@ the sorting was reused or rebuilt, and any mismatch) and `collect-chunks` agains
 ### q27-mt27-travel
 Why: your review-mt27 part 1. `spread` may hardly change the visible chunk map, so it cannot show
 how often the kept sorting rebuilds on a normal server. After q26, a short `travel` run on the same
-mt.27 jar (MT27_JAR), idle PC as before, `ownershipAudit = "demote"`, content mods:
+mt.28 jar (MT28_JAR, from q28 below; changed from mt.27 if q27 has not started, as you offered in review-mt28), idle PC as before, `ownershipAudit = "demote"`, content mods:
 
 ```
 python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
-  --tessellate-jar <MT27_JAR> --extra-mods mods-content --scenarios travel --variants mod ^
+  --tessellate-jar <MT28_JAR> --extra-mods mods-content --scenarios travel --variants mod ^
   --measure 600 --sprint 0 --results results\queue\q27-travel
 ```
 
-Send back the "chunk-holder sorting" line (reused, rebuilt, mismatches), the `collect-chunks` phase line,
+Send back the "chunk-holder sorting" line (reused, rebuilt, mismatches), the `collect-chunks`, `spawn-candidates` and `ticking-chunks` phase lines,
 the average tick, and anything unusual. No profiler needed.
 
 ### q28-mt28-profile
