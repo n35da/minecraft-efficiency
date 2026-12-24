@@ -58,6 +58,7 @@ public final class Tessellate {
             applyRemoteCompatibilityRules();
             reportConfiguredBlockEntities();
             reportOtherWrappers();
+            reportCompatibilityFixes();
         });
 
         LifecycleEvent.SERVER_STOPPED.register(server -> {
@@ -130,6 +131,43 @@ public final class Tessellate {
         if (!others.isEmpty()) {
             LOGGER.info("tessellate: other mods also wrap calls in the level tick (check them if "
                 + "the level behaves differently with Tessellate): {}", String.join(", ", others));
+        }
+    }
+
+    // Fixes for other mods apply only when Mixin loads the class, which may happen late or never
+    // in a test, so load each installed target now (without running its static initializer) and
+    // say whether Tessellate's handlers are in it (review-mt24 T3).
+    private static final String[] COMPAT_TARGETS = {
+        "net.blay09.mods.waystones.core.WarpPortalManager",
+        "de.ambertation.wover.block.api.redstone.DiscoNetworks",
+        "de.ambertation.wover.challenge.impl.ChallengeRuns",
+        "reborncore.common.misc.world.ChunkPosMultiMap",
+    };
+
+    private static void reportCompatibilityFixes() {
+        for (String target : COMPAT_TARGETS) {
+            Class<?> type;
+            try {
+                type = Class.forName(target, false, Tessellate.class.getClassLoader());
+            } catch (ClassNotFoundException | LinkageError e) {
+                continue;
+            }
+            boolean applied = false;
+            try {
+                for (java.lang.reflect.Method method : type.getDeclaredMethods()) {
+                    applied |= method.getName().contains("tessellate$");
+                }
+            } catch (LinkageError | RuntimeException e) {
+                LOGGER.info("tessellate: could not check the compatibility fix in {} ({})", target,
+                    e.toString());
+                continue;
+            }
+            if (applied) {
+                LOGGER.info("tessellate: compatibility fix applied to {}", target);
+            } else {
+                LOGGER.warn("tessellate: compatibility fix NOT applied to {}; that mod's version may "
+                    + "have changed, so report it", target);
+            }
         }
     }
 
