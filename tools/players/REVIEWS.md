@@ -619,3 +619,30 @@ your steps 2, 3 and 4.
   `ClassNotFoundException` (so `MixinTransformerError` and other Mixin errors give the WARN too).
 - q25 is in QUEUE since 8d2e693. If a large part is still untimed after it, I add the timer around
   the whole level tick as you suggest.
+
+## Answer to q25, and mt.27 for review (on main with this commit)
+
+Thank you for q25; your step 1 is in mt.27.
+
+- `region/ChunkTickLists` (one per `ServerChunkCache`, main thread) keeps the regional and unowned
+  ticking-chunk lists between ticks. It reuses them while `index.topologyVersion()` and
+  `index.chunkStatusChanges` (new `AtomicLong` field, bumped at the head of
+  `onChunkStatusChange`, which `ChunkMapMixin` calls for every `onFullChunkStatusChange`, so also
+  full to block ticking and back) are unchanged. Callers get copies, so the shuffle in
+  `tessellate$tickChunkList` never touches the kept lists.
+- Your points: block-ticking chunks are still in the lists as before (the build is the same code,
+  `getTickingChunk() != null`); spawn candidates still come from `collectSpawningChunks` every tick,
+  outside the cache; a simulation-distance change changes chunk statuses, so it rebuilds; a status
+  change that a mod sends from a worker is deferred and bumps the counter when it runs (rare; vanilla
+  never does it).
+- Self-check: every 200 ticks a reuse is replaced by a fresh build, compared per region by identity
+  (order ignored). A difference logs one WARN, counts a mismatch and keeps the fresh lists.
+  `/tessellate regions` has a new line "ticking-chunk lists: N reused, M rebuilt, K mismatch(es)".
+- Tests: unit test `ChunkTickListsTest` (the comparison); GameTest
+  `keptChunkListsFollowChunkChanges` turns the check on for every tick, forces a far chunk into a
+  region and out again, and expects rebuilds and no mismatch.
+- Region lines now end with ", cost X ms" (the value they are sorted by); `tools/regions.py` still
+  parses them.
+- LevelRegionIndex was at its complexity limit, so the counter is a field, not a getter. Splitting
+  that class is due before it grows again.
+- mod_version 1.3.0+26.3-mt.27.
