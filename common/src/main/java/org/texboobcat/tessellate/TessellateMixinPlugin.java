@@ -75,13 +75,60 @@ public final class TessellateMixinPlugin implements IMixinConfigPlugin {
                          IMixinInfo mixinInfo) {
     }
 
-    // One line per fix for another mod, so a report shows that it applied (review-mt24 T3).
+    // Fixes for other mods: keep the merged class so the startup report can check, once the class
+    // is fully transformed, that every handler is really called (review-mt24 U1). Mixin merges a
+    // handler even when require = 0 finds nothing to wrap, so the handler's presence proves nothing.
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName,
                           IMixinInfo mixinInfo) {
         if (mixinClassName.contains(".compat.")) {
-            org.slf4j.LoggerFactory.getLogger("Tessellate").info("Compatibility fix {} applied to {}",
-                mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1), targetClassName);
+            recordCompatTarget(targetClassName, targetClass);
+        }
+    }
+
+    // Shared through the system properties, a java.base map of java.base suppliers, because the
+    // game classes that read it may not see this class (loaders differ between platforms).
+    public static final String COMPAT_CHECKS = "tessellate.compatChecks";
+
+    @SuppressWarnings("unchecked")
+    public static void recordCompatTarget(String targetClassName, ClassNode targetClass) {
+        java.util.Map<String, java.util.function.Supplier<List<String>>> checks;
+        synchronized (System.getProperties()) {
+            checks = (java.util.Map<String, java.util.function.Supplier<List<String>>>)
+                System.getProperties().computeIfAbsent(COMPAT_CHECKS,
+                    key -> new java.util.concurrent.ConcurrentHashMap<>());
+        }
+        checks.put(targetClassName, () -> handlersWithoutCalls(targetClass));
+    }
+
+    // Names of Tessellate handlers in the class that nothing calls.
+    static List<String> handlersWithoutCalls(ClassNode node) {
+        java.util.Set<String> handlers = new java.util.TreeSet<>();
+        for (org.objectweb.asm.tree.MethodNode method : node.methods) {
+            if (method.name.contains("tessellate$")) {
+                handlers.add(method.name);
+            }
+        }
+        for (org.objectweb.asm.tree.MethodNode method : node.methods) {
+            for (org.objectweb.asm.tree.AbstractInsnNode insn : method.instructions) {
+                removeCalled(handlers, node.name, insn);
+            }
+        }
+        return List.copyOf(handlers);
+    }
+
+    private static void removeCalled(java.util.Set<String> handlers, String owner,
+                                     org.objectweb.asm.tree.AbstractInsnNode insn) {
+        if (insn instanceof org.objectweb.asm.tree.MethodInsnNode call) {
+            if (call.owner.equals(owner)) {
+                handlers.remove(call.name);
+            }
+        } else if (insn instanceof org.objectweb.asm.tree.InvokeDynamicInsnNode indy) {
+            for (Object arg : indy.bsmArgs) {
+                if (arg instanceof org.objectweb.asm.Handle handle && handle.getOwner().equals(owner)) {
+                    handlers.remove(handle.getName());
+                }
+            }
         }
     }
 }

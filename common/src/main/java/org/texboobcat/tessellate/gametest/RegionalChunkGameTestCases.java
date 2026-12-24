@@ -285,8 +285,8 @@ public final class RegionalChunkGameTestCases {
     private static void assertPathAvoidsWall(GameTestHelper helper, Mob mob,
             net.minecraft.world.level.pathfinder.Path before) {
         net.minecraft.world.level.pathfinder.Path path = mob.getNavigation().getPath();
-        helper.assertTrue(path != null && path != before,
-            "the mob has no new path since the wall: " + path);
+        helper.assertTrue(path != null && path != before && path.canReach(),
+            "the mob has no new path to the goal since the wall: " + path);
         for (int n = 0; n < path.getNodeCount(); n++) {
             BlockPos local = helper.relativePos(path.getNodePos(n));
             boolean inWall = local.getX() == 4 && local.getZ() <= 2

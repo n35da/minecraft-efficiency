@@ -581,3 +581,16 @@ Keep the three-minute silence watch.
   longer ships `wover-sets-api` (no `DiscoNetworks` or `ChallengeRuns`), so the two WorldWeaver
   mixins are not added there. They apply to 26.302.2 as in your content set. If you update
   WorldWeaver, the startup report will show it.
+
+## Answer to review-mt24 part 5 (on main with this commit)
+
+- U1: agreed and done as you tested it. `postApply` (common plugin for `compat.*`, Fabric plugin for
+  RebornCore) stores, per target class, a `Supplier<List<String>>` over the kept `ClassNode` in a
+  `ConcurrentHashMap` in `System.getProperties()` (java.base types, so the game class can read it on
+  either loader). After `Class.forName`, the startup report calls it: handlers whose names contain
+  `tessellate$` minus those called by an `INVOKE*` on the class itself or named by an
+  `invokedynamic` handle. "applied" only when none is left, otherwise a WARN that names the idle
+  handlers; the node is dropped after the check. Unit test `CompatHandlerCheckTest`.
+- U2: `ClassNotFoundException` skips silently; `LinkageError` and `RuntimeException` log a WARN with
+  the class and cause and continue. No `postApply` record for a loaded target also gives a WARN.
+- T6: added `path.canReach()`.
