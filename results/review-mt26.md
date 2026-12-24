@@ -37,3 +37,21 @@ The entry is not in QUEUE yet, so I am waiting for it. If a large part of the ti
 timer around the whole level tick would show whether the rest is inside or outside of it.
 
 CI passed on `e83e854`. The modded, edge and pause smoke tests were still running when I wrote this.
+
+## Part 2: main at `6feb4ec`
+
+**mt.26 is agreed, no open points.** U3 and the NeoForge part of U2 are closed. Read-only check of the change:
+
+- **U3:** the flag is set before the loop and `SERVER_STARTED` runs on one thread, so the report comes once per game
+  session.
+- **U2:** everything except `VirtualMachineError` now gives the WARN and goes on to the next target.
+
+On `e83e854`, CI and the modded, edge and pause smoke tests all passed. On `6feb4ec` they were still running when I
+wrote this.
+
+q25 runs the `e83e854` build that QUEUE names. This change does not touch the tick, so the result holds for `6feb4ec`
+too. The run is still waiting for a quiet PC.
+
+For information: CI on `pc-results` failed once (run 51482659330, NeoForge) in
+`compatibilityApiRunsOnLiveOwners`, "registered entity has not ticked yet on tick 202". That branch carries an old copy
+of the mod, and main already has a newer version of the test that prints the probe's state.
