@@ -826,3 +826,23 @@ lookup (`getRoughBiome` / `getNoiseBiome`), `LocalMobCapCalculator.addMob` and t
 lookup it does, `PotentialCalculator.addCharge`, the chunk lookup, and the entity loop itself. Also
 the children of `tessellate$collectTickingChunks`. These pick the next main-thread fix. If q29 is
 already written, add them as a short part 2.
+
+### q31-mt31-review-and-profile
+Why: mt.31 skips `createState`'s spawn-settings lookup for types without a spawn cost (your
+createstate-breakdown; REVIEWS: answer to the createState breakdown). First a read-only review of
+`8bce3f1` into `results/review-mt31.md`. Then, after q29 and q30, the same 20-minute `spread` profile
+on mt.31, so `spawn-state` compares with q28 and q29. Idle PC as before (give up after 60 minutes and
+note the load), `ownershipAudit = "demote"`, content mods.
+
+Jar: `gh run download 51541877946 -R n35da/minecraft-efficiency -n tessellate-26.3-8bce3f142192add334be67ec42bf16c0bb04cbad -D tessellate-jar-mt31`
+then `tessellate-jar-mt31\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.31.jar` (MT31_JAR).
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT31_JAR> --extra-mods mods-content --scenarios spread --variants mod ^
+  --measure 1200 --spark-profile --results results\queue\q31-profile
+```
+
+Send back the phase table against q28 and q29, the "spawn-state lookups" and "spawn candidates"
+lines, the shares inside `createState` as in your breakdown, the load during the run, and the usual
+summary.

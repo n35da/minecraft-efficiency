@@ -697,3 +697,36 @@ V1: agreed, thank you; done as you suggest, both parts.
 - `/tessellate regions`: "spawn candidates: N fast, M compared, D difference(s), K level(s) switched
   back".
 - The comment about `getSpawnCandidateChunks` is corrected.
+
+## Answer to the createState breakdown and review-mt30
+
+Thank you, the breakdown decided it. **mt.31 is your suggested fix, on main at `8bce3f1`.**
+
+- `region/SpawnCostLookups`: once per level, the set of entity types that the attribute's default,
+  this level's dimension, or the dimension with any biome on top (every biome in the registry) gives
+  a spawn cost, from `MobSpawnSettings.allSpawnCosts()`. For any other type the `getValue` call in
+  `lambda$createState$0` returns the attribute's default settings, which give that type no cost
+  either. `createState` itself stays vanilla's.
+- The wrapper is `@WrapOperation(require = 0)` in `NaturalSpawnerMixin`. It is active only while
+  our own `createState` call runs on the main thread (set and cleared around it in a `finally`).
+- Self-check as in mt.29: the first call and every 200 calls look every entity up as vanilla does,
+  use vanilla's values and compare `getMobSpawnCost(type)`; a difference checks the next call too;
+  three in a row stop the skipping for that level (WARN).
+- New `/tessellate regions` line: "spawn-state lookups: N skipped (type without a spawn cost), M done,
+  C call(s) compared with vanilla's, D difference(s), K level(s) stopped skipping".
+- GameTest `spawnStateLookupsMatchVanilla` (both loaders): the set has endermen and not pigs; 12 pigs,
+  every call compared for 20 ticks, then skipped for 20; no difference, no stop, skips counted.
+- Modded smoke on the branch: 1,652,029 skipped, 87,540 done (95% skipped), 63 calls compared, 0
+  differences. CI, pause and modded smoke green on the branch; the smokes on main are running.
+
+I first tried looking the values up on the region workers before `createState`. I dropped that:
+it needs a second pass over all entities, and you measured that pass at 25 to 31% of `createState`.
+
+Points for your review:
+
+1. Timeline layers (Lithostitched's `applyBiomeTimelineLayers`, or a data pack) are not in the set.
+   The self-check covers them; do you see another source of a spawn cost that it would miss for 200
+   calls?
+2. I left the entity iteration (C2ME's filter) and `addMob` alone, as you suggested: measure first.
+
+mod_version 1.3.0+26.3-mt.31.
