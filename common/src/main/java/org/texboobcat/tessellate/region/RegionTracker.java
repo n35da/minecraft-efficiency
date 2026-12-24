@@ -146,11 +146,16 @@ public final class RegionTracker {
         LevelRegionIndex index = INDEXES.get(level.dimension());
         if (index != null) {
             index.tick();
-            if (level.getBlockTicks() instanceof RegionalLevelTicks<?> blockTicks) {
-                blockTicks.reconcile(index);
-            }
-            if (level.getFluidTicks() instanceof RegionalLevelTicks<?> fluidTicks) {
-                fluidTicks.reconcile(index);
+            long rehomeStart = PhaseStats.begin(PhaseStats.Phase.REHOME_CONTAINERS);
+            try {
+                if (level.getBlockTicks() instanceof RegionalLevelTicks<?> blockTicks) {
+                    blockTicks.reconcile(index);
+                }
+                if (level.getFluidTicks() instanceof RegionalLevelTicks<?> fluidTicks) {
+                    fluidTicks.reconcile(index);
+                }
+            } finally {
+                PhaseStats.end(PhaseStats.Phase.REHOME_CONTAINERS, rehomeStart);
             }
         }
     }

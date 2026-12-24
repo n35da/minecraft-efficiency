@@ -57,6 +57,14 @@ public final class RegionalLevelTicks<T> extends LevelTicks<T> {
     private volatile boolean regionalRouting = Config.scopedScheduledTicks;
     private boolean containersChanged = true;
     private long topologyVersion = Long.MIN_VALUE;
+    // Containers added since the last reconcile. When only containers changed, these are the only
+    // ones that can be in the wrong scheduler (q30: going through every container after each
+    // chunk load cost about 1.3 ms a tick while players travelled).
+    private final java.util.Set<Long> addedSinceReconcile = ConcurrentHashMap.newKeySet();
+    private static final java.util.concurrent.atomic.AtomicLong FULL_REHOMES =
+        new java.util.concurrent.atomic.AtomicLong();
+    private static final java.util.concurrent.atomic.AtomicLong PARTIAL_REHOMES =
+        new java.util.concurrent.atomic.AtomicLong();
 
     public RegionalLevelTicks(LongPredicate tickCheck) {
         // The superclass remains empty. Every public operation below routes to a vanilla child.
@@ -74,6 +82,7 @@ public final class RegionalLevelTicks<T> extends LevelTicks<T> {
         }
         locked(this.unowned, () -> this.unowned.addContainer(chunkPos, chunkTicks));
         this.containers.put(key, new OwnedContainer<>(chunkTicks, this.unowned, UNOWNED));
+        this.addedSinceReconcile.add(key);
         this.containersChanged = true;
     }
 
@@ -221,35 +230,69 @@ public final class RegionalLevelTicks<T> extends LevelTicks<T> {
             index.awaitAllRegions();
         }
 
-        Set<Integer> active = rehomeContainers(index, regional);
-        this.regions.keySet().removeIf(id -> !active.contains(id));
+        if (this.topologyVersion == currentTopologyVersion && this.regionalRouting == regional) {
+            // Only containers changed: the ones already placed are still in the right scheduler.
+            // A region left without containers keeps its empty scheduler until the next full pass.
+            rehomeAdded(index, regional);
+            PARTIAL_REHOMES.incrementAndGet();
+        } else {
+            this.addedSinceReconcile.clear();
+            Set<Integer> active = rehomeContainers(index, regional);
+            this.regions.keySet().removeIf(id -> !active.contains(id));
+            FULL_REHOMES.incrementAndGet();
+        }
         this.regionalRouting = regional;
         this.topologyVersion = currentTopologyVersion;
-        this.containersChanged = false;
+        // A container added by another thread during this pass is still listed, so the next
+        // reconcile places it.
+        this.containersChanged = !this.addedSinceReconcile.isEmpty();
+    }
+
+    private void rehomeAdded(LevelRegionIndex index, boolean regional) {
+        java.util.Iterator<Long> keys = this.addedSinceReconcile.iterator();
+        while (keys.hasNext()) {
+            long key = keys.next();
+            keys.remove();
+            OwnedContainer<T> owned = this.containers.get(key);
+            if (owned != null) {
+                rehome(index, regional, key, owned);
+            }
+        }
+    }
+
+    public static long fullRehomes() {
+        return FULL_REHOMES.get();
+    }
+
+    public static long partialRehomes() {
+        return PARTIAL_REHOMES.get();
     }
 
     private Set<Integer> rehomeContainers(LevelRegionIndex index, boolean regional) {
         Set<Integer> active = new HashSet<>();
         for (Map.Entry<Long, OwnedContainer<T>> entry : this.containers.entrySet()) {
-            long key = entry.getKey();
-            OwnedContainer<T> owned = entry.getValue();
-            Region region = regional ? index.regionForChunk(ChunkPos.unpack(key)) : null;
-            int targetId = region == null ? UNOWNED : region.id();
+            int targetId = rehome(index, regional, entry.getKey(), entry.getValue());
             if (targetId >= 0) {
                 active.add(targetId);
             }
-            if (targetId == owned.regionId()) {
-                continue;
-            }
-
-            ChunkPos pos = ChunkPos.unpack(key);
-            LevelTicks<T> target = targetId < 0 ? this.unowned : child(targetId);
-            locked(owned.ticks(), () -> owned.ticks().removeContainer(pos));
-            locked(target, () -> target.addContainer(pos, owned.container()));
-            this.containers.replace(key, owned,
-                new OwnedContainer<>(owned.container(), target, targetId));
         }
         return active;
+    }
+
+    // Moves one container to the scheduler of the region that owns its chunk; returns that id.
+    private int rehome(LevelRegionIndex index, boolean regional, long key, OwnedContainer<T> owned) {
+        Region region = regional ? index.regionForChunk(ChunkPos.unpack(key)) : null;
+        int targetId = region == null ? UNOWNED : region.id();
+        if (targetId == owned.regionId()) {
+            return targetId;
+        }
+        ChunkPos pos = ChunkPos.unpack(key);
+        LevelTicks<T> target = targetId < 0 ? this.unowned : child(targetId);
+        locked(owned.ticks(), () -> owned.ticks().removeContainer(pos));
+        locked(target, () -> target.addContainer(pos, owned.container()));
+        this.containers.replace(key, owned,
+            new OwnedContainer<>(owned.container(), target, targetId));
+        return targetId;
     }
 
     // Whether this thread may read the container's scheduler now.

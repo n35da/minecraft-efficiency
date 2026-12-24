@@ -249,6 +249,11 @@ public final class TessellateCommand {
             org.texboobcat.tessellate.region.TickingChunks.filledOnWorkers(),
             org.texboobcat.tessellate.region.TickingChunks.filledOnMain()));
         lines.add(String.format(
+            "scheduled-tick containers: %d full pass(es) after a region change, %d pass(es) over "
+                + "new containers only",
+            org.texboobcat.tessellate.region.RegionalLevelTicks.fullRehomes(),
+            org.texboobcat.tessellate.region.RegionalLevelTicks.partialRehomes()));
+        lines.add(String.format(
             "spawn candidates: %d fast call(s), %d compared with vanilla's, %d difference(s), %d "
                 + "level(s) switched back to vanilla's check",
             org.texboobcat.tessellate.region.SpawnCandidates.fastCalls(),
