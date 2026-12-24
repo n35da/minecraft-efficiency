@@ -26,4 +26,4 @@ jobs:
         run: |
           set +e
           jar=$(find ~/.gradle -name "minecraft-merged*.jar" -o -name "minecraft-common*.jar" -o -name "*minecraft*server*.jar" 2>/dev/null | grep -v sources | head -1); echo "$jar"
-          for j in $jar; do javap -p -cp "$j" net.minecraft.world.attribute.EnvironmentAttributeMap; javap -p -cp "$j" net.minecraft.world.level.biome.MobSpawnSettings; javap -p -cp "$j" net.minecraft.world.level.biome.Biome | grep -i attribut; javap -p -cp "$j" net.minecraft.world.level.dimension.DimensionType | grep -i attribut; javap -p -c -cp "$j" net.minecraft.world.attribute.EnvironmentAttributeMap | sed -n '/applyModifier/,/^$/p' | head -60; done
+          for j in $jar; do javap -p -c -cp "$j" net.minecraft.server.level.DistanceManager | sed -n '/getSpawnCandidateChunks/,/^$/p;/getNaturalSpawnChunkCount/,/^$/p;/hasPlayersNearby/,/^$/p' | head -120; javap -p -cp "$j" net.minecraft.server.level.DistanceManager | head -60; done
