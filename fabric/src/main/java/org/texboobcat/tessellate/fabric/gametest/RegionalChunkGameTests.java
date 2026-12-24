@@ -121,6 +121,11 @@ public final class RegionalChunkGameTests {
         RegionalChunkGameTestCases.mobWalksAroundAWallAWorkerPlaced(helper);
     }
 
+    @GameTest(maxTicks = 100)
+    public void realDifferenceIgnoresOnlyStoppedChunks(GameTestHelper helper) {
+        RegionalChunkGameTestCases.realDifferenceIgnoresOnlyStoppedChunks(helper);
+    }
+
     @GameTest(maxTicks = 600)
     public void keptChunkListsFollowChunkChanges(GameTestHelper helper) {
         RegionalChunkGameTestCases.keptChunkListsFollowChunkChanges(helper);

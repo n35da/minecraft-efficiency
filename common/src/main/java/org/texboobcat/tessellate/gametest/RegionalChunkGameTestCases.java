@@ -329,6 +329,38 @@ public final class RegionalChunkGameTestCases {
             .thenSucceed();
     }
 
+    // review-mt29: a chunk in only one list counts as a difference while it still ticks, and is
+    // ignored once its holder is gone or no longer returns that chunk (C2ME lowering it mid-check).
+    public static void realDifferenceIgnoresOnlyStoppedChunks(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO);
+        net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkAt(origin);
+        net.minecraft.world.level.ChunkPos pos = chunk.getPos();
+        net.minecraft.server.level.ChunkHolder holder =
+            ((org.texboobcat.tessellate.mixin.ChunkMapInvoker) level.getChunkSource().chunkMap)
+                .tessellate$getVisibleChunks().get(pos.pack());
+        helper.assertTrue(holder != null && holder.getTickingChunk() == chunk,
+            "the test chunk is not ticking");
+        it.unimi.dsi.fastutil.longs.Long2ObjectMap<net.minecraft.server.level.ChunkHolder> visible =
+            new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
+        visible.put(pos.pack(), holder);
+        it.unimi.dsi.fastutil.longs.Long2ObjectMap<net.minecraft.server.level.ChunkHolder> gone =
+            new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
+        List<net.minecraft.world.level.chunk.LevelChunk> one = List.of(chunk);
+        List<net.minecraft.world.level.chunk.LevelChunk> none = List.of();
+        helper.assertFalse(org.texboobcat.tessellate.region.SpawnCandidates.realDifference(one, one, visible),
+            "equal lists counted as a difference");
+        helper.assertTrue(org.texboobcat.tessellate.region.SpawnCandidates.realDifference(one, none, visible),
+            "a ticking chunk only in the fast list was not counted");
+        helper.assertTrue(org.texboobcat.tessellate.region.SpawnCandidates.realDifference(none, one, visible),
+            "a ticking chunk only in vanilla's list was not counted");
+        helper.assertFalse(org.texboobcat.tessellate.region.SpawnCandidates.realDifference(one, none, gone),
+            "a chunk whose holder is gone was counted");
+        helper.assertFalse(org.texboobcat.tessellate.region.SpawnCandidates.realDifference(none, one, gone),
+            "a chunk whose holder is gone was counted (vanilla's list)");
+        helper.succeed();
+    }
+
     private static void assertForeignSearchStops(GameTestHelper helper, ServerLevel level,
             LevelRegionIndex index, Region near, net.minecraft.world.phys.AABB box) {
         java.util.concurrent.atomic.AtomicReference<Throwable> withSubject =

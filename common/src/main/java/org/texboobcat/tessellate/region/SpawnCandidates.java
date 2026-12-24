@@ -80,7 +80,8 @@ public final class SpawnCandidates {
 
     // A chunk in only one list that has stopped ticking since the first pass is no difference: with
     // C2ME a chunk can be lowered on a background thread between the two passes (review-mt29 V1).
-    static boolean realDifference(List<LevelChunk> fast, List<LevelChunk> reference,
+    // Public only for the GameTest realDifferenceIgnoresOnlyStoppedChunks.
+    public static boolean realDifference(List<LevelChunk> fast, List<LevelChunk> reference,
                                   Long2ObjectMap<ChunkHolder> visible) {
         if (sameMembers(fast, reference)) {
             return false;
