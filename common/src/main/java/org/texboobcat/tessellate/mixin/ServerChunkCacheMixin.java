@@ -232,13 +232,17 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
         // Vanilla now chooses spawn candidates independently of block-ticking tickets.
         List<LevelChunk> spawning = new ArrayList<>();
         if (chunksRunNormally) {
+            long candidatesStart = PhaseStats.begin(PhaseStats.Phase.SPAWN_CANDIDATES);
             this.chunkMap.collectSpawningChunks(spawning);
             for (LevelChunk chunk : spawning) {
                 eligibleChunks.add(chunk.getPos().pack());
             }
+            PhaseStats.end(PhaseStats.Phase.SPAWN_CANDIDATES, candidatesStart);
         }
+        long tickingStart = PhaseStats.begin(PhaseStats.Phase.TICKING_CHUNKS);
         this.tessellate$chunkTickLists.fill(index,
             ((ChunkMapInvoker) this.chunkMap).tessellate$getVisibleChunks(), regional, unowned);
+        PhaseStats.end(PhaseStats.Phase.TICKING_CHUNKS, tickingStart);
     }
 
     @Unique

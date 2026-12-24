@@ -31,7 +31,11 @@ public final class PhaseStats {
         // Main thread: sorting the ticking chunks into regions before the chunk tick (q24).
         COLLECT_CHUNKS("collect-chunks"),
         // Main thread: vanilla's entity tracking, ChunkMap.tick() (q24).
-        ENTITY_TRACKING("entity-tracking");
+        ENTITY_TRACKING("entity-tracking"),
+        // Main thread, inside collect-chunks: vanilla's spawn candidates and their set (q26).
+        SPAWN_CANDIDATES("spawn-candidates"),
+        // Main thread, inside collect-chunks: asking each kept holder for its ticking chunk (q26).
+        TICKING_CHUNKS("ticking-chunks");
 
         private final String label;
 
