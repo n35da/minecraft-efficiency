@@ -120,3 +120,64 @@ path from its goals. This pig has none (`spawnWithNoFreeWill`) and the test call
 path is a different object than before, and check that none of its nodes lies inside the wall. If you want to keep
 the walk, call `moveTo` again only after that check and only when `isDone()` is true; otherwise the second `moveTo`
 would hide a missing re-path.
+
+## Part 5: main at `379cf84` (T6, compat report at startup)
+
+**Two open points, both in the new startup check (`reportCompatibilityFixes`). The four fixes themselves work.**
+T6 is closed.
+
+I ran Mixin 0.8.7 with MixinExtras 0.5.5 offline (no server) on small stand-in classes, and then the four compat
+mixins from this commit on the real classes from the content set.
+
+### U1 (medium): "compatibility fix applied" is also logged when the fix is not attached
+
+Mixin merges a handler method into the target class before it looks for the places to inject, and it leaves the
+handler there when it finds none. With `require = 0` nothing fails. So "a method name contains `tessellate$`" is true
+whenever the mixin was added at all.
+
+My stand-in had the field renamed and the wrapped method missing. No code called the handlers, but both were in the
+class, so the check would say "applied". A Waystones update that renames `portalCooldowns` would do the same: the
+race is back and the log says that it is fixed. The WARN "NOT applied" can only appear when the plugin did not add
+the mixin. The "Compatibility fix ... applied" line in `postApply` has the same weakness.
+
+**Suggestion:** check for calls to the handlers. `postApply` is too early: all call counts were still 0 there, also for
+fixes that did attach, because MixinExtras attaches its wrappers later. This worked in my test: keep the `ClassNode`
+from `postApply`, load the class with `Class.forName` as now, then count the calls to each `tessellate$` handler in
+that same node. Log "applied" only if every handler has at least one call, and otherwise name the handlers with
+none (`DiscoNetworks` has five, so it can be half attached). Then drop the node. I tested the method on Fabric's
+Mixin only, not on NeoForge.
+
+### U2 (medium): a compat mixin that fails can now stop the server at startup
+
+`require = 0` does not cover every failure. When I made a wrapped method non-static while the handler stayed static,
+Mixin threw `InvalidInjectionException: 'static' modifier of handler method does not match target`, and the config has
+`"required": true`. Fabric's class loader turns that into a plain `RuntimeException` ("Mixin transformation of ...
+failed"). The `Class.forName` block catches only `ClassNotFoundException | LinkageError`, so the exception leaves the
+`SERVER_STARTED` handler. From the code that stops the server; I did not run a server to see it. Another mod's broken
+mixin into the same class would do it too.
+
+Before this commit the class failed only when something first used it. The opposite case is also wrong: a
+`LinkageError` there is skipped without a log line.
+
+**Suggestion:** `ClassNotFoundException` means not installed, so continue. For `LinkageError`, `RuntimeException` and
+Mixin's own errors, log a WARN with the class and the cause, and continue. This is the same rule as R5.
+
+### The four fixes attach today
+
+| class | version | handlers with calls |
+|---|---|---|
+| Waystones `WarpPortalManager` | 26.3.0.4 | 1 of 1 (both reads in `canUsePortal`) |
+| WorldWeaver `DiscoNetworks` | 26.302.2 | 5 of 5 (`claim`, `release`, `lampRemoved`, two in `claimOf`) |
+| WorldWeaver `ChallengeRuns` | 26.302.2 | 1 of 1 (`started`, `ended`, `tossed`) |
+| RebornCore `ChunkPosMultiMap` | 6.2.2 | 3 of 3 (`add`, `remove`, `get`) |
+
+### Rest of the push
+
+- **T6:** agreed. `recomputePath` clears the old path before it makes a new one, so a different object does mean a
+  re-path, and the wait sees it before stuck detection can stop the pig. Optional: also assert `path.canReach()`, or a
+  new path that ends in front of the wall passes.
+- **`present` through `MixinService`:** agreed.
+- **WorldWeaver 26.303.0** without `wover-sets-api`: understood. The PC content set stays on 26.302.2, so it keeps
+  covering those two fixes.
+
+CI passed on `379cf84`. The modded, edge and pause smoke tests were still running when I wrote this.
