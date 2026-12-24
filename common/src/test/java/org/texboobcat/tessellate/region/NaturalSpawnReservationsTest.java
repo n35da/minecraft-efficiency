@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NaturalSpawnReservationsTest {
 
@@ -74,5 +75,35 @@ class NaturalSpawnReservationsTest {
         assertEquals(0, extra.get());
         assertEquals(5, caps.globalCount(0));
         assertEquals(3, caps.localCount(0, 0));
+    }
+
+    // mt.34: the pre-check reads the counts without waiting for a worker that holds the lock.
+    @Test
+    void canReserveDoesNotWaitForTheLock() throws Exception {
+        NaturalSpawnReservations caps = new NaturalSpawnReservations(
+            new int[]{0}, new int[]{10}, new int[][]{{0}}, new int[]{5});
+        java.util.concurrent.CountDownLatch held = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+        Thread holder = new Thread(() -> {
+            synchronized (caps) {
+                held.countDown();
+                try {
+                    release.await();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        });
+        holder.start();
+        try {
+            assertTrue(held.await(5, java.util.concurrent.TimeUnit.SECONDS));
+            java.util.concurrent.CompletableFuture<Boolean> check =
+                java.util.concurrent.CompletableFuture.supplyAsync(
+                    () -> caps.canReserve(0, new int[]{0}));
+            assertTrue(check.get(2, java.util.concurrent.TimeUnit.SECONDS));
+        } finally {
+            release.countDown();
+            holder.join();
+        }
     }
 }
