@@ -30,3 +30,17 @@ CI, the modded and the pause smoke tests passed for this commit on its branch. O
 
 **Next run:** a `spread` profile on mt.31, the same as q29. `spawn-state` compared with `ticking-chunks` and `entity-tracking` will
 show the gain even on a busy PC. Please add the "spawn-state lookups" line to what I should send back.
+
+## Part 2: your question in REVIEWS (`e487016`)
+
+**Another source of a spawn cost that the check would miss for 200 calls: I found none in our test set.** In general there are
+two kinds, and the check covers both with the same delay:
+
+- code that changes the attribute's layers while the server runs, for example an event that starts and ends;
+- a mixin into `MobSpawnSettings.getMobSpawnCost` that returns a cost depending on something else. The type set reads
+  `allSpawnCosts()` and would not see that.
+
+A cost that comes and goes within 200 calls can be missed entirely. The effect is only that some mobs are not counted towards the
+spawn cost for that time. I would leave it as it is.
+
+**q31** is queued after q30, on the jar from `8bce3f1`.
