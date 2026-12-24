@@ -3,6 +3,7 @@ package org.texboobcat.tessellate.region;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.IdentityHashMap;
@@ -37,23 +38,52 @@ public final class SpawnCandidates {
     private boolean vanillaOnly;
     private int differencesInARow;
     private int callsSinceCheck = CHECK_INTERVAL;
-    private double[] xs = new double[8];
-    private double[] zs = new double[8];
+    private double[] xs = new double[0];
+    private double[] zs = new double[0];
 
     // Main thread. candidates is vanilla's getSpawnCandidateChunks (it runs the tracker's pending
-    // updates first; a check also calls it again through vanilla's method, which is harmless); vanilla collects with
-    // ChunkMap.collectSpawningChunks into the given list.
-    public void collect(LongIterator candidates, Long2ObjectMap<ChunkHolder> visible,
-                        Collection<ServerPlayer> players, Consumer<List<LevelChunk>> vanilla,
-                        List<LevelChunk> out) {
+    // updates first; a check also calls it again through vanilla's method, which is harmless);
+    // vanilla collects with ChunkMap.collectSpawningChunks into the given list. Normally this
+    // only copies the candidate set and the player positions: the holders are asked later, by
+    // whoever ticks the chunk (mt.36). On a check call, with asyncRegionLoops (lists may be filled
+    // while the main thread goes on) or after a switch to vanilla's method, the eligible chunks
+    // are decided here, as before.
+    public SpawnEligibility collect(LongIterator candidates, Long2ObjectMap<ChunkHolder> visible,
+                                    Collection<ServerPlayer> players,
+                                    Consumer<List<LevelChunk>> vanilla) {
         if (this.vanillaOnly) {
-            vanilla.accept(out);
-            return;
+            return explicit(vanillaList(vanilla));
         }
         int count = snapshot(players);
-        List<LevelChunk> fast = new ArrayList<>();
+        LongOpenHashSet candidateSet = new LongOpenHashSet();
         while (candidates.hasNext()) {
-            ChunkHolder holder = visible.get(candidates.nextLong());
+            candidateSet.add(candidates.nextLong());
+        }
+        if (++this.callsSinceCheck >= CHECK_INTERVAL) {
+            this.callsSinceCheck = 0;
+            List<LevelChunk> fast = fastList(candidateSet, visible, count);
+            List<LevelChunk> reference = vanillaList(vanilla);
+            CHECKED.incrementAndGet();
+            if (realDifference(fast, reference, visible)) {
+                onDifference(fast.size(), reference.size());
+            } else {
+                this.differencesInARow = 0;
+            }
+            return explicit(reference);
+        }
+        FAST.incrementAndGet();
+        if (org.texboobcat.tessellate.Config.asyncRegionLoops) {
+            return explicit(fastList(candidateSet, visible, count));
+        }
+        return SpawnEligibility.rule(candidateSet, this.xs, this.zs, count);
+    }
+
+    private List<LevelChunk> fastList(LongOpenHashSet candidateSet,
+                                      Long2ObjectMap<ChunkHolder> visible, int count) {
+        List<LevelChunk> fast = new ArrayList<>();
+        LongIterator keys = candidateSet.iterator();
+        while (keys.hasNext()) {
+            ChunkHolder holder = visible.get(keys.nextLong());
             if (holder == null) {
                 continue;
             }
@@ -62,20 +92,21 @@ public final class SpawnCandidates {
                 fast.add(chunk);
             }
         }
-        if (++this.callsSinceCheck >= CHECK_INTERVAL) {
-            this.callsSinceCheck = 0;
-            List<LevelChunk> reference = new ArrayList<>();
-            vanilla.accept(reference);
-            CHECKED.incrementAndGet();
-            if (realDifference(fast, reference, visible)) {
-                onDifference(fast.size(), reference.size());
-                out.addAll(reference);
-                return;
-            }
-            this.differencesInARow = 0;
+        return fast;
+    }
+
+    private static List<LevelChunk> vanillaList(Consumer<List<LevelChunk>> vanilla) {
+        List<LevelChunk> reference = new ArrayList<>();
+        vanilla.accept(reference);
+        return reference;
+    }
+
+    private static SpawnEligibility explicit(List<LevelChunk> chunks) {
+        LongOpenHashSet set = new LongOpenHashSet(chunks.size());
+        for (LevelChunk chunk : chunks) {
+            set.add(chunk.getPos().pack());
         }
-        FAST.incrementAndGet();
-        out.addAll(fast);
+        return SpawnEligibility.of(set);
     }
 
     // A chunk in only one list that has stopped ticking since the first pass is no difference: with
@@ -122,11 +153,10 @@ public final class SpawnCandidates {
         }
     }
 
+    // Fresh arrays every call: a rule handed out earlier keeps reading its own copy.
     private int snapshot(Collection<ServerPlayer> players) {
-        if (this.xs.length < players.size()) {
-            this.xs = new double[players.size() * 2];
-            this.zs = new double[players.size() * 2];
-        }
+        this.xs = new double[players.size()];
+        this.zs = new double[players.size()];
         int count = 0;
         for (ServerPlayer player : players) {
             if (!player.isSpectator()) {

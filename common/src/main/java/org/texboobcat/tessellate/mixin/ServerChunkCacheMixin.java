@@ -1,8 +1,6 @@
 package org.texboobcat.tessellate.mixin;
 
 import com.mojang.logging.LogUtils;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.util.Util;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ChunkMap;
@@ -168,10 +166,11 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
             && this.level.tickRateManager().runsNormally();
         Map<Integer, List<LevelChunk>> regional = new HashMap<>();
         List<LevelChunk> unowned = new ArrayList<>();
-        LongSet eligibleChunks = new LongOpenHashSet();
+        org.texboobcat.tessellate.region.SpawnEligibility eligibleChunks =
+            org.texboobcat.tessellate.region.SpawnEligibility.NONE;
         if (!this.level.isDebug()) {
             long collectStart = PhaseStats.begin(PhaseStats.Phase.COLLECT_CHUNKS);
-            tessellate$collectTickingChunks(index, regional, unowned, eligibleChunks,
+            eligibleChunks = tessellate$collectTickingChunks(index, regional, unowned,
                 chunksRunNormally);
             PhaseStats.end(PhaseStats.Phase.COLLECT_CHUNKS, collectStart);
         }
@@ -225,25 +224,25 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
     }
 
     @Unique
-    private void tessellate$collectTickingChunks(LevelRegionIndex index,
-            Map<Integer, List<LevelChunk>> regional, List<LevelChunk> unowned,
-            LongSet eligibleChunks, boolean chunksRunNormally) {
+    private org.texboobcat.tessellate.region.SpawnEligibility tessellate$collectTickingChunks(
+            LevelRegionIndex index, Map<Integer, List<LevelChunk>> regional,
+            List<LevelChunk> unowned, boolean chunksRunNormally) {
         // Vanilla now chooses spawn candidates independently of block-ticking tickets.
-        List<LevelChunk> spawning = new ArrayList<>();
+        org.texboobcat.tessellate.region.SpawnEligibility eligible =
+            org.texboobcat.tessellate.region.SpawnEligibility.NONE;
         if (chunksRunNormally) {
             long candidatesStart = PhaseStats.begin(PhaseStats.Phase.SPAWN_CANDIDATES);
-            this.tessellate$spawnCandidates.collect(this.distanceManager.getSpawnCandidateChunks(),
+            eligible = this.tessellate$spawnCandidates.collect(
+                this.distanceManager.getSpawnCandidateChunks(),
                 ((ChunkMapInvoker) this.chunkMap).tessellate$getVisibleChunks(),
-                this.level.players(), this.chunkMap::collectSpawningChunks, spawning);
-            for (LevelChunk chunk : spawning) {
-                eligibleChunks.add(chunk.getPos().pack());
-            }
+                this.level.players(), this.chunkMap::collectSpawningChunks);
             PhaseStats.end(PhaseStats.Phase.SPAWN_CANDIDATES, candidatesStart);
         }
         long tickingStart = PhaseStats.begin(PhaseStats.Phase.TICKING_CHUNKS);
         this.tessellate$chunkTickLists.fill(index,
             ((ChunkMapInvoker) this.chunkMap).tessellate$getVisibleChunks(), regional, unowned);
         PhaseStats.end(PhaseStats.Phase.TICKING_CHUNKS, tickingStart);
+        return eligible;
     }
 
     @Unique
@@ -324,7 +323,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
     private void tessellate$tickChunkList(List<LevelChunk> source,
                                         LevelRegionIndex.RegionRun run,
                                         NaturalSpawner.SpawnState spawnState,
-                                        LongSet eligibleChunks, long inhabitedDelta,
+                                        org.texboobcat.tessellate.region.SpawnEligibility eligibleChunks, long inhabitedDelta,
                                         boolean chunksRunNormally, int randomTickSpeed,
                                         boolean periodicSpawnTick, boolean spawnMobs) {
         if (!chunksRunNormally || source.isEmpty()) {
@@ -374,7 +373,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
     // Returns true if the chunk's blocks were ticked.
     @Unique
     private boolean tessellate$tickChunk(LevelChunk chunk, NaturalSpawner.SpawnState spawnState,
-            LongSet eligibleChunks, long inhabitedDelta, int randomTickSpeed,
+            org.texboobcat.tessellate.region.SpawnEligibility eligibleChunks, long inhabitedDelta, int randomTickSpeed,
             boolean periodicSpawnTick, boolean spawnMobs, boolean mobSpawning) {
         ChunkPos pos = chunk.getPos();
         boolean entityTicking = this.distanceManager.inEntityTickingRange(pos.pack());
@@ -416,7 +415,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
     private boolean tessellate$runParallelNaturalSpawning(LevelRegionIndex index,
             Map<Integer, List<LevelChunk>> regional, List<LevelChunk> unowned,
             NaturalSpawner.SpawnState spawnState, ParallelNaturalSpawner.State parallelState,
-            LongSet eligibleChunks, boolean periodicSpawnTick) {
+            org.texboobcat.tessellate.region.SpawnEligibility eligibleChunks, boolean periodicSpawnTick) {
         Queue<Throwable> failures = new ConcurrentLinkedQueue<>();
         List<Runnable> tasks = new ArrayList<>();
         tessellate$addSpawnTasks(index, regional, spawnState, parallelState, eligibleChunks,
@@ -438,7 +437,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
     @Unique
     private void tessellate$addSpawnTasks(LevelRegionIndex index,
             Map<Integer, List<LevelChunk>> regional, NaturalSpawner.SpawnState spawnState,
-            ParallelNaturalSpawner.State parallelState, LongSet eligibleChunks,
+            ParallelNaturalSpawner.State parallelState, org.texboobcat.tessellate.region.SpawnEligibility eligibleChunks,
             boolean periodicSpawnTick, Queue<Throwable> failures, List<Runnable> tasks) {
         for (Region region : index.regionizer().regions()) {
             if (!index.regionIdle(region.id())) {
@@ -458,7 +457,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
 
     @Unique
     private Runnable tessellate$spawnTask(Region region, LevelRegionIndex index,
-            List<LevelChunk> source, int slice, LongSet eligibleChunks,
+            List<LevelChunk> source, int slice, org.texboobcat.tessellate.region.SpawnEligibility eligibleChunks,
             NaturalSpawner.SpawnState spawnState, ParallelNaturalSpawner.State parallelState,
             boolean periodicSpawnTick, Queue<Throwable> failures) {
         return () -> {
@@ -488,7 +487,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
     @Unique
     private void tessellate$spawnUnowned(List<LevelChunk> unowned,
             NaturalSpawner.SpawnState spawnState, ParallelNaturalSpawner.State parallelState,
-            LongSet eligibleChunks, boolean periodicSpawnTick, Queue<Throwable> failures) {
+            org.texboobcat.tessellate.region.SpawnEligibility eligibleChunks, boolean periodicSpawnTick, Queue<Throwable> failures) {
         long start = PhaseStats.begin(PhaseStats.Phase.NATURAL_SPAWNING);
         int count = 0;
         try {
@@ -532,7 +531,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
     @Unique
     private List<LevelChunk> tessellate$spawnChunks(List<LevelChunk> source,
                                                   @Nullable Region region, int slice,
-                                                  LongSet eligibleChunks) {
+                                                  org.texboobcat.tessellate.region.SpawnEligibility eligibleChunks) {
         List<LevelChunk> chunks = new ArrayList<>(source.size());
         net.minecraft.world.level.border.WorldBorder border = tessellate$border();
         for (LevelChunk chunk : source) {
@@ -564,7 +563,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
     @Unique
     private void tessellate$finishChunkFallback(Map<Integer, List<LevelChunk>> regional,
             List<LevelChunk> unowned, LevelRegionIndex index,
-            NaturalSpawner.SpawnState spawnState, LongSet eligibleChunks,
+            NaturalSpawner.SpawnState spawnState, org.texboobcat.tessellate.region.SpawnEligibility eligibleChunks,
             long inhabitedDelta, int randomTickSpeed, boolean periodicSpawnTick,
             boolean spawnMobs) {
         for (Region region : index.regionizer().regions()) {
