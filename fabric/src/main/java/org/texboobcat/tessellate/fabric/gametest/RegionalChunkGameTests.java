@@ -122,6 +122,11 @@ public final class RegionalChunkGameTests {
     }
 
     @GameTest(maxTicks = 600)
+    public void keptChunkListsFollowChunkChanges(GameTestHelper helper) {
+        RegionalChunkGameTestCases.keptChunkListsFollowChunkChanges(helper);
+    }
+
+    @GameTest(maxTicks = 600)
     public void hopperUnpacksAMapChest(GameTestHelper helper) {
         RegionalChunkGameTestCases.hopperUnpacksAMapChest(helper);
     }

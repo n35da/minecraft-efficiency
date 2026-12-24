@@ -826,7 +826,14 @@ public final class LevelRegionIndex implements RegionizerListener {
     //
     // Only queues. The queue is applied in tick() so that region identity is stable
     // for the whole of a tick.
+    // Counts every full-status change of a chunk, also between full and block ticking, so kept
+    // ticking-chunk lists know to rebuild (ChunkTickLists). A field, not a getter, to keep this
+    // class under its complexity limit.
+    public final java.util.concurrent.atomic.AtomicLong chunkStatusChanges =
+        new java.util.concurrent.atomic.AtomicLong();
+
     public void onChunkStatusChange(long chunkPos, boolean entityTicking) {
+        this.chunkStatusChanges.incrementAndGet();
         if (entityTicking) {
             if (this.tickingChunks.add(chunkPos)) {
                 blockTopologyAround(chunkPos);

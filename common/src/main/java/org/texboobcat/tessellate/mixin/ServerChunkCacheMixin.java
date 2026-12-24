@@ -237,19 +237,14 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
                 eligibleChunks.add(chunk.getPos().pack());
             }
         }
-        for (ChunkHolder holder : ((ChunkMapInvoker) this.chunkMap).tessellate$getVisibleChunks().values()) {
-            LevelChunk chunk = holder.getTickingChunk();
-            if (chunk == null) {
-                continue;
-            }
-            Region region = index.regionForChunk(chunk.getPos());
-            if (region == null) {
-                unowned.add(chunk);
-            } else {
-                regional.computeIfAbsent(region.id(), ignored -> new ArrayList<>()).add(chunk);
-            }
-        }
+        this.tessellate$chunkTickLists.fill(index,
+            ((ChunkMapInvoker) this.chunkMap).tessellate$getVisibleChunks().values(), regional,
+            unowned);
     }
+
+    @Unique
+    private final org.texboobcat.tessellate.region.ChunkTickLists tessellate$chunkTickLists =
+        new org.texboobcat.tessellate.region.ChunkTickLists();
 
     @Unique
     private boolean tessellate$canRunParallelSpawning(int spawnableChunks) {

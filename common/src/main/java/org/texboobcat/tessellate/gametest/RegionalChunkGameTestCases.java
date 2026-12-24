@@ -297,6 +297,38 @@ public final class RegionalChunkGameTestCases {
             "parallel ticking stopped: " + RegionTracker.degradeReason());
     }
 
+    // q25: the ticking-chunk lists are kept between ticks. With the self-check on every tick, a
+    // chunk that starts ticking in a new region and then stops must never leave a kept list that
+    // differs from a fresh build.
+    public static void keptChunkListsFollowChunkChanges(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        LevelRegionIndex index = RegionTracker.index(level);
+        helper.assertTrue(index != null, "test level has no region index");
+        BlockPos far = helper.absolutePos(BlockPos.ZERO).offset(16 * 80, 0, 16 * 8);
+        long mismatchesBefore = org.texboobcat.tessellate.region.ChunkTickLists.mismatches();
+        long rebuiltBefore = org.texboobcat.tessellate.region.ChunkTickLists.rebuilt();
+        org.texboobcat.tessellate.region.ChunkTickLists.checkEveryTick = true;
+        helper.startSequence()
+            .thenExecute(() -> level.setChunkForced(far.getX() >> 4, far.getZ() >> 4, true))
+            .thenWaitUntil(() -> helper.assertTrue(index.regionForChunk(
+                    net.minecraft.world.level.ChunkPos.containing(far)) != null,
+                "waiting for the far chunk to join a region"))
+            .thenIdle(20)
+            .thenExecute(() -> level.setChunkForced(far.getX() >> 4, far.getZ() >> 4, false))
+            .thenWaitUntil(() -> helper.assertTrue(index.regionForChunk(
+                    net.minecraft.world.level.ChunkPos.containing(far)) == null,
+                "waiting for the far chunk to leave its region"))
+            .thenIdle(20)
+            .thenExecute(() -> {
+                org.texboobcat.tessellate.region.ChunkTickLists.checkEveryTick = false;
+                helper.assertTrue(org.texboobcat.tessellate.region.ChunkTickLists.rebuilt()
+                        > rebuiltBefore, "the lists were never rebuilt after a chunk change");
+                helper.assertTrue(org.texboobcat.tessellate.region.ChunkTickLists.mismatches()
+                        == mismatchesBefore, "a kept ticking-chunk list differed from a fresh build");
+            })
+            .thenSucceed();
+    }
+
     private static void assertForeignSearchStops(GameTestHelper helper, ServerLevel level,
             LevelRegionIndex index, Region near, net.minecraft.world.phys.AABB box) {
         java.util.concurrent.atomic.AtomicReference<Throwable> withSubject =
