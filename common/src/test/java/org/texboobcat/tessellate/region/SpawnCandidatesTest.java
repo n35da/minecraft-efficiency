@@ -37,4 +37,28 @@ class SpawnCandidatesTest {
         assertFalse(SpawnCandidates.anyClose(new double[] {8.0 + 90.6}, new double[] {8.0 + 90.6}, 1, 0, 0));
         assertTrue(SpawnCandidates.anyClose(new double[] {8.0 + 90.0}, new double[] {8.0 + 90.0}, 1, 0, 0));
     }
+
+    // mt.36: the rule handed to the workers is a candidate and within 128 blocks of a player.
+    @Test
+    void eligibilityRuleNeedsCandidateAndNearbyPlayer() {
+        it.unimi.dsi.fastutil.longs.LongOpenHashSet candidates =
+            new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+        long near = pack(0, 0);
+        long notCandidate = pack(1, 0);
+        long far = pack(20, 0);
+        candidates.add(near);
+        candidates.add(far);
+        SpawnEligibility rule = SpawnEligibility.rule(candidates, new double[] {8.0},
+            new double[] {8.0}, 1);
+        assertTrue(rule.contains(near));
+        assertFalse(rule.contains(notCandidate));
+        assertFalse(rule.contains(far));
+        assertTrue(SpawnEligibility.of(candidates).contains(far));
+        assertFalse(SpawnEligibility.NONE.contains(near));
+    }
+
+    // ChunkPos.pack, without loading Minecraft classes.
+    private static long pack(int x, int z) {
+        return (x & 0xFFFFFFFFL) | ((z & 0xFFFFFFFFL) << 32);
+    }
 }
