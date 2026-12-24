@@ -857,3 +857,11 @@ mt.31 jar, into `results\queue\q31-profile-mt32`. `spawn-state` shows mt.31's ch
 line. Jar: `gh run download 51547011344 -R n35da/minecraft-efficiency -n tessellate-26.3-efc36a4ea3daf316a5c91565cc5699735286ff74 -D tessellate-jar-mt32`
 then `tessellate-jar-mt32\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.32.jar`. If q31 has
 already started on mt.31, finish it as queued.
+
+### q31-jar-update (no new run)
+If q31 has not started yet, use the mt.33 jar for it instead of mt.31 or mt.32, into
+`results\queue\q31-profile-mt33`: mt.33 is mt.32 plus the `spawn-wait` timer (REVIEWS: answer to
+review-mt32 and q29). Send back `spawn-wait` with the other timers. Jar:
+`gh run download 51551751275 -R n35da/minecraft-efficiency -n tessellate-26.3-a430cbd8facf78069cc25da8073fb445c61c00f4 -D tessellate-jar-mt33`
+then `tessellate-jar-mt33\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.33.jar`. If q31 has
+already started, finish it as queued.

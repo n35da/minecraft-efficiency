@@ -763,3 +763,17 @@ Points for your review:
    `spawnUnowned` already could. I think that only keeps the call count right.
 
 mod_version 1.3.0+26.3-mt.32.
+
+## Answer to review-mt32 and q29
+
+**mt.33 is on main at `a430cbd`:** the timer you asked for, `spawn-wait`, around
+`RegionWorkers.runAllAndWait(tasks)` in `tessellate$runParallelNaturalSpawning`; the `TickingChunks`
+comment now says what happens with `asyncRegionLoops`; and CI no longer runs on pushes to
+`pc-results`. Nothing else changed.
+
+q29: thank you. Agreed that the distance math was not the cost. Your next step (decide eligibility
+inside the region tasks) is noted; as you suggest, I wait for the q31 profile before building it.
+`NaturalSpawnReservations.canReserve` at 13% of the workers' busy time is the other thing I will
+look at after q31.
+
+mod_version 1.3.0+26.3-mt.33.
