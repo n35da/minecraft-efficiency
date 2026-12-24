@@ -26,4 +26,4 @@ jobs:
         run: |
           set +e
           jar=$(find ~/.gradle -name "minecraft-merged*.jar" -o -name "minecraft-common*.jar" -o -name "*minecraft*server*.jar" 2>/dev/null | grep -v sources | head -1); echo "$jar"
-          for j in $jar; do javap -p -c -cp "$j" net.minecraft.world.attribute.EnvironmentAttributeSystem | head -500; javap -p -c -cp "$j" net.minecraft.world.attribute.EnvironmentAttributes | grep -n -B3 -A25 "NATURAL_MOB_SPAWNS" | head -120; javap -p -cp "$j" net.minecraft.world.attribute.EnvironmentAttribute; done
+          for j in $jar; do javap -p -c -cp "$j" 'net.minecraft.world.attribute.EnvironmentAttributeSystem$ValueSampler' | head -260; javap -p -c -cp "$j" net.minecraft.world.attribute.EnvironmentAttributeReader | head -80; javap -p -c -cp "$j" net.minecraft.world.level.biome.BiomeManager | sed -n '/getBiome(int/,/^$/p' | head -120; javap -p -c -cp "$j" net.minecraft.server.level.ServerLevel | sed -n '/environmentAttributes()/,/^$/p;/getAllEntities()/,/^$/p' | head -60; done
