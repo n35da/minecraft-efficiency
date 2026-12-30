@@ -307,11 +307,15 @@ def chest_state(i, which):
 
 
 def apply_state(server, which):
+    """Each chest's contents change in one command: with two (clear, then fill) vanilla's
+    background save can store the chunk in between, and the check would see a third state."""
     x, z = ZONES["save"]
     for i, (dx, dz) in enumerate(CHEST_SPOTS):
         item, stacks = chest_state(i, which)
-        setblock(server, x + dx, Y + 1, z + dz, "minecraft:air")
-        setblock(server, x + dx, Y + 1, z + dz, es.chest_with(item, stacks))
+        items = ",".join(f'{{Slot:{k}b,id:"{item}",count:64}}' for k in range(stacks))
+        server.command(f"data merge block {x + dx} {Y + 1} {z + dz} {{Items:[{items}]}}",
+                       r"(?i)modified block data|nothing changed|not a block entity|"
+                       r"not loaded|could not", 30)
     for i, (dx, dz) in enumerate(STAND_SETS[which]):
         server.send(f"tp @e[tag=ststand,name=s{i}] {x + dx}.5 {Y + 1} {z + dz}.5")
 
@@ -365,6 +369,9 @@ def phase_save_setup(server, data):
     for i, (dx, dz) in enumerate(STAND_SETS[0]):
         server.send(f"summon minecraft:armor_stand {x + dx}.5 {Y + 1} {z + dz}.5 "
                     f"{{Tags:[\"ststand\"],CustomName:\"s{i}\",PersistenceRequired:1b}}")
+    for i, (dx, dz) in enumerate(CHEST_SPOTS):
+        item, stacks = chest_state(i, 0)
+        setblock(server, x + dx, Y + 1, z + dz, es.chest_with(item, stacks))
     apply_state(server, 0)
     time.sleep(3)
     data["stands_placed"] = es.count(server, "@e[tag=ststand]")
