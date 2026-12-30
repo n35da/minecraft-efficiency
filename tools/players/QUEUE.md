@@ -891,3 +891,44 @@ line and the `rehome-containers` timer with the rest. Jar:
 `gh run download 51564009676 -R n35da/minecraft-efficiency -n tessellate-26.3-3f894996bdf100db3d8f1e5f802ea4cc88d0508e -D tessellate-jar-mt35`
 then `tessellate-jar-mt35\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.35.jar`. If q33 has
 already started on mt.34, finish it as queued.
+
+## Restart, Dec 30
+
+From here on the PC side only runs and reports raw output; the cloud session reviews code and
+analyzes results. No code reviews or profile analysis on the PC. A single runner script
+(`tools/players/run_entry.py`) is coming; until it lands, use `players_bench.py` as below.
+
+For every entry, push to `pc-results` as `results/<UTC-stamp>-<id>/`: each run's
+`players-summary.md`, `reports.txt`, `summary.json`, the first 100 lines of `problems.txt`, any
+crash report or `tessellate-stall-*.txt`, the jar's sha256, and the PC's total CPU load sampled
+every 10 s during each run (a plain list). Leave out anything with a user name or home path.
+No written analysis is needed. Entries are meant to be resumable: if the PC restarts, rerun only
+the runs that have no `summary.json` yet.
+
+### q35-mt34-vs-mt35-travel
+Why: mt.35 has never run on the PC, and its gain (placing only new chunks' scheduled ticks) shows
+only while travelling. Six `travel` runs, alternating builds: mt.34, mt.35, mt.34, mt.35, mt.34,
+mt.35. Content mods, `ownershipAudit = "demote"`, no spark, 600 s each, `--sprint 0`. Best while
+the PC is otherwise idle; note the load either way.
+
+Jars:
+- mt.34: `gh run download 51557626381 -R n35da/minecraft-efficiency -n tessellate-26.3-d629c32dbbd64412d01e6b71c644a48b81851c13 -D tessellate-jar-mt34`
+- mt.35: `gh run download 51564009676 -R n35da/minecraft-efficiency -n tessellate-26.3-3f894996bdf100db3d8f1e5f802ea4cc88d0508e -D tessellate-jar-mt35`
+(each then `...\fabric\build\libs\tessellate-fabric-1.3.0+26.3-mt.NN.jar`)
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT34_JAR or MT35_JAR> --extra-mods mods-content --scenarios travel --variants mod ^
+  --measure 600 --sprint 0 --results results\queue\q35-<n>-<build>
+```
+
+### q36-mt35-soak
+Why: the last 90-minute soak was mt.18. After q35, one 90-minute `spread` run on mt.35 with the
+content mods, `ownershipAudit = "demote"`, no spark. A stress run for stability: crashes, races,
+serial fallback, stalls, memory over time.
+
+```
+python repo\tools\players\players_bench.py --server-dir server --java <java.exe> --xmx <same as before> ^
+  --tessellate-jar <MT35_JAR> --extra-mods mods-content --scenarios spread --variants mod ^
+  --measure 5400 --sprint 1200 --results results\queue\q36
+```
