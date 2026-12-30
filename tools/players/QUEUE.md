@@ -1374,3 +1374,73 @@ raw output only.
   ]
 }
 ```
+
+### q45-mt39-travel (runner)
+Three travel runs on mt.39, content mods. Every travel run since q39 has had one tick of 3 to 5 s
+about a minute in, on every build. mt.39 only adds logging: during any tick over 1 s it writes
+"tessellate: slow tick ..." lines naming where the server thread is, which end up in
+tessellate-lines.txt. Runs after q44; skip any run that would start after noon. Push the raw
+output only.
+
+```runner
+{
+  "builds": {
+    "mt39": {
+      "run": 52766344514,
+      "artifact": "tessellate-26.3-c1d5d1190d9806d73b6b040abdda7e24a7ffad16",
+      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.39.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-travel",
+      "build": "mt39",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "2-travel",
+      "build": "mt39",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "3-travel",
+      "build": "mt39",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    }
+  ]
+}
+```
