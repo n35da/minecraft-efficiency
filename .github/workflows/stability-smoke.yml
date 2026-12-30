@@ -1,0 +1,97 @@
+name: Stability smoke test
+
+# What the other smoke tests leave out, each placed across a region corner: a sculk vibration
+# heard across a region border (compared with vanilla), withers, wardens and sculk spreading,
+# villagers finding job sites in the next region, Tech Reborn's interdimensional storage, and
+# four hard kills of the server (three mid-save) with checks that no chest is half saved and no
+# entity is duplicated. See tools/ci/stability_smoke.py.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'common/**'
+      - 'fabric/**'
+      - 'tools/ci/stability_smoke.py'
+      - 'tools/ci/edge_smoke.py'
+      - 'tools/ci/pause_smoke.py'
+      - '.github/workflows/stability-smoke.yml'
+      - 'gradle.properties'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stability-smoke-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'push' }}
+  cancel-in-progress: true
+
+jobs:
+  stability-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - set: 'plain='
+          - set: >-
+              content=techreborn,friends-and-foes,naturalist,supplementaries,
+              farmers-delight-refabricated,create-fabric,waystones
+    name: stability-smoke (${{ matrix.set }})
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+      - name: Build the Fabric jar
+        run: bash ./gradlew :fabric:build -x test --no-daemon --stacktrace
+      - name: Find versions and jars
+        id: v
+        run: |
+          prop() { grep "^$1=" gradle.properties | cut -d= -f2- | tr -d '\r'; }
+          echo "loader=$(prop fabric_loader_version)" >> "$GITHUB_OUTPUT"
+          echo "api=$(prop fabric_api_version)" >> "$GITHUB_OUTPUT"
+          echo "arch=$(prop architectury_api_version)" >> "$GITHUB_OUTPUT"
+          jar=$(ls fabric/build/libs/*.jar | grep -v -e '-dev' -e '-sources' | head -1)
+          echo "jar=$jar" >> "$GITHUB_OUTPUT"
+      - name: Download Carpet for 26.3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p build/carpet
+          gh release download v26.3 -R gnembon/fabric-carpet -p "*.jar" -D build/carpet
+          echo "CARPET=$(ls build/carpet/*.jar | grep -v -e sources -e dev | head -1)" >> "$GITHUB_ENV"
+      - name: Run the stability smoke
+        env:
+          SET: ${{ matrix.set }}
+        run: |
+          set_arg=$(echo "$SET" | tr -d ' \n')
+          python tools/ci/stability_smoke.py \
+            --loader "${{ steps.v.outputs.loader }}" \
+            --fabric-api "${{ steps.v.outputs.api }}" \
+            --architectury "${{ steps.v.outputs.arch }}" \
+            --mod-jar "${{ steps.v.outputs.jar }}" \
+            --carpet "$CARPET" \
+            --set "$set_arg"
+      - name: Name the results
+        if: ${{ always() }}
+        id: n
+        env:
+          SET: ${{ matrix.set }}
+        run: echo "label=$(echo "$SET" | cut -d= -f1 | tr -d ' \n')" >> "$GITHUB_OUTPUT"
+      - name: Upload results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: stability-smoke-${{ steps.n.outputs.label }}-${{ github.sha }}
+          path: build/stability-smoke-results/**
+          if-no-files-found: ignore
+          retention-days: 14
