@@ -285,6 +285,13 @@ public final class TessellateNeoForgeConfig {
             "ticking off for the whole server.")
         .define("compatibility.perTypeFallback", Config.DEFAULT_PER_TYPE_FALLBACK);
 
+    private static final ModConfigSpec.BooleanValue WAIT_FOR_UNLOADED_CHUNKS = BUILDER
+        .comment(
+            "When an entity that ticks on the main thread because it reached the edge of the",
+            "loaded area asks for a chunk that is not loaded, skip its tick while the chunk loads",
+            "in the background instead of making the whole server wait. False is vanilla.")
+        .define("compatibility.waitForUnloadedChunks", Config.DEFAULT_WAIT_FOR_UNLOADED_CHUNKS);
+
     private static final ModConfigSpec.BooleanValue DIAGNOSE_ENTITY_SECTION_RACES = BUILDER
         .comment(
             "Report the main-thread call sites that mutate entity storage while a region worker",
@@ -341,5 +348,6 @@ public final class TessellateNeoForgeConfig {
         Config.configureSafety(org.texboobcat.tessellate.guard.Ownership.AuditMode.parse(
                 OWNERSHIP_AUDIT.get(), Config.DEFAULT_OWNERSHIP_AUDIT),
             PER_TYPE_FALLBACK.get());
+        Config.configureChunkWait(WAIT_FOR_UNLOADED_CHUNKS.get());
     }
 }

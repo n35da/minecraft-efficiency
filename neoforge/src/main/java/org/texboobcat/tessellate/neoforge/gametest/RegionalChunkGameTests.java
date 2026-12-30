@@ -42,6 +42,7 @@ public final class RegionalChunkGameTests {
         FUNCTIONS.register("newtickcontainerjoinsitsregion", () -> RegionalChunkGameTests::newTickContainerJoinsItsRegion);
         FUNCTIONS.register("vanillasteptimersrun", () -> RegionalChunkGameTests::vanillaStepTimersRun);
         FUNCTIONS.register("villagertradelevelsuponaworker", () -> RegionalChunkGameTests::villagerTradeLevelsUpOnAWorker);
+        FUNCTIONS.register("edgeentitywaitsforitschunk", () -> RegionalChunkGameTests::edgeEntityWaitsForItsChunk);
         FUNCTIONS.register("chunkmissbuildsnocrashreport", () -> RegionalChunkGameTests::chunkMissBuildsNoCrashReport);
         FUNCTIONS.register("spawnstatelookupsmatchvanilla", () -> RegionalChunkGameTests::spawnStateLookupsMatchVanilla);
         FUNCTIONS.register("realdifferenceignoresonlystoppedchunks", () -> RegionalChunkGameTests::realDifferenceIgnoresOnlyStoppedChunks);
@@ -128,6 +129,16 @@ public final class RegionalChunkGameTests {
                 name -> event.registerEnvironment(Identifier.fromNamespaceAndPath("tessellate", name)));
             var data = new TestData<>(environment, Level.OVERWORLD,
                 Identifier.withDefaultNamespace("bastion/blocks/air"), 100, 20, true,
+                Rotation.NONE, false, 1, 1, false, 1);
+            event.registerTest(id, new FunctionGameTestInstance(
+                net.minecraft.resources.ResourceKey.create(Registries.TEST_FUNCTION, id), data));
+        }
+        {
+            Identifier id = Identifier.fromNamespaceAndPath("tessellate", "edgeentitywaitsforitschunk");
+            var environment = environments.computeIfAbsent("default",
+                name -> event.registerEnvironment(Identifier.fromNamespaceAndPath("tessellate", name)));
+            var data = new TestData<>(environment, Level.OVERWORLD,
+                Identifier.withDefaultNamespace("bastion/blocks/air"), 200, 20, true,
                 Rotation.NONE, false, 1, 1, false, 1);
             event.registerTest(id, new FunctionGameTestInstance(
                 net.minecraft.resources.ResourceKey.create(Registries.TEST_FUNCTION, id), data));
@@ -329,6 +340,10 @@ public final class RegionalChunkGameTests {
 
     public static void newTickContainerJoinsItsRegion(GameTestHelper helper) {
         RegionalChunkGameTestCases.newTickContainerJoinsItsRegion(helper);
+    }
+
+    public static void edgeEntityWaitsForItsChunk(GameTestHelper helper) {
+        org.texboobcat.tessellate.gametest.ChunkWaitGameTestCases.edgeEntityWaitsForItsChunk(helper);
     }
 
     public static void villagerTradeLevelsUpOnAWorker(GameTestHelper helper) {

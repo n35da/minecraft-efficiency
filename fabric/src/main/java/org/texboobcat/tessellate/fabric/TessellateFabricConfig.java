@@ -93,6 +93,9 @@ public final class TessellateFabricConfig {
         org.texboobcat.tessellate.Config.configureSafety(mode,
             bool(config, "compatibility.perTypeFallback",
                 org.texboobcat.tessellate.Config.DEFAULT_PER_TYPE_FALLBACK));
+        org.texboobcat.tessellate.Config.configureChunkWait(
+            bool(config, "compatibility.waitForUnloadedChunks",
+                org.texboobcat.tessellate.Config.DEFAULT_WAIT_FOR_UNLOADED_CHUNKS));
     }
 
     private static boolean bool(com.electronwill.nightconfig.core.Config config, String path,

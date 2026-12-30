@@ -32,6 +32,7 @@ public abstract class MinecraftServerMixin {
             org.texboobcat.tessellate.command.TessellateCommand.notifyOperators(server);
             if (server.getTickCount() % 200 == 0) {
                 org.texboobcat.tessellate.region.EntityMainThreadRetry.pruneExpired();
+                org.texboobcat.tessellate.region.ChunkWait.prune();
             }
         }
     }

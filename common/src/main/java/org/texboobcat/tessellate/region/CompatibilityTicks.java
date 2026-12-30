@@ -29,8 +29,7 @@ public final class CompatibilityTicks {
             return;
         }
         if (RegionWorkers.isWorkerThread()
-                && (mainThreadOnly(entity) || EntityMainThreadRetry.isSticky(entity)
-                    || passengerNeedsMainThread(entity))) {
+                && (mainThreadOnly(entity) || passengerNeedsMainThread(entity))) {
             DeferredMainThreadWork.deferTickRerun(() -> {
                     if (!entity.isRemoved()) {
                         tick.run();
@@ -38,17 +37,27 @@ public final class CompatibilityTicks {
                 });
             return;
         }
+        if (RegionWorkers.isWorkerThread() && EntityMainThreadRetry.isSticky(entity)) {
+            deferRerunThatMayWait(entity, tick);
+            return;
+        }
         try {
             tick.run();
         } catch (EntityMainThreadRetry.Miss miss) {
             // The tick asked for an unloaded chunk; run it again where the chunk can load.
             EntityMainThreadRetry.record(entity, miss);
-            DeferredMainThreadWork.deferTickRerun(() -> {
-                    if (!entity.isRemoved()) {
-                        tick.run();
-                    }
-                });
+            deferRerunThatMayWait(entity, tick);
         }
+    }
+
+    // An entity at the edge of the loaded area reruns on the main thread; there it may wait for a
+    // chunk that is still loading rather than block the server (ChunkWait).
+    private static void deferRerunThatMayWait(Entity entity, Runnable tick) {
+        DeferredMainThreadWork.deferTickRerun(() -> {
+                if (!entity.isRemoved()) {
+                    ChunkWait.run(entity, tick);
+                }
+            });
     }
 
     // Entities whose tick always runs on the main thread, whatever the configuration says.

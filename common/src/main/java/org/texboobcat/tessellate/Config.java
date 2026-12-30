@@ -93,6 +93,12 @@ public final class Config {
     // Item 3: a worker failure in one entity or block-entity type moves only that type to the
     // main-thread phase, instead of turning parallel ticking off for the whole session.
     public static boolean perTypeFallback;
+    // An entity that already asked a worker for an unloaded chunk reruns on the main thread. If
+    // that rerun asks to load a full chunk that is not loaded, the entity waits a few ticks while
+    // the chunk loads in the background instead of the whole server waiting for it (q45: 3 to 5 s
+    // freezes from a modded whale at the edge of the loaded area). False is vanilla's behaviour.
+    public static final boolean DEFAULT_WAIT_FOR_UNLOADED_CHUNKS = true;
+    public static boolean waitForUnloadedChunks = DEFAULT_WAIT_FOR_UNLOADED_CHUNKS;
 
     static {
         reset();
@@ -112,6 +118,11 @@ public final class Config {
         configureMainThreadBlockEntities(DEFAULT_MAIN_THREAD_BLOCK_ENTITIES);
         configureLevelFields(List.of());
         configureSafety(DEFAULT_OWNERSHIP_AUDIT, DEFAULT_PER_TYPE_FALLBACK);
+        configureChunkWait(DEFAULT_WAIT_FOR_UNLOADED_CHUNKS);
+    }
+
+    public static void configureChunkWait(boolean wait) {
+        waitForUnloadedChunks = wait;
     }
 
     public static void configureSafety(Ownership.AuditMode audit, boolean typeFallback) {

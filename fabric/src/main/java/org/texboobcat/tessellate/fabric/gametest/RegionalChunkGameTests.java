@@ -132,6 +132,11 @@ public final class RegionalChunkGameTests {
             .villagerTradeLevelsUpOnAWorker(helper);
     }
 
+    @GameTest(maxTicks = 200)
+    public void edgeEntityWaitsForItsChunk(GameTestHelper helper) {
+        org.texboobcat.tessellate.gametest.ChunkWaitGameTestCases.edgeEntityWaitsForItsChunk(helper);
+    }
+
     @GameTest(maxTicks = 100)
     public void vanillaStepTimersRun(GameTestHelper helper) {
         org.texboobcat.tessellate.gametest.VanillaTimerGameTestCases.vanillaStepTimersRun(helper);

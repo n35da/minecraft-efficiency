@@ -232,6 +232,9 @@ public final class TessellateCommand {
             org.texboobcat.tessellate.region.EntityMainThreadRetry.stickyTicks(),
             org.texboobcat.tessellate.region.CompatibilityTicks.playerTicksDeferredForLoading(),
             org.texboobcat.tessellate.region.ParallelNaturalSpawner.skippedUnloadedChunks()));
+        lines.add(String.format("waited for loading chunks: %d entity tick(s), %d gave up",
+            org.texboobcat.tessellate.region.ChunkWait.waitedTicks(),
+            org.texboobcat.tessellate.region.ChunkWait.gaveUp()));
         lines.add(String.format("worker chunk cache: %d hit(s), %d miss(es)%s",
             org.texboobcat.tessellate.region.WorkerChunkCache.hits(),
             org.texboobcat.tessellate.region.WorkerChunkCache.misses(),
