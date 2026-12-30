@@ -471,6 +471,22 @@ def check_after_kill(found, saved, newest):
     return bad
 
 
+def print_stall(server, args, out, tag):
+    """A cycle that took too long: dump the server's threads and print the ones that matter
+    in the job log (artifacts are not always reachable)."""
+    dump = out / f"threads-{tag}.txt"
+    ps.jstack(args.java, server.proc.pid, dump)
+    text = dump.read_text(errors="replace") if dump.exists() else ""
+    blocks = text.split("\n\n")
+    keep = [b for b in blocks if b.startswith('"Server thread"') or "tessellate" in b[:80]
+            or "Worker-Main" in b[:80]]
+    print(f"===== {tag}: {len(keep)} thread(s) of interest =====")
+    for b in keep[:12]:
+        print("\n".join(b.splitlines()[:40]))
+        print()
+    sys.stdout.flush()
+
+
 def kill_cycle(server, how, delay, saved):
     """Changes the world, then kills the server during a save (or without one)."""
     newest = 1 - saved
@@ -494,6 +510,8 @@ def phase_kills(args, work, out, data):
     cycles = []
     server = data.pop("_server")
     for n, (how, delay) in enumerate(KILLS * args.kill_rounds):
+        cycle_start = time.time()
+        print(f"  kill {n} ({how}, {delay}s) at {time.strftime('%H:%M:%S')}", flush=True)
         newest = kill_cycle(server, how, delay, saved)
         server = args.server_class(args.java, work, out / f"console-kill{n}.log", args.xmx)
         started = server.wait_for(r"Done \(\d", args.start_timeout) is not None
@@ -503,6 +521,8 @@ def phase_kills(args, work, out, data):
             checks[f"opens_after_kill_{n}"] = False
             break
         cycle["chests_loaded"] = wait_loaded(server)
+        if not cycle["chests_loaded"]:
+            print_stall(server, args, out, f"kill{n}-not-loaded")
         time.sleep(20)  # entities load a moment after their chunks
         found = read_chests(server)
         stands = read_stands(server)
@@ -527,6 +547,9 @@ def phase_kills(args, work, out, data):
             checks[f"inventory_consistent_after_kill_{n}"] = bool(
                 rejoined and inv in (states[saved], states[newest]))
         checks[f"answers_after_kill_{n}"] = es.mspt(server, data)
+        cycle["seconds"] = round(time.time() - cycle_start)
+        if not checks[f"answers_after_kill_{n}"] or cycle["seconds"] > 240:
+            print_stall(server, args, out, f"kill{n}-slow")
         cycles.append(cycle)
         # Whatever the chests hold now is what the next cycle starts from; the player's slot is
         # set to the same state, whichever it came back with.
@@ -608,6 +631,7 @@ def run_variant(name, args, base, mods, label):
     result = {"set": label, "variant": name, "mods": sorted(Path(m).name for m in mods),
               "checks": {}, "mspt": []}
     compare = {}
+    print(f"== {label}/{name} starts at {time.strftime('%H:%M:%S')}", flush=True)
     server = args.server_class(args.java, work, out / "console.log", args.xmx)
     ran = False
     try:
