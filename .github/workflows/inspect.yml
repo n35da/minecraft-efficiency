@@ -26,4 +26,4 @@ jobs:
         run: |
           set +e
           jar=$(find ~/.gradle -name "minecraft-merged*.jar" -o -name "minecraft-common*.jar" -o -name "*minecraft*server*.jar" 2>/dev/null | grep -v sources | head -1); echo "$jar"
-          for j in $jar; do javap -p -cp "$j" net.minecraft.world.entity.Entity | grep -iE "tags|Tags"; javap -p -cp "$j" net.minecraft.world.entity.npc.villager.Villager | grep -iE "xp|VillagerData|notifyTrade|getOffers"; javap -p -cp "$j" net.minecraft.world.entity.npc.villager.AbstractVillager | grep -iE "notifyTrade|getOffers"; javap -p -cp "$j" net.minecraft.world.entity.npc.villager.VillagerData | grep -iE "level"; javap -p -cp "$j" net.minecraft.world.item.trading.MerchantOffer | grep -iE "uses"; done
+          for j in $jar; do javap -p -c -constants -cp "$j" net.minecraft.server.level.TicketType | grep -E "ldc|ldc2_w|lconst|bipush|sipush|iconst|putstatic|invokestatic|public|private|static" | head -150; javap -p -cp "$j" net.minecraft.server.level.ServerChunkCache | grep -iE "ticket"; javap -p -cp "$j" net.minecraft.server.level.Ticket; done
