@@ -176,12 +176,16 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
         if (chunksRunNormally) {
             int spawnableChunks = this.distanceManager.getNaturalSpawnChunkCount();
             long spawnStateStart = PhaseStats.begin(PhaseStats.Phase.SPAWN_STATE);
+            long vanillaStart = PhaseStats.begin(PhaseStats.Phase.SPAWN_STATE_VANILLA);
             spawnState = tessellate$createSpawnState(spawnableChunks);
+            PhaseStats.end(PhaseStats.Phase.SPAWN_STATE_VANILLA, vanillaStart);
             this.lastSpawnState = spawnState;
             boolean parallelSpawning = tessellate$canRunParallelSpawning(spawnableChunks);
+            long snapshotStart = PhaseStats.begin(PhaseStats.Phase.SPAWN_SNAPSHOT);
             ParallelNaturalSpawner.State parallelState = parallelSpawning
                 ? tessellate$newParallelSpawnState(spawnableChunks, spawnState)
                 : null;
+            PhaseStats.end(PhaseStats.Phase.SPAWN_SNAPSHOT, snapshotStart);
             PhaseStats.end(PhaseStats.Phase.SPAWN_STATE, spawnStateStart);
 
             if (parallelSpawning) {
