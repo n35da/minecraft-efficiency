@@ -1021,3 +1021,126 @@ only.
   ]
 }
 ```
+
+### q40-mt35-vs-mt37-spread (runner)
+Six spread runs (16 players far apart, many regions), alternating mt.37 and mt.35, content mods.
+mt.36's change, which mt.37 includes, moved a step that cost about 3 ms a tick when players are
+spread out; in crowded runs (q37) that step was already under 0.1 ms, so only this scenario can
+show it. Runs after q39. Push the raw output only.
+
+```runner
+{
+  "builds": {
+    "mt35": {
+      "run": 51564009676,
+      "artifact": "tessellate-26.3-3f894996bdf100db3d8f1e5f802ea4cc88d0508e",
+      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.35.jar",
+      "sha256": null
+    },
+    "mt37": {
+      "run": 52697413816,
+      "artifact": "tessellate-26.3-7e33b9f619fc6aad3d3f91f6ee38f942bcb40bd4",
+      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.37.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-mt37",
+      "build": "mt37",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "600",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "2-mt35",
+      "build": "mt35",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "600",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "3-mt37",
+      "build": "mt37",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "600",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "4-mt35",
+      "build": "mt35",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "600",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "5-mt37",
+      "build": "mt37",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "600",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "6-mt35",
+      "build": "mt35",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "600",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    }
+  ]
+}
+```
