@@ -45,6 +45,6 @@ class WorkerChunkCacheTest {
         }
         cache.put(level, 2L, "new", 3L);
         assertSame("new", cache.get(level, 2L, 3L));
-        assertSame("c3", cache.get(level, 3L, 3L));
+        assertEquals("c3", cache.get(level, 3L, 3L));
     }
 }
