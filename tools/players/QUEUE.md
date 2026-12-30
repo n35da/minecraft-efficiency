@@ -950,3 +950,53 @@ Then for each runner entry: `git -C repo pull`, then
 that already finished, so after a restart just start it again. It removes your user name, home path
 and computer name from everything it copies. If it exits with an error, push its last 40 lines of
 output instead.
+
+### q37-mt35-vs-mt36-crowded (runner)
+Six crowded runs with the content mods, alternating mt.35 and mt.36, 10 minutes measured each plus
+a 600-tick sprint. mt.36 decides which chunks may spawn mobs on the region workers instead of the
+main thread. Best run while the PC is otherwise idle. Push the raw output only.
+
+```runner
+{
+  "builds": {
+    "mt35": {"run": 51564009676,
+             "artifact": "tessellate-26.3-3f894996bdf100db3d8f1e5f802ea4cc88d0508e",
+             "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.35.jar", "sha256": null},
+    "mt36": {"run": 52676161056,
+             "artifact": "tessellate-26.3-29a7408bcf2ce8d81302f9f3174bcf681241f9b6",
+             "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.36.jar", "sha256": null}
+  },
+  "runs": [
+    {"name": "1-mt35", "build": "mt35", "bench": ["--scenarios", "crowded", "--variants", "mod", "--measure", "600", "--sprint", "600", "--extra-mods", "{content_mods}"]},
+    {"name": "2-mt36", "build": "mt36", "bench": ["--scenarios", "crowded", "--variants", "mod", "--measure", "600", "--sprint", "600", "--extra-mods", "{content_mods}"]},
+    {"name": "3-mt35", "build": "mt35", "bench": ["--scenarios", "crowded", "--variants", "mod", "--measure", "600", "--sprint", "600", "--extra-mods", "{content_mods}"]},
+    {"name": "4-mt36", "build": "mt36", "bench": ["--scenarios", "crowded", "--variants", "mod", "--measure", "600", "--sprint", "600", "--extra-mods", "{content_mods}"]},
+    {"name": "5-mt35", "build": "mt35", "bench": ["--scenarios", "crowded", "--variants", "mod", "--measure", "600", "--sprint", "600", "--extra-mods", "{content_mods}"]},
+    {"name": "6-mt36", "build": "mt36", "bench": ["--scenarios", "crowded", "--variants", "mod", "--measure", "600", "--sprint", "600", "--extra-mods", "{content_mods}"]}
+  ]
+}
+```
+
+### q38-mt36-six-cores (runner)
+The same crowded run limited to 6 cores and 12 threads (`--cpus 12`, the first 12 logical
+processors) with a 6 GB heap, alternating mt.35 and mt.36, two runs each. Needs main at c31458d or
+later for `--cpus` (git pull first). Push the raw output only.
+
+```runner
+{
+  "builds": {
+    "mt35": {"run": 51564009676,
+             "artifact": "tessellate-26.3-3f894996bdf100db3d8f1e5f802ea4cc88d0508e",
+             "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.35.jar", "sha256": null},
+    "mt36": {"run": 52676161056,
+             "artifact": "tessellate-26.3-29a7408bcf2ce8d81302f9f3174bcf681241f9b6",
+             "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.36.jar", "sha256": null}
+  },
+  "runs": [
+    {"name": "1-mt36", "build": "mt36", "bench": ["--scenarios", "crowded", "--variants", "mod", "--measure", "600", "--sprint", "600", "--cpus", "12", "--xmx", "6G", "--extra-mods", "{content_mods}"]},
+    {"name": "2-mt35", "build": "mt35", "bench": ["--scenarios", "crowded", "--variants", "mod", "--measure", "600", "--sprint", "600", "--cpus", "12", "--xmx", "6G", "--extra-mods", "{content_mods}"]},
+    {"name": "3-mt36", "build": "mt36", "bench": ["--scenarios", "crowded", "--variants", "mod", "--measure", "600", "--sprint", "600", "--cpus", "12", "--xmx", "6G", "--extra-mods", "{content_mods}"]},
+    {"name": "4-mt35", "build": "mt35", "bench": ["--scenarios", "crowded", "--variants", "mod", "--measure", "600", "--sprint", "600", "--cpus", "12", "--xmx", "6G", "--extra-mods", "{content_mods}"]}
+  ]
+}
+```
