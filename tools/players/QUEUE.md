@@ -1163,3 +1163,21 @@ itself. Runs after q40. Push the raw output only.
   ]
 }
 ```
+
+### q42-mt37-spread-profile (runner)
+One spread run on mt.37 with spark profiling every thread, content mods. In q40 building the
+spawn state took about 3 ms of the main thread's tick; this shows what inside it costs. Runs after
+q41. Push the raw output only.
+
+```runner
+{
+  "builds": {
+    "mt37": {"run": 52697413816,
+             "artifact": "tessellate-26.3-7e33b9f619fc6aad3d3f91f6ee38f942bcb40bd4",
+             "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.37.jar", "sha256": null}
+  },
+  "runs": [
+    {"name": "1-spread-profile", "build": "mt37", "bench": ["--scenarios", "spread", "--variants", "mod", "--measure", "600", "--sprint", "0", "--spark-profile", "--extra-mods", "{content_mods}"]}
+  ]
+}
+```

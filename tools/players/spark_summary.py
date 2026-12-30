@@ -26,6 +26,7 @@ DEFAULT_FOCUS = (
     "net.minecraft.world.level.NaturalSpawner.spawnCategoryForPosition",
     "net.minecraft.server.level.ServerChunkCache.tick",
     "net.minecraft.server.MinecraftServer.tickServer",
+    "net.minecraft.world.level.NaturalSpawner.createState",
 )
 GROUPS = (("server thread", re.compile(r"^Server thread$")),
           ("region workers", re.compile(r"tessellate-(region|worker)")))
