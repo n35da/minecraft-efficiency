@@ -365,7 +365,7 @@ def apply_inventory(server, which):
 def read_inventory(server):
     line = server.command(f"data get entity {INV_PLAYER} Inventory[{{Slot:0b}}]",
                           r"has the following entity data|[Ff]ound no elements|"
-                          r"(?i)no entity was found|could not", 30) or ""
+                          r"(?i:no entity was found)|could not", 30) or ""
     item = re.search(r'id: "([\w:]+)"', line)
     count = re.search(r"count: (\d+)", line)
     return {"item": item.group(1) if item else None,
