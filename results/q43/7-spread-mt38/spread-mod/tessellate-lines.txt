@@ -1,0 +1,58 @@
+	- tessellate 1.3.0+26.3-mt.38
+[08:37:42] [main/INFO]: Force-disabling mixin 'alloc.chunk_random.LevelMixin' as rule 'mixin.alloc.chunk_random' (added by mods [tessellate]) disables it and children
+[08:37:42] [main/INFO]: Force-disabling mixin 'alloc.chunk_random.ServerLevelMixin' as rule 'mixin.alloc.chunk_random' (added by mods [tessellate]) disables it and children
+[08:37:42] [main/INFO]: Force-disabling mixin 'entity.inactive_navigations.HappyGhastMixin' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[08:37:42] [main/INFO]: Force-disabling mixin 'entity.inactive_navigations.LivingEntityMixin' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[08:37:42] [main/INFO]: Force-disabling mixin 'entity.inactive_navigations.MobMixin' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[08:37:42] [main/INFO]: Force-disabling mixin 'entity.inactive_navigations.PathNavigationAccess' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[08:37:42] [main/INFO]: Force-disabling mixin 'entity.inactive_navigations.PathNavigationMixin' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[08:37:42] [main/INFO]: Force-disabling mixin 'entity.inactive_navigations.ServerLevel$EntityCallbacksMixin' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[08:37:42] [main/INFO]: Force-disabling mixin 'entity.inactive_navigations.ServerLevelMixin' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[08:37:42] [main/INFO]: Force-disabling mixin 'util.block_tracking.BlockStateBaseMixin' as rule 'mixin.util.block_tracking' (added by mods [tessellate]) disables it and children
+[08:37:42] [main/INFO]: Force-disabling mixin 'util.block_tracking.LevelChunkSection$BlockCounterMixin' as rule 'mixin.util.block_tracking' (added by mods [tessellate]) disables it and children
+[08:37:42] [main/INFO]: Force-disabling mixin 'util.block_tracking.LevelChunkSectionMixin' as rule 'mixin.util.block_tracking' (added by mods [tessellate]) disables it and children
+[08:37:42] [main/INFO]: Force-disabling mixin 'util.entity_movement_tracking.EntitySectionMixin' as rule 'mixin.util.entity_movement_tracking' (added by mods [tessellate]) disables it and children
+[08:37:42] [main/INFO]: Force-disabling mixin 'util.entity_movement_tracking.PersistentEntitySectionManagerAccessor' as rule 'mixin.util.entity_movement_tracking' (added by mods [tessellate]) disables it and children
+[08:37:42] [main/INFO]: Force-disabling mixin 'util.entity_movement_tracking.ServerEntityManagerListenerMixin' as rule 'mixin.util.entity_movement_tracking' (added by mods [tessellate]) disables it and children
+[08:37:42] [main/INFO]: Force-disabling mixin 'util.entity_movement_tracking.ServerLevelAccessor' as rule 'mixin.util.entity_movement_tracking' (added by mods [tessellate]) disables it and children
+[08:37:42] [main/INFO]: Force-disabling mixin 'world.game_events.dispatch.GameEventDispatcherMixin' as rule 'mixin.world.game_events.dispatch' (added by mods [tessellate]) disables it and children
+[08:37:42] [main/INFO]: Force-disabling mixin 'world.game_events.dispatch.LevelChunkMixin' as rule 'mixin.world.game_events.dispatch' (added by mods [tessellate]) disables it and children
+[08:37:50] [main/INFO]: Found new data pack tessellate, loading it automatically
+[08:37:51] [Server thread/INFO]: tessellate: entity id/uuid indexes made concurrent
+[08:37:51] [Server thread/INFO]: tessellate: entity sections sharded by region cell (shift 2)
+[08:37:52] [Server thread/INFO]: tessellate: a mod's plain collection on the level: apiLookupCaches (Object2ReferenceOpenHashMap). If serial fallbacks name it, add its name to compatibility.concurrentLevelFields.
+[08:37:52] [Server thread/INFO]: tessellate: a mod's plain collection on the level: balm$pendingBlockEntityOnLoadCallbacks (ArrayList). Tessellate cannot replace this kind of collection; if serial fallbacks name it, report it with the mod's name.
+[08:37:52] [Server thread/INFO]: tessellate: a mod's plain collection on the level: precookedMobs (HashMap). If serial fallbacks name it, add its name to compatibility.concurrentLevelFields.
+[08:37:52] [Server thread/INFO]: tessellate: a mod's plain collection on the level: loadedChunks (HashSet). If serial fallbacks name it, add its name to compatibility.concurrentLevelFields.
+[08:37:52] [Server thread/INFO]: tessellate: made Naturalist's level mob-part set concurrent
+[08:37:52] [Server thread/INFO]: tessellate: tracking regions in minecraft:overworld
+[08:37:52] [Server thread/INFO]: tessellate: entity id/uuid indexes made concurrent
+[08:37:52] [Server thread/INFO]: tessellate: entity sections sharded by region cell (shift 2)
+[08:37:52] [Server thread/INFO]: tessellate: made Naturalist's level mob-part set concurrent
+[08:37:52] [Server thread/INFO]: tessellate: tracking regions in minecraft:the_end
+[08:37:52] [Server thread/INFO]: tessellate: entity id/uuid indexes made concurrent
+[08:37:52] [Server thread/INFO]: tessellate: entity sections sharded by region cell (shift 2)
+[08:37:52] [Server thread/INFO]: tessellate: made Naturalist's level mob-part set concurrent
+[08:37:52] [Server thread/INFO]: tessellate: tracking regions in minecraft:the_nether
+[08:37:52] [Server thread/INFO]: tessellate: stall watchdog on; a thread dump goes to D:\Projects\minecraft-efficiency-mod\server\logs if the server thread stops ticking or a console command waits for 30 s
+[08:37:52] [Server thread/INFO]: tessellate: started 14 region worker thread(s)
+[08:37:52] [Server thread/INFO]: tessellate: parallel region ticking enabled (wait-for-all-regions mode, ownership audit: demote, per-type fallback: on).
+[08:37:52] [Server thread/INFO]: tessellate: ticking block entities on the main thread: techreborn:*
+[08:37:52] [Server thread/INFO]: tessellate: other mods also wrap calls in the level tick (check them if the level behaves differently with Tessellate): com.ishland.c2me.fixes.worldgen.threading_issues.mixin.threading.MixinServerWorld#wrapOperation$zih000$c2me-fixes-worldgen-threading-issues$wrapIsTrackingEntity, net.caffeinemc.mods.lithium.mixin.world.explosions.block_raycast.skip_air.no_air_counting.ServerLevelMixin#wrapOperation$con000$lithium$delayExploding, net.caffeinemc.mods.lithium.mixin.world.explosions.block_raycast.skip_air.no_air_counting.ServerLevelMixin#wrapOperation$con000$lithium$runDelayedExplosionWithoutCountingBlocks, net.caffeinemc.mods.lithium.mixin.world.explosions.block_raycast.skip_air.no_air_counting.ServerLevelMixin#wrapOperation$con000$lithium$runDelayedExplosionWithoutCountingBlocks$mixinextras$bridge$300, org.betterx.betterend.mixin.common.ServerLevelMixin#wrapOperation$zfk000$betterend$be_hasEnderDragonFight, carpet.mixins.Level_fillUpdatesMixin#redirect$znj000$carpet$updateNeighborsMaybe, carpet.mixins.Level_scarpetPlopMixin#redirect$bab000$carpet$fixSampleHeightmap, com.ishland.c2me.fixes.worldgen.threading_issues.mixin.threading_detections.random_instances.MixinWorld#redirect$zjd000$c2me-fixes-worldgen-threading-issues$redirectWorldRandomInit, net.caffeinemc.mods.lithium.mixin.entity.collisions.unpushable_cramming.LevelMixin#redirect$cjk001$lithium$getOtherPushableEntities, net.caffeinemc.mods.lithium.mixin.world.block_entity_ticking.chunk_tickable.LevelMixin#redirect$cnb000$lithium$optimizedShouldTick
+[08:37:52] [Server thread/INFO]: tessellate: compatibility fix applied to net.blay09.mods.waystones.core.WarpPortalManager
+[08:37:52] [Server thread/INFO]: tessellate: compatibility fix applied to de.ambertation.wover.block.api.redstone.DiscoNetworks
+[08:37:52] [Server thread/INFO]: tessellate: compatibility fix applied to de.ambertation.wover.challenge.impl.ChallengeRuns
+[08:37:52] [Server thread/INFO]: tessellate: compatibility fix applied to reborncore.common.misc.world.ChunkPosMultiMap
+[08:44:22] [tessellate-region-4/INFO]: tessellate: a naturalist:whale needed unloaded chunk at status minecraft:full [0, 0] (asked by Whale.isPartAboveWater <- Whale.aiStep <- LivingEntity.tick); that entity ticks on the main thread for the next 10 s while other naturalist:whale entities keep ticking in parallel
+  region#14: 36 section(s), 282 entity(s) 5.104 ms, 25 blockentity(s) 0.022 ms, 1/1 rate (20.0 TPS), near [2176, -704], last tessellate-region-13, cost 7.439 ms
+  region#15: 36 section(s), 219 entity(s) 3.242 ms, 10 blockentity(s) 0.008 ms, 1/1 rate (20.0 TPS), near [2048, 704], last tessellate-region-4, cost 5.735 ms
+  region#16: 36 section(s), 266 entity(s) 4.380 ms, 37 blockentity(s) 0.050 ms, 1/1 rate (20.0 TPS), near [2240, 2048], last tessellate-region-10, cost 5.507 ms
+  region#13: 36 section(s), 315 entity(s) 4.745 ms, 64 blockentity(s) 0.042 ms, 1/1 rate (20.0 TPS), near [2368, -2112], last tessellate-region-6, cost 5.446 ms
+  region#7: 36 section(s), 292 entity(s) 4.672 ms, 102 blockentity(s) 0.042 ms, 1/1 rate (20.0 TPS), near [-960, 576], last tessellate-region-12, cost 4.467 ms
+  region#8: 36 section(s), 274 entity(s) 4.751 ms, 71 blockentity(s) 0.053 ms, 1/1 rate (20.0 TPS), near [-704, 2176], last tessellate-region-5, cost 4.136 ms
+  region#3: 36 section(s), 247 entity(s) 3.865 ms, 17 blockentity(s) 0.023 ms, 1/1 rate (20.0 TPS), near [-2240, 704], last tessellate-region-7, cost 4.048 ms
+  region#12: 36 section(s), 217 entity(s) 3.519 ms, 130 blockentity(s) 0.111 ms, 1/1 rate (20.0 TPS), near [384, 2240], last tessellate-region-11, cost 3.891 ms
+[08:50:34] [Server thread/INFO]: System chat: tessellate: no ownership violations recorded
+[08:50:36] [Server thread/INFO]: System chat: tessellate: no entity or block entity types moved to the main thread
+[08:50:38] [Server thread/INFO]: System chat: tessellate: staged (barrier) on 14 worker(s), direct chunk reads on
+[08:50:45] [Server thread/INFO]: tessellate: shutdown boundary complete; calls=1, main=2310.324 ms, deferred pending=0
