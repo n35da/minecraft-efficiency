@@ -1000,3 +1000,24 @@ later for `--cpus` (git pull first). Push the raw output only.
   ]
 }
 ```
+
+### q39-mt37-where-the-tick-goes (runner)
+mt.37 adds timers around vanilla's own main-thread steps (network, chunk sending, chunk tickets,
+chunk loading and saving, entity sections), so the raw output shows where a tick goes without a
+profile. Two travel runs and one crowded run, content mods. Runs after q38. Push the raw output
+only.
+
+```runner
+{
+  "builds": {
+    "mt37": {"run": 52697413816,
+             "artifact": "tessellate-26.3-7e33b9f619fc6aad3d3f91f6ee38f942bcb40bd4",
+             "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.37.jar", "sha256": null}
+  },
+  "runs": [
+    {"name": "1-travel", "build": "mt37", "bench": ["--scenarios", "travel", "--variants", "mod", "--measure", "600", "--sprint", "0", "--extra-mods", "{content_mods}"]},
+    {"name": "2-crowded", "build": "mt37", "bench": ["--scenarios", "crowded", "--variants", "mod", "--measure", "600", "--sprint", "600", "--extra-mods", "{content_mods}"]},
+    {"name": "3-travel", "build": "mt37", "bench": ["--scenarios", "travel", "--variants", "mod", "--measure", "600", "--sprint", "0", "--extra-mods", "{content_mods}"]}
+  ]
+}
+```
