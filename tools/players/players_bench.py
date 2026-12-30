@@ -101,18 +101,43 @@ class ServerDied(Exception):
     pass
 
 
+def pin_to_first_cpus(pid, cpus):
+    """Windows: keeps every thread of the process on the first cpus logical processors, which on
+    a CPU with two threads per core are the first cpus/2 cores. Returns what happened."""
+    import ctypes
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.OpenProcess.restype = ctypes.c_void_p
+    handle = kernel32.OpenProcess(0x0200 | 0x0400, False, pid)  # set and query information
+    if not handle:
+        return f"OpenProcess failed ({ctypes.get_last_error()})"
+    try:
+        mask = (1 << cpus) - 1
+        if not kernel32.SetProcessAffinityMask(ctypes.c_void_p(handle), ctypes.c_size_t(mask)):
+            return f"SetProcessAffinityMask failed ({ctypes.get_last_error()})"
+        return f"pinned to logical processors 0-{cpus - 1}"
+    finally:
+        kernel32.CloseHandle(ctypes.c_void_p(handle))
+
+
 class Server:
     """A dedicated server process driven through its console."""
 
-    def __init__(self, java, server_dir, launcher, xmx, log_path, extra_jvm=()):
+    def __init__(self, java, server_dir, launcher, xmx, log_path, extra_jvm=(), cpus=0):
         self.server_dir = server_dir
         self.started_at = time.time()
         self.log_file = open(log_path, "w", encoding="utf-8")
+        if cpus:
+            # The JVM sizes its own thread pools (and Tessellate its workers) by this count.
+            extra_jvm = (*extra_jvm, f"-XX:ActiveProcessorCount={cpus}")
         args = [java, f"-Xms{xmx}", f"-Xmx{xmx}", *extra_jvm, "-jar", launcher, "nogui"]
+        if cpus and sys.platform != "win32" and shutil.which("taskset"):
+            args = ["taskset", "-c", f"0-{cpus - 1}", *args]
         self.log(f"# start: {' '.join(args)}")
         self.proc = subprocess.Popen(
             args, cwd=server_dir, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", bufsize=1)
+        if cpus and sys.platform == "win32":
+            self.log(f"# affinity: {pin_to_first_cpus(self.proc.pid, cpus)}")
         self.lines = queue.Queue()
         self.all_lines = []
         self.lock = threading.Lock()
@@ -1218,8 +1243,8 @@ def run_one(args, scenario, variant, run_dir):
         print(f"  {text}")
         notes.append(text)
 
-    summary = {"scenario": scenario, "variant": variant,
-               "started": dt.datetime.now().isoformat(timespec="seconds")}
+    summary = {"scenario": scenario, "variant": variant, "cpus": args.cpus or None,
+               "xmx": args.xmx, "started": dt.datetime.now().isoformat(timespec="seconds")}
     restore_world(args.server_dir, args.world_backup)
     summary["mods"] = arrange_mods(args.server_dir, variant, args.tessellate_jar)
     config_backup = apply_players_main(args.server_dir, variant == "mod-players-main")
@@ -1240,7 +1265,7 @@ def run_one(args, scenario, variant, run_dir):
         for old_log in (args.server_dir / "logs").glob("jvm-*.log"):
             old_log.unlink()
         server = Server(args.java, args.server_dir, args.launcher, args.xmx,
-                        run_dir / "console.log", extra_jvm=DIAG_JVM)
+                        run_dir / "console.log", extra_jvm=DIAG_JVM, cpus=args.cpus)
         if not server.wait_for(DONE_RE, timeout=600):
             raise RuntimeError("server did not finish starting in 10 minutes")
         common_setup(server, log)
@@ -1393,6 +1418,9 @@ def main():
     p.add_argument("--launcher", default=None,
                    help="Fabric server launcher jar in the server folder (auto-detected)")
     p.add_argument("--xmx", default="8G")
+    p.add_argument("--cpus", type=int, default=0,
+                   help="limit the server to the first N logical processors (and tell the JVM "
+                        "it has N); 12 on a two-threads-per-core CPU is 6 cores, 12 threads")
     p.add_argument("--world-backup", default="world-backup")
     p.add_argument("--tessellate-jar", type=Path)
     p.add_argument("--extra-mods", type=Path, default=None,
