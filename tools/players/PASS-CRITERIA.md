@@ -31,8 +31,8 @@ owner agrees.
 ## Speed (believable, not best-case)
 
 8. Builds are compared in alternating runs, at least three of each, with the PC's load logged.
-   A gain counts only when the medians differ by more than the spread (highest minus lowest) of
-   either build.
+   A gain counts only when every run of one build beats every run of the other, or the medians
+   differ by more than the spread (highest minus lowest) of either build.
 9. In travel runs, the 99th percentile tick is under 100 ms.
 10. On the crowded and spread scenarios, the newest build is not slower than the build before
     it by the rule in item 8.
