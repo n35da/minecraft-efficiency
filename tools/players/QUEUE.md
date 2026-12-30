@@ -932,3 +932,21 @@ python repo\tools\players\players_bench.py --server-dir server --java <java.exe>
   --tessellate-jar <MT35_JAR> --extra-mods mods-content --scenarios spread --variants mod ^
   --measure 5400 --sprint 1200 --results results\queue\q36
 ```
+
+### runner-setup (no run)
+From q37 on, entries carry a ```runner block, and the PC runs each one with
+`tools/players/run_entry.py` (on main now). One-time setup: create `runner-config.json` next to the
+repo folder, **not** inside it, with your local paths:
+
+```
+{"repo": "<repo folder>", "server_dir": "<server folder>", "java": "<java.exe>", "xmx": "<same as before>",
+ "content_mods": "<mods-content folder>", "results": "<results folder>", "jars": "<a folder for CI jars>",
+ "gh": "<gh.exe>"}
+```
+
+Then for each runner entry: `git -C repo pull`, then
+`python repo\tools\players\run_entry.py --config runner-config.json --entry <id>`, then copy
+`<results>\runner\<id>\` to `pc-results` as `results/<id>/`, commit and push. The script skips runs
+that already finished, so after a restart just start it again. It removes your user name, home path
+and computer name from everything it copies. If it exits with an error, push its last 40 lines of
+output instead.
