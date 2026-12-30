@@ -232,6 +232,24 @@ def copy_stall_dumps(logs, since, target, secrets):
                 encoding="utf-8")
 
 
+def summarize_spark(spark_dir, since, target, secrets):
+    """A run with --spark-profile leaves a .sparkprofile in the server's spark folder. Only the
+    text summary is copied (method names and times): the file itself holds JVM arguments and
+    system details."""
+    if not spark_dir.exists():
+        return
+    for profile in sorted(spark_dir.rglob("*.sparkprofile")):
+        if profile.stat().st_mtime < since:
+            continue
+        result = subprocess.run([sys.executable, str(HERE / "spark_summary.py"), str(profile)],
+                                capture_output=True, text=True, encoding="utf-8",
+                                errors="replace")
+        out = result.stdout if result.returncode == 0 else (
+            f"spark_summary.py failed ({result.returncode}):\n{result.stderr[-3000:]}")
+        target.joinpath(f"spark-summary-{profile.stem}.txt").write_text(
+            scrub(out, secrets), encoding="utf-8")
+
+
 def run_one(cfg, spec, run, entry_dir, jars, secrets):
     target = entry_dir / run["name"]
     if any(target.glob("*/summary.json")):
@@ -250,6 +268,7 @@ def run_one(cfg, spec, run, entry_dir, jars, secrets):
     finished = dt.datetime.now(dt.timezone.utc)
     copy_run_output(bench_root, target, secrets)
     copy_stall_dumps(Path(cfg["server_dir"]) / "logs", started.timestamp(), target, secrets)
+    summarize_spark(Path(cfg["server_dir"]) / "spark", started.timestamp(), target, secrets)
     (target / "run.json").write_text(json.dumps({
         "build": run["build"], "jar_sha256": digest, "bench": run["bench"],
         "started_utc": started.isoformat(timespec="seconds"),

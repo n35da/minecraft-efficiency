@@ -1144,3 +1144,22 @@ show it. Runs after q39. Push the raw output only.
   ]
 }
 ```
+
+### q41-mt37-travel-profile (runner)
+One travel run on mt.37 with spark profiling every thread, content mods. Needs main at this
+commit or later (git pull first): run_entry.py now runs tools/players/spark_summary.py on the new
+.sparkprofile and copies only that text summary (method names and times), never the profile file
+itself. Runs after q40. Push the raw output only.
+
+```runner
+{
+  "builds": {
+    "mt37": {"run": 52697413816,
+             "artifact": "tessellate-26.3-7e33b9f619fc6aad3d3f91f6ee38f942bcb40bd4",
+             "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.37.jar", "sha256": null}
+  },
+  "runs": [
+    {"name": "1-travel-profile", "build": "mt37", "bench": ["--scenarios", "travel", "--variants", "mod", "--measure", "600", "--sprint", "0", "--spark-profile", "--extra-mods", "{content_mods}"]}
+  ]
+}
+```
