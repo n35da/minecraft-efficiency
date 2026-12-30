@@ -78,6 +78,16 @@ public final class RegionalChunkGameTestCases {
         level.setChunkForced(far.x(), far.z(), true);
         boolean parallel = Config.regionsEnabled && Config.scopedScheduledTicks
             && Config.parallelTickingConfigured();
+        // The far chunk may hold no scheduled tick of its own (a flake on Dec 24, 1 in 40):
+        // schedule a harmless one there every tick until the probe has seen a worker call.
+        BlockPos farBlock = new BlockPos(far.getMinBlockX() + 8,
+            helper.absolutePos(BlockPos.ZERO).getY(), far.getMinBlockZ() + 8);
+        helper.onEachTick(() -> {
+            if (level.isLoaded(farBlock)
+                    && !level.getBlockTicks().hasScheduledTick(farBlock, Blocks.STONE)) {
+                level.scheduleTick(farBlock, Blocks.STONE, 1);
+            }
+        });
         helper.succeedWhen(() -> {
             helper.assertTrue(org.texboobcat.tessellate.diag.WrapperProbe.calls() > calls,
                 "a wrapper inside Tessellate's scheduled-tick wrapper never ran");
