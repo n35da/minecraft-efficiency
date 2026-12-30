@@ -232,6 +232,10 @@ public final class TessellateCommand {
             org.texboobcat.tessellate.region.EntityMainThreadRetry.stickyTicks(),
             org.texboobcat.tessellate.region.CompatibilityTicks.playerTicksDeferredForLoading(),
             org.texboobcat.tessellate.region.ParallelNaturalSpawner.skippedUnloadedChunks()));
+        lines.add(String.format("worker chunk cache: %d hit(s), %d miss(es)%s",
+            org.texboobcat.tessellate.region.WorkerChunkCache.hits(),
+            org.texboobcat.tessellate.region.WorkerChunkCache.misses(),
+            org.texboobcat.tessellate.region.WorkerChunkCache.ENABLED ? "" : " (off)"));
         lines.add(String.format(
             "on main for safety: %d tick(s) that read another region's chunk, "
                 + "%d mob re-path pass(es) after worker block changes (%.1f ms)",

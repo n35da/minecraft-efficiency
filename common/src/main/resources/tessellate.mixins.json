@@ -67,7 +67,8 @@
     "VillagerTypeByBiomeMixin",
     "timing.MinecraftServerTimingMixin",
     "timing.ServerChunkCacheTimingMixin",
-    "timing.ServerLevelTimingMixin"
+    "timing.ServerLevelTimingMixin",
+    "accessor.LevelChunkAccessor"
   ],
   "client": [],
   "server": [
