@@ -1,5 +1,6 @@
 package org.texboobcat.tessellate.region;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
@@ -40,7 +41,7 @@ class WorkerChunkCacheTest {
         }
         assertNull(cache.get(level, 0L, 3L), "the oldest was evicted");
         for (long p = 1; p < 5; p++) {
-            assertSame("c" + p, cache.get(level, p, 3L));
+            assertEquals("c" + p, cache.get(level, p, 3L));
         }
         cache.put(level, 2L, "new", 3L);
         assertSame("new", cache.get(level, 2L, 3L));
