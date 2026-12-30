@@ -1,0 +1,9 @@
+[02:38:00] [main/WARN]: Warnings were found!
+[02:38:04] [main/WARN]: Method overwrite conflict for getClimateSettings in architectury.mixins.json:BiomeAccessor from mod architectury, previously written by carpet.mixins.Biome_scarpetMixin. Skipping method.
+[02:38:04] [main/WARN]: Method overwrite conflict for getClimateSettings in lithostitched.mixins.json:common.BiomeAccessor from mod lithostitched, previously written by carpet.mixins.Biome_scarpetMixin. Skipping method.
+[02:38:10] [main/WARN]: Applying Fixes on Level
+[02:38:12] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[02:38:12] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[02:38:12] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[02:38:12] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+... 8 line(s) in all
