@@ -256,14 +256,19 @@ public final class RegionalChunkGameTestCases {
             }
         }
         BlockPos goal = helper.absolutePos(new BlockPos(7, 1, 2));
-        index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(goal));
-        Region region = index.regionForChunk(net.minecraft.world.level.ChunkPos.containing(goal));
-        helper.assertTrue(region != null, "test chunk has no region owner");
+        // A freshly placed test chunk joins a region when the next topology update runs,
+        // which is not always before the test's first tick.
+        Region[] region = new Region[1];
         Mob mob = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.PIG,
             new BlockPos(1, 1, 2));
         boolean[] walled = new boolean[1];
         net.minecraft.world.level.pathfinder.Path[] before = new net.minecraft.world.level.pathfinder.Path[1];
         helper.startSequence()
+            .thenWaitUntil(() -> {
+                index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(goal));
+                region[0] = index.regionForChunk(net.minecraft.world.level.ChunkPos.containing(goal));
+                helper.assertTrue(region[0] != null, "waiting for the test chunk to join a region");
+            })
             .thenWaitUntil(() -> helper.assertTrue(mob.onGround() && mob.getNavigation().moveTo(
                     goal.getX() + 0.5, goal.getY(), goal.getZ() + 0.5, 1.0),
                 "no path to the goal before the wall"))
@@ -272,7 +277,7 @@ public final class RegionalChunkGameTestCases {
             .thenExecute(() -> {
                 before[0] = mob.getNavigation().getPath();
                 RegionWorkers.runAllAndWait(List.of(() -> {
-                    RegionThreadContext.enter(region, index.levelKey(), level, index.ownerLookup());
+                    RegionThreadContext.enter(region[0], index.levelKey(), level, index.ownerLookup());
                     try {
                         // A wide gap at z 3 to 6, so a corner of the test area cannot trap the mob.
                         for (int z = 0; z <= 2; z++) {
