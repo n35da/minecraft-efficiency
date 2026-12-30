@@ -1337,3 +1337,40 @@ from /tessellate regions if the runner captures it.
   ]
 }
 ```
+
+### q44-mt38-soak (runner)
+One 60-minute spread run on mt.38 with the content mods, then a 10-minute sprint. A stress run
+for stability with the new chunk cache: crashes, races, serial fallback, stalls, memory over time.
+Runs after q43 and should end well before noon; if it would start after noon, skip it. Push the
+raw output only.
+
+```runner
+{
+  "builds": {
+    "mt38": {
+      "run": 52747980499,
+      "artifact": "tessellate-26.3-29e4283b3fd1e73d11f933daf097e23cf13db2ac",
+      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.38.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-spread-soak",
+      "build": "mt38",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "3600",
+        "--sprint",
+        "600",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    }
+  ]
+}
+```
