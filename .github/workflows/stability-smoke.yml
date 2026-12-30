@@ -8,7 +8,7 @@ name: Stability smoke test
 
 on:
   push:
-    branches: [main]
+    branches: [main, claude/neo-stability]
     paths:
       - 'common/**'
       - 'fabric/**'
@@ -94,6 +94,58 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: stability-smoke-${{ matrix.tag }}-${{ github.sha }}
+          path: build/stability-smoke-results/**
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # The same phases on a NeoForge server with only Tessellate and Architectury (no Carpet, so
+  # the sculk phase runs without fake players).
+  stability-smoke-neoforge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    name: stability-smoke (neoforge)
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+      - name: Build the NeoForge jar
+        run: bash ./gradlew :neoforge:build -x test --no-daemon --stacktrace
+      - name: Install a NeoForge server
+        id: v
+        run: |
+          prop() { grep "^$1=" gradle.properties | cut -d= -f2- | tr -d '\r'; }
+          neo=$(prop neo_version)
+          arch=$(prop architectury_api_version)
+          mkdir -p build/neo-server build/neo-deps
+          curl -fsSL -o build/neo-installer.jar \
+            "https://maven.neoforged.net/releases/net/neoforged/neoforge/$neo/neoforge-$neo-installer.jar"
+          (cd build/neo-server && java -jar ../neo-installer.jar --installServer . > ../neo-install.log 2>&1) \
+            || { tail -40 build/neo-install.log; exit 1; }
+          curl -fsSL -o "build/neo-deps/architectury-neoforge-$arch.jar" \
+            "https://maven.architectury.dev/dev/architectury/architectury-neoforge/$arch/architectury-neoforge-$arch.jar"
+          jar=$(ls neoforge/build/libs/*.jar | grep -v -e '-dev' -e '-sources' | head -1)
+          echo "jar=$jar" >> "$GITHUB_OUTPUT"
+          echo "arch=build/neo-deps/architectury-neoforge-$arch.jar" >> "$GITHUB_OUTPUT"
+          ls build/neo-server
+      - name: Run the stability smoke on NeoForge
+        run: |
+          python tools/ci/stability_smoke.py \
+            --neoforge-dir build/neo-server \
+            --mod-deps "${{ steps.v.outputs.arch }}" \
+            --mod-jar "${{ steps.v.outputs.jar }}"
+      - name: Upload results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: stability-smoke-neoforge-${{ github.sha }}
           path: build/stability-smoke-results/**
           if-no-files-found: ignore
           retention-days: 14

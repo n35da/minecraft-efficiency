@@ -171,13 +171,13 @@ def phase_sculk(server, args, data):
     killer = "tq_stK"
     walker = "tq_stW"
     actors = []
-    if es.spawn_player(server, killer, cx, Y + 1, cz + 3):
+    if args.players and es.spawn_player(server, killer, cx, Y + 1, cz + 3):
         es.armour(server, killer)
         server.send(f"item replace entity {killer} weapon.mainhand with minecraft:netherite_sword")
         server.send(f"player {killer} look 180 30")
         server.send(f"player {killer} attack interval 6")
         actors.append(killer)
-    if es.spawn_player(server, walker, x - 22, Y + 1, z + 11, mode="survival"):
+    if args.players and es.spawn_player(server, walker, x - 22, Y + 1, z + 11, mode="survival"):
         es.armour(server, walker)
         server.send(f"player {walker} look -90 0")
         server.send(f"player {walker} move forward")
@@ -197,6 +197,8 @@ def phase_sculk(server, args, data):
         for k in range(3):
             server.send(f"summon minecraft:zombie {cx} {Y + 1} {cz + 1} "
                         "{NoAI:1b,Tags:[\"stfood\"],Health:4f}")
+        if not actors:  # no player to kill them: they die by command, next to the catalyst
+            server.send("kill @e[tag=stfood]")
         if walker in actors and i % 8 == 0:
             server.send(f"player {walker} turn back")
         if not es.mspt(server, data):
@@ -419,7 +421,7 @@ def phase_kills(args, work, out, data):
     server = data.pop("_server")
     for n, (how, delay) in enumerate(KILLS * args.kill_rounds):
         newest = kill_cycle(server, how, delay, saved)
-        server = ps.Server(args.java, work, out / f"console-kill{n}.log", args.xmx)
+        server = args.server_class(args.java, work, out / f"console-kill{n}.log", args.xmx)
         started = server.wait_for(r"Done \(\d", args.start_timeout) is not None
         cycle = {"how": how, "delay": delay, "started": started}
         if not started:
@@ -449,6 +451,42 @@ def phase_kills(args, work, out, data):
     return server
 
 
+# ---------------------------------------------------------------- NeoForge
+
+class NeoServer(ps.Server):
+    """An installed NeoForge server, started from the installer's own argument files."""
+
+    def __init__(self, java, cwd, log_path, xmx, jvm_extra=()):  # noqa: D107
+        self.cwd = Path(cwd)
+        self.lines = ps.queue.Queue()
+        self.log = open(log_path, "w", encoding="utf-8", errors="replace")
+        args_file = next(self.cwd.glob("libraries/net/neoforged/neoforge/*/unix_args.txt"))
+        self.proc = ps.subprocess.Popen(
+            [java, f"-Xms{xmx}", f"-Xmx{xmx}", "-Dtessellate.stallSeconds=20", *jvm_extra,
+             f"@{args_file.relative_to(self.cwd).as_posix()}", "nogui"],
+            cwd=self.cwd, stdin=ps.subprocess.PIPE, stdout=ps.subprocess.PIPE,
+            stderr=ps.subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", bufsize=1)
+        ps.threading.Thread(target=self._read, daemon=True).start()
+
+
+def new_work_neoforge(args, mods, label, name):
+    work = Path(args.workdir) / f"{label}-{name}"
+    if work.exists():
+        shutil.rmtree(work)
+    shutil.copytree(args.neoforge_dir, work, ignore=shutil.ignore_patterns(
+        "world", "logs", "crash-reports", "mods", "*.log"))
+    (work / "mods").mkdir()
+    for m in mods:
+        shutil.copy(m, work / "mods")
+    (work / "eula.txt").write_text("eula=true\n")
+    (work / "server.properties").write_text("\n".join([
+        "online-mode=false", "pause-when-empty-seconds=0", "view-distance=8",
+        "simulation-distance=8", f"level-seed={args.seed}", "spawn-protection=0",
+        "max-tick-time=-1", "difficulty=hard", "allow-nether=true", "enable-command-block=true",
+        ""]))
+    return work
+
+
 # ---------------------------------------------------------------- one variant
 
 def first_run(server, args, data, compare, variant, mods):
@@ -473,13 +511,16 @@ def first_run(server, args, data, compare, variant, mods):
 
 
 def run_variant(name, args, base, mods, label):
-    work = es.new_work(args, base, mods, label, name, [])
+    if args.neoforge_dir:
+        work = new_work_neoforge(args, mods, label, name)
+    else:
+        work = es.new_work(args, base, mods, label, name, [])
     out = Path(args.results) / label / name
     out.mkdir(parents=True, exist_ok=True)
     result = {"set": label, "variant": name, "mods": sorted(Path(m).name for m in mods),
               "checks": {}, "mspt": []}
     compare = {}
-    server = ps.Server(args.java, work, out / "console.log", args.xmx)
+    server = args.server_class(args.java, work, out / "console.log", args.xmx)
     ran = False
     try:
         ran = first_run(server, args, result, compare, name, mods)
@@ -559,11 +600,15 @@ def main():
     p.add_argument("--results", default="build/stability-smoke-results")
     p.add_argument("--java", default=shutil.which("java") or "java")
     p.add_argument("--mc", default="26.3")
-    p.add_argument("--loader", required=True)
-    p.add_argument("--fabric-api", required=True)
-    p.add_argument("--architectury", required=True)
+    p.add_argument("--loader")
+    p.add_argument("--fabric-api")
+    p.add_argument("--architectury")
     p.add_argument("--mod-jar", required=True)
-    p.add_argument("--carpet", required=True)
+    p.add_argument("--carpet")
+    p.add_argument("--neoforge-dir", help="an installed NeoForge server: runs the test on "
+                   "NeoForge, without fake players (no Carpet) and without Modrinth mods")
+    p.add_argument("--mod-deps", action="append", default=[],
+                   help="with --neoforge-dir: jars both variants need (Architectury)")
     p.add_argument("--set", action="append", default=[],
                    help="label=slug,slug,... Modrinth mods added to both variants ('plain=' for none)")
     p.add_argument("--informational", default="")
@@ -585,6 +630,14 @@ def main():
     args = p.parse_args()
     args.java = str(Path(args.java).resolve()) if os.sep in args.java else args.java
     args.property = []
+    args.players = not args.neoforge_dir
+    args.server_class = NeoServer if args.neoforge_dir else ps.Server
+    if args.neoforge_dir:
+        return main_neoforge(args)
+    missing = [o for o in ("loader", "fabric_api", "architectury", "carpet") if not getattr(args, o)]
+    if missing:
+        p.error("needed unless --neoforge-dir is given: " + ", ".join(
+            "--" + m.replace("_", "-") for m in missing))
     base, base_mods = ps.prepare_base(args)
     args.launcher_path = base / "fabric-server-launch.jar"
     args.files_from = base / "server-cache"
@@ -621,6 +674,18 @@ def main():
             r["informational"] = label in informational
             results.append(r)
     return report(args, results, resolution)
+
+
+def main_neoforge(args):
+    """The same phases on an installed NeoForge server, with no other mods."""
+    results = []
+    for name in args.variants.split(","):
+        mods = [Path(m) for m in args.mod_deps]
+        if "mod" in name:
+            mods.append(Path(args.mod_jar))
+        r = run_variant(name, args, None, mods, "neoforge")
+        results.append(r)
+    return report(args, results, {"neoforge": {"mods": [Path(m).name for m in args.mod_deps]}})
 
 
 if __name__ == "__main__":
