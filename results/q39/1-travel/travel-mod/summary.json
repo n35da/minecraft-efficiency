@@ -1,0 +1,725 @@
+{
+  "scenario": "travel",
+  "variant": "mod",
+  "cpus": null,
+  "xmx": "6G",
+  "started": "2026-12-30T04:36:39",
+  "mods": [
+    "FarmersDelight-26.3-3.6.32+refabricated.jar",
+    "ForgeConfigAPIPort-v26.3.1-mc26.3.x-Fabric.jar",
+    "ScalableLux-fabric-mc26.3-0.3.0-alpha.0.7-all.jar",
+    "StorageDrawers-fabric-26.3.0.1.jar",
+    "TechReborn-6.2.2.jar",
+    "architectury-fabric-22.0.5.jar",
+    "balm-fabric-26.3-26.3.0.4.jar",
+    "bclib-26.302.2.jar",
+    "better-end-26.302.2.jar",
+    "better-nether-26.302.2.jar",
+    "c2me-fabric-mc26.3-0.4.2-alpha.0.126.jar",
+    "fabric-api-0.169.4+26.3.jar",
+    "fabric-carpet-26.3+v260915.jar",
+    "ferritecore-9.0.0-fabric.jar",
+    "friendsandfoes-fabric-5.0.8+mc26.3.jar",
+    "krypton-0.3.2.jar",
+    "lithium-fabric-0.26.6+mc26.3.jar",
+    "lithostitched-2.0.8-fabric-26.3.jar",
+    "naturalist-2.0.7-fabric-26.3.jar",
+    "shogi-fabric-26.3-26.3.0.3.jar",
+    "spark-1.10.199-fabric.jar",
+    "tessellate-fabric-1.3.0+26.3-mt.37.jar",
+    "travelersbackpack-fabric-26.3-11.4.8.jar",
+    "waystones-fabric-26.3-26.3.0.4.jar",
+    "worldweaver-26.302.2.jar"
+  ],
+  "ticks": {
+    "samples": 92,
+    "avg_ms_mean": 14.78,
+    "avg_ms_max": 20.3,
+    "p50_ms_mean": 13.15,
+    "p50_ms_max": 17.3,
+    "p95_ms_mean": 24.4,
+    "p95_ms_max": 66.3,
+    "p99_ms_mean": 74.67,
+    "p99_ms_max": 257.8,
+    "avg_ms_first_tenth": 14.24,
+    "avg_ms_last_tenth": 14.77,
+    "tps_estimate": 20.0
+  },
+  "tick_samples": [
+    {
+      "avg_ms": 10.0,
+      "p50_ms": 9.7,
+      "p95_ms": 16.2,
+      "p99_ms": 19.1
+    },
+    {
+      "avg_ms": 12.4,
+      "p50_ms": 11.6,
+      "p95_ms": 17.9,
+      "p99_ms": 60.9
+    },
+    {
+      "avg_ms": 12.9,
+      "p50_ms": 12.0,
+      "p95_ms": 18.5,
+      "p99_ms": 38.2
+    },
+    {
+      "avg_ms": 15.7,
+      "p50_ms": 15.1,
+      "p95_ms": 25.4,
+      "p99_ms": 54.9
+    },
+    {
+      "avg_ms": 15.7,
+      "p50_ms": 14.4,
+      "p95_ms": 21.9,
+      "p99_ms": 73.8
+    },
+    {
+      "avg_ms": 16.2,
+      "p50_ms": 13.6,
+      "p95_ms": 22.9,
+      "p99_ms": 191.2
+    },
+    {
+      "avg_ms": 15.4,
+      "p50_ms": 12.9,
+      "p95_ms": 22.5,
+      "p99_ms": 112.9
+    },
+    {
+      "avg_ms": 13.6,
+      "p50_ms": 12.9,
+      "p95_ms": 21.5,
+      "p99_ms": 26.4
+    },
+    {
+      "avg_ms": 16.3,
+      "p50_ms": 15.2,
+      "p95_ms": 28.9,
+      "p99_ms": 52.2
+    },
+    {
+      "avg_ms": 18.7,
+      "p50_ms": 17.3,
+      "p95_ms": 30.8,
+      "p99_ms": 64.3
+    },
+    {
+      "avg_ms": 17.4,
+      "p50_ms": 15.5,
+      "p95_ms": 33.5,
+      "p99_ms": 93.5
+    },
+    {
+      "avg_ms": 12.3,
+      "p50_ms": 10.5,
+      "p95_ms": 18.5,
+      "p99_ms": 110.3
+    },
+    {
+      "avg_ms": 11.7,
+      "p50_ms": 11.1,
+      "p95_ms": 16.1,
+      "p99_ms": 59.6
+    },
+    {
+      "avg_ms": 13.6,
+      "p50_ms": 12.6,
+      "p95_ms": 20.0,
+      "p99_ms": 57.0
+    },
+    {
+      "avg_ms": 15.3,
+      "p50_ms": 14.7,
+      "p95_ms": 24.8,
+      "p99_ms": 26.8
+    },
+    {
+      "avg_ms": 14.2,
+      "p50_ms": 12.9,
+      "p95_ms": 23.7,
+      "p99_ms": 75.0
+    },
+    {
+      "avg_ms": 13.1,
+      "p50_ms": 12.7,
+      "p95_ms": 17.9,
+      "p99_ms": 23.7
+    },
+    {
+      "avg_ms": 15.9,
+      "p50_ms": 15.5,
+      "p95_ms": 23.9,
+      "p99_ms": 63.2
+    },
+    {
+      "avg_ms": 15.6,
+      "p50_ms": 14.9,
+      "p95_ms": 24.2,
+      "p99_ms": 28.7
+    },
+    {
+      "avg_ms": 18.4,
+      "p50_ms": 14.5,
+      "p95_ms": 28.1,
+      "p99_ms": 206.1
+    },
+    {
+      "avg_ms": 16.9,
+      "p50_ms": 15.2,
+      "p95_ms": 28.2,
+      "p99_ms": 65.7
+    },
+    {
+      "avg_ms": 14.6,
+      "p50_ms": 14.4,
+      "p95_ms": 24.2,
+      "p99_ms": 33.8
+    },
+    {
+      "avg_ms": 14.8,
+      "p50_ms": 13.2,
+      "p95_ms": 26.5,
+      "p99_ms": 70.1
+    },
+    {
+      "avg_ms": 13.5,
+      "p50_ms": 12.1,
+      "p95_ms": 20.9,
+      "p99_ms": 59.1
+    },
+    {
+      "avg_ms": 12.4,
+      "p50_ms": 12.1,
+      "p95_ms": 17.1,
+      "p99_ms": 22.3
+    },
+    {
+      "avg_ms": 13.8,
+      "p50_ms": 12.5,
+      "p95_ms": 19.3,
+      "p99_ms": 58.9
+    },
+    {
+      "avg_ms": 14.7,
+      "p50_ms": 13.7,
+      "p95_ms": 22.0,
+      "p99_ms": 57.9
+    },
+    {
+      "avg_ms": 14.4,
+      "p50_ms": 11.9,
+      "p95_ms": 18.0,
+      "p99_ms": 194.2
+    },
+    {
+      "avg_ms": 16.3,
+      "p50_ms": 14.1,
+      "p95_ms": 35.2,
+      "p99_ms": 66.6
+    },
+    {
+      "avg_ms": 16.7,
+      "p50_ms": 14.0,
+      "p95_ms": 29.1,
+      "p99_ms": 153.8
+    },
+    {
+      "avg_ms": 12.7,
+      "p50_ms": 11.4,
+      "p95_ms": 21.5,
+      "p99_ms": 65.0
+    },
+    {
+      "avg_ms": 11.6,
+      "p50_ms": 11.3,
+      "p95_ms": 15.9,
+      "p99_ms": 56.8
+    },
+    {
+      "avg_ms": 11.9,
+      "p50_ms": 10.8,
+      "p95_ms": 18.5,
+      "p99_ms": 54.9
+    },
+    {
+      "avg_ms": 12.6,
+      "p50_ms": 11.0,
+      "p95_ms": 17.6,
+      "p99_ms": 115.3
+    },
+    {
+      "avg_ms": 14.1,
+      "p50_ms": 13.4,
+      "p95_ms": 21.9,
+      "p99_ms": 23.0
+    },
+    {
+      "avg_ms": 13.8,
+      "p50_ms": 11.5,
+      "p95_ms": 22.7,
+      "p99_ms": 123.6
+    },
+    {
+      "avg_ms": 11.0,
+      "p50_ms": 10.2,
+      "p95_ms": 16.6,
+      "p99_ms": 51.9
+    },
+    {
+      "avg_ms": 11.8,
+      "p50_ms": 11.5,
+      "p95_ms": 16.5,
+      "p99_ms": 19.7
+    },
+    {
+      "avg_ms": 14.0,
+      "p50_ms": 13.1,
+      "p95_ms": 20.9,
+      "p99_ms": 29.6
+    },
+    {
+      "avg_ms": 13.9,
+      "p50_ms": 12.8,
+      "p95_ms": 20.3,
+      "p99_ms": 67.1
+    },
+    {
+      "avg_ms": 13.3,
+      "p50_ms": 12.5,
+      "p95_ms": 20.5,
+      "p99_ms": 24.9
+    },
+    {
+      "avg_ms": 13.2,
+      "p50_ms": 11.6,
+      "p95_ms": 22.7,
+      "p99_ms": 62.0
+    },
+    {
+      "avg_ms": 14.6,
+      "p50_ms": 12.9,
+      "p95_ms": 26.7,
+      "p99_ms": 71.2
+    },
+    {
+      "avg_ms": 15.4,
+      "p50_ms": 14.4,
+      "p95_ms": 21.2,
+      "p99_ms": 65.9
+    },
+    {
+      "avg_ms": 16.6,
+      "p50_ms": 14.6,
+      "p95_ms": 27.1,
+      "p99_ms": 132.4
+    },
+    {
+      "avg_ms": 20.3,
+      "p50_ms": 14.3,
+      "p95_ms": 66.3,
+      "p99_ms": 124.5
+    },
+    {
+      "avg_ms": 14.8,
+      "p50_ms": 13.5,
+      "p95_ms": 23.3,
+      "p99_ms": 72.1
+    },
+    {
+      "avg_ms": 15.5,
+      "p50_ms": 13.6,
+      "p95_ms": 26.2,
+      "p99_ms": 59.9
+    },
+    {
+      "avg_ms": 18.3,
+      "p50_ms": 13.0,
+      "p95_ms": 50.8,
+      "p99_ms": 157.0
+    },
+    {
+      "avg_ms": 13.6,
+      "p50_ms": 12.2,
+      "p95_ms": 20.5,
+      "p99_ms": 57.8
+    },
+    {
+      "avg_ms": 14.1,
+      "p50_ms": 11.9,
+      "p95_ms": 26.3,
+      "p99_ms": 70.0
+    },
+    {
+      "avg_ms": 13.1,
+      "p50_ms": 11.8,
+      "p95_ms": 19.4,
+      "p99_ms": 60.3
+    },
+    {
+      "avg_ms": 14.0,
+      "p50_ms": 11.9,
+      "p95_ms": 29.3,
+      "p99_ms": 60.7
+    },
+    {
+      "avg_ms": 12.4,
+      "p50_ms": 11.5,
+      "p95_ms": 21.0,
+      "p99_ms": 26.5
+    },
+    {
+      "avg_ms": 16.1,
+      "p50_ms": 14.1,
+      "p95_ms": 28.3,
+      "p99_ms": 59.3
+    },
+    {
+      "avg_ms": 15.7,
+      "p50_ms": 14.3,
+      "p95_ms": 25.5,
+      "p99_ms": 71.4
+    },
+    {
+      "avg_ms": 12.6,
+      "p50_ms": 11.2,
+      "p95_ms": 20.5,
+      "p99_ms": 70.5
+    },
+    {
+      "avg_ms": 14.4,
+      "p50_ms": 13.4,
+      "p95_ms": 20.9,
+      "p99_ms": 47.2
+    },
+    {
+      "avg_ms": 14.9,
+      "p50_ms": 13.5,
+      "p95_ms": 24.9,
+      "p99_ms": 50.4
+    },
+    {
+      "avg_ms": 15.8,
+      "p50_ms": 13.2,
+      "p95_ms": 31.2,
+      "p99_ms": 64.2
+    },
+    {
+      "avg_ms": 16.2,
+      "p50_ms": 13.0,
+      "p95_ms": 38.9,
+      "p99_ms": 79.1
+    },
+    {
+      "avg_ms": 12.2,
+      "p50_ms": 10.4,
+      "p95_ms": 22.2,
+      "p99_ms": 55.0
+    },
+    {
+      "avg_ms": 16.3,
+      "p50_ms": 13.4,
+      "p95_ms": 36.4,
+      "p99_ms": 53.3
+    },
+    {
+      "avg_ms": 12.2,
+      "p50_ms": 11.4,
+      "p95_ms": 18.3,
+      "p99_ms": 25.3
+    },
+    {
+      "avg_ms": 15.7,
+      "p50_ms": 13.8,
+      "p95_ms": 26.1,
+      "p99_ms": 87.0
+    },
+    {
+      "avg_ms": 16.8,
+      "p50_ms": 12.6,
+      "p95_ms": 24.7,
+      "p99_ms": 168.6
+    },
+    {
+      "avg_ms": 14.0,
+      "p50_ms": 12.2,
+      "p95_ms": 20.6,
+      "p99_ms": 68.1
+    },
+    {
+      "avg_ms": 14.4,
+      "p50_ms": 12.8,
+      "p95_ms": 23.2,
+      "p99_ms": 67.9
+    },
+    {
+      "avg_ms": 12.3,
+      "p50_ms": 10.1,
+      "p95_ms": 15.7,
+      "p99_ms": 90.4
+    },
+    {
+      "avg_ms": 14.2,
+      "p50_ms": 11.2,
+      "p95_ms": 18.1,
+      "p99_ms": 257.8
+    },
+    {
+      "avg_ms": 16.1,
+      "p50_ms": 14.2,
+      "p95_ms": 28.1,
+      "p99_ms": 82.4
+    },
+    {
+      "avg_ms": 15.8,
+      "p50_ms": 14.8,
+      "p95_ms": 24.8,
+      "p99_ms": 29.2
+    },
+    {
+      "avg_ms": 15.9,
+      "p50_ms": 14.6,
+      "p95_ms": 27.0,
+      "p99_ms": 82.9
+    },
+    {
+      "avg_ms": 16.2,
+      "p50_ms": 15.3,
+      "p95_ms": 27.5,
+      "p99_ms": 29.2
+    },
+    {
+      "avg_ms": 16.8,
+      "p50_ms": 15.7,
+      "p95_ms": 25.5,
+      "p99_ms": 68.3
+    },
+    {
+      "avg_ms": 16.6,
+      "p50_ms": 14.2,
+      "p95_ms": 27.1,
+      "p99_ms": 114.2
+    },
+    {
+      "avg_ms": 18.7,
+      "p50_ms": 16.0,
+      "p95_ms": 35.0,
+      "p99_ms": 113.8
+    },
+    {
+      "avg_ms": 16.2,
+      "p50_ms": 15.6,
+      "p95_ms": 25.6,
+      "p99_ms": 35.1
+    },
+    {
+      "avg_ms": 18.5,
+      "p50_ms": 15.3,
+      "p95_ms": 28.0,
+      "p99_ms": 149.2
+    },
+    {
+      "avg_ms": 15.8,
+      "p50_ms": 14.2,
+      "p95_ms": 25.8,
+      "p99_ms": 63.4
+    },
+    {
+      "avg_ms": 16.5,
+      "p50_ms": 14.3,
+      "p95_ms": 26.1,
+      "p99_ms": 94.6
+    },
+    {
+      "avg_ms": 15.2,
+      "p50_ms": 13.0,
+      "p95_ms": 20.9,
+      "p99_ms": 151.3
+    },
+    {
+      "avg_ms": 15.7,
+      "p50_ms": 12.9,
+      "p95_ms": 25.6,
+      "p99_ms": 131.1
+    },
+    {
+      "avg_ms": 14.1,
+      "p50_ms": 12.9,
+      "p95_ms": 21.5,
+      "p99_ms": 63.8
+    },
+    {
+      "avg_ms": 13.9,
+      "p50_ms": 13.3,
+      "p95_ms": 20.2,
+      "p99_ms": 64.1
+    },
+    {
+      "avg_ms": 14.2,
+      "p50_ms": 13.1,
+      "p95_ms": 24.6,
+      "p99_ms": 29.5
+    },
+    {
+      "avg_ms": 15.8,
+      "p50_ms": 13.3,
+      "p95_ms": 26.3,
+      "p99_ms": 82.4
+    },
+    {
+      "avg_ms": 16.4,
+      "p50_ms": 15.2,
+      "p95_ms": 27.6,
+      "p99_ms": 33.9
+    },
+    {
+      "avg_ms": 14.8,
+      "p50_ms": 12.3,
+      "p95_ms": 21.6,
+      "p99_ms": 116.4
+    },
+    {
+      "avg_ms": 14.8,
+      "p50_ms": 12.8,
+      "p95_ms": 25.9,
+      "p99_ms": 56.1
+    },
+    {
+      "avg_ms": 14.4,
+      "p50_ms": 13.4,
+      "p95_ms": 20.5,
+      "p99_ms": 41.4
+    },
+    {
+      "avg_ms": 14.5,
+      "p50_ms": 13.5,
+      "p95_ms": 22.4,
+      "p99_ms": 49.6
+    }
+  ],
+  "reports": {
+    "list": [
+      "[04:48:06] [Server thread/INFO]: System chat: There are 8 of a max of 20 players online: bench_t0, bench_t1, bench_t2, bench_t3, bench_t4, bench_t5, bench_t6, bench_t7"
+    ],
+    "forceload query": [
+      "[04:48:08] [Server thread/INFO]: System chat: No force loaded chunks were found in minecraft:overworld"
+    ],
+    "tessellate regions": [
+      "[04:48:10] [Server thread/INFO]: System chat: execution: staged (barrier) on 14 worker(s), direct chunk reads on",
+      "storage: shardEntityStorage=true, 3 storage(s), 190 shard(s)",
+      "deferred to main thread: 246764/246764 entity callback(s), 16760146/16760146 level write(s) replayed",
+      "near unloaded chunks: 369 entity or block-entity tick(s) rerun on main, 48006 more kept on main, 19 player tick(s) waited for loading, 23 spawn chunk(s) skipped",
+      "on main for safety: 4 tick(s) that read another region's chunk, 117938 mob re-path pass(es) after worker block changes (1364.8 ms)",
+      "chunk-holder sorting: 27796 tick(s) reused, 12394 rebuilt after a change, 0 mismatch(es) found by the self-check",
+      "ticking chunks asked: 98526 region list(s) on workers, 994 on the main thread",
+      "scheduled-tick containers: 11168 full pass(es) after a region change, 13206 pass(es) over new containers only",
+      "spawn candidates: 40125 fast call(s), 204 compared with vanilla's, 0 difference(s), 0 level(s) switched back to vanilla's check",
+      "spawn-state lookups: 4294181 skipped (type without a spawn cost), 69614 done, 204 call(s) compared with vanilla's, 0 difference(s), 0 level(s) stopped skipping",
+      "autosave: 0 busy-region attempt(s) deferred",
+      "minecraft:overworld: 8 region(s), 3295 ticking chunk(s), update 0.009 ms, verify 0.218 ms (peak 0.998, drift 0)",
+      "  sectionShift=2 (4x4 chunks), mergeRadius=2, merges=0, splits=14",
+      "  entities: scoped=true, 11.753 ms total, 0 orphan(s), 0 misplaced (repaired)",
+      "  blockentities: scoped=true, 0.135 ms grouping, 292 orphan(s)",
+      "  throttle: on, budget floor 25.0 ms, 0 region(s) throttled",
+      "  parallel: 8 region(s) dispatched, 0 still busy (skipped), 0 unavailable-chunk miss(es)",
+      "  region#7: 32 section(s), 171 entity(s) 6.929 ms, 77 blockentity(s) 0.541 ms, 1/1 rate (20.0 TPS), near [7872, 19776], last tessellate-region-3, cost 7.476 ms",
+      "  region#6: 28 section(s), 183 entity(s) 5.286 ms, 62 blockentity(s) 0.275 ms, 1/1 rate (20.0 TPS), near [7872, -7744], last tessellate-region-8, cost 6.050 ms",
+      "  region#3: 32 section(s), 200 entity(s) 5.236 ms, 109 blockentity(s) 0.526 ms, 1/1 rate (20.0 TPS), near [-19776, -7872], last tessellate-region-5, cost 5.585 ms",
+      "  region#1: 33 section(s), 148 entity(s) 3.755 ms, 84 blockentity(s) 0.420 ms, 1/1 rate (20.0 TPS), near [13568, 5824], last tessellate-region-10, cost 4.705 ms",
+      "  region#2: 36 section(s), 197 entity(s) 5.314 ms, 42 blockentity(s) 0.034 ms, 1/1 rate (20.0 TPS), near [-25792, 6016], last tessellate-region-1, cost 4.244 ms",
+      "  region#4: 36 section(s), 150 entity(s) 3.373 ms, 15 blockentity(s) 0.020 ms, 1/1 rate (20.0 TPS), near [-6208, 25664], last tessellate-region-9, cost 4.178 ms",
+      "  region#5: 36 section(s), 155 entity(s) 3.757 ms, 46 blockentity(s) 0.051 ms, 1/1 rate (20.0 TPS), near [-6080, -13824], last tessellate-region-2, cost 4.081 ms",
+      "  region#8: 36 section(s), 165 entity(s) 3.919 ms, 11 blockentity(s) 0.014 ms, 1/1 rate (20.0 TPS), near [-19776, 19776], last tessellate-region-6, cost 4.033 ms",
+      "minecraft:the_nether: 0 region(s), 0 ticking chunk(s), update 0.000 ms, verify 0.004 ms (peak 0.151, drift 0)",
+      "  sectionShift=2 (4x4 chunks), mergeRadius=2, merges=0, splits=0",
+      "  entities: scoped=true, 0.004 ms total, 0 orphan(s), 0 misplaced (repaired)",
+      "  blockentities: scoped=true, 0.001 ms grouping, 0 orphan(s)",
+      "  throttle: on, budget floor 25.0 ms, 0 region(s) throttled",
+      "  parallel: 0 region(s) dispatched, 0 still busy (skipped), 0 unavailable-chunk miss(es)",
+      "minecraft:the_end: 0 region(s), 0 ticking chunk(s), update 0.000 ms, verify 0.001 ms (peak 0.006, drift 0)",
+      "  sectionShift=2 (4x4 chunks), mergeRadius=2, merges=0, splits=0",
+      "  entities: scoped=true, 0.002 ms total, 0 orphan(s), 0 misplaced (repaired)",
+      "  blockentities: scoped=true, 0.001 ms grouping, 0 orphan(s)",
+      "  throttle: on, budget floor 25.0 ms, 0 region(s) throttled",
+      "  parallel: 0 region(s) dispatched, 0 still busy (skipped), 0 unavailable-chunk miss(es)",
+      "total: 8 region(s)",
+      "throttled region-ticks since start: 81"
+    ],
+    "tessellate phases": [
+      "[04:48:12] [Server thread/INFO]: System chat: scheduled: worker 197692/91207.842 ms, main 82886/22434.250 ms, peak 8, active 0, wait 0.000 ms, failures 0",
+      "scheduled-blocks: worker 98846/67408.248 ms, main 41443/19199.461 ms, peak 8, active 0, wait 0.000 ms, failures 0",
+      "scheduled-fluids: worker 98846/23715.256 ms, main 41443/3219.989 ms, peak 8, active 0, wait 0.000 ms, failures 0",
+      "chunks: worker 23555217/52373.050 ms, main 1855052/4214.498 ms, peak 8, active 0, wait 0.000 ms, failures 0",
+      "spawning: worker 16156882/162499.995 ms, main 1122451/4426.693 ms, peak 8, active 0, wait 0.000 ms, failures 0",
+      "entities: worker 98846/88798.734 ms, main 1055/6887.507 ms, peak 8, active 0, wait 0.000 ms, failures 0",
+      "block-entities: worker 98846/8161.492 ms, main 15075/8417.234 ms, peak 5, active 0, wait 0.000 ms, failures 0",
+      "pathfinding: worker 70365/7373.330 ms, main 6227/698.945 ms, peak 4, active 0, wait 0.000 ms, failures 0",
+      "deferred-commits: worker 0/0.000 ms, main 17018177/23416.237 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "spawn-state: worker 0/0.000 ms, main 40449/7007.448 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "region-wait: worker 0/0.000 ms, main 40449/79516.217 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "collect-chunks: worker 0/0.000 ms, main 40449/11445.118 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "entity-tracking: worker 0/0.000 ms, main 40449/4436.651 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "spawn-candidates: worker 0/0.000 ms, main 40449/2326.315 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "ticking-chunks: worker 0/0.000 ms, main 40449/9099.036 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "spawn-wait: worker 0/0.000 ms, main 13305/33918.310 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "rehome-containers: worker 0/0.000 ms, main 40449/6217.626 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "network: worker 0/0.000 ms, main 13483/4269.249 ms, peak 1, active 1, wait 0.000 ms, failures 0",
+      "autosave: worker 0/0.000 ms, main 2/253.725 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "player-list: worker 0/0.000 ms, main 13482/4.226 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "functions: worker 0/0.000 ms, main 13483/11.430 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "chunk-sending: worker 0/0.000 ms, main 103985/23.913 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "chunk-tickets: worker 0/0.000 ms, main 40449/720.795 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "chunk-map: worker 0/0.000 ms, main 40449/2387.049 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "entity-sections: worker 0/0.000 ms, main 40449/740.495 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "boundary entity-lifecycle: queued 324071, replayed 324071, direct 0, pending 0, main 585.935 ms, failures 0/0, balanced=true, last minecraft:overworld#region7",
+      "boundary cross-region-writes: queued 16539989, replayed 16539989, direct 0, pending 0, main 9334.630 ms, failures 0/0, balanced=true, last minecraft:overworld#region5",
+      "boundary natural-spawn-commits: queued 28288, replayed 28288, direct 0, pending 0, main 85.250 ms, failures 0/0, balanced=true, last minecraft:overworld#region7",
+      "boundary chunk-player-broadcasts: queued 0, replayed 0, direct 113063, pending 0, main 2485.843 ms, failures 0/0, balanced=true, last minecraft:overworld#region5",
+      "boundary world-sounds: queued 67339, replayed 67339, direct 0, pending 0, main 38.340 ms, failures 0/0, balanced=true, last minecraft:overworld#region6",
+      "boundary chunk-tickets: queued 9884, replayed 9884, direct 0, pending 0, main 450.019 ms, failures 0/0, balanced=true, last minecraft:overworld#region6",
+      "boundary custom-spawners: queued 0, replayed 0, direct 40449, pending 0, main 135.870 ms, failures 0/0, balanced=true, last minecraft:the_end#global",
+      "boundary mod-compatibility: queued 48606, replayed 48606, direct 0, pending 0, main 14535.751 ms, failures 0/0, balanced=true, last minecraft:overworld#region5",
+      "boundary command-barrier: queued 0, replayed 0, direct 8001, pending 0, main 4009.965 ms, failures 0/0, balanced=true, last global/main",
+      "boundary save-barrier: queued 0, replayed 0, direct 3, pending 0, main 199.801 ms, failures 0/0, balanced=true, last global/main",
+      "boundary topology-barrier: queued 0, replayed 0, direct 5584, pending 0, main 146.611 ms, failures 0/0, balanced=true, last minecraft:overworld#global",
+      "deferred queues: 0 pending, peak 24699; parallel=true, unavailable chunks=0",
+      "block-event queues: 0 pending, peak 0",
+      "spawn reservations: 28288 committed + 0 rolled back / 28288 reserved, 9570 rejected, 0 pending (peak 4), cap violations 0, failures 0; parallel"
+    ],
+    "tessellate violations": [
+      "[04:48:14] [Server thread/INFO]: System chat: tessellate: no ownership violations recorded"
+    ],
+    "tessellate demoted": [
+      "[04:48:16] [Server thread/INFO]: System chat: tessellate: no entity or block entity types moved to the main thread",
+      "  chunk-save marks handed to the main thread: 43403",
+      "  shared-state races: none"
+    ],
+    "tessellate parallel": [
+      "[04:48:18] [Server thread/INFO]: System chat: tessellate: staged (barrier) on 14 worker(s), direct chunk reads on",
+      "natural spawning: parallel"
+    ],
+    "spark tps": [
+      "[04:48:20] [spark-worker-pool-1-thread-1/INFO]: System chat: [\u26a1] TPS from last 5s, 10s, 1m, 5m, 15m:",
+      "[04:48:20] [spark-worker-pool-1-thread-1/INFO]: System chat: [\u26a1]  *20.0, *20.0, 20.0, *20.0, 19.89",
+      "[04:48:20] [spark-worker-pool-1-thread-1/INFO]: System chat: [\u26a1] ",
+      "[04:48:20] [spark-worker-pool-1-thread-1/INFO]: System chat: [\u26a1] Tick durations (min/med/95%ile/max ms) from last 10s, 1m:",
+      "[04:48:20] [spark-worker-pool-1-thread-1/INFO]: System chat: [\u26a1]  9.1/10.9/16.3/36.9;  7.0/13.3/24.6/130.4",
+      "[04:48:20] [spark-worker-pool-1-thread-1/INFO]: System chat: [\u26a1] ",
+      "[04:48:20] [spark-worker-pool-1-thread-1/INFO]: System chat: [\u26a1] CPU usage from last 10s, 1m, 15m:",
+      "[04:48:20] [spark-worker-pool-1-thread-1/INFO]: System chat: [\u26a1]  37%, 75%, 78%  (system)",
+      "[04:48:20] [spark-worker-pool-1-thread-1/INFO]: System chat: [\u26a1]  11%, 48%, 53%  (process)"
+    ]
+  },
+  "exit_code": 0,
+  "tessellate_enabled_line": true,
+  "clean_save": true,
+  "error_stacks": 0,
+  "warn_error_lines": 52,
+  "cant_keep_up": 1,
+  "race_or_serial": [],
+  "crash_reports": [],
+  "notes": [],
+  "finished": "2026-12-30T04:48:25"
+}
