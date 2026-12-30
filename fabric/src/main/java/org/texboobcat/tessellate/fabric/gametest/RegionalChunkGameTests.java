@@ -126,6 +126,12 @@ public final class RegionalChunkGameTests {
         RegionalChunkGameTestCases.newTickContainerJoinsItsRegion(helper);
     }
 
+    @GameTest(maxTicks = 300)
+    public void villagerTradeLevelsUpOnAWorker(GameTestHelper helper) {
+        org.texboobcat.tessellate.gametest.VillagerTradeGameTestCases
+            .villagerTradeLevelsUpOnAWorker(helper);
+    }
+
     @GameTest(maxTicks = 100)
     public void vanillaStepTimersRun(GameTestHelper helper) {
         org.texboobcat.tessellate.gametest.VanillaTimerGameTestCases.vanillaStepTimersRun(helper);

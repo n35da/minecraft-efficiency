@@ -300,12 +300,81 @@ def phase_techreborn(server, args, data):
     data["checks"]["answers_with_techreborn"] = answered and server.alive()
 
 
+# ---------------------------------------------------------------- players leaving and joining
+
+def phase_rejoin(server, args, data):
+    """Fake players keep leaving and joining in several regions while mobs tick there."""
+    x, z = ZONES["village"]
+    spots = [(x - 20, z - 20), (x + 20, z - 20), (x - 20, z + 20), (x + 20, z + 20),
+             (x + 200, z), (x - 200, z)]
+    names = [f"tq_stR{i}" for i in range(len(spots))]
+    online = set()
+    joins = leaves = failed = 0
+    answered = True
+    end = time.time() + args.rejoin_seconds
+    i = 0
+    while time.time() < end and server.alive():
+        name = names[i % len(names)]
+        sx, sz = spots[i % len(spots)]
+        if name in online:
+            server.send(f"player {name} kill")
+            online.discard(name)
+            leaves += 1
+        elif es.spawn_player(server, name, sx, Y + 1, sz):
+            online.add(name)
+            joins += 1
+            server.send(f"player {name} move forward")
+            server.send(f"player {name} jump continuous")
+        else:
+            failed += 1
+        i += 1
+        if not es.mspt(server, data):
+            answered = False
+            break
+        time.sleep(1)
+    for name in list(online):
+        server.send(f"player {name} kill")
+    time.sleep(5)
+    still = sum(es.count(server, f"@a[name={n}]") or 0 for n in names)
+    data["rejoin"] = {"joins": joins, "leaves": leaves, "failed_joins": failed,
+                      "still_online": still}
+    data["checks"]["answers_while_rejoining"] = answered and server.alive()
+    data["checks"]["rejoin_joins_work"] = joins >= 10 and failed == 0
+    data["checks"]["rejoin_all_left"] = still == 0
+
+
 # ---------------------------------------------------------------- hard kills
 
 def chest_state(i, which):
     item = ("minecraft:stone", "minecraft:dirt")[which]
     stacks = (i % 4 + 1) if which == 0 else (4 - i % 4)
     return item, stacks
+
+
+INV_PLAYER = "tq_stInv"
+INV_STATES = (("minecraft:diamond", 10), ("minecraft:gold_ingot", 20))
+
+
+def apply_inventory(server, which):
+    """The test player's first hotbar slot, changed in one command like the chests."""
+    item, count = INV_STATES[which]
+    server.command(f"item replace entity {INV_PLAYER} hotbar.0 with {item} {count}",
+                   r"(?i)replaced|no entit|could not|no target", 30)
+
+
+def read_inventory(server):
+    line = server.command(f"data get entity {INV_PLAYER} Inventory[{{Slot:0b}}]",
+                          r"has the following entity data|[Ff]ound no elements|"
+                          r"(?i)no entity was found|could not", 30) or ""
+    item = re.search(r'id: "([\w:]+)"', line)
+    count = re.search(r"count: (\d+)", line)
+    return {"item": item.group(1) if item else None,
+            "count": int(count.group(1)) if count else (1 if item else 0)}
+
+
+def join_inventory_player(server):
+    x, z = ZONES["save"]
+    return es.spawn_player(server, INV_PLAYER, x + 0.5, Y + 1, z + 0.5)
 
 
 def apply_state(server, which):
@@ -320,6 +389,7 @@ def apply_state(server, which):
                        r"not loaded|could not", 30)
     for i, (dx, dz) in enumerate(STAND_SETS[which]):
         server.send(f"tp @e[tag=ststand,name=s{i}] {x + dx}.5 {Y + 1} {z + dz}.5")
+    apply_inventory(server, which)
 
 
 def wait_loaded(server, timeout=90):
@@ -374,6 +444,10 @@ def phase_save_setup(server, data):
     for i, (dx, dz) in enumerate(CHEST_SPOTS):
         item, stacks = chest_state(i, 0)
         setblock(server, x + dx, Y + 1, z + dz, es.chest_with(item, stacks))
+    data["inventory_player"] = bool(data.get("players")) and join_inventory_player(server)
+    if data["inventory_player"]:
+        server.send(f"gamemode survival {INV_PLAYER}")
+        server.send(f"effect give {INV_PLAYER} minecraft:resistance infinite 4 true")
     apply_state(server, 0)
     time.sleep(3)
     data["stands_placed"] = es.count(server, "@e[tag=ststand]")
@@ -442,9 +516,20 @@ def phase_kills(args, work, out, data):
         checks[f"opens_after_kill_{n}"] = True
         checks[f"chests_consistent_after_kill_{n}"] = not bad
         checks[f"no_duplicates_after_kill_{n}"] = not cycle["duplicated"]
+        if data.get("inventory_player"):
+            # A player's inventory is saved with the player, not the chunk: it too must be
+            # either the saved state or the newest one.
+            rejoined = join_inventory_player(server)
+            time.sleep(2)
+            inv = read_inventory(server) if rejoined else None
+            states = [{"item": i, "count": c} for i, c in INV_STATES]
+            cycle["inventory"] = inv
+            checks[f"inventory_consistent_after_kill_{n}"] = bool(
+                rejoined and inv in (states[saved], states[newest]))
         checks[f"answers_after_kill_{n}"] = es.mspt(server, data)
         cycles.append(cycle)
-        # Whatever the chests hold now is what the next cycle starts from.
+        # Whatever the chests hold now is what the next cycle starts from; the player's slot is
+        # set to the same state, whichever it came back with.
         saved = newest if all(f == e for f, e in zip(found, expected(newest))) else saved
         apply_state(server, saved)
     data["kills"] = cycles
@@ -502,9 +587,12 @@ def first_run(server, args, data, compare, variant, mods):
         phase_village(server, args, data, compare)
         if any(Path(m).name.lower().startswith("techreborn") for m in mods):
             phase_techreborn(server, args, data)
+        if args.players:
+            phase_rejoin(server, args, data)
     if "mod" in variant:
         server.command("tessellate regions", r"total: \d+ region", 30)
         server.command("tessellate violations", r"(?i)violation", 30)
+    data["players"] = args.players
     phase_save_setup(server, data)
     checks["save_before_kills"] = ok(server.command("save-all flush", r"Saved the game", 300))
     return True
@@ -566,7 +654,7 @@ def compare_variants(results):
 def summary(r):
     keys = ("set", "variant", "checks", "mspt_median", "mspt_p90", "exit_code", "vibration",
             "withers_summoned", "withers_after_kill", "sculk", "village",
-            "techreborn", "stands_placed", "kills", "chunk_trouble", "tessellate_problems",
+            "techreborn", "rejoin", "inventory_player", "stands_placed", "kills", "chunk_trouble", "tessellate_problems",
             "worker_errors", "regions_report", "differs_from_vanilla")
     out = {k: r.get(k) for k in keys}
     out["error_lines"] = r.get("error_lines", [])[:15]
@@ -619,6 +707,7 @@ def main():
     p.add_argument("--village-seconds", type=int, default=240)
     p.add_argument("--techreborn-seconds", type=int, default=60)
     p.add_argument("--sample-every", type=int, default=3)
+    p.add_argument("--rejoin-seconds", type=int, default=150)
     p.add_argument("--kill-rounds", type=int, default=1,
                    help="how many times the four hard kills are repeated")
     p.add_argument("--kills-only", action="store_true",
