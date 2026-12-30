@@ -27,7 +27,8 @@ public final class StallWatchdog {
 
     private static volatile long stallNanos = Long.getLong("tessellate.stallSeconds", 30L)
         * 1_000_000_000L;
-    private static volatile long pollMillis = 2_000L;
+    private static volatile long pollMillis = 250L;
+    private static final SlowTickSampler SLOW_TICKS = new SlowTickSampler();
 
     private static volatile long lastBeat;
     // When the oldest console command that has not run yet was typed, or 0 when none waits.
@@ -116,6 +117,7 @@ public final class StallWatchdog {
                 return;
             }
             requestedDump();
+            SLOW_TICKS.poll(serverThread, lastBeat, System.nanoTime());
             if (reported) {
                 continue;
             }
