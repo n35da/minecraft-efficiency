@@ -741,10 +741,22 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
             throw org.texboobcat.tessellate.region.EntityMainThreadRetry.foreign(x, z);
         }
         Ownership.audit(this.level, chunkPos, Ownership.Mode.READ, RegionTracker.violations());
+        org.texboobcat.tessellate.region.WorkerChunkCache<LevelChunk> cache =
+            tessellate$chunkCache(status);
+        long epoch = org.texboobcat.tessellate.region.RegionWorkers.barrierEpoch();
+        if (cache != null) {
+            LevelChunk cached = cache.get(this.level, chunkPos, epoch);
+            if (cached != null) {
+                return cached;
+            }
+        }
         ChunkHolder holder = this.tessellate$getVisibleChunkIfPresent(chunkPos);
         if (holder != null) {
             ChunkAccess chunk = holder.getChunkIfPresent(status);
             if (chunk != null) {
+                if (cache != null && chunk instanceof LevelChunk levelChunk) {
+                    cache.put(this.level, chunkPos, levelChunk, epoch);
+                }
                 return chunk;
             }
         }
@@ -754,6 +766,20 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
             tessellate$refuseLoad(x, z, status);
         }
         return null;
+    }
+
+    // This worker's chunk cache, for full-chunk reads in barrier mode only.
+    @Unique
+    @Nullable
+    private static org.texboobcat.tessellate.region.WorkerChunkCache<LevelChunk>
+            tessellate$chunkCache(ChunkStatus status) {
+        if (status != ChunkStatus.FULL || Config.asyncRegionLoops
+            || !org.texboobcat.tessellate.region.WorkerChunkCache.ENABLED
+            || !(Thread.currentThread()
+                instanceof org.texboobcat.tessellate.region.RegionWorkers.WorkerThread worker)) {
+            return null;
+        }
+        return worker.chunkCache();
     }
 
     @Unique

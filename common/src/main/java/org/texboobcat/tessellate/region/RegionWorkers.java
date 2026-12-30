@@ -32,6 +32,10 @@ public final class RegionWorkers {
     // Marker type so the guard and the chunk-access fast path can identify a worker cheaply.
     public static final class WorkerThread extends Thread implements PhaseStats.WorkerMarker {
         private final int index;
+        private final WorkerChunkCache<net.minecraft.world.level.chunk.LevelChunk> chunkCache =
+            new WorkerChunkCache<>(chunk ->
+                ((org.texboobcat.tessellate.mixin.accessor.LevelChunkAccessor) chunk)
+                    .tessellate$loaded());
 
         WorkerThread(Runnable target, int index) {
             super(target, "tessellate-region-" + index);
@@ -42,6 +46,18 @@ public final class RegionWorkers {
         int index() {
             return this.index;
         }
+
+        public WorkerChunkCache<net.minecraft.world.level.chunk.LevelChunk> chunkCache() {
+            return this.chunkCache;
+        }
+    }
+
+    // Changes every time workers are handed new tasks, so nothing a worker cached during one
+    // barrier is used in the next: the main thread may load or unload chunks in between.
+    private static volatile long barrierEpoch;
+
+    public static long barrierEpoch() {
+        return barrierEpoch;
     }
 
     public static boolean isWorkerThread() {
@@ -101,6 +117,7 @@ public final class RegionWorkers {
     // be given one every tick. The staged mode below cannot do this: with a barrier, one slow
     // region holds the whole server, which is measurably worse than ticking serially.
     public static void submit(Runnable task, java.util.function.Consumer<Throwable> onFailure) {
+        barrierEpoch++;
         TASKS.started();
         try {
             pool.execute(() -> {
@@ -185,6 +202,7 @@ public final class RegionWorkers {
             return;
         }
 
+        barrierEpoch++;
         CountDownLatch latch = new CountDownLatch(tasks.size());
         List<Throwable> failures = new ArrayList<>();
         for (Runnable task : tasks) {
