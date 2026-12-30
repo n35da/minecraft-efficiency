@@ -35,10 +35,18 @@ jobs:
       matrix:
         include:
           - set: 'plain='
+            extra: ''
+            tag: plain
+          # The hard kills alone, many times, to see how often a kill leaves anything odd.
+          - set: 'plain='
+            extra: '--kills-only --kill-rounds 5'
+            tag: kills
           - set: >-
               content=techreborn,friends-and-foes,naturalist,supplementaries,
               farmers-delight-refabricated,create-fabric,waystones
-    name: stability-smoke (${{ matrix.set }})
+            extra: ''
+            tag: content
+    name: stability-smoke (${{ matrix.tag }})
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v5
@@ -80,18 +88,12 @@ jobs:
             --architectury "${{ steps.v.outputs.arch }}" \
             --mod-jar "${{ steps.v.outputs.jar }}" \
             --carpet "$CARPET" \
-            --set "$set_arg"
-      - name: Name the results
-        if: ${{ always() }}
-        id: n
-        env:
-          SET: ${{ matrix.set }}
-        run: echo "label=$(echo "$SET" | cut -d= -f1 | tr -d ' \n')" >> "$GITHUB_OUTPUT"
+            --set "$set_arg" ${{ matrix.extra }}
       - name: Upload results
         if: ${{ always() }}
         uses: actions/upload-artifact@v7
         with:
-          name: stability-smoke-${{ steps.n.outputs.label }}-${{ github.sha }}
+          name: stability-smoke-${{ matrix.tag }}-${{ github.sha }}
           path: build/stability-smoke-results/**
           if-no-files-found: ignore
           retention-days: 14
