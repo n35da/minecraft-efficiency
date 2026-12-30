@@ -52,7 +52,11 @@ public final class PhaseStats {
         CHUNK_SENDING("chunk-sending"),
         CHUNK_TICKETS("chunk-tickets"),
         CHUNK_MAP("chunk-map"),
-        ENTITY_SECTIONS("entity-sections");
+        ENTITY_SECTIONS("entity-sections"),
+        // Main thread, inside spawn-state: vanilla's createState, and the parallel spawner's
+        // snapshot of it (mt.38: q40 had spawn-state at about 2.8 ms a tick when spread out).
+        SPAWN_STATE_VANILLA("spawn-state-vanilla"),
+        SPAWN_SNAPSHOT("spawn-snapshot");
 
         private final String label;
 
