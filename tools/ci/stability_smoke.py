@@ -316,6 +316,31 @@ def apply_state(server, which):
         server.send(f"tp @e[tag=ststand,name=s{i}] {x + dx}.5 {Y + 1} {z + dz}.5")
 
 
+def wait_loaded(server, timeout=90):
+    """Waits until every chest's chunk is loaded again after a restart."""
+    x, z = ZONES["save"]
+    end = time.time() + timeout
+    while time.time() < end:
+        if all(es.test(server, f"loaded {x + dx} {Y + 1} {z + dz}") for dx, dz in CHEST_SPOTS):
+            return True
+        time.sleep(2)
+    return False
+
+
+def describe_spot(server, dx, dz):
+    """What is at a chest spot that holds neither state, for the report."""
+    x, z = ZONES["save"]
+    pos = f"{x + dx} {Y + 1} {z + dz}"
+    return {
+        "loaded": es.test(server, f"loaded {pos}"),
+        "chest_block": es.test(server, f"block {pos} minecraft:chest"),
+        "air": es.test(server, f"block {pos} minecraft:air"),
+        "data": (server.command(f"data get block {pos}",
+                                r"has the following block data|not a block entity|"
+                                r"not loaded|Could not", 30) or "")[-400:],
+    }
+
+
 def read_chests(server):
     x, z = ZONES["save"]
     out = []
@@ -385,7 +410,7 @@ def phase_kills(args, work, out, data):
     saved = 0
     cycles = []
     server = data.pop("_server")
-    for n, (how, delay) in enumerate(KILLS):
+    for n, (how, delay) in enumerate(KILLS * args.kill_rounds):
         newest = kill_cycle(server, how, delay, saved)
         server = ps.Server(args.java, work, out / f"console-kill{n}.log", args.xmx)
         started = server.wait_for(r"Done \(\d", args.start_timeout) is not None
@@ -394,10 +419,13 @@ def phase_kills(args, work, out, data):
             cycles.append(cycle)
             checks[f"opens_after_kill_{n}"] = False
             break
+        cycle["chests_loaded"] = wait_loaded(server)
         time.sleep(20)  # entities load a moment after their chunks
         found = read_chests(server)
         stands = read_stands(server)
         bad = check_after_kill(found, saved, newest)
+        for b in bad:
+            b["spot"] = describe_spot(server, *CHEST_SPOTS[b["chest"]])
         cycle.update({"chests": found, "bad_chests": bad,
                       "stands": sum(c or 0 for c in stands),
                       "duplicated": [i for i, c in enumerate(stands) if (c or 0) > 1],
@@ -422,12 +450,13 @@ def first_run(server, args, data, compare, variant, mods):
     if not checks["started"]:
         return False
     setup(server, data)
-    phase_vibration(server, data, compare)
-    phase_withers(server, args, data)
-    phase_sculk(server, args, data)
-    phase_village(server, args, data, compare)
-    if any(Path(m).name.lower().startswith("techreborn") for m in mods):
-        phase_techreborn(server, args, data)
+    if not args.kills_only:
+        phase_vibration(server, data, compare)
+        phase_withers(server, args, data)
+        phase_sculk(server, args, data)
+        phase_village(server, args, data, compare)
+        if any(Path(m).name.lower().startswith("techreborn") for m in mods):
+            phase_techreborn(server, args, data)
     if "mod" in variant:
         server.command("tessellate regions", r"total: \d+ region", 30)
         server.command("tessellate violations", r"(?i)violation", 30)
@@ -538,6 +567,10 @@ def main():
     p.add_argument("--village-seconds", type=int, default=240)
     p.add_argument("--techreborn-seconds", type=int, default=60)
     p.add_argument("--sample-every", type=int, default=3)
+    p.add_argument("--kill-rounds", type=int, default=1,
+                   help="how many times the four hard kills are repeated")
+    p.add_argument("--kills-only", action="store_true",
+                   help="skip every phase but the hard kills (to repeat those many times)")
     p.add_argument("--start-timeout", type=int, default=900)
     p.add_argument("--worker-threads", type=int, default=0)
     p.add_argument("--xmx", default="5G")
