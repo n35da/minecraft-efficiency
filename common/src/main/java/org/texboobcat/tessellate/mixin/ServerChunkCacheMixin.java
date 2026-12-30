@@ -741,24 +741,9 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
             throw org.texboobcat.tessellate.region.EntityMainThreadRetry.foreign(x, z);
         }
         Ownership.audit(this.level, chunkPos, Ownership.Mode.READ, RegionTracker.violations());
-        org.texboobcat.tessellate.region.WorkerChunkCache<LevelChunk> cache =
-            tessellate$chunkCache(status);
-        long epoch = org.texboobcat.tessellate.region.RegionWorkers.barrierEpoch();
-        if (cache != null) {
-            LevelChunk cached = cache.get(this.level, chunkPos, epoch);
-            if (cached != null) {
-                return cached;
-            }
-        }
-        ChunkHolder holder = this.tessellate$getVisibleChunkIfPresent(chunkPos);
-        if (holder != null) {
-            ChunkAccess chunk = holder.getChunkIfPresent(status);
-            if (chunk != null) {
-                if (cache != null && chunk instanceof LevelChunk levelChunk) {
-                    cache.put(this.level, chunkPos, levelChunk, epoch);
-                }
-                return chunk;
-            }
+        ChunkAccess chunk = tessellate$presentChunkForWorker(chunkPos, status);
+        if (chunk != null) {
+            return chunk;
         }
 
         // A requested load would block this worker on the main thread, which is waiting for it.
@@ -766,6 +751,25 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
             tessellate$refuseLoad(x, z, status);
         }
         return null;
+    }
+
+    // The chunk if it is present, from this worker's chunk cache when it can be.
+    @Unique
+    @Nullable
+    private ChunkAccess tessellate$presentChunkForWorker(long chunkPos, ChunkStatus status) {
+        org.texboobcat.tessellate.region.WorkerChunkCache<LevelChunk> cache =
+            tessellate$chunkCache(status);
+        long epoch = org.texboobcat.tessellate.region.RegionWorkers.barrierEpoch();
+        LevelChunk cached = cache == null ? null : cache.get(this.level, chunkPos, epoch);
+        if (cached != null) {
+            return cached;
+        }
+        ChunkHolder holder = this.tessellate$getVisibleChunkIfPresent(chunkPos);
+        ChunkAccess chunk = holder == null ? null : holder.getChunkIfPresent(status);
+        if (cache != null && chunk instanceof LevelChunk levelChunk) {
+            cache.put(this.level, chunkPos, levelChunk, epoch);
+        }
+        return chunk;
     }
 
     // This worker's chunk cache, for full-chunk reads in barrier mode only.
