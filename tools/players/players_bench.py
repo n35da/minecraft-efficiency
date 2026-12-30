@@ -362,6 +362,29 @@ def apply_players_main(server_dir, enabled):
     return original
 
 
+def apply_tessellate_settings(path, pairs):
+    """Sets section.key=value entries in tessellate-common.toml, for one run."""
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    for pair in pairs:
+        name, _, value = pair.partition("=")
+        section, _, key = name.strip().rpartition(".")
+        header = re.search(rf"^\[{re.escape(section)}\]\s*$", text, re.M)
+        if not header:
+            text = text.rstrip("\n") + f"\n\n[{section}]\n{key} = {value.strip()}\n"
+            continue
+        nxt = re.search(r"^\[", text[header.end():], re.M)
+        end = header.end() + (nxt.start() if nxt else len(text) - header.end())
+        body = text[header.end():end]
+        line = re.search(rf"^\s*{re.escape(key)}\s*=.*$", body, re.M)
+        if line:
+            body = body[:line.start()] + f"{key} = {value.strip()}" + body[line.end():]
+        else:
+            body = f"\n{key} = {value.strip()}" + body
+        text = text[:header.end()] + body + text[end:]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
 # --- measurement ---------------------------------------------------------------------------
 
 def tick_query(server):
@@ -1247,7 +1270,13 @@ def run_one(args, scenario, variant, run_dir):
                "xmx": args.xmx, "started": dt.datetime.now().isoformat(timespec="seconds")}
     restore_world(args.server_dir, args.world_backup)
     summary["mods"] = arrange_mods(args.server_dir, variant, args.tessellate_jar)
+    settings_path = tessellate_config_path(args.server_dir)
+    settings_backup = (settings_path.read_text(encoding="utf-8")
+                       if settings_path.exists() else None)
     config_backup = apply_players_main(args.server_dir, variant == "mod-players-main")
+    if args.tessellate_set:
+        apply_tessellate_settings(settings_path, args.tessellate_set)
+        summary["tessellate_settings"] = args.tessellate_set
     props_backup = set_property(args.server_dir, "online-mode", "false")
     # Bots and fake players are not on any whitelist (26.3 servers default to white-list=true).
     set_property(args.server_dir, "white-list", "false")
@@ -1378,6 +1407,11 @@ def run_one(args, scenario, variant, run_dir):
         elif variant == "mod-players-main" and cfg.exists():
             # The file was written only for this run; drop the player entry again.
             apply_players_main(args.server_dir, False)
+        if args.tessellate_set:
+            if settings_backup is None:
+                settings_path.unlink(missing_ok=True)
+            else:
+                settings_path.write_text(settings_backup, encoding="utf-8")
         summary["finished"] = dt.datetime.now().isoformat(timespec="seconds")
         (run_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return summary
@@ -1418,6 +1452,9 @@ def main():
     p.add_argument("--launcher", default=None,
                    help="Fabric server launcher jar in the server folder (auto-detected)")
     p.add_argument("--xmx", default="8G")
+    p.add_argument("--tessellate-set", action="append", default=[],
+                   help="section.key=value for tessellate-common.toml during each run, "
+                        "e.g. regions.mergeRadius=1 (the file is put back afterwards)")
     p.add_argument("--cpus", type=int, default=0,
                    help="limit the server to the first N logical processors (and tell the JVM "
                         "it has N); 12 on a two-threads-per-core CPU is 6 cores, 12 threads")
