@@ -1181,3 +1181,159 @@ q41. Push the raw output only.
   ]
 }
 ```
+
+### q43-mt37-vs-mt38 (runner)
+Eight runs, content mods: four travel then four spread, alternating mt.38 and mt.37. mt.38 adds a
+small per-worker cache for chunk lookups and splits the spawn-state timer into vanilla's part and
+the mod's snapshot. Runs after q42, and every run should finish before 1 PM your time; skip any run
+that would start after noon. Push the raw output only, including the line "worker chunk cache"
+from /tessellate regions if the runner captures it.
+
+```runner
+{
+  "builds": {
+    "mt37": {
+      "run": 52697413816,
+      "artifact": "tessellate-26.3-7e33b9f619fc6aad3d3f91f6ee38f942bcb40bd4",
+      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.37.jar",
+      "sha256": null
+    },
+    "mt38": {
+      "run": 52747980499,
+      "artifact": "tessellate-26.3-29e4283b3fd1e73d11f933daf097e23cf13db2ac",
+      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.38.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-travel-mt38",
+      "build": "mt38",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "2-travel-mt37",
+      "build": "mt37",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "3-travel-mt38",
+      "build": "mt38",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "4-travel-mt37",
+      "build": "mt37",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "5-spread-mt38",
+      "build": "mt38",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "6-spread-mt37",
+      "build": "mt37",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "7-spread-mt38",
+      "build": "mt38",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "8-spread-mt37",
+      "build": "mt37",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    }
+  ]
+}
+```
