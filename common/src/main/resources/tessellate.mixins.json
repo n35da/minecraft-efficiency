@@ -64,7 +64,10 @@
     "RandomSequencesMixin",
     "accessor.WalkNodeEvaluatorInvoker",
     "WorldBorderMixin",
-    "VillagerTypeByBiomeMixin"
+    "VillagerTypeByBiomeMixin",
+    "timing.MinecraftServerTimingMixin",
+    "timing.ServerChunkCacheTimingMixin",
+    "timing.ServerLevelTimingMixin"
   ],
   "client": [],
   "server": [

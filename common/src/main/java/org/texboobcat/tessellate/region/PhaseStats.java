@@ -41,7 +41,18 @@ public final class PhaseStats {
         SPAWN_WAIT("spawn-wait"),
         // Main thread: moving scheduled-tick containers to their regions' schedulers after chunk
         // loads or region changes (q30).
-        REHOME_CONTAINERS("rehome-containers");
+        REHOME_CONTAINERS("rehome-containers"),
+        // Main thread, vanilla's own steps that no other timer covers (q35): network packets,
+        // autosave, the player list, datapack functions, chunk sending, chunk-ticket updates,
+        // the chunk map's load, save and unload work, and entity-section bookkeeping.
+        NETWORK("network"),
+        AUTOSAVE("autosave"),
+        PLAYER_LIST("player-list"),
+        FUNCTIONS("functions"),
+        CHUNK_SENDING("chunk-sending"),
+        CHUNK_TICKETS("chunk-tickets"),
+        CHUNK_MAP("chunk-map"),
+        ENTITY_SECTIONS("entity-sections");
 
         private final String label;
 
