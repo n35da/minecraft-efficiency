@@ -1444,3 +1444,40 @@ output only.
   ]
 }
 ```
+
+### q46-mt39-soak-90 (runner)
+One 90-minute spread run on mt.39 with the content mods, then a 1200-tick sprint: the soak that
+PASS-CRITERIA item 1 asks for, on the build now on main. It takes about 95 minutes, so start it
+only if it can finish by 1 PM your time; otherwise skip it and stop the loop as planned. Push the
+raw output and the heap-after-GC file only.
+
+```runner
+{
+  "builds": {
+    "mt39": {
+      "run": 52766344514,
+      "artifact": "tessellate-26.3-c1d5d1190d9806d73b6b040abdda7e24a7ffad16",
+      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.39.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-spread-soak-90",
+      "build": "mt39",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "5400",
+        "--sprint",
+        "1200",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    }
+  ]
+}
+```
