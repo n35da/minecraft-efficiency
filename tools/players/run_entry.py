@@ -268,7 +268,9 @@ def run_one(cfg, spec, run, entry_dir, jars, secrets):
     finished = dt.datetime.now(dt.timezone.utc)
     copy_run_output(bench_root, target, secrets)
     copy_stall_dumps(Path(cfg["server_dir"]) / "logs", started.timestamp(), target, secrets)
-    summarize_spark(Path(cfg["server_dir"]) / "spark", started.timestamp(), target, secrets)
+    for spark_dir in (Path(cfg["server_dir"]) / "config" / "spark",
+                      Path(cfg["server_dir"]) / "spark"):
+        summarize_spark(spark_dir, started.timestamp(), target, secrets)
     (target / "run.json").write_text(json.dumps({
         "build": run["build"], "jar_sha256": digest, "bench": run["bench"],
         "started_utc": started.isoformat(timespec="seconds"),
