@@ -81,7 +81,7 @@ def block_data(server, x, y, z, path, dim=None):
     prefix = f"execute in {dim} run " if dim else ""
     line = server.command(f"{prefix}data get block {x} {y} {z} {path}",
                           r"has the following block data|[Ff]ound no elements|"
-                          r"not a block entity|not loaded|Could not|(?i)unknown", 30)
+                          r"not a block entity|not loaded|Could not|(?i:unknown)", 30)
     if line is None:
         return None
     m = re.search(r"block data: (.*)$", line)
