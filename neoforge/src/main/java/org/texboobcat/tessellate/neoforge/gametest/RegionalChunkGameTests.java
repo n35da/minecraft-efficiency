@@ -40,6 +40,7 @@ public final class RegionalChunkGameTests {
         FUNCTIONS.register("largesearchesintoanotherregionrerun", () -> RegionalChunkGameTests::largeSearchesIntoAnotherRegionRerun);
         FUNCTIONS.register("hopperunpacksamapchest", () -> RegionalChunkGameTests::hopperUnpacksAMapChest);
         FUNCTIONS.register("newtickcontainerjoinsitsregion", () -> RegionalChunkGameTests::newTickContainerJoinsItsRegion);
+        FUNCTIONS.register("vanillasteptimersrun", () -> RegionalChunkGameTests::vanillaStepTimersRun);
         FUNCTIONS.register("chunkmissbuildsnocrashreport", () -> RegionalChunkGameTests::chunkMissBuildsNoCrashReport);
         FUNCTIONS.register("spawnstatelookupsmatchvanilla", () -> RegionalChunkGameTests::spawnStateLookupsMatchVanilla);
         FUNCTIONS.register("realdifferenceignoresonlystoppedchunks", () -> RegionalChunkGameTests::realDifferenceIgnoresOnlyStoppedChunks);
@@ -112,6 +113,16 @@ public final class RegionalChunkGameTests {
         }
         {
             Identifier id = Identifier.fromNamespaceAndPath("tessellate", "newtickcontainerjoinsitsregion");
+            var environment = environments.computeIfAbsent("default",
+                name -> event.registerEnvironment(Identifier.fromNamespaceAndPath("tessellate", name)));
+            var data = new TestData<>(environment, Level.OVERWORLD,
+                Identifier.withDefaultNamespace("bastion/blocks/air"), 100, 20, true,
+                Rotation.NONE, false, 1, 1, false, 1);
+            event.registerTest(id, new FunctionGameTestInstance(
+                net.minecraft.resources.ResourceKey.create(Registries.TEST_FUNCTION, id), data));
+        }
+        {
+            Identifier id = Identifier.fromNamespaceAndPath("tessellate", "vanillasteptimersrun");
             var environment = environments.computeIfAbsent("default",
                 name -> event.registerEnvironment(Identifier.fromNamespaceAndPath("tessellate", name)));
             var data = new TestData<>(environment, Level.OVERWORLD,
@@ -307,6 +318,10 @@ public final class RegionalChunkGameTests {
 
     public static void newTickContainerJoinsItsRegion(GameTestHelper helper) {
         RegionalChunkGameTestCases.newTickContainerJoinsItsRegion(helper);
+    }
+
+    public static void vanillaStepTimersRun(GameTestHelper helper) {
+        org.texboobcat.tessellate.gametest.VanillaTimerGameTestCases.vanillaStepTimersRun(helper);
     }
 
     public static void chunkMissBuildsNoCrashReport(GameTestHelper helper) {

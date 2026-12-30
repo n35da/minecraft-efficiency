@@ -127,6 +127,11 @@ public final class RegionalChunkGameTests {
     }
 
     @GameTest(maxTicks = 100)
+    public void vanillaStepTimersRun(GameTestHelper helper) {
+        org.texboobcat.tessellate.gametest.VanillaTimerGameTestCases.vanillaStepTimersRun(helper);
+    }
+
+    @GameTest(maxTicks = 100)
     public void chunkMissBuildsNoCrashReport(GameTestHelper helper) {
         RegionalChunkGameTestCases.chunkMissBuildsNoCrashReport(helper);
     }
