@@ -255,7 +255,10 @@ def drive(server, args, out, name):
         time.sleep(25)
         ps.print_dump(name, out / "threads-2.txt", out / "console.log")
         return checks, data
+    data["last_ticks"] = server.command(ps.TICK_CMD, r"MSPT [\d.]+ P50", 30)
+    checks["percentiles"] = data["last_ticks"] is not None
     if name != "vanilla":
+        server.command("tessellate phases", r"spawn reservations", 30)
         server.command("tessellate regions", r"total: \d+ region", 30)
         server.command("tessellate violations", r"(?i)violation", 30)
     for name in names:
@@ -499,7 +502,7 @@ def main():
 
 
 def print_summary(r):
-    summary = {k: r.get(k) for k in ("set", "variant", "checks", "mspt_median", "joined",
+    summary = {k: r.get(k) for k in ("set", "variant", "checks", "mspt_median", "last_ticks", "joined",
                                       "missing_players", "exit_code", "warn_error_lines",
                                       "tessellate_problems", "worker_errors", "compat_fixes",
                                       "regions_report", "incompatible",

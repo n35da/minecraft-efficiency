@@ -101,6 +101,11 @@ MSPT_CMD = "script run reduce(system_info('server_last_tick_times'),_a+_,0)/100"
 MSPT_RE = r" = (\d+(?:\.\d+)?)"
 
 
+# The player benchmark's command (tools/players/players_bench.py): average and percentiles.
+TICK_CMD = ("script run t=sort(system_info('server_last_tick_times'));"
+            "str('MSPT %.2f P50 %.2f P95 %.2f P99 %.2f',reduce(t,_a+_,0)/100,t:49,t:94,t:98)")
+
+
 def freeze(server):
     return server.command("tick freeze on", r"(?i)game is frozen", 15)
 
