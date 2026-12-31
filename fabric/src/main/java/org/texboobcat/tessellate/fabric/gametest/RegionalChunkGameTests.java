@@ -136,6 +136,12 @@ public final class RegionalChunkGameTests {
         org.texboobcat.tessellate.gametest.ChunkWaitGameTestCases.edgeEntityWaitsForItsChunk(helper);
     }
 
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200000)
+    public void slowChunkKeepsWaitingPastTheOldLimit(GameTestHelper helper) {
+        org.texboobcat.tessellate.gametest.ChunkWaitGameTestCases
+            .slowChunkKeepsWaitingPastTheOldLimit(helper);
+    }
+
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
     public void vanillaStepTimersRun(GameTestHelper helper) {
         org.texboobcat.tessellate.gametest.VanillaTimerGameTestCases.vanillaStepTimersRun(helper);

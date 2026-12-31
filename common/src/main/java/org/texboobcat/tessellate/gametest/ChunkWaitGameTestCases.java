@@ -16,6 +16,8 @@ import org.texboobcat.tessellate.region.ChunkWait;
 public final class ChunkWaitGameTestCases {
 
     private static final int FAR = 300;
+    // Longer than mt.41's whole wait (5 s), shorter than the limit for one chunk that does not load.
+    private static final long SLOW_NANOS = 7_000_000_000L;
 
     private ChunkWaitGameTestCases() {
     }
@@ -77,6 +79,45 @@ public final class ChunkWaitGameTestCases {
             int sheepHere = level.getEntitiesOfClass(Mob.class, new AABB(at).inflate(3),
                 mob -> mob.getType() == sheep.getType()).size();
             helper.assertTrue(sheepHere == 1, "expected one sheep, found " + sheepHere);
+        });
+    }
+
+    // A chunk that takes longer to load than mt.41's 5 s limit: the entity keeps waiting instead of
+    // giving up and loading it on the spot (q48 run 2: 5.5 s, two entities gave up). The test
+    // keeps the chunk from loading for 7 s by taking the wait's loading ticket away each tick,
+    // then lets it load in the background. The test server runs far faster than 20 ticks a
+    // second, so the tick limit is set high; the test ends as soon as the chunk is there.
+    public static void slowChunkKeepsWaitingPastTheOldLimit(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Mob sheep = helper.spawn(net.minecraft.world.entity.EntityType.SHEEP, new BlockPos(1, 1, 1));
+        sheep.setNoAi(true);
+        BlockPos at = sheep.blockPosition();
+        long gaveUpBefore = ChunkWait.gaveUp();
+        int farX = SectionPos.blockToSectionCoord(at.getX()) - FAR;
+        int farZ = SectionPos.blockToSectionCoord(at.getZ()) + FAR + 20;
+        net.minecraft.world.level.ChunkPos farPos = new net.minecraft.world.level.ChunkPos(farX, farZ);
+        helper.assertTrue(level.getChunkSource().getChunkNow(farX, farZ) == null,
+            "the far chunk was already loaded");
+        int[] far = {0};
+        Runnable farTick = () -> {
+            level.getChunk(farX, farZ);
+            far[0]++;
+        };
+        long start = System.nanoTime();
+        helper.succeedWhen(() -> {
+            boolean slow = System.nanoTime() - start < SLOW_NANOS;
+            if (far[0] == 0) {
+                ChunkWait.run(sheep, farTick);
+                if (slow) {
+                    level.getChunkSource().removeRegionTicket(ChunkWait.LOADING, farPos, 0,
+                        farPos);
+                }
+            }
+            helper.assertTrue(ChunkWait.gaveUp() == gaveUpBefore,
+                "the wait gave up and loaded the chunk on the spot while it was still loading");
+            helper.assertTrue(!slow, "the chunk is still being held back");
+            helper.assertTrue(far[0] == 1, "still waiting for the far chunk");
+            helper.assertTrue(!sheep.isRemoved(), "the waiting entity was removed");
         });
     }
 }
