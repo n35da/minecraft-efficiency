@@ -1,0 +1,29 @@
+name: Worldgen pool
+# Temporary: compares the generated chunks of all finished edge-smoke runs with each other.
+on:
+  push:
+    branches: [claude/backport-1.20.1]
+    paths: ['.github/workflows/worldgen-pool.yml', 'tools/ci/worldgen_pool.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pool:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Download and compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p build/pool
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100&page=1" -q '.artifacts[]|select(.expired|not)|"\(.id) \(.name)"' > list.txt
+          for p in 2 3 4 5 6 7 8 9 10; do gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100&page=$p" -q '.artifacts[]|select(.expired|not)|"\(.id) \(.name)"' >> list.txt; done
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/edge-smoke.yml/runs?branch=claude/backport-1.20.1&per_page=100" -q '.workflow_runs[].head_sha' | sort -u > shas.txt
+          grep edge-smoke-plain- list.txt | grep -F -f shas.txt | while read -r id name; do
+            d="build/pool/$(echo "$name" | sed 's/edge-smoke-plain-//' | cut -c1-9)-$id"; mkdir -p "$d"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$d/a.zip" && unzip -q -o "$d/a.zip" -d "$d" && rm "$d/a.zip"
+          done
+          ls build/pool | wc -l
+          python -I tools/ci/worldgen_pool.py build/pool
