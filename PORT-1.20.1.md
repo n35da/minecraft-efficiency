@@ -58,4 +58,7 @@ Different from the 26.3 version:
   start-up for each whether it worked. `tools/ci/shared_maps.py` finds candidates in a mods folder.
 - A search for one entity type walks only that type's entities (`ConcurrentInt2ObjectMap.valuesOf`),
   and every walk over a level's entities has vanilla's order.
+- "Detected setBlock in a far chunk" in Homestead's log is the pack's own: a jungle tree or a
+  `spelunkery:large_lapis_vein` now and then reaches one block too far, and the game leaves that
+  block out. The same land logs it without Tessellate as well.
 - Not ported yet: `crowd_profile.py`.
