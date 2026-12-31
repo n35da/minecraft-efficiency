@@ -85,7 +85,8 @@ public final class ChunkWaitGameTestCases {
     // A chunk that takes longer to load than mt.41's 5 s limit: the entity keeps waiting instead of
     // giving up and loading it on the spot (q48 run 2: 5.5 s, two entities gave up). The test
     // keeps the chunk from loading for 7 s by taking the wait's loading ticket away each tick,
-    // then lets it load in the background.
+    // then lets it load in the background. The test server runs far faster than 20 ticks a
+    // second, so the tick limit is set high; the test ends as soon as the chunk is there.
     public static void slowChunkKeepsWaitingPastTheOldLimit(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         Mob sheep = helper.spawn(net.minecraft.world.entity.EntityTypes.SHEEP, new BlockPos(1, 1, 1));
