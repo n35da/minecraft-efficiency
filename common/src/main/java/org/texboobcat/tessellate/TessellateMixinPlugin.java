@@ -64,9 +64,18 @@ public final class TessellateMixinPlugin implements IMixinConfigPlugin {
     public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName,
                          IMixinInfo mixinInfo) {
         if (mixinClassName.endsWith(SHARED_COLLECTIONS)) {
-            List<String> left = SharedCollections.guard(targetClass,
-                SharedCollections.GUARDED.getOrDefault(targetClassName, List.of()));
-            recordCompatCheck(targetClassName, () -> left);
+            List<String> names = SharedCollections.GUARDED.getOrDefault(targetClassName, List.of());
+            List<String> missing = SharedCollections.missing(targetClass, names);
+            List<String> left = SharedCollections.guard(targetClass, names);
+            left.removeAll(missing);
+            recordCompatCheck(targetClassName, () -> {
+                if (!missing.isEmpty()) {
+                    org.slf4j.LoggerFactory.getLogger("tessellate").info(
+                        "tessellate: this version of {} has no {} to guard", targetClassName,
+                        missing);
+                }
+                return left;
+            });
         }
     }
 

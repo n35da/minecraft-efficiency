@@ -73,6 +73,8 @@ class SharedCollectionsTest {
         assertEquals(List.of("CONCRETE", "FILLED", "GONE", "gone()"), SharedCollections.guard(node,
             List.of("COUNTS", "NAMES", "CONCRETE", "WEAK", "STACK", "FILLED", "GONE", "all()",
                 "gone()")));
+        assertEquals(List.of("GONE", "gone()"), SharedCollections.missing(node,
+            List.of("COUNTS", "CONCRETE", "GONE", "all()", "gone()")));
         Method method = new Loader().define(node).getMethod("all");
         assertTrue(Modifier.isSynchronized(method.getModifiers()));
         Object[] all = (Object[]) method.invoke(null);

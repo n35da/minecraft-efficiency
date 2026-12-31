@@ -385,7 +385,7 @@ def run_variant(name, args, base, mods, results, label):
         result["worker_errors"] = worker_errors[:40]
         result["exception_lines"] = exceptions[:40]
         result["compat_fixes"] = [l for l in lines
-                                  if "ompatibility fix" in l or "kept another mod" in l or "script event waited" in l or ("compat." in l and "/ERROR]" in l)][:40]
+                                  if "ompatibility fix" in l or " to guard" in l or "kept another mod" in l or "script event waited" in l or ("compat." in l and "/ERROR]" in l)][:40]
         result["warn_error_lines"] = sum(1 for l in lines if "/WARN]" in l or "/ERROR]" in l)
         result["regions_report"] = [l for l in lines
                                     if re.search(r"execution:|script events|total: \d+ region|violation|near unloaded|on main for safety|deferred|chunk-holder sorting|spawn candidates|spawn-state lookups|ticking chunks asked|scheduled-tick containers|^boundary ", l)][:60]
@@ -394,7 +394,9 @@ def run_variant(name, args, base, mods, results, label):
             checks["no_worker_errors"] = not worker_errors
             checks["enabled"] = any("parallel region ticking enabled" in l for l in lines)
             checks["compat_fixes_in_place"] = not any(
-                "ompatibility fix NOT" in l or "to check its compatibility fix" in l for l in lines)
+                "ompatibility fix NOT" in l or "to check its compatibility fix" in l
+                # The versions of a pack are fixed, so there every guarded map must be found.
+                or args.pack and " to guard" in l for l in lines)
             if any((work / "mods").glob("[Pp]ehkui*.jar")):
                 checks["pehkui_scales"] = any("remember their Pehkui scales" in l for l in lines)
         for stall in sorted((work / "logs").glob("tessellate-stall-*.txt")) \

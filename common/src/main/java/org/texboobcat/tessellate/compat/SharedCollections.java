@@ -84,6 +84,14 @@ public final class SharedCollections {
         return Collections.unmodifiableMap(table);
     }
 
+    // Those of the names that this version of the mod does not have, so that they need no guard.
+    public static List<String> missing(ClassNode node, List<String> names) {
+        List<String> missing = new ArrayList<>(names);
+        node.fields.forEach(field -> missing.remove(field.name));
+        node.methods.forEach(method -> missing.remove(method.name + "()"));
+        return missing;
+    }
+
     // Guards the class. The names for which that was not possible come back: the mod's version may
     // keep them another way.
     public static List<String> guard(ClassNode node, List<String> names) {
