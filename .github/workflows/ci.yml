@@ -36,14 +36,6 @@ jobs:
       - name: Fabric GameTests
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: bash ./gradlew :fabric:runFabricGameTest --no-daemon --stacktrace
-      - name: Start a 1.20.1 server with the mod
-        if: ${{ !cancelled() }}
-        run: |
-          prop() { grep "^$1=" gradle.properties | cut -d= -f2- | tr -d '\r'; }
-          jar=$(ls fabric/build/libs/*.jar | grep -v -e '-dev' -e '-sources' | head -1)
-          python3 tools/ci/start_smoke.py --loader "$(prop fabric_loader_version)" \
-            --fabric-api "$(prop fabric_api_version)" --mod-jar "$jar" \
-            --architectury "$(prop architectury_api_version)" --java "$JAVA_HOME_17_X64/bin/java"
       - name: Upload mod JARs
         # Keep the jar even when a GameTest fails, so it can still be tried by hand.
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
@@ -64,8 +56,39 @@ jobs:
           name: failure-reports
           path: |
             **/build/reports/**
-            build/start-smoke-results/**
             run-fabric-gametest/logs/**
             fabric/build/fabric-gametest.xml
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Its own job, so the GameTests' log is there while this one still runs.
+  start-server:
+    needs: verify
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v7
+        with:
+          name: tessellate-1.20.1-${{ github.sha }}
+          path: build/jar
+      - name: Start a 1.20.1 server with the mod
+        run: |
+          prop() { grep "^$1=" gradle.properties | cut -d= -f2- | tr -d '\r'; }
+          jar=$(find build/jar -name '*.jar' | head -1)
+          python3 tools/ci/start_smoke.py --loader "$(prop fabric_loader_version)" \
+            --fabric-api "$(prop fabric_api_version)" --mod-jar "$jar" \
+            --architectury "$(prop architectury_api_version)" --java "$JAVA_HOME/bin/java"
+      - name: Upload the consoles
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: start-smoke-results
+          path: build/start-smoke-results/**
           if-no-files-found: ignore
           retention-days: 7
