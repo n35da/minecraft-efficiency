@@ -25,6 +25,8 @@ TICK = ("MinecraftServer.method_3748", "MinecraftServer.tickServer")
 PLAIN = re.compile(r"^(java|javax|jdk|sun|com\.sun|net\.minecraft|com\.mojang|it\.unimi|org\.slf4j|"
                    r"org\.apache|io\.netty|com\.google|native|org\.spongepowered|"
                    r"com\.llamalad7|mixinextras|libc|libjvm|net\.fabricmc\.loader)\b")
+LIBRARY = re.compile(r"^(java|javax|jdk|sun|it\.unimi|com\.google|native|libc|libjvm|"
+                     r"com\.llamalad7|so\.6|\d+\.pthread)\b")
 HANDLER = re.compile(r"^(?:md[0-9a-f]+|handler|redirect|wrapOperation|wrapMethod|modify\w*|"
                      r"localvar|constant|wrapWithCondition)\$\w+?\$([a-z][\w-]*?)\$")
 OWN = re.compile(r"^(?!method_|lambda|mixinextras|class_)([a-z][a-z0-9_]{2,})\$\w+")
@@ -128,6 +130,20 @@ def attribute(nodes, by_owner, by_ticker, waits, mod=None, ticker=None):
         attribute(node.children, by_owner, by_ticker, waits, here, tick)
 
 
+def hot(nodes, methods, last=None):
+    """Own time by method; time in Java's and the collections' code counts for the caller."""
+    for node in nodes:
+        here = last if LIBRARY.match(node.name) and last else node.name
+        own = max(0.0, node.time - sum(c.time for c in node.children))
+        if own and not WAITS.search(node.name):
+            methods[here] += own
+        hot(node.children, methods, here)
+
+
+def is_ours(name):
+    return "texboobcat" in name or "tessellate" in name
+
+
 def report(label, roots, minimum, names):
     total = sum(r.time for r in roots)
     out = [f"== {label}: {total:.0f} ms sampled"]
@@ -143,6 +159,15 @@ def report(label, roots, minimum, names):
             out.append(f"{t:10.0f} ms {100 * t / total:5.1f}%  {readable('.' + name, names)}"
                        if name.startswith("net.minecraft") else
                        f"{t:10.0f} ms {100 * t / total:5.1f}%  {name}")
+    methods = defaultdict(float)
+    hot(roots, methods)
+    ranked = sorted(methods.items(), key=lambda x: -x[1])
+    ours = [(n, t) for n, t in ranked if is_ours(n)]
+    share = 100 * sum(t for _, t in ours) / total
+    for title, rows in (("busiest methods, own time", ranked[:45]),
+                        (f"Tessellate's own methods, {share:.1f}% in all", ours[:45])):
+        out.append(f"-- {title}")
+        out += [f"{t:10.0f} ms {100 * t / total:5.1f}%  {readable(n, names)}" for n, t in rows]
     return out
 
 

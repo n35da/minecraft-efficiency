@@ -10,6 +10,7 @@ import json
 import re
 import sys
 import zipfile
+from collections import Counter
 from pathlib import Path
 
 SCHEDULE = re.compile(r"schedule function (\S+) (\d+)([tsd]?)")
@@ -45,6 +46,14 @@ def scan(source):
     return functions, ticking, scheduled
 
 
+def selectors(texts):
+    """The selectors that look at every entity, with how many lines use each."""
+    found = Counter()
+    for text in texts:
+        found.update(re.findall(r"@e(?:\[[^\]]*\])?", text))
+    return found.most_common(40)
+
+
 def main():
     server = Path(sys.argv[1])
     sources = sorted((server / "mods").glob("*.jar"))
@@ -63,6 +72,8 @@ def main():
             print(f"  {name} {when}: {len(text.splitlines())} line(s), "
                   f"{len(re.findall(r'@[eaprs]', text))} selector(s), "
                   f"{len(re.findall(r'@e', text))} over all entities")
+        for selector, count in selectors(functions.values()):
+            print(f"    {count:4d}x {selector[:150]}")
 
 
 if __name__ == "__main__":
