@@ -56,21 +56,32 @@ jobs:
         run: |
           mkdir -p build/pc && echo "eula=true" > build/pc/eula.txt
           python tools/players/setup_server.py --root build/pc/1201 --eula-from build/pc/eula.txt \
-            --pregen 400 --xmx ${{ matrix.xmx }} ${{ matrix.setup }} --queue-repo . --results build/pc/results --jars build/pc/jars
+            --pregen 400 --xmx ${{ matrix.xmx }} ${{ matrix.setup }} --queue-repo build/pc/queue --results build/pc/results --jars build/pc/jars
           cat build/pc/1201/runner-${{ matrix.server }}.json
-      - name: Run a short benchmark on it
+      - name: Run a queue entry on it
         env:
           PYTHONUTF8: '1'
+          SCENARIOS: ${{ matrix.scenarios }}
         run: |
+          # The jar this job built stands in for the CI artifact the PC would download.
           jar=$(ls fabric/build/libs/*.jar | grep -v -e '-dev' -e '-sources' | head -1)
-          python tools/players/players_bench.py --server-dir build/pc/1201/${{ matrix.server }} \
-            --java "$(python -c "import json; print(json.load(open('build/pc/1201/runner-${{ matrix.server }}.json'))['java'])" | tr -d '\r')" \
-            --xmx ${{ matrix.xmx }} --tessellate-jar "$jar" --scenarios ${{ matrix.scenarios }} \
-            --crowd-players 8 --spread-players 4 --settle 10 --measure 40 --sprint 200 \
-            --results build/pc/results
+          mkdir -p build/pc/jars/here build/pc/queue/tools/players && cp "$jar" build/pc/jars/here/
+          JAR_NAME=$(basename "$jar") python - <<'PY'
+          import json, os
+          runs = [{"name": f"1-{s}", "build": "here", "bench": [
+              "--scenarios", s, "--crowd-players", "8", "--spread-players", "4",
+              "--settle", "10", "--measure", "40", "--sprint", "200"]}
+              for s in os.environ["SCENARIOS"].split(",")]
+          entry = {"builds": {"here": {"run": 0, "artifact": "none", "jar": os.environ["JAR_NAME"],
+                                       "sha256": None}}, "runs": runs}
+          with open("build/pc/queue/tools/players/QUEUE.md", "w", encoding="utf-8") as f:
+              f.write("### q1-rehearsal (runner)\n\n```runner\n" + json.dumps(entry) + "\n```\n")
+          PY
+          python tools/players/run_entry.py --config build/pc/1201/runner-${{ matrix.server }}.json --entry q1
       - name: Show the results
         if: ${{ always() }}
         run: |
-          cat build/pc/results/*/players-summary.md || true
-          for d in build/pc/results/*/*/; do echo "== $d"; head -c 1500 "$d/problems.txt" || true; done
-          ! grep -L '"clean_save": true' build/pc/results/*/*/summary.json | grep .
+          cat build/pc/results/runner/q1/README.md || true
+          for f in $(find build/pc/results/runner/q1 -name problems.txt); do echo "== $f"; head -c 1500 "$f"; done
+          test -n "$(find build/pc/results/runner/q1 -name summary.json)"
+          ! find build/pc/results/runner/q1 -name summary.json -print0 | xargs -0 grep -L '"clean_save": true' | grep .
