@@ -1,0 +1,32 @@
+openjdk version "17.0.21.1" 2026-11-17
+OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
+== pack homestead 2.0.2 Homestead 2.0.2.mrpack
+Traceback (most recent call last):
+  File "repo-1201\tools\players\setup_server.py", line 212, in <module>
+    main()
+    ~~~~^^
+  File "repo-1201\tools\players\setup_server.py", line 183, in main
+    pack, overlay, loader = ms.fetch_pack(PACK, MC, downloads / "pack")
+                            ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "repo-1201\tools\ci\modded_smoke.py", line 179, in fetch_pack
+    ps.fetch(entry["downloads"][0], dest)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "repo-1201\tools\ci\pause_smoke.py", line 32, in fetch
+    shutil.copyfileobj(r, f)
+    ~~~~~~~~~~~~~~~~~~^^^^^^
+  File "<programs>\Python314\Lib\shutil.py", line 256, in copyfileobj
+    while buf := fsrc_read(length):
+                 ~~~~~~~~~^^^^^^^^
+  File "<programs>\Python314\Lib\http\client.py", line 484, in read
+    s = self.fp.read(amt)
+  File "<programs>\Python314\Lib\socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "<programs>\Python314\Lib\ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<programs>\Python314\Lib\ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+TimeoutError: The read operation timed out
