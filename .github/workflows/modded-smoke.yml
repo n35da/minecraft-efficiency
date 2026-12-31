@@ -47,6 +47,9 @@ jobs:
               travelersbackpack,immersive-aircraft,open-parties-and-claims
           - tag: create
             set: 'create=create-fabric'
+          # Create's machines, networks, contraptions and rails, stepped next to vanilla.
+          - tag: create-machines
+            machines: true
           # The whole pack the port is for, with its two additions.
           - tag: homestead
             args: >-
@@ -86,7 +89,17 @@ jobs:
           gh release download 1.4.112 -R gnembon/fabric-carpet -p "*.jar" -D build/carpet
           ls build/carpet
           echo "CARPET=$(ls build/carpet/*.jar | grep -v -e sources -e dev | head -1)" >> "$GITHUB_ENV"
+      - name: Run Create's machines
+        if: ${{ matrix.machines }}
+        run: |
+          python tools/ci/create_smoke.py \
+            --java "$JAVA_HOME_17_X64/bin/java" \
+            --fabric-api "${{ steps.v.outputs.api }}" \
+            --architectury "${{ steps.v.outputs.arch }}" \
+            --mod-jar "${{ steps.v.outputs.jar }}" \
+            --carpet "$CARPET"
       - name: Run the mod set
+        if: ${{ !matrix.machines }}
         env:
           SET: ${{ matrix.set }}
           EXTRA_SETS: ${{ github.event.inputs.sets }}
@@ -107,6 +120,8 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: modded-smoke-${{ matrix.tag }}-${{ github.sha }}
-          path: build/modded-smoke-results/**
+          path: |
+            build/modded-smoke-results/**
+            build/create-smoke-results/**
           if-no-files-found: ignore
           retention-days: 14
