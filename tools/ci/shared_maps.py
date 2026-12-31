@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Lists the mods of a pack that change a plain map or set held in a static field while the game
-runs, in code that a mixin into the game reaches.
+runs, or in the one object that such a field holds, in code that a mixin into the game reaches.
 
 The game ticks on one thread, so mods keep such maps without locks. With Tessellate two regions
 can change one at once. A real race is caught when it throws, but then the regions run one after
 the other for the rest of the session; this finds the candidates beforehand.
 
-    python tools/ci/shared_maps.py <mods folder>
+    python tools/ci/shared_maps.py <mods folder> [--show some/Class.field]...
 
 It reads the output of javap, so it needs a JDK. The calls are followed by name only, a few steps
 deep, inside one mod. A hit is a lead to read, not a proven race.
@@ -35,6 +35,10 @@ CHANGE = re.compile(r"(Interface)?Method (java/util/\w+|it/unimi/dsi/fastutil/\S
 # Code of the client, of start-up, of commands or of a data generator does not run in a region.
 ELSEWHERE = re.compile(r"client|datagen|/command|screen|gui|render|tooltip|/integration/(emi|jei|rei)",
                        re.I)
+
+
+# Mods whose authors ask that their code is not analysed.
+LEAVE_OUT = re.compile(r"streams.?reflowing", re.I)
 
 
 def class_text(folder, names):
@@ -85,9 +89,10 @@ def scan(jar):
                     mixins.add(f"{package}/{m.replace('.', '/')}")
         text = "".join(class_text(folder, classes[i:i + 400])
                        for i in range(0, len(classes), 400))
+    kinds, single = {}, set()
     plain, calls, changes = set(), collections.defaultdict(set), collections.defaultdict(set)
     for owner, name, body in methods(text):
-        if name == "<clinit>":
+        if name in ("<clinit>", owner.replace("/", ".").split(".")[-1]):
             last = None
             for op in body:
                 made = re.search(r"^new .*// class (\S+)", op)
@@ -97,16 +102,23 @@ def scan(jar):
                     last = "guava"
                 elif "Collections.synchronized" in op or "Concurrent" in op:
                     last = None
-                stored = re.search(r"^putstatic .*// Field (?:([\w/$]+)\.)?(\w+):", op)
+                stored = re.search(r"^put(static|field) .*// Field (?:([\w/$]+)\.)?(\w+):(\S+)", op)
                 if stored:
+                    field = (stored.group(2) or owner, stored.group(3))
                     if last:
-                        plain.add((stored.group(1) or owner, stored.group(2)))
+                        plain.add(field)
+                        kinds[field] = stored.group(4) + " = " + last
+                        if stored.group(1) == "field":
+                            kinds[field] += " (in an object)"
+                    if stored.group(1) == "static":
+                        single.add(stored.group(4)[1:-1])
                     last = None
-            continue
+            if name == "<clinit>":
+                continue
         here = (owner, name)
         held = None
         for op in body:
-            got = re.search(r"^getstatic .*// Field (?:([\w/$]+)\.)?(\w+):L(\S+);", op)
+            got = re.search(r"^get(?:static|field) .*// Field (?:([\w/$]+)\.)?(\w+):L(\S+);", op)
             if got:
                 held = (got.group(1) or owner, got.group(2))
             elif held and CHANGE.search(op):
@@ -138,20 +150,50 @@ def scan(jar):
     for field, writers in changes.items():
         if field not in plain:
             continue
+        if "(in an object)" in kinds[field] and field[0] not in single:
+            continue
         near = sorted(w for w in writers if w in reached and not ELSEWHERE.search(w[0]))
         if near:
-            hits[field] = near
+            hits[field + (kinds[field],)] = near
     return jar.name, hits, mixins, None
+
+
+def show(jar, wanted):
+    """Prints the code around each use of the wanted fields (class/Name.field)."""
+    with zipfile.ZipFile(jar) as z, tempfile.TemporaryDirectory() as folder:
+        there = set(z.namelist())
+        for want in wanted:
+            owner, field = want.rsplit(".", 1)
+            if owner + ".class" not in there:
+                continue
+            users = [n for n in there if n.endswith(".class")
+                     and owner.encode() in z.read(n) and field.encode() in z.read(n)]
+            z.extractall(folder, users)
+            print(f"=== {jar.name}: {want}")
+            for user, name, body in methods(class_text(folder, users)):
+                at = [i for i, op in enumerate(body) if re.search(rf"Field (\S*[./])?{re.escape(field)}:", op)]
+                if not at or name == "<clinit>":
+                    continue
+                locked = any(op.startswith("monitorenter") for op in body)
+                print(f"  {user.split('/')[-1]}.{name}{'  (takes a lock)' if locked else ''}")
+                for i in at[:6]:
+                    print("      " + " | ".join(re.sub(r"\s+// ", " ", re.sub(r"#\d+,?( +\d+)?", "", op))[:110]
+                                              for op in body[i:i + 5]))
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("mods", type=Path)
     p.add_argument("--jobs", type=int, default=4)
+    p.add_argument("--show", action="append", default=[], metavar="CLASS.FIELD",
+                   help="show the code that uses this field instead of the list")
     args = p.parse_args()
     jars = []
     with tempfile.TemporaryDirectory() as inner:
         for jar in sorted(args.mods.glob("*.jar")):
+            if LEAVE_OUT.search(jar.name):
+                print(f"left out: {jar.name}")
+                continue
             jars.append(jar)
             with zipfile.ZipFile(jar) as z:
                 for n in z.namelist():
@@ -160,10 +202,14 @@ def main():
                         target.write_bytes(z.read(n))
                         jars.append(target)
         print(f"{len(jars)} jar(s)", flush=True)
+        if args.show:
+            for jar in jars:
+                show(jar, args.show)
+            return
         with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
             for name, hits, _, _ in pool.map(scan, jars):
                 for field, writers in sorted(hits.items()):
-                    print(f"{name}: {field[0]}.{field[1]}  <- "
+                    print(f"{name}: {field[0]}.{field[1]}  {field[2]}  <- "
                           + ", ".join(f"{w[0].split('/')[-1]}.{w[1]}" for w in writers[:4]),
                           flush=True)
 
