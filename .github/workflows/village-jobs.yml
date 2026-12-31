@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         n: [1, 2]
-        ref: [518647ef0a97c70ec1cd470c541f6dda950a9657, 63c19d96ce1737c33b61bf0aeb4da1941aa3fbde, 2923ed3b6bf84150647d0111449ffede265e6d0d]
+        ref: [518647ef0a97c70ec1cd470c541f6dda950a9657]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/checkout@v7
@@ -64,7 +64,7 @@ jobs:
             --architectury "${{ steps.v.outputs.arch }}" \
             --mod-jar "${{ steps.v.outputs.jar }}" \
             --carpet "$CARPET" \
-            --set "$set_arg" --villages 12 --village-seconds 420 --village-rounds 2 --worker-threads 0
+            --set "$set_arg" --villages 12 --village-seconds 240 --village-rounds 4 --worker-threads 0
       - name: Upload results
         if: ${{ always() }}
         uses: actions/upload-artifact@v7

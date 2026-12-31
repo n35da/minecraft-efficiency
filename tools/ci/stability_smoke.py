@@ -226,6 +226,10 @@ def phase_sculk(server, args, data):
 
 # ---------------------------------------------------------------- villagers and job sites
 
+def job_sites(x, z):
+    return [(x + 6 + (i % 6) * 2, z - 12 + (i // 6) * 6) for i in range(12)]
+
+
 def place_village(server, x, z):
     x1, z1, x2, z2 = es.zone_box(x, z, 32)
     fill(server, x1, Y, z1, x2, Y, z2, "minecraft:stone")
@@ -233,8 +237,13 @@ def place_village(server, x, z):
     fill(server, x1 + 1, Y, z1 + 1, x2 - 1, Y, z2 - 1, "minecraft:stone")
     fill(server, x1 + 1, Y + 3, z1 + 1, x2 - 1, Y + 3, z2 - 1, "minecraft:light[level=15]")
     # Villagers west of the region border, their job sites and beds east of it.
-    for i, block in enumerate(WORKSTATIONS):
-        setblock(server, x + 6 + (i % 6) * 4, Y + 1, z - 12 + (i // 6) * 6, f"minecraft:{block}")
+    # A villager looks for a job site no further than 48 blocks away, so the glass keeps all of
+    # them within that of every site. In the wider room the last one or two waited until they
+    # happened to stroll closer, for more than four minutes at times, in vanilla as well.
+    fill(server, x - 18, Y, z1, x - 18, Y + 4, z2, "minecraft:glass")
+    fill(server, x - 18, Y, z + 20, x2, Y + 4, z + 20, "minecraft:glass")
+    for (sx, sz), block in zip(job_sites(x, z), WORKSTATIONS):
+        setblock(server, sx, Y + 1, sz, f"minecraft:{block}")
     for i in range(12):
         bx, bz = x + 6 + (i % 6) * 4, z + 8 + (i // 6) * 6
         setblock(server, bx, Y + 1, bz, "minecraft:red_bed[facing=north,part=foot]")
@@ -244,7 +253,7 @@ def place_village(server, x, z):
 
 def summon_villagers(server, x, z):
     for i in range(12):
-        server.send(f"summon minecraft:villager {x - 24 + (i % 4) * 5} {Y + 1} {z - 10 + (i // 4) * 8} "
+        server.send(f"summon minecraft:villager {x - 14 + (i % 4) * 3} {Y + 1} {z - 10 + (i // 4) * 8} "
                     "{Tags:[\"stvil\"],PersistenceRequired:1b}")
 
 
@@ -253,7 +262,7 @@ JOBLESS = "@e[tag=stvil,nbt={VillagerData:{profession:\"minecraft:none\"}}%s]"
 
 def village_state(server, x, z):
     """Which job sites are taken according to the game, and what each villager remembers."""
-    sites = ",".join(f"[{x + 6 + (i % 6) * 4},{z - 12 + (i // 6) * 6}]" for i in range(12))
+    sites = ",".join(f"[{sx},{sz}]" for sx, sz in job_sites(x, z))
     taken = server.command(f"script run map([{sites}], [_:0, _:1, poi(_:0, {Y + 1}, _:1)])",
                            r" = |rror", 30)
     who = f"@e[tag=stvil,x={x - 48},y=0,z={z - 48},dx=95,dy=319,dz=95]"
