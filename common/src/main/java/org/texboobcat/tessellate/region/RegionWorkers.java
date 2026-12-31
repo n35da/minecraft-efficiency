@@ -30,7 +30,9 @@ public final class RegionWorkers {
     }
 
     // Marker type so the guard and the chunk-access fast path can identify a worker cheaply.
-    public static final class WorkerThread extends Thread implements PhaseStats.WorkerMarker {
+    public static final class WorkerThread
+            extends org.texboobcat.tessellate.guard.RegionThreadContext.BoundThread
+            implements PhaseStats.WorkerMarker {
         private final int index;
         private final WorkerChunkCache<net.minecraft.world.level.chunk.LevelChunk> chunkCache =
             new WorkerChunkCache<>(chunk ->

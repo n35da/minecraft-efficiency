@@ -16,6 +16,17 @@ public final class RegionThreadContext {
     private RegionThreadContext() {
     }
 
+    // A thread that carries its own binding. Region workers ask for it several times for each
+    // chunk they read, and a field is quicker to find than a ThreadLocal's entry.
+    public abstract static class BoundThread extends Thread {
+        // Touched by this thread alone.
+        @Nullable private Binding binding;
+
+        protected BoundThread(Runnable target, String name) {
+            super(target, name);
+        }
+    }
+
     // One worker's binding to the region it is ticking.
     //
     // Besides the region, a binding carries what the ownership audit needs to answer quickly on
@@ -115,36 +126,46 @@ public final class RegionThreadContext {
     // chunk owned by another region apart from the unowned buffer between regions.
     public static void enter(Region region, String levelKey, @Nullable Object level,
                              @Nullable LongFunction<Region> ownerOf) {
-        CURRENT.set(new Binding(region, levelKey, level, ownerOf));
+        Binding binding = new Binding(region, levelKey, level, ownerOf);
+        if (Thread.currentThread() instanceof BoundThread bound) {
+            bound.binding = binding;
+        } else {
+            CURRENT.set(binding);
+        }
     }
 
     public static void exit() {
-        CURRENT.remove();
+        clear();
     }
 
     public static void clear() {
-        CURRENT.remove();
+        if (Thread.currentThread() instanceof BoundThread bound) {
+            bound.binding = null;
+        } else {
+            CURRENT.remove();
+        }
     }
 
     @Nullable
     public static Binding currentBinding() {
-        return CURRENT.get();
+        return Thread.currentThread() instanceof BoundThread bound
+            ? bound.binding : CURRENT.get();
     }
 
     @Nullable
     public static Region current() {
-        Binding binding = CURRENT.get();
+        Binding binding = currentBinding();
         return binding == null ? null : binding.region();
     }
 
     // The type the current worker is ticking, or null on the main thread or between ticks.
     @Nullable
     public static Object currentSubject() {
-        Binding binding = CURRENT.get();
+        Binding binding = currentBinding();
         return binding == null ? null : binding.subject();
     }
 
     public static boolean onMainThread() {
-        return CURRENT.get() == null;
+        return currentBinding() == null;
     }
 }
