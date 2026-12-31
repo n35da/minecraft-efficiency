@@ -595,6 +595,7 @@ public final class RegionalChunkGameTestCases {
         var pending = new net.minecraft.world.level.ChunkPos(outputPos.east(2));
         var tickets = source.chunkMap.getDistanceManager();
         int ticketLevel = net.minecraft.server.level.ChunkLevel.byStatus(ChunkStatus.FULL);
+        String before = holderState(source, pending);
         tickets.addTicket(net.minecraft.server.level.TicketType.UNKNOWN, pending, ticketLevel, pending);
         try {
             // Publish the holder without pumping the main-thread generation/completion tasks.
@@ -603,11 +604,11 @@ public final class RegionalChunkGameTestCases {
             promote.setAccessible(true);
             promote.invoke(source.chunkMap);
             helper.assertTrue(level.hasChunkAt(outputPos.east(2)), "pending chunk has no ticket");
+            String published = holderState(source, pending);
             RegionWorkers.runAllAndWait(List.of(() -> {
                 helper.assertTrue(source.getChunk(pending.x, pending.z, ChunkStatus.FULL, false) == null,
-                    "pending chunk unexpectedly completed before the worker probe: "
-                        + ((org.texboobcat.tessellate.mixin.ChunkMapInvoker) source.chunkMap)
-                            .tessellate$getVisibleChunkIfPresent(pending.toLong()).getLastAvailableStatus());
+                    "pending chunk unexpectedly completed before the worker probe: " + before + ", then "
+                        + published + ", now " + holderState(source, pending));
                 level.updateNeighbourForOutputSignal(outputPos, Blocks.STONE);
                 level.updateNeighbourForOutputSignal(outputPos.east(), Blocks.STONE);
             }, () -> { }));
@@ -620,6 +621,14 @@ public final class RegionalChunkGameTestCases {
             source.getChunk(pending.x, pending.z, ChunkStatus.FULL, true);
             tickets.removeTicket(net.minecraft.server.level.TicketType.UNKNOWN, pending, ticketLevel, pending);
         }
+    }
+
+    private static String holderState(net.minecraft.server.level.ServerChunkCache source,
+                                      net.minecraft.world.level.ChunkPos pos) {
+        var holder = ((org.texboobcat.tessellate.mixin.ChunkMapInvoker) source.chunkMap)
+            .tessellate$getVisibleChunkIfPresent(pos.toLong());
+        return holder == null ? "no holder"
+            : "level " + holder.getTicketLevel() + " with " + holder.getLastAvailableStatus();
     }
 
     private static void assertChunkPacketWaitsForOwner(GameTestHelper helper, ServerLevel level,
