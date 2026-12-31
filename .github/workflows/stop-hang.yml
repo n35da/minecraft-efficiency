@@ -23,11 +23,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [mod]
-        seed: [1, 2]
         # Both hangs on the PC came with the players spread out.
-        scenario: [travel, spread]
-        exclude: [{seed: 2, scenario: travel}]
+        variant: [mod, vanilla]
+        seed: [1]
+        scenario: [spread]
     name: stop (${{ matrix.variant }}, ${{ matrix.scenario }}, ${{ matrix.seed }})
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -57,16 +56,16 @@ jobs:
       - name: Stop it while it makes terrain
         run: |
           jar=$(ls fabric/build/libs/*.jar | grep -v -e '-dev' -e '-sources' | head -1)
-          for n in 1 2 3 4 5 6 7 8; do
+          for n in 1 2 3 4; do
             python tools/players/players_bench.py --server-dir build/pc/1201/homestead \
               --java "$JAVA_HOME_17_X64/bin/java" --xmx 8G --tessellate-jar "$jar" \
               --scenarios ${{ matrix.scenario }} --travel-loaded --stop-at-once --variants ${{ matrix.variant }} \
-              --settle $((5 + 5 * n + ${{ matrix.seed }})) --measure 5 --sprint 0 \
+              --settle $((5 + 5 * n + ${{ matrix.seed }})) --measure 5 --sprint 0 --load-timeout 15 \
               --jvm=-XX:G1HeapRegionSize=8M --jvm=-XX:GCLockerRetryAllocationCount=100 \
               --results build/pc/results
           done
       - name: What each stop did
-        if: ${{ !cancelled() }}
+        if: ${{ always() }}
         run: |
           python - <<'PY'
           import json
@@ -76,12 +75,19 @@ jobs:
               print(s["variant"], "clean:", s.get("clean_save"), "stop s:", s.get("stop_seconds"),
                     "died:", s.get("died"), s.get("error"))
               print("  exit code:", s.get("exit_code"), "problems:", s.get("save_problems"))
+              console = f.parent / "console.log"
+              if console.exists():
+                  lines = console.read_text(errors="replace").splitlines()
+                  stop = max((i for i, l in enumerate(lines) if ">>> stop" in l), default=len(lines))
+                  print("\n".join("  | " + l[:200] for l in lines[stop:stop + 60]))
               for dump in sorted(f.parent.glob("threads-*.txt")):
                   text = dump.read_text(errors="replace")
                   for block in text.split("\n\n"):
                       if block.startswith('"Server thread"') or ".adrenaline." in block \
                               or "getChunkOffThread" in block:
                           print("\n".join(l[:180] for l in block.splitlines()[:60]), "\n")
+                      elif "net.minecraft.class_" in block and "WAITING" not in block:
+                          print("\n".join(l[:180] for l in block.splitlines()[:14]), "\n")
           PY
       - name: What the stop hook waits for
         if: ${{ !cancelled() && matrix.variant == 'vanilla' }}

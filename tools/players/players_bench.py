@@ -502,7 +502,10 @@ def common_setup(server, log):
     server.command("difficulty normal", wait=0.5)
 
 
-def ensure_loaded(server, x, z, log, timeout=120):
+LOAD_TIMEOUT = 120  # --load-timeout
+
+
+def ensure_loaded(server, x, z, log, timeout=None):
     """Force-load the chunks around (x, z) and wait until they are loaded.
 
     Carpet's `player ... spawn` and `positioned over world_surface` both need the chunk loaded;
@@ -511,6 +514,7 @@ def ensure_loaded(server, x, z, log, timeout=120):
     """
     area = f"{x - 16} {z - 16} {x + 15} {z + 15}"
     server.command(f"forceload add {area}", wait=0.5)
+    timeout = timeout or LOAD_TIMEOUT
     end = time.time() + timeout
     while time.time() < end:
         out = server.command(f"execute if loaded {x} 64 {z}", wait=1.0)
@@ -1546,6 +1550,8 @@ def main():
     p.add_argument("--stop-at-once", action="store_true",
                    help="stop right after the measurement, without asking for reports, so that "
                         "the server is still making terrain when it stops")
+    p.add_argument("--load-timeout", type=float, default=LOAD_TIMEOUT,
+                   help="seconds to wait for the chunks where a player is to appear")
     p.add_argument("--spread-players", type=int, default=16)
     p.add_argument("--spark-profile", action="store_true",
                    help="profile all threads with spark during the measurement and save it")
@@ -1569,6 +1575,7 @@ def main():
     p.add_argument("--target-version", default="1.20.1")
     p.add_argument("--bot-version", default="26.1")
     args = p.parse_args()
+    globals()["LOAD_TIMEOUT"] = args.load_timeout
 
     args.server_dir = args.server_dir.resolve()
     # The server runs with the server folder as its working directory, so make paths absolute.
