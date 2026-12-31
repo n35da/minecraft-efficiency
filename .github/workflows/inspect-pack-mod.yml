@@ -1,0 +1,30 @@
+name: Look into a pack mod
+
+# Shows how a mod of the test pack uses the game, when a hook does not help as much as expected.
+
+on:
+  push:
+    branches: [claude/backport-1.20.1]
+    paths:
+      - '.github/workflows/inspect-pack-mod.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          curl -sf 'https://api.modrinth.com/v2/project/incendium/version?game_versions=%5B%221.20.1%22%5D&loaders=%5B%22fabric%22%5D' > v.json
+          jq -r '.[]|.version_number' v.json | head; url=$(jq -r '.[0].files[0].url' v.json)
+          curl -sfL -o mod.jar "$url"; mkdir x; cd x; unzip -q ../mod.jar
+          echo "== who changes the scores that every-tick searches ask for"
+          grep -rnoE 'scoreboard (players|objectives) (set|add|remove|operation|reset) [^ ]+( [^ ]+)?( [^ ]+)?' --include='*.mcfunction' . \
+            | grep -E 'in\.(frozen|cd_shield)' | sed 's|.*/functions/||' | sort | uniq -c | sort -rn | head -40
+          echo "== scores asked for in the clocks"
+          grep -rnoE 'scores=\{[^}]*\}' --include='*.mcfunction' . | grep '/clocks/' | sed 's|.*/functions/||' | sort | uniq -c
+          echo "== commands of the every-tick clock"
+          sed -E 's/@e\[[^]]*\]/@e[..]/g' $(find . -path '*incendium/functions/clocks/main.mcfunction') | cut -c1-70
