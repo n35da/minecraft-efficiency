@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.texboobcat.tessellate.mixin.accessor.ScoreboardAccessor;
-import org.texboobcat.tessellate.region.ScoreBounds;
+import org.texboobcat.tessellate.region.ObjectiveScores;
 import org.texboobcat.tessellate.region.SeenTags;
 import org.texboobcat.tessellate.region.SelectorNeeds;
 import org.texboobcat.tessellate.region.TypesInTag;
@@ -70,8 +70,8 @@ public abstract class EntitySelectorMixin implements SelectorNeeds.Holder {
     @Unique
     private static boolean tessellate$nobodyHas(ServerLevel level, SelectorNeeds.ScoreNeed need) {
         Objective objective = level.getScoreboard().getObjective(need.objective());
-        if (objective == null || ((ScoreBounds.Holder) objective).tessellate$scoreBounds()
-                .neverIn(need.min(), need.max())) {
+        if (objective == null
+                || ObjectiveScores.of(objective).noneIn(need.min(), need.max())) {
             return true;
         }
         var holders = ((ScoreboardAccessor) level.getScoreboard()).tessellate$playerScores();

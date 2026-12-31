@@ -1,19 +1,21 @@
 package org.texboobcat.tessellate.mixin;
 
 import net.minecraft.world.scores.Objective;
+import net.minecraft.world.scores.Score;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
-import org.texboobcat.tessellate.region.ScoreBounds;
+import org.texboobcat.tessellate.region.NonZeroScores;
+import org.texboobcat.tessellate.region.ObjectiveScores;
 
-// Remembers which scores the objective has seen, for EntitySelectorMixin.
+// Remembers which scores of the objective are not zero, for EntitySelectorMixin.
 @Mixin(Objective.class)
-public abstract class ObjectiveMixin implements ScoreBounds.Holder {
+public abstract class ObjectiveMixin implements ObjectiveScores {
 
     @Unique
-    private final ScoreBounds tessellate$bounds = new ScoreBounds();
+    private final NonZeroScores<Score> tessellate$nonZero = new NonZeroScores<>(Score::getScore);
 
     @Override
-    public ScoreBounds tessellate$scoreBounds() {
-        return this.tessellate$bounds;
+    public NonZeroScores<Score> tessellate$nonZeroScores() {
+        return this.tessellate$nonZero;
     }
 }

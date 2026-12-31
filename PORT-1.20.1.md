@@ -33,8 +33,8 @@ Different from the 26.3 version:
   Horizons and MCA Reborn) that `players_bench.py` and `run_entry.py` use.
 - Entity selectors ask for tags before anything else (`EntitySelectorParserMixin`). Datapacks run on
   the main thread, and in Homestead their selectors were the largest part of it.
-- A selector that asks for a tag no entity has had since the start, or for a score in a range nobody has had, ends
-  at once (`EntitySelectorMixin`, `ScoreBounds`). Datapacks look for their bosses that way every tick.
+- A selector that asks for a tag no entity has had since the start, or for a score in a range nobody has, ends
+  at once (`EntitySelectorMixin`, `NonZeroScores`). Datapacks look for their bosses that way every tick.
 - A selector for a tag of types, such as `@e[type=#skeletons]`, walks only the entities of those types
   (`TypesInTag`, `EntityLookupMixin`), as one for a single type already did.
 - On Java 17 to 21 a large world's shutdown can fail with a false OutOfMemoryError (JDK-8192647).

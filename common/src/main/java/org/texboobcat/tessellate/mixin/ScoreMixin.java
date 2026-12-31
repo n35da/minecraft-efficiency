@@ -6,11 +6,10 @@ import net.minecraft.world.scores.Score;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.texboobcat.tessellate.region.ScoreBounds;
+import org.texboobcat.tessellate.region.ObjectiveScores;
 
 // Every score starts at zero and changes only through setScore, loading included.
 @Mixin(Score.class)
@@ -23,19 +22,22 @@ public abstract class ScoreMixin {
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void tessellate$noteStart(CallbackInfo ci) {
-        tessellate$note(0);
-    }
-
-    // Before the score changes, so that no search can miss it.
-    @Inject(method = "setScore", at = @At("HEAD"))
-    private void tessellate$noteChange(int score, CallbackInfo ci) {
-        tessellate$note(score);
-    }
-
-    @Unique
-    private void tessellate$note(int score) {
         if (this.objective != null) {
-            ((ScoreBounds.Holder) this.objective).tessellate$scoreBounds().note(score);
+            ObjectiveScores.of(this.objective).created();
+        }
+    }
+
+    @Inject(method = "setScore", at = @At("HEAD"))
+    private void tessellate$beforeChange(int value, CallbackInfo ci) {
+        if (this.objective != null) {
+            ObjectiveScores.of(this.objective).willBe((Score) (Object) this, value);
+        }
+    }
+
+    @Inject(method = "setScore", at = @At("RETURN"))
+    private void tessellate$afterChange(int value, CallbackInfo ci) {
+        if (this.objective != null) {
+            ObjectiveScores.of(this.objective).changed((Score) (Object) this);
         }
     }
 }

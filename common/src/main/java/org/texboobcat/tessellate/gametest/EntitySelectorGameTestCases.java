@@ -139,7 +139,16 @@ public final class EntitySelectorGameTestCases {
             check(helper, level, "@e[scores={" + name + "=..2}]", e -> false, 0);
             check(helper, level, "@e[scores={ " + name + " = 3 }]", e -> e == mob, 1);
             check(helper, level, "@e[scores={" + name + "=-5..4}]", e -> e == mob, 1);
+            // A countdown that ends, and starts again.
+            score.setScore(0);
+            check(helper, level, byScore, e -> false, 0);
+            score.increment();
+            check(helper, level, byScore, e -> e == mob, 1);
             scoreboard.resetPlayerScore(mob.getScoreboardName(), objective);
+            check(helper, level, byScore, e -> false, 0);
+            scoreboard.getOrCreatePlayerScore(mob.getScoreboardName(), objective).setScore(2);
+            check(helper, level, byScore, e -> e == mob, 1);
+            scoreboard.resetPlayerScore(mob.getScoreboardName(), null);
             check(helper, level, byScore, e -> false, 0);
         } finally {
             scoreboard.removeObjective(objective);
