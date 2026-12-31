@@ -184,6 +184,7 @@ def first_run(server, args, data, compare, variant):
     if "mod" in variant:
         server.command("tessellate regions", r"total: \d+ region", 30)
         server.command("tessellate violations", r"(?i)violation", 30)
+        server.command("tessellate phases", r"spawn reservations", 30)
         server.command("tessellate demoted", r"shared-state races", 30)
     ps.freeze(server)
     data["snapshot"] = {"state": state(server), "track_networks": networks(server),

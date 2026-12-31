@@ -1011,7 +1011,7 @@ def collect_logs(work, out, label, result, name):
     result["error_lines"] = [l for l in lines if "/ERROR]" in l][:40]
     result["warn_error_lines"] = sum(1 for l in lines if "/WARN]" in l or "/ERROR]" in l)
     result["regions_report"] = [l for l in lines if re.search(
-        r"execution:|total: \d+ region|violation|near unloaded|on main for safety|deferred", l)][:30]
+        r"execution:|total: \d+ region|violation|near unloaded|on main for safety|deferred|^boundary ", l)][:60]
     result["datapack_lines"] = [l for l in lines if re.search(r"(?i)data ?pack|edgepack", l)][:10]
     if "mod" in name:
         checks["no_fallback_or_race"] = not problems

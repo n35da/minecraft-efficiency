@@ -338,7 +338,7 @@ def run_variant(name, args, base, mods, results, label):
                                   if "ompatibility fix" in l or ("compat." in l and "/ERROR]" in l)][:20]
         result["warn_error_lines"] = sum(1 for l in lines if "/WARN]" in l or "/ERROR]" in l)
         result["regions_report"] = [l for l in lines
-                                    if re.search(r"execution:|total: \d+ region|violation|near unloaded|on main for safety|deferred|chunk-holder sorting|spawn candidates|spawn-state lookups|ticking chunks asked|scheduled-tick containers", l)][:30]
+                                    if re.search(r"execution:|total: \d+ region|violation|near unloaded|on main for safety|deferred|chunk-holder sorting|spawn candidates|spawn-state lookups|ticking chunks asked|scheduled-tick containers|^boundary ", l)][:60]
         if name != "vanilla":
             checks["no_fallback_or_race"] = not problems
             checks["no_worker_errors"] = not worker_errors
