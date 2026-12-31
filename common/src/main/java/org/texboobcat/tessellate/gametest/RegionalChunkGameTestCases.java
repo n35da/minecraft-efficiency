@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,8 +19,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.level.chunk.ChunkStatus;
-import net.minecraft.world.level.pathfinder.PathType;
-import net.minecraft.world.level.pathfinder.PathTypeCache;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.ticks.ScheduledTick;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.monster.Monster;
@@ -72,10 +71,10 @@ public final class RegionalChunkGameTestCases {
         // A single region runs on the main thread, so force a distant chunk: its own region
         // makes two, and the drains go to workers.
         ServerLevel level = helper.getLevel();
-        net.minecraft.world.level.ChunkPos far = net.minecraft.world.level.ChunkPos.containing(
+        net.minecraft.world.level.ChunkPos far = new net.minecraft.world.level.ChunkPos(
             helper.absolutePos(BlockPos.ZERO).offset(16 * 300, 0, -16 * 300));
         // GameTestRunner unforces every forced chunk when the batch ends.
-        level.setChunkForced(far.x(), far.z(), true);
+        level.setChunkForced(far.x, far.z, true);
         boolean parallel = Config.regionsEnabled && Config.scopedScheduledTicks
             && Config.parallelTickingConfigured();
         // The far chunk may hold no scheduled tick of its own (a flake on Dec 24, 1 in 40):
@@ -123,16 +122,15 @@ public final class RegionalChunkGameTestCases {
                 level.setChunkForced(far.getX() >> 4, far.getZ() >> 4, true);
                 helper.assertTrue(level.isPositionEntityTicking(near)
                     && level.isPositionEntityTicking(far), "waiting for both chunks to tick");
-                index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(near));
-                index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(far));
-                owners[0] = index.regionForChunk(net.minecraft.world.level.ChunkPos.containing(near));
-                owners[1] = index.regionForChunk(net.minecraft.world.level.ChunkPos.containing(far));
+                index.leaseChunk(net.minecraft.world.level.ChunkPos.asLong(near));
+                index.leaseChunk(net.minecraft.world.level.ChunkPos.asLong(far));
+                owners[0] = index.regionForChunk(new net.minecraft.world.level.ChunkPos(near));
+                owners[1] = index.regionForChunk(new net.minecraft.world.level.ChunkPos(far));
                 helper.assertTrue(owners[0] != null && owners[1] != null && owners[0] != owners[1],
                     "waiting for the two chunks to belong to two regions");
             })
             .thenExecute(() -> {
-                pig[0] = net.minecraft.world.entity.EntityType.PIG.create(level,
-                    net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                pig[0] = net.minecraft.world.entity.EntityType.PIG.create(level);
                 helper.assertTrue(pig[0] != null, "could not create a pig");
                 pig[0].setPos(far.getX() + 0.5, far.getY(), far.getZ() + 0.5);
                 level.addFreshEntity(pig[0]);
@@ -167,9 +165,7 @@ public final class RegionalChunkGameTestCases {
             "no chest block entity");
         net.minecraft.world.level.block.entity.ChestBlockEntity chest =
             (net.minecraft.world.level.block.entity.ChestBlockEntity) level.getBlockEntity(chestPos);
-        chest.setLootTable(net.minecraft.resources.ResourceKey.create(
-                net.minecraft.core.registries.Registries.LOOT_TABLE,
-                net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/shipwreck_map")),
+        chest.setLootTable(new net.minecraft.resources.ResourceLocation("chests/shipwreck_map"),
             20261223L);
         Region[] owner = new Region[1];
         helper.startSequence()
@@ -177,17 +173,17 @@ public final class RegionalChunkGameTestCases {
                 level.setChunkForced(far.getX() >> 4, far.getZ() >> 4, true);
                 helper.assertTrue(level.isPositionEntityTicking(chestPos)
                     && level.isPositionEntityTicking(far), "waiting for both chunks to tick");
-                index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(chestPos));
-                index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(far));
-                owner[0] = index.regionForChunk(net.minecraft.world.level.ChunkPos.containing(chestPos));
-                Region other = index.regionForChunk(net.minecraft.world.level.ChunkPos.containing(far));
+                index.leaseChunk(net.minecraft.world.level.ChunkPos.asLong(chestPos));
+                index.leaseChunk(net.minecraft.world.level.ChunkPos.asLong(far));
+                owner[0] = index.regionForChunk(new net.minecraft.world.level.ChunkPos(chestPos));
+                Region other = index.regionForChunk(new net.minecraft.world.level.ChunkPos(far));
                 helper.assertTrue(owner[0] != null && other != null && owner[0] != other,
                     "waiting for the two chunks to belong to two regions");
             })
             .thenExecute(() -> assertUnpackStopsOnAWorker(helper, level, index, owner[0], chest))
             .thenExecute(() -> level.setBlockAndUpdate(hopperPos, Blocks.HOPPER.defaultBlockState()))
             .thenWaitUntil(() -> {
-                helper.assertTrue(chest.getLootTable() == null, "the chest is not unpacked yet");
+                helper.assertTrue(lootTable(chest) == null, "the chest is not unpacked yet");
                 int items = 0;
                 for (BlockPos pos : List.of(chestPos, hopperPos)) {
                     if (level.getBlockEntity(pos) instanceof net.minecraft.world.Container container) {
@@ -201,6 +197,12 @@ public final class RegionalChunkGameTestCases {
                     "parallel ticking stopped: " + RegionTracker.degradeReason());
             })
             .thenSucceed();
+    }
+
+    private static net.minecraft.resources.ResourceLocation lootTable(
+            net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
+        return ((org.texboobcat.tessellate.mixin.accessor.RandomizableContainerAccessor) chest)
+            .tessellate$lootTable();
     }
 
     // A hopper's read of the chest on a worker, as its tick does it: the unpack must stop before
@@ -217,7 +219,7 @@ public final class RegionalChunkGameTestCases {
             RegionThreadContext.enter(region, index.levelKey(), level, index.ownerLookup());
             RegionThreadContext.Binding binding = RegionThreadContext.currentBinding();
             Object previous = binding.enterSubject(
-                net.minecraft.world.level.block.entity.BlockEntityTypes.HOPPER);
+                net.minecraft.world.level.block.entity.BlockEntityType.HOPPER);
             try {
                 chest.getItem(0);
             } catch (Throwable failure) {
@@ -232,7 +234,7 @@ public final class RegionalChunkGameTestCases {
             helper.assertTrue(stop.get() instanceof
                     org.texboobcat.tessellate.region.EntityMainThreadRetry.Miss,
                 "unpacking on a worker did not stop for a rerun: " + stop.get());
-            helper.assertTrue(chest.getLootTable() != null,
+            helper.assertTrue(lootTable(chest) != null,
                 "the stopped unpack cleared the loot table, so the rerun would find no loot");
         }
     }
@@ -265,8 +267,8 @@ public final class RegionalChunkGameTestCases {
         net.minecraft.world.level.pathfinder.Path[] before = new net.minecraft.world.level.pathfinder.Path[1];
         helper.startSequence()
             .thenWaitUntil(() -> {
-                index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(goal));
-                region[0] = index.regionForChunk(net.minecraft.world.level.ChunkPos.containing(goal));
+                index.leaseChunk(net.minecraft.world.level.ChunkPos.asLong(goal));
+                region[0] = index.regionForChunk(new net.minecraft.world.level.ChunkPos(goal));
                 helper.assertTrue(region[0] != null, "waiting for the test chunk to join a region");
             })
             .thenWaitUntil(() -> helper.assertTrue(mob.onGround() && mob.getNavigation().moveTo(
@@ -326,12 +328,12 @@ public final class RegionalChunkGameTestCases {
         helper.startSequence()
             .thenExecute(() -> level.setChunkForced(far.getX() >> 4, far.getZ() >> 4, true))
             .thenWaitUntil(() -> helper.assertTrue(index.regionForChunk(
-                    net.minecraft.world.level.ChunkPos.containing(far)) != null,
+                    new net.minecraft.world.level.ChunkPos(far)) != null,
                 "waiting for the far chunk to join a region"))
             .thenIdle(20)
             .thenExecute(() -> level.setChunkForced(far.getX() >> 4, far.getZ() >> 4, false))
             .thenWaitUntil(() -> helper.assertTrue(index.regionForChunk(
-                    net.minecraft.world.level.ChunkPos.containing(far)) == null,
+                    new net.minecraft.world.level.ChunkPos(far)) == null,
                 "waiting for the far chunk to leave its region"))
             .thenIdle(20)
             .thenExecute(() -> {
@@ -353,12 +355,12 @@ public final class RegionalChunkGameTestCases {
         net.minecraft.world.level.ChunkPos pos = chunk.getPos();
         net.minecraft.server.level.ChunkHolder holder =
             ((org.texboobcat.tessellate.mixin.ChunkMapInvoker) level.getChunkSource().chunkMap)
-                .tessellate$getVisibleChunks().get(pos.pack());
+                .tessellate$getVisibleChunks().get(pos.toLong());
         helper.assertTrue(holder != null && holder.getTickingChunk() == chunk,
             "the test chunk is not ticking");
         it.unimi.dsi.fastutil.longs.Long2ObjectMap<net.minecraft.server.level.ChunkHolder> visible =
             new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
-        visible.put(pos.pack(), holder);
+        visible.put(pos.toLong(), holder);
         it.unimi.dsi.fastutil.longs.Long2ObjectMap<net.minecraft.server.level.ChunkHolder> gone =
             new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
         List<net.minecraft.world.level.chunk.LevelChunk> one = List.of(chunk);
@@ -376,54 +378,6 @@ public final class RegionalChunkGameTestCases {
         helper.succeed();
     }
 
-    // mt.31: createState skips the spawn-settings lookup for pigs (no biome gives them a spawn
-    // cost) and gets the same costs as vanilla: each call is compared first, then skipped.
-    public static void spawnStateLookupsMatchVanilla(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        List<Entity> pigs = new ArrayList<>();
-        long checksBefore = org.texboobcat.tessellate.region.SpawnCostLookups.checks();
-        long differencesBefore = org.texboobcat.tessellate.region.SpawnCostLookups.differences();
-        long stoppedBefore = org.texboobcat.tessellate.region.SpawnCostLookups.stoppedLevels();
-        long[] skippedBefore = new long[1];
-        helper.assertFalse(org.texboobcat.tessellate.region.SpawnCostLookups
-                .collectTypesWithCost(level).contains(net.minecraft.world.entity.EntityType.PIG),
-            "pigs have a spawn cost in some biome");
-        helper.assertTrue(org.texboobcat.tessellate.region.SpawnCostLookups
-                .collectTypesWithCost(level).contains(net.minecraft.world.entity.EntityType.ENDERMAN),
-            "endermen have no spawn cost in any biome (soul sand valley gives them one)");
-        helper.startSequence()
-            .thenExecute(() -> {
-                org.texboobcat.tessellate.region.SpawnCostLookups.checkEveryCall = true;
-                for (int i = 0; i < 12; i++) {
-                    Entity pig = net.minecraft.world.entity.EntityType.PIG.create(level,
-                        net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-                    helper.assertTrue(pig != null, "no pig");
-                    BlockPos pos = helper.absolutePos(new BlockPos(1 + i % 4, 1, 1 + i / 4));
-                    pig.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-                    level.addFreshEntity(pig);
-                    pigs.add(pig);
-                }
-            })
-            .thenIdle(20)
-            .thenExecute(() -> {
-                org.texboobcat.tessellate.region.SpawnCostLookups.checkEveryCall = false;
-                skippedBefore[0] = org.texboobcat.tessellate.region.SpawnCostLookups.skipped();
-            })
-            .thenIdle(20)
-            .thenExecute(() -> {
-                pigs.forEach(Entity::discard);
-                helper.assertTrue(org.texboobcat.tessellate.region.SpawnCostLookups.checks()
-                    > checksBefore, "no spawn-state call was compared with vanilla's");
-                helper.assertTrue(org.texboobcat.tessellate.region.SpawnCostLookups.differences()
-                    == differencesBefore, "a skipped lookup differed from vanilla's spawn cost");
-                helper.assertTrue(org.texboobcat.tessellate.region.SpawnCostLookups.stoppedLevels()
-                    == stoppedBefore, "a level stopped skipping the spawn-settings lookup");
-                helper.assertTrue(org.texboobcat.tessellate.region.SpawnCostLookups.skipped()
-                    > skippedBefore[0], "createState never skipped a lookup");
-            })
-            .thenSucceed();
-    }
-
     // mt.34 (q30): a chunk miss on a worker leaves CrashReport.forThrowable before any report is
     // built, so vanilla's tick guards pass it on without the costly system report.
     public static void chunkMissBuildsNoCrashReport(GameTestHelper helper) {
@@ -431,7 +385,7 @@ public final class RegionalChunkGameTestCases {
         LevelRegionIndex index = RegionTracker.index(level);
         helper.assertTrue(index != null, "test level has no region index");
         Region region = index.regionForChunk(
-            net.minecraft.world.level.ChunkPos.containing(helper.absolutePos(BlockPos.ZERO)));
+            new net.minecraft.world.level.ChunkPos(helper.absolutePos(BlockPos.ZERO)));
         helper.assertTrue(region != null, "the test area has no region");
         AtomicReference<Object> outcome = new AtomicReference<>();
         RegionWorkers.runAllAndWait(List.of(() -> {
@@ -467,7 +421,7 @@ public final class RegionalChunkGameTestCases {
         LevelRegionIndex index = RegionTracker.index(level);
         helper.assertTrue(index != null, "test level has no region index");
         BlockPos pos = helper.absolutePos(BlockPos.ZERO);
-        net.minecraft.world.level.ChunkPos chunkPos = net.minecraft.world.level.ChunkPos.containing(pos);
+        net.minecraft.world.level.ChunkPos chunkPos = new net.minecraft.world.level.ChunkPos(pos);
         Region region = index.regionForChunk(chunkPos);
         helper.assertTrue(region != null, "the test area has no region");
         helper.assertTrue(level.getBlockTicks() instanceof RegionalLevelTicks<?>,
@@ -480,10 +434,10 @@ public final class RegionalChunkGameTestCases {
         long fullBefore = RegionalLevelTicks.fullRehomes();
         long partialBefore = RegionalLevelTicks.partialRehomes();
         ticks.addContainer(chunkPos, chunkTicks);
-        helper.assertFalse(ticks.isOwnedBy(chunkPos.pack(), region),
+        helper.assertFalse(ticks.isOwnedBy(chunkPos.toLong(), region),
             "a new container should start unowned");
         ticks.reconcile(index);
-        helper.assertTrue(ticks.isOwnedBy(chunkPos.pack(), region),
+        helper.assertTrue(ticks.isOwnedBy(chunkPos.toLong(), region),
             "the new container was not placed in its region's scheduler");
         helper.assertTrue(RegionalLevelTicks.partialRehomes() == partialBefore + 1
                 && RegionalLevelTicks.fullRehomes() == fullBefore,
@@ -692,7 +646,7 @@ public final class RegionalChunkGameTestCases {
                 loadedPos.getX() >> 4, loadedPos.getZ() >> 4, ChunkStatus.FULL, true);
             completed.set(future.isDone());
             if (future.isDone()) {
-                future.join().ifSuccess(ignored -> succeeded.set(true));
+                future.join().ifLeft(ignored -> succeeded.set(true));
             }
         }, () -> { }));
         helper.assertTrue(completed.get() && succeeded.get(),
@@ -728,9 +682,9 @@ public final class RegionalChunkGameTestCases {
                 level.setChunkForced(regionPos.getX() >> 4, regionPos.getZ() >> 4, true);
                 helper.assertTrue(level.isPositionEntityTicking(regionPos),
                     "waiting for the test chunk to become entity-ticking");
-                index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(regionPos));
+                index.leaseChunk(net.minecraft.world.level.ChunkPos.asLong(regionPos));
                 owner[0] = index.regionForChunk(
-                    net.minecraft.world.level.ChunkPos.containing(regionPos));
+                    new net.minecraft.world.level.ChunkPos(regionPos));
                 helper.assertTrue(owner[0] != null, "test chunk has no region owner");
             })
             .thenExecute(() -> TessellateApi.executeOnRegion(level, regionPos, () -> {
@@ -788,7 +742,7 @@ public final class RegionalChunkGameTestCases {
                 TessellateApi.registerMainThreadEntity(EntityType.MARKER);
                 Entity probe = new Entity(EntityType.MARKER, level) {
                     @Override
-                    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+                    protected void defineSynchedData() {
                     }
 
                     @Override
@@ -900,7 +854,7 @@ public final class RegionalChunkGameTestCases {
                 helper.assertTrue(!monsters.isEmpty(),
                     "regional natural spawning produced no hostile mob in region "
                         + currentLocation + "; difficulty=" + level.getDifficulty()
-                        + ", time=" + level.getOverworldClockTime()
+                        + ", time=" + level.getDayTime()
                         + ", spawning=" + PhaseStats.snapshot(PhaseStats.Phase.NATURAL_SPAWNING)
                         + ", reservations=" + ParallelNaturalSpawner.stats());
                 // Count what vanilla's per-player cap counts: non-persistent monsters whose
@@ -979,17 +933,17 @@ public final class RegionalChunkGameTestCases {
     }
 
     private static boolean hasPlayerLoadingTicket(ServerLevel level, BlockPos pos) {
-        net.minecraft.world.level.TicketStorage tickets =
-            ((org.texboobcat.tessellate.mixin.ChunkMapInvoker) level.getChunkSource().chunkMap)
-                .tessellate$getTicketStorage();
+        var tickets = ((org.texboobcat.tessellate.mixin.accessor.DistanceManagerAccessor)
+            level.getChunkSource().chunkMap.getDistanceManager()).tessellate$getTickets();
         int cx = pos.getX() >> 4;
         int cz = pos.getZ() >> 4;
         int radius = level.getServer().getPlayerList().getViewDistance() + 1;
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
-                long chunk = net.minecraft.world.level.ChunkPos.pack(cx + dx, cz + dz);
-                if (tickets.getTickets(chunk).stream().anyMatch(ticket ->
-                        ticket.getType() == net.minecraft.server.level.TicketType.PLAYER_LOADING)) {
+                long chunk = net.minecraft.world.level.ChunkPos.asLong(cx + dx, cz + dz);
+                var held = tickets.get(chunk);
+                if (held != null && held.stream().anyMatch(ticket ->
+                        ticket.getType() == net.minecraft.server.level.TicketType.PLAYER)) {
                     return true;
                 }
             }
@@ -1006,7 +960,7 @@ public final class RegionalChunkGameTestCases {
             + ", region=" + regionId(region)
             + ", entityTicking=" + level.isPositionEntityTicking(probe.blockPosition())
             + ", ownerless=" + ownerless(index.orphanMembers())
-            + ", " + chunkLoadState(level, probe.chunkPosition().pack());
+            + ", " + chunkLoadState(level, probe.chunkPosition().toLong());
     }
 
     private static void assertMovedSpawnIsKept(GameTestHelper helper, ServerLevel level, BlockPos start,
@@ -1014,15 +968,14 @@ public final class RegionalChunkGameTestCases {
         // A naturally spawned mob that moves between its reservation and its spawn is kept, and
         // natural spawning stays multithreaded (review-mt19 R2).
         ParallelNaturalSpawner.Stats spawnBefore = ParallelNaturalSpawner.stats();
-        net.minecraft.world.entity.monster.zombie.Zombie spawned =
-            net.minecraft.world.entity.EntityType.ZOMBIE.create(level,
-                net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+        net.minecraft.world.entity.monster.Zombie spawned =
+            net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
         helper.assertTrue(spawned != null, "could not create a zombie");
         spawned.setPos(start.getX() + 0.5, start.getY(), start.getZ() + 0.5);
         // Natural spawning admits a mob only near a player.
         ServerPlayer watcher = mockPlayerFactory.apply(level, "test-mock-spawn-watcher");
         watcher.teleportTo(level, start.getX() + 0.5, start.getY(), start.getZ() + 0.5, Set.of(),
-            0.0F, 0.0F, false);
+            0.0F, 0.0F);
         ParallelNaturalSpawner.State spawnState = new ParallelNaturalSpawner.State(level, 289,
             it.unimi.dsi.fastutil.objects.Object2IntMaps.emptyMap(), List.of(),
             chunk -> level.getChunkSource().getChunkNow(
@@ -1053,15 +1006,12 @@ public final class RegionalChunkGameTestCases {
             BiFunction<ServerLevel, String, ServerPlayer> mockPlayerFactory) {
         // A throttled region never slices a player or what the player rides (S11).
         ServerPlayer rower = mockPlayerFactory.apply(level, "test-mock-rower");
-        Entity boat = net.minecraft.world.entity.EntityType.OAK_BOAT.create(level,
-            net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-        Entity sliced = net.minecraft.world.entity.EntityType.PIG.create(level,
-            net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        Entity boat = net.minecraft.world.entity.EntityType.BOAT.create(level);
+        Entity sliced = net.minecraft.world.entity.EntityType.PIG.create(level);
         helper.assertTrue(boat != null && sliced != null, "could not create a boat and a pig");
         boat.setPos(start.getX() + 0.5, start.getY(), start.getZ() + 4.5);
         level.addFreshEntity(boat);
-        rower.teleportTo(level, boat.getX(), boat.getY(), boat.getZ(), Set.of(), 0.0F, 0.0F,
-            false);
+        rower.teleportTo(level, boat.getX(), boat.getY(), boat.getZ(), Set.of(), 0.0F, 0.0F);
         helper.assertTrue(rower.startRiding(boat), "the player could not ride the boat");
         int pigSlices = 0;
         for (int slice = 0; slice < 4; slice++) {
@@ -1087,11 +1037,9 @@ public final class RegionalChunkGameTestCases {
         try {
             BlockPos killAt = start.above(3);
             net.minecraft.world.entity.npc.Villager victim =
-                net.minecraft.world.entity.EntityType.VILLAGER.create(level,
-                    net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-            net.minecraft.world.entity.monster.zombie.Zombie zombie =
-                net.minecraft.world.entity.EntityType.ZOMBIE.create(level,
-                    net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                net.minecraft.world.entity.EntityType.VILLAGER.create(level);
+            net.minecraft.world.entity.monster.Zombie zombie =
+                net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
             helper.assertTrue(victim != null && zombie != null,
                 "could not create a villager and a zombie");
             victim.setPos(killAt.getX() + 0.5, killAt.getY(), killAt.getZ() + 0.5);
@@ -1100,12 +1048,12 @@ public final class RegionalChunkGameTestCases {
             level.addFreshEntity(zombie);
             RegionWorkers.runAllAndWait(List.of(bound.apply(
                 () -> org.texboobcat.tessellate.region.CompatibilityTicks.tickEntity(zombie,
-                    e -> victim.hurtServer(level, level.damageSources().mobAttack(zombie),
+                    e -> victim.hurt(level.damageSources().mobAttack(zombie),
                         1000.0F))), () -> { }));
             RegionTracker.quiesceAndDrain();
-            List<net.minecraft.world.entity.monster.zombie.ZombieVillager> converted =
+            List<net.minecraft.world.entity.monster.ZombieVillager> converted =
                 level.getEntitiesOfClass(
-                    net.minecraft.world.entity.monster.zombie.ZombieVillager.class,
+                    net.minecraft.world.entity.monster.ZombieVillager.class,
                     new AABB(killAt).inflate(3.0));
             helper.assertTrue(!converted.isEmpty(),
                 "a zombie's kill on a worker left no zombie villager");
@@ -1127,7 +1075,7 @@ public final class RegionalChunkGameTestCases {
         }
         ServerPlayer here = mockPlayerFactory.apply(level, "test-mock-criteria-here");
         here.teleportTo(level, start.getX() + 0.5, start.getY(), start.getZ() + 0.5, Set.of(),
-            0.0F, 0.0F, false);
+            0.0F, 0.0F);
         ServerPlayer away = mockPlayerFactory.apply(nether, "test-mock-criteria-away");
         MainThreadBoundaries.Snapshot before = MainThreadBoundaries.snapshot(
             MainThreadBoundaries.Boundary.CROSS_REGION_WRITES);
@@ -1135,7 +1083,7 @@ public final class RegionalChunkGameTestCases {
             RegionThreadContext.enter(region, index.levelKey(), level, index.ownerLookup());
             try {
                 ((org.texboobcat.tessellate.mixin.SimpleCriterionTriggerInvoker)
-                    net.minecraft.advancements.triggers.CriteriaTriggers.LOCATION)
+                    net.minecraft.advancements.CriteriaTriggers.LOCATION)
                     .tessellate$trigger(here, instance -> true);
             } finally {
                 RegionThreadContext.exit();
@@ -1149,7 +1097,7 @@ public final class RegionalChunkGameTestCases {
             RegionThreadContext.enter(region, index.levelKey(), level, index.ownerLookup());
             try {
                 ((org.texboobcat.tessellate.mixin.SimpleCriterionTriggerInvoker)
-                    net.minecraft.advancements.triggers.CriteriaTriggers.LOCATION)
+                    net.minecraft.advancements.CriteriaTriggers.LOCATION)
                     .tessellate$trigger(away, instance -> true);
             } finally {
                 RegionThreadContext.exit();
@@ -1164,14 +1112,14 @@ public final class RegionalChunkGameTestCases {
         level.getChunkAt(farPos);
         ServerPlayer far = mockPlayerFactory.apply(level, "test-mock-criteria-far");
         far.teleportTo(level, farPos.getX() + 0.5, farPos.getY(), farPos.getZ() + 0.5, Set.of(),
-            0.0F, 0.0F, false);
+            0.0F, 0.0F);
         helper.assertTrue(!region.ownsChunk(farPos.getX() >> 4, farPos.getZ() >> 4),
             "the far player's chunk belongs to the worker's region");
         RegionWorkers.runAllAndWait(List.of(() -> {
             RegionThreadContext.enter(region, index.levelKey(), level, index.ownerLookup());
             try {
                 ((org.texboobcat.tessellate.mixin.SimpleCriterionTriggerInvoker)
-                    net.minecraft.advancements.triggers.CriteriaTriggers.LOCATION)
+                    net.minecraft.advancements.CriteriaTriggers.LOCATION)
                     .tessellate$trigger(far, instance -> true);
             } finally {
                 RegionThreadContext.exit();
@@ -1231,7 +1179,7 @@ public final class RegionalChunkGameTestCases {
             BlockPos start, BiFunction<ServerLevel, String, ServerPlayer> mockPlayerFactory) {
         ServerPlayer watcher = mockPlayerFactory.apply(level, "test-mock-snapshot-watcher");
         watcher.teleportTo(level, start.getX() + 0.5, start.getY(), start.getZ() + 0.5, Set.of(),
-            0.0F, 0.0F, false);
+            0.0F, 0.0F);
         // Vanilla counts a player for spawning only once the chunk map tracks it near here.
         level.getChunkSource().move(watcher);
         // Fabric's mock player is not always in the chunk map's player list; then only the
@@ -1243,7 +1191,7 @@ public final class RegionalChunkGameTestCases {
                 net.minecraft.world.entity.EntityType.ZOMBIE,
                 net.minecraft.world.entity.EntityType.ZOMBIE,
                 net.minecraft.world.entity.EntityType.PIG)) {
-            Entity mob = type.create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+            Entity mob = type.create(level);
             helper.assertTrue(mob != null, "could not create a " + type);
             mob.setPos(start.getX() + 2.5 + added.size(), start.getY(), start.getZ() + 2.5);
             level.addFreshEntity(mob);
@@ -1253,7 +1201,7 @@ public final class RegionalChunkGameTestCases {
             chunk -> level.getChunkSource().getChunkNow(net.minecraft.world.level.ChunkPos.getX(chunk),
                 net.minecraft.world.level.ChunkPos.getZ(chunk));
         net.minecraft.world.level.NaturalSpawner.SpawnState vanilla =
-            net.minecraft.world.level.NaturalSpawner.createState(289, level,
+            net.minecraft.world.level.NaturalSpawner.createState(289, level.getAllEntities(),
                 (chunk, consumer) -> {
                     net.minecraft.world.level.chunk.LevelChunk loaded = chunks.apply(chunk);
                     if (loaded != null) {
@@ -1313,10 +1261,10 @@ public final class RegionalChunkGameTestCases {
     }
 
     private static String playerState(ServerLevel level, ServerPlayer player) {
-        long chunk = player.chunkPosition().pack();
+        long chunk = player.chunkPosition().toLong();
         return player.getScoreboardName() + "{at=" + player.blockPosition().toShortString()
-            + ", chunkLoaded=" + level.hasChunk(player.chunkPosition().x(),
-                player.chunkPosition().z())
+            + ", chunkLoaded=" + level.hasChunk(player.chunkPosition().x,
+                player.chunkPosition().z)
             + ", removed=" + player.isRemoved()
             + ", inLevel=" + (level.getEntity(player.getId()) == player)
             + ", lastSection=" + player.getLastSectionPos()
@@ -1330,13 +1278,12 @@ public final class RegionalChunkGameTestCases {
         net.minecraft.server.level.ChunkMap map = level.getChunkSource().chunkMap;
         org.texboobcat.tessellate.mixin.ChunkMapInvoker access =
             (org.texboobcat.tessellate.mixin.ChunkMapInvoker) map;
-        net.minecraft.world.level.TicketStorage tickets = access.tessellate$getTicketStorage();
-        net.minecraft.server.level.ChunkHolder holder = map.getUpdatingChunkIfPresent(chunk);
+        net.minecraft.server.level.ChunkHolder holder = access.tessellate$getVisibleChunkIfPresent(chunk);
         String holderState = holder == null ? "none"
             : "level " + holder.getTicketLevel() + ", full " + holder.getFullStatus()
                 + ", pendingUnload " + access.tessellate$getPendingUnloads().containsKey(chunk);
-        return "ticketLevel=" + tickets.getTicketLevelAt(chunk, false)
-            + ", tickets=" + tickets.getTicketDebugString(chunk, false)
+        return "tickets=" + ((org.texboobcat.tessellate.mixin.accessor.DistanceManagerAccessor)
+                map.getDistanceManager()).tessellate$getTickets().get(chunk)
             + ", holder=" + holderState
             + ", playerTicketThrottle=" + map.getDistanceManager().getDebugStatus();
     }
@@ -1366,16 +1313,15 @@ public final class RegionalChunkGameTestCases {
             AtomicInteger blockedChecks = new AtomicInteger();
             AtomicInteger openChecks = new AtomicInteger();
             AtomicInteger reachablePaths = new AtomicInteger();
-            PathTypeCache cache = level.getPathTypeCache();
             BlockPos blocked = helper.absolutePos(new BlockPos(2, 0, 2));
             BlockPos open = blocked.above();
             try {
                 RegionWorkers.runAllAndWait(List.of(
                     () -> findPathsTogether(first, helper.absolutePos(new BlockPos(3, 1, 3)),
-                        ready, cache, level, blocked, open, stateChecks, blockedChecks, openChecks,
+                        ready, level, blocked, open, stateChecks, blockedChecks, openChecks,
                         reachablePaths),
                     () -> findPathsTogether(second, helper.absolutePos(new BlockPos(1, 1, 1)),
-                        ready, cache, level, blocked, open, stateChecks, blockedChecks, openChecks,
+                        ready, level, blocked, open, stateChecks, blockedChecks, openChecks,
                         reachablePaths)));
 
                 PhaseStats.Snapshot after = PhaseStats.snapshot(PhaseStats.Phase.PATHFINDING);
@@ -1406,8 +1352,20 @@ public final class RegionalChunkGameTestCases {
 
     public static void mobAiTicksOnRegionWorkers(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        for (int x = 0; x < 9; x++) {
-            for (int z = 0; z < 9; z++) {
+        var center = new net.minecraft.world.level.ChunkPos(
+            helper.absolutePos(new BlockPos(8, 1, 8)));
+        var addedTickets = new java.util.ArrayList<net.minecraft.world.level.ChunkPos>();
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                var pos = new net.minecraft.world.level.ChunkPos(center.x + x, center.z + z);
+                if (level.setChunkForced(pos.x, pos.z, true)) {
+                    addedTickets.add(pos);
+                }
+                level.getChunk(pos.x, pos.z);
+            }
+        }
+        for (int x = 0; x < 17; x++) {
+            for (int z = 0; z < 17; z++) {
                 level.setBlockAndUpdate(helper.absolutePos(new BlockPos(x, 0, z)),
                     Blocks.STONE.defaultBlockState());
             }
@@ -1428,7 +1386,7 @@ public final class RegionalChunkGameTestCases {
             sheep.discard();
             attacker.discard();
             for (var pos : addedTickets) {
-                level.setChunkForced(pos.x(), pos.z(), false);
+                level.setChunkForced(pos.x, pos.z, false);
             }
         };
         double[] furthest = new double[1];
@@ -1611,64 +1569,58 @@ public final class RegionalChunkGameTestCases {
             .thenSucceed();
     }
 
-    // Region workers changing blocks in different chunks at the same moment used to add to
-    // ChunkMap's unsaved-chunk set and ServerChunkCache's broadcast set together, which corrupted
-    // both (the vault crash). Workers now hand unsaved chunks to the main thread, and the
-    // broadcast set is concurrent.
+    // Region workers changing blocks in different chunks at the same moment record them in one
+    // level-wide set of changed chunk holders (ChunkHolderMixin); none may be lost.
     public static void sharedChunkStateSurvivesConcurrentWorkers(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos origin = helper.absolutePos(BlockPos.ZERO).above(2);
         int workers = 4;
-        List<net.minecraft.world.level.chunk.LevelChunk> chunks = new ArrayList<>();
+        LevelRegionIndex.RegionalChunkAccess access =
+            (LevelRegionIndex.RegionalChunkAccess) level.getChunkSource();
+        List<net.minecraft.server.level.ChunkHolder> holders = new ArrayList<>();
         List<BlockPos> targets = new ArrayList<>();
         for (int i = 0; i < workers; i++) {
             BlockPos target = origin.offset(i * 16, 0, 0);
+            level.setChunkForced(target.getX() >> 4, target.getZ() >> 4, true);
+            level.getChunkAt(target);
             targets.add(target);
-            chunks.add(level.getChunkAt(target));
         }
-        net.minecraft.server.level.ChunkMap chunkMap = level.getChunkSource().chunkMap;
-        org.texboobcat.tessellate.mixin.ChunkMapInvoker invoker =
-            (org.texboobcat.tessellate.mixin.ChunkMapInvoker) chunkMap;
-        // Copy anything already waiting, so every mark below starts from a saved chunk.
-        invoker.tessellate$saveChunksEagerly(() -> false);
-
-        long queuedBefore = org.texboobcat.tessellate.region.SharedStateHandoff.queuedUnsavedChunks();
-        int rounds = 200;
-        for (int round = 0; round < rounds; round++) {
-            for (net.minecraft.world.level.chunk.LevelChunk chunk : chunks) {
-                chunk.tryMarkSaved();
-            }
-            List<Runnable> tasks = new ArrayList<>();
-            for (int i = 0; i < workers; i++) {
-                net.minecraft.world.level.chunk.LevelChunk chunk = chunks.get(i);
-                BlockPos target = targets.get(i);
-                tasks.add(() -> {
-                    chunk.markUnsaved();
-                    level.getChunkSource().blockChanged(target);
-                });
-            }
-            RegionWorkers.runAllAndWait(tasks);
-        }
-        long queued = org.texboobcat.tessellate.region.SharedStateHandoff.queuedUnsavedChunks()
-            - queuedBefore;
-        helper.assertTrue(queued == (long) workers * rounds,
-            "workers did not hand every unsaved chunk to the main thread: " + queued
-                + " of " + workers * rounds);
-
-        invoker.tessellate$saveChunksEagerly(() -> false);
-        it.unimi.dsi.fastutil.longs.LongSet unsaved = invoker.tessellate$getChunksToEagerlySave();
-        for (net.minecraft.world.level.chunk.LevelChunk chunk : chunks) {
-            helper.assertTrue(unsaved.contains(chunk.getPos().pack()),
-                "unsaved chunk " + chunk.getPos() + " never reached the eager-save set");
-        }
-        helper.assertTrue(org.texboobcat.tessellate.region.SharedStateHandoff.races() == 0,
-            "a shared-state race was reported");
-        helper.succeed();
+        helper.startSequence()
+            .thenWaitUntil(() -> {
+                for (BlockPos target : targets) {
+                    level.setChunkForced(target.getX() >> 4, target.getZ() >> 4, true);
+                    helper.assertTrue(level.isPositionEntityTicking(target),
+                        "waiting for the test chunks to tick");
+                }
+            })
+            .thenExecute(() -> {
+                for (BlockPos target : targets) {
+                    holders.add(((org.texboobcat.tessellate.mixin.ChunkMapInvoker)
+                        level.getChunkSource().chunkMap).tessellate$getVisibleChunks()
+                            .get(net.minecraft.world.level.ChunkPos.asLong(target)));
+                }
+                for (int round = 0; round < 200; round++) {
+                    access.tessellate$changedHolders().clear();
+                    List<Runnable> tasks = new ArrayList<>();
+                    for (BlockPos target : targets) {
+                        tasks.add(() -> {
+                            level.getChunkAt(target).setUnsaved(true);
+                            level.getChunkSource().blockChanged(target);
+                        });
+                    }
+                    RegionWorkers.runAllAndWait(tasks);
+                    helper.assertTrue(access.tessellate$changedHolders().containsAll(holders),
+                        "a changed chunk was not recorded for sending in round " + round);
+                }
+                helper.assertTrue(org.texboobcat.tessellate.region.SharedStateHandoff.races() == 0,
+                    "a shared-state race was reported");
+            })
+            .thenSucceed();
     }
 
     @SuppressWarnings("PMD.CyclomaticComplexity")
     private static void findPathsTogether(Mob mob, BlockPos target, CountDownLatch ready,
-                                           PathTypeCache cache, ServerLevel level, BlockPos blocked,
+                                           ServerLevel level, BlockPos blocked,
                                            BlockPos open, AtomicInteger stateChecks,
                                            AtomicInteger blockedChecks, AtomicInteger openChecks,
                                            AtomicInteger reachablePaths) {
@@ -1688,10 +1640,12 @@ public final class RegionalChunkGameTestCases {
                     && level.getBlockState(open).isAir()) {
                 stateChecks.incrementAndGet();
             }
-            if (cache.getOrCompute(level, blocked) == PathType.BLOCKED) {
+            if (WalkNodeEvaluator.getBlockPathTypeStatic(level, blocked.mutable())
+                    == BlockPathTypes.BLOCKED) {
                 blockedChecks.incrementAndGet();
             }
-            if (cache.getOrCompute(level, open) == PathType.OPEN) {
+            if (WalkNodeEvaluator.getBlockPathTypeStatic(level, open.mutable())
+                    == BlockPathTypes.WALKABLE) {
                 openChecks.incrementAndGet();
             }
             mob.getNavigation().stop();
@@ -1711,8 +1665,8 @@ public final class RegionalChunkGameTestCases {
         LevelRegionIndex index = RegionTracker.index(level);
         helper.assertTrue(index != null, "test level has no region index");
         BlockPos start = helper.absolutePos(BlockPos.ZERO).above(2);
-        index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(start));
-        Region region = index.regionForChunk(net.minecraft.world.level.ChunkPos.containing(start));
+        index.leaseChunk(net.minecraft.world.level.ChunkPos.asLong(start));
+        Region region = index.regionForChunk(new net.minecraft.world.level.ChunkPos(start));
         helper.assertTrue(region != null, "test chunk has no region owner");
         java.util.function.Function<Runnable, Runnable> bound = work -> () -> {
             RegionThreadContext.enter(region, index.levelKey());
@@ -1725,8 +1679,7 @@ public final class RegionalChunkGameTestCases {
         Thread main = Thread.currentThread();
 
         // Ender pearls always tick on the main thread.
-        Entity pearl = net.minecraft.world.entity.EntityType.ENDER_PEARL.create(level,
-            net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        Entity pearl = net.minecraft.world.entity.EntityType.ENDER_PEARL.create(level);
         helper.assertTrue(pearl != null, "could not create an ender pearl");
         pearl.setPos(start.getX() + 0.5, start.getY() + 1.0, start.getZ() + 0.5);
         level.addFreshEntity(pearl);
@@ -1742,10 +1695,8 @@ public final class RegionalChunkGameTestCases {
         pearl.discard();
 
         // A rider that has to tick on the main thread takes its vehicle with it.
-        Entity cart = net.minecraft.world.entity.EntityType.MINECART.create(level,
-            net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-        Entity rider = net.minecraft.world.entity.EntityType.PIG.create(level,
-            net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        Entity cart = net.minecraft.world.entity.EntityType.MINECART.create(level);
+        Entity rider = net.minecraft.world.entity.EntityType.PIG.create(level);
         helper.assertTrue(cart != null && rider != null, "could not create a minecart and pig");
         cart.setPos(start.getX() + 2.5, start.getY(), start.getZ() + 0.5);
         rider.setPos(cart.getX(), cart.getY(), cart.getZ());
@@ -1770,8 +1721,7 @@ public final class RegionalChunkGameTestCases {
 
         // A rider whose own tick throws moves its own type to the main thread, not the
         // vehicle's. A giant stands in for the rider: no other test uses one.
-        Entity giant = net.minecraft.world.entity.EntityType.GIANT.create(level,
-            net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        Entity giant = net.minecraft.world.entity.EntityType.GIANT.create(level);
         helper.assertTrue(giant != null, "could not create a giant");
         RegionWorkers.runAllAndWait(List.of(bound.apply(
             () -> org.texboobcat.tessellate.region.CompatibilityTicks.tickPassenger(giant, () -> {
@@ -1789,49 +1739,22 @@ public final class RegionalChunkGameTestCases {
         // A player teleport asked for on a worker waits for the main thread.
         ServerPlayer player = mockPlayerFactory.apply(level, "test-mock-pearl-owner");
         player.teleportTo(level, start.getX() + 0.5, start.getY(), start.getZ() + 0.5, Set.of(),
-            0.0F, 0.0F, false);
+            0.0F, 0.0F);
         net.minecraft.world.phys.Vec3 target = new net.minecraft.world.phys.Vec3(
             start.getX() + 3.5, start.getY(), start.getZ() + 0.5);
-        java.util.concurrent.atomic.AtomicReference<Object> teleported =
-            new java.util.concurrent.atomic.AtomicReference<>("not called");
-        RegionWorkers.runAllAndWait(List.of(bound.apply(() -> teleported.set(player.teleport(
-            new net.minecraft.world.level.portal.TeleportTransition(level, target,
-                net.minecraft.world.phys.Vec3.ZERO, 0.0F, 0.0F,
-                net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING)))), () -> { }));
-        helper.assertTrue(teleported.get() == null,
-            "a worker's player teleport was not handed to the main thread: " + teleported.get());
+        RegionWorkers.runAllAndWait(List.of(bound.apply(() -> player.teleportTo(level, target.x,
+            target.y, target.z, 0.0F, 0.0F)), () -> { }));
         helper.assertTrue(Math.abs(player.getX() - target.x) > 1.0E-6,
             "a player moved on a region worker");
         RegionTracker.quiesceAndDrain();
         helper.assertTrue(Math.abs(player.getX() - target.x) < 1.0E-6,
             "the queued player teleport did not run on the main thread: x=" + player.getX());
 
-        // The locator bar's manager is only changed on the main thread.
-        MainThreadBoundaries.Snapshot writesBefore = MainThreadBoundaries.snapshot(
-            MainThreadBoundaries.Boundary.CROSS_REGION_WRITES);
-        int calls = 50;
-        RegionWorkers.runAllAndWait(List.of(
-            bound.apply(() -> {
-                for (int i = 0; i < calls; i++) {
-                    level.getWaypointManager().updatePlayer(player);
-                }
-            }),
-            () -> {
-                for (int i = 0; i < calls; i++) {
-                    level.getWaypointManager().updateWaypoint(player);
-                }
-            }));
-        MainThreadBoundaries.Snapshot writesQueued = MainThreadBoundaries.snapshot(
-            MainThreadBoundaries.Boundary.CROSS_REGION_WRITES);
-        helper.assertTrue(writesQueued.queued() - writesBefore.queued() >= 2L * calls,
-            "locator bar changes on workers were not queued: " + writesQueued);
-        RegionTracker.quiesceAndDrain();
         level.getServer().getPlayerList().remove(player);
 
         // mt.18: a short teleport inside the worker's own region happens at once; block work
         // that needs the main thread reruns there; a worker never waits for the main thread.
-        Entity hopper = net.minecraft.world.entity.EntityType.ARMOR_STAND.create(level,
-            net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        Entity hopper = net.minecraft.world.entity.EntityType.ARMOR_STAND.create(level);
         helper.assertTrue(hopper != null, "could not create an armor stand");
         hopper.setPos(start.getX() + 0.5, start.getY(), start.getZ() + 0.5);
         level.addFreshEntity(hopper);
@@ -1873,14 +1796,11 @@ public final class RegionalChunkGameTestCases {
         BlockPos chestPos = start.above(3);
         level.setBlockAndUpdate(chestPos, Blocks.CHEST.defaultBlockState());
         if (level.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
-            chest.setLootTable(net.minecraft.resources.ResourceKey.create(
-                net.minecraft.core.registries.Registries.LOOT_TABLE,
-                net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/simple_dungeon")),
+            chest.setLootTable(new net.minecraft.resources.ResourceLocation("chests/simple_dungeon"),
                 1L);
             long retriedBefore = org.texboobcat.tessellate.region.EntityMainThreadRetry
                 .retriedTicks();
-            Entity breaker = net.minecraft.world.entity.EntityType.ARMOR_STAND.create(level,
-                net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            Entity breaker = net.minecraft.world.entity.EntityType.ARMOR_STAND.create(level);
             helper.assertTrue(breaker != null, "could not create an armor stand");
             RegionWorkers.runAllAndWait(List.of(bound.apply(
                 () -> org.texboobcat.tessellate.region.CompatibilityTicks.tickEntity(breaker,
@@ -1902,8 +1822,7 @@ public final class RegionalChunkGameTestCases {
         // An ordinary first trade roll stays on the worker (the undo after a stopped roll is
         // covered by RollGuardTest).
         net.minecraft.world.entity.npc.Villager villager =
-            net.minecraft.world.entity.EntityType.VILLAGER.create(level,
-                net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            net.minecraft.world.entity.EntityType.VILLAGER.create(level);
         helper.assertTrue(villager != null, "could not create a villager");
         villager.setPos(start.getX() + 0.5, start.getY(), start.getZ() + 0.5);
         AtomicReference<Thread> rolled = new AtomicReference<>();
@@ -1930,7 +1849,7 @@ public final class RegionalChunkGameTestCases {
         level.scheduleTick(remote, Blocks.STONE, 200);
         boolean onMain = level.getBlockTicks().hasScheduledTick(remote, Blocks.STONE);
         Region remoteOwner = index.regionForChunk(
-            net.minecraft.world.level.ChunkPos.containing(remote));
+            new net.minecraft.world.level.ChunkPos(remote));
         AtomicBoolean answer = new AtomicBoolean();
         AtomicInteger counted = new AtomicInteger(-1);
         RegionWorkers.runAllAndWait(List.of(bound.apply(() -> {

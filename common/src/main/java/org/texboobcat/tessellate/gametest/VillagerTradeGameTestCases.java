@@ -38,7 +38,7 @@ public final class VillagerTradeGameTestCases {
                 + "Tags:[\"tessellate_trade\"],VillagerData:{type:\"minecraft:plains\","
                 + "profession:\"minecraft:farmer\",level:1}}");
         List<Villager> found = level.getEntitiesOfClass(Villager.class, new AABB(at).inflate(2),
-            v -> v.entityTags().contains("tessellate_trade"));
+            v -> v.getTags().contains("tessellate_trade"));
         helper.assertTrue(found.size() == 1, "could not summon the trading villager");
         Villager villager = found.get(0);
         helper.assertTrue(!villager.getOffers().isEmpty(), "the villager has no trades to make");
@@ -51,7 +51,7 @@ public final class VillagerTradeGameTestCases {
         helper.assertTrue(offer.getUses() == usesBefore + 1, "the trade did not count a use");
         helper.assertTrue(xpAfterTrade >= 10, "the trade gave no experience: " + xpAfterTrade);
         helper.succeedWhen(() -> {
-            helper.assertTrue(villager.getVillagerData().level() == 2,
+            helper.assertTrue(villager.getVillagerData().getLevel() == 2,
                 "the villager has not reached level 2 yet");
             helper.assertTrue(villager.getOffers().size() > offersBefore,
                 "levelling up added no trades");

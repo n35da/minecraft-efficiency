@@ -12,6 +12,9 @@
   "entrypoints": {
     "main": [
       "org.texboobcat.tessellate.fabric.TessellateFabric"
+    ],
+    "fabric-gametest": [
+      "org.texboobcat.tessellate.fabric.gametest.RegionalChunkGameTests"
     ]
   },
   "mixins": [

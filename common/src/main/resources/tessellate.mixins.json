@@ -68,7 +68,8 @@
     "timing.ServerChunkCacheTimingMixin",
     "timing.ServerLevelTimingMixin",
     "accessor.LevelChunkAccessor",
-    "accessor.RandomizableContainerAccessor"
+    "accessor.RandomizableContainerAccessor",
+    "accessor.DistanceManagerAccessor"
   ],
   "client": [],
   "server": [

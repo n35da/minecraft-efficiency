@@ -91,6 +91,11 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
         this.tessellate$changedHolders.add(holder);
     }
 
+    @Override
+    public java.util.Set<ChunkHolder> tessellate$changedHolders() {
+        return this.tessellate$changedHolders;
+    }
+
     @Unique
     private LevelRegionIndex.RegionalChunkWork tessellate$regionalChunkWork =
         new LevelRegionIndex.RegionalChunkWork(region -> { }, () -> { },

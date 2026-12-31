@@ -97,6 +97,3 @@ remapJar {
 jar {
     archiveClassifier = 'dev'
 }
-
-// See common/build.gradle.
-sourceSets.main.java.exclude 'org/texboobcat/tessellate/fabric/gametest/**'

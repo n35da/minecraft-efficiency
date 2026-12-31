@@ -33,6 +33,9 @@ jobs:
       - name: Build and unit tests
         id: build
         run: bash ./gradlew build --continue --no-daemon --stacktrace
+      - name: Fabric GameTests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: bash ./gradlew :fabric:runFabricGameTest --no-daemon --stacktrace
       - name: Start a 1.20.1 server with the mod
         if: ${{ !cancelled() }}
         run: |

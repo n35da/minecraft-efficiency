@@ -7,10 +7,8 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.CommonListenerCookie;
 import org.texboobcat.tessellate.gametest.RegionalChunkGameTestCases;
 
 import java.util.UUID;
@@ -39,7 +37,7 @@ public final class RegionalChunkGameTests {
 
     // Fabric API's lookup cache map is changed from several threads at once, as region workers
     // would; with Tessellate's lock no write is lost and nothing throws (review-mt22 R2).
-    @GameTest(maxTicks = 100)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
     public void lookupCachesSurviveConcurrentWorkers(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         java.util.List<Throwable> failures = java.util.Collections.synchronizedList(
@@ -56,7 +54,7 @@ public final class RegionalChunkGameTests {
                         keep.add(net.fabricmc.fabric.api.lookup.v1.block.BlockApiCache.create(
                             net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED, level, pos));
                         if (i % 7 == 0) {
-                            ((net.fabricmc.fabric.impl.lookup.block.ServerLevelCache) level)
+                            ((net.fabricmc.fabric.impl.lookup.block.ServerWorldCache) level)
                                 .fabric_invalidateCache(pos);
                         }
                     }
@@ -117,68 +115,63 @@ public final class RegionalChunkGameTests {
         return blocked;
     }
 
-    @GameTest(maxTicks = 400)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 400)
     public void mobWalksAroundAWallAWorkerPlaced(GameTestHelper helper) {
         RegionalChunkGameTestCases.mobWalksAroundAWallAWorkerPlaced(helper);
     }
 
-    @GameTest(maxTicks = 100)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
     public void newTickContainerJoinsItsRegion(GameTestHelper helper) {
         RegionalChunkGameTestCases.newTickContainerJoinsItsRegion(helper);
     }
 
-    @GameTest(maxTicks = 300)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 300)
     public void villagerTradeLevelsUpOnAWorker(GameTestHelper helper) {
         org.texboobcat.tessellate.gametest.VillagerTradeGameTestCases
             .villagerTradeLevelsUpOnAWorker(helper);
     }
 
-    @GameTest(maxTicks = 200)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
     public void edgeEntityWaitsForItsChunk(GameTestHelper helper) {
         org.texboobcat.tessellate.gametest.ChunkWaitGameTestCases.edgeEntityWaitsForItsChunk(helper);
     }
 
-    @GameTest(maxTicks = 100)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
     public void vanillaStepTimersRun(GameTestHelper helper) {
         org.texboobcat.tessellate.gametest.VanillaTimerGameTestCases.vanillaStepTimersRun(helper);
     }
 
-    @GameTest(maxTicks = 100)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
     public void chunkMissBuildsNoCrashReport(GameTestHelper helper) {
         RegionalChunkGameTestCases.chunkMissBuildsNoCrashReport(helper);
     }
 
-    @GameTest(maxTicks = 200)
-    public void spawnStateLookupsMatchVanilla(GameTestHelper helper) {
-        RegionalChunkGameTestCases.spawnStateLookupsMatchVanilla(helper);
-    }
-
-    @GameTest(maxTicks = 100)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
     public void realDifferenceIgnoresOnlyStoppedChunks(GameTestHelper helper) {
         RegionalChunkGameTestCases.realDifferenceIgnoresOnlyStoppedChunks(helper);
     }
 
-    @GameTest(maxTicks = 600)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 600)
     public void keptChunkListsFollowChunkChanges(GameTestHelper helper) {
         RegionalChunkGameTestCases.keptChunkListsFollowChunkChanges(helper);
     }
 
-    @GameTest(maxTicks = 600)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 600)
     public void hopperUnpacksAMapChest(GameTestHelper helper) {
         RegionalChunkGameTestCases.hopperUnpacksAMapChest(helper);
     }
 
-    @GameTest(maxTicks = 600)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 600)
     public void largeSearchesIntoAnotherRegionRerun(GameTestHelper helper) {
         RegionalChunkGameTestCases.largeSearchesIntoAnotherRegionRerun(helper);
     }
 
-    @GameTest(maxTicks = 300)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 300)
     public void otherModsWrappersStillRun(GameTestHelper helper) {
         RegionalChunkGameTestCases.otherModsWrappersStillRun(helper);
     }
 
-    @GameTest(maxTicks = 100)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
     public void mainThreadBoundaryHandoffs(GameTestHelper helper) {
         RegionalChunkGameTestCases.mainThreadBoundaryHandoffs(helper);
     }
@@ -188,7 +181,7 @@ public final class RegionalChunkGameTests {
         RegionalChunkGameTestCases.compatibilityApiRunsOnLiveOwners(helper);
     }
 
-    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 4800, skyAccess = true)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 4800)
     public void regionalChunkTicksAndNaturalSpawning(GameTestHelper helper) {
         RegionalChunkGameTestCases.regionalChunkTicksAndNaturalSpawning(
             helper, RegionalChunkGameTests::makeMockPlayer);
@@ -214,22 +207,20 @@ public final class RegionalChunkGameTests {
         RegionalChunkGameTestCases.blockEventRouterPreservesOrderDedupAndMainThreadPackets(helper);
     }
 
-    @GameTest(maxTicks = 100)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
     public void auditFixesRouteWorkToTheMainThread(GameTestHelper helper) {
         RegionalChunkGameTestCases.auditFixesRouteWorkToTheMainThread(
             helper, RegionalChunkGameTests::makeMockPlayer);
     }
 
-    @GameTest(maxTicks = 100)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
     public void sharedChunkStateSurvivesConcurrentWorkers(GameTestHelper helper) {
         RegionalChunkGameTestCases.sharedChunkStateSurvivesConcurrentWorkers(helper);
     }
 
     private static ServerPlayer makeMockPlayer(ServerLevel level, String name) {
         GameProfile profile = new GameProfile(UUID.randomUUID(), name);
-        CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
-        ServerPlayer player = new ServerPlayer(level.getServer(), level, profile,
-            ClientInformation.createDefault()) {
+        ServerPlayer player = new ServerPlayer(level.getServer(), level, profile) {
             @Override
             public boolean isSpectator() {
                 return false;
@@ -242,7 +233,7 @@ public final class RegionalChunkGameTests {
         };
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
-        level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+        level.getServer().getPlayerList().placeNewPlayer(connection, player);
         return player;
     }
 }

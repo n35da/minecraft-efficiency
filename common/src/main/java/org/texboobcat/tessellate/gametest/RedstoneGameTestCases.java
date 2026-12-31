@@ -50,13 +50,13 @@ public final class RedstoneGameTestCases {
         chunk.getSection(chunk.getSectionIndex(target.getY())).setBlockState(
             target.getX() & 15, target.getY() & 15, target.getZ() & 15,
             Blocks.REPEATER.defaultBlockState().setValue(RepeaterBlock.FACING, Direction.WEST));
-        chunk.setBlockState(target.below(), Blocks.STONE.defaultBlockState(), 0);
-        level.getChunkAt(source).setBlockState(source, Blocks.REDSTONE_BLOCK.defaultBlockState(), 0);
+        chunk.setBlockState(target.below(), Blocks.STONE.defaultBlockState(), false);
+        level.getChunkAt(source).setBlockState(source, Blocks.REDSTONE_BLOCK.defaultBlockState(), false);
         // The source chunk is only marked entity-ticking here, not in vanilla's chunk map, so a
         // periodic verify pass that lands on this tick drops it again. Verify resets its counter,
         // so the next attempt keeps it.
-        for (int attempt = 0; attempt < 3 && index.regionForChunk(ChunkPos.containing(source)) == null; attempt++) {
-            index.onChunkStatusChange(ChunkPos.containing(source).pack(), true);
+        for (int attempt = 0; attempt < 3 && index.regionForChunk(new ChunkPos(source)) == null; attempt++) {
+            index.onChunkStatusChange(new ChunkPos(source).toLong(), true);
             index.tick();
         }
         var ticks = (RegionalLevelTicks<Block>) level.getBlockTicks();

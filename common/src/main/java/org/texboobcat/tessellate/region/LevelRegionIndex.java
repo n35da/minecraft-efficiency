@@ -60,6 +60,7 @@ public final class LevelRegionIndex implements RegionizerListener {
                                                            boolean load);
         // A chunk holder recorded a block or light change to send to players.
         void tessellate$holderChanged(net.minecraft.server.level.ChunkHolder holder);
+        java.util.Set<net.minecraft.server.level.ChunkHolder> tessellate$changedHolders();
     }
 
     // Immutable chunk work captured before a region task is dispatched.
