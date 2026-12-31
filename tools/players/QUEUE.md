@@ -2026,6 +2026,101 @@ heap-after-GC file. Push the travel runs as soon as they finish, before the soak
 }
 ```
 
+### q51b-control-travel-mt41-mt42 (runner)
+Runs after q51 and before q52. A control for q51: all three mt.42 travel runs there were stopped
+by the server watchdog (a tick over 60 s, the benchmark's teleports waiting for chunks), while a
+game client was open, and there was no other build to compare with. Four travel runs alternating
+mt.41 and mt.42 under the same conditions. Before each run, note in the results whether another
+program (such as a game client) is using the CPU, as in q48 to q51; nothing on the PC needs to be
+changed for this. If a run is stopped by the watchdog, keep going with the next one. Push the raw
+output, the slow-tick lines, any crash excerpt and stall file, and the "waited for loading chunks"
+lines, after each run if you can.
+
+```runner
+{
+  "builds": {
+    "mt41": {
+      "run": 52879454419,
+      "artifact": "tessellate-26.3-568f8566353693895dae4620d0a7c0a5f6ef2669",
+      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.41.jar",
+      "sha256": null
+    },
+    "mt42": {
+      "run": 52896656125,
+      "artifact": "tessellate-26.3-719cbe804e254a5bacd526fd19623569a4f9cca3",
+      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.42.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-travel-mt41",
+      "build": "mt41",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "2-travel-mt42",
+      "build": "mt42",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "3-travel-mt41",
+      "build": "mt41",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "4-travel-mt42",
+      "build": "mt42",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    }
+  ]
+}
+```
+
 ### q52-1201-homestead-first (runner, with a one-time setup)
 Goes after q51. First look at the 1.20.1 build with Homestead 2.0.2, Distant Horizons 3.5.0 and
 Minecraft Comes Alive 7.7.7. Mod only: 5 minutes each crowded, spread and travel.
