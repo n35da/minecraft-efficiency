@@ -1973,3 +1973,89 @@ then a 1200-tick sprint. Runs after q50. Push the raw output and the heap-after-
   ]
 }
 ```
+
+### q52-1201-homestead-first (runner, with a one-time setup)
+Goes after q51. First look at the 1.20.1 build with Homestead 2.0.2, Distant Horizons 3.5.0 and
+Minecraft Comes Alive 7.7.7. Mod only: 5 minutes each crowded, spread and travel.
+
+One-time setup, in the folder that holds `repo` and `server` (use the PC's own paths from
+runner-config.json for `server`, `repo`, `results` and `jars`):
+
+```
+git -C repo fetch origin
+git -C repo worktree add --detach ../repo-1201 f9957646d17a70bd34edaf38a32ca87ac6f15bc9
+python repo-1201/tools/players/setup_server.py --root 1201 --homestead --no-plain --pregen-hours 1 --xmx 8G --eula-from server/eula.txt --queue-repo repo --results results --jars jars
+```
+
+- Writes only to the new folders `repo-1201` and `1201`, and copies the EULA answer from `server`.
+- Downloads about 1 GB: Homestead's mods (766 MB), Distant Horizons, Minecraft Comes Alive, Chunky
+  and spark from Modrinth; Minecraft 1.20.1 and its libraries from Mojang; Java 17 from Adoptium;
+  Fabric Loader and API and Architectury from their Maven sites; Carpet 1.4.112 from GitHub.
+- Setup starts the server once without the mod, only to make the map around the 17 places the
+  runs use (about 23,000 chunks). That stops by itself after 1 hour and keeps what it made.
+- Time: 10 to 15 minutes, plus up to 1 hour for the map, plus about 35 minutes for the runs.
+  Start it only with 2 hours of the loop left.
+- If setup stops with an error, push its last 50 lines with paths removed, and skip this entry.
+
+Run it with the worktree's script and the new config, not the ones for 26.3:
+
+```
+python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json --entry q52
+```
+
+```runner
+{
+  "builds": {
+    "mt2": {
+      "run": 52898105618,
+      "artifact": "tessellate-1.20.1-f9957646d17a70bd34edaf38a32ca87ac6f15bc9",
+      "jar": "tessellate-fabric-1.3.0+1.20.1-mt.2.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-crowded",
+      "build": "mt2",
+      "bench": [
+        "--scenarios",
+        "crowded",
+        "--variants",
+        "mod",
+        "--measure",
+        "300",
+        "--sprint",
+        "600"
+      ]
+    },
+    {
+      "name": "2-spread",
+      "build": "mt2",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "300",
+        "--sprint",
+        "600"
+      ]
+    },
+    {
+      "name": "3-travel",
+      "build": "mt2",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "300",
+        "--sprint",
+        "0"
+      ]
+    }
+  ]
+}
+```
