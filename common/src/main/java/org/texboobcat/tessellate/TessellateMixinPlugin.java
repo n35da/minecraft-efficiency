@@ -5,6 +5,7 @@ import java.util.Set;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
+import org.texboobcat.tessellate.compat.SharedCollections;
 
 // Adds test-only mixins (package org.texboobcat.tessellate.mixin) when the GameTest runs ask for
 // them with -Dtessellate.testProbes=true, so real servers never carry them (review-mt23 R6).
@@ -48,6 +49,10 @@ public final class TessellateMixinPlugin implements IMixinConfigPlugin {
             mixins.add("compat.PehkuiScaleTypeMixin");
             mixins.add("compat.PehkuiEntityMixin");
         }
+        if (SharedCollections.GUARDED.keySet().stream()
+                .anyMatch(name -> present(name.replace('.', '/') + ".class"))) {
+            mixins.add("compat.SharedCollectionsMixin");
+        }
         return mixins;
     }
 
@@ -58,7 +63,14 @@ public final class TessellateMixinPlugin implements IMixinConfigPlugin {
     @Override
     public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName,
                          IMixinInfo mixinInfo) {
+        if (mixinClassName.endsWith(SHARED_COLLECTIONS)) {
+            List<String> left = SharedCollections.guard(targetClass,
+                SharedCollections.GUARDED.getOrDefault(targetClassName, List.of()));
+            recordCompatCheck(targetClassName, () -> left);
+        }
     }
+
+    private static final String SHARED_COLLECTIONS = ".SharedCollectionsMixin";
 
     // Fixes for other mods: keep the merged class so the startup report can check, once the class
     // is fully transformed, that every handler is really called (review-mt24 U1). Mixin merges a
@@ -66,7 +78,7 @@ public final class TessellateMixinPlugin implements IMixinConfigPlugin {
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName,
                           IMixinInfo mixinInfo) {
-        if (mixinClassName.contains(".compat.")) {
+        if (mixinClassName.contains(".compat.") && !mixinClassName.endsWith(SHARED_COLLECTIONS)) {
             recordCompatTarget(targetClassName, targetClass);
         }
     }
@@ -75,15 +87,20 @@ public final class TessellateMixinPlugin implements IMixinConfigPlugin {
     // game classes that read it may not see this class (loaders differ between platforms).
     public static final String COMPAT_CHECKS = "tessellate.compatChecks";
 
-    @SuppressWarnings("unchecked")
     public static void recordCompatTarget(String targetClassName, ClassNode targetClass) {
+        recordCompatCheck(targetClassName, () -> handlersWithoutCalls(targetClass));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void recordCompatCheck(String targetClassName,
+            java.util.function.Supplier<List<String>> check) {
         java.util.Map<String, java.util.function.Supplier<List<String>>> checks;
         synchronized (System.getProperties()) {
             checks = (java.util.Map<String, java.util.function.Supplier<List<String>>>)
                 System.getProperties().computeIfAbsent(COMPAT_CHECKS,
                     key -> new java.util.concurrent.ConcurrentHashMap<>());
         }
-        checks.put(targetClassName, () -> handlersWithoutCalls(targetClass));
+        checks.put(targetClassName, check);
     }
 
     // Names of Tessellate handlers in the class that nothing calls.

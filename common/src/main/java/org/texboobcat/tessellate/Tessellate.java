@@ -145,7 +145,10 @@ public final class Tessellate {
             return;
         }
         compatibilityFixesReported = true;
-        for (String target : COMPAT_TARGETS) {
+        java.util.List<String> targets = new java.util.ArrayList<>(java.util.List.of(COMPAT_TARGETS));
+        targets.addAll(new java.util.TreeSet<>(
+            org.texboobcat.tessellate.compat.SharedCollections.GUARDED.keySet()));
+        for (String target : targets) {
             try {
                 Class.forName(target, false, Tessellate.class.getClassLoader());
             } catch (ClassNotFoundException notInstalled) {
@@ -177,7 +180,7 @@ public final class Tessellate {
         if (idle.isEmpty()) {
             LOGGER.info("tessellate: compatibility fix applied to {}", target);
         } else {
-            LOGGER.warn("tessellate: compatibility fix NOT fully applied to {}: nothing calls {}; "
+            LOGGER.warn("tessellate: compatibility fix NOT fully applied to {}: not in place: {}; "
                 + "that mod's version may have changed, so report it", target, idle);
         }
     }

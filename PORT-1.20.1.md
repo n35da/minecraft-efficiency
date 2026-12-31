@@ -46,6 +46,9 @@ Different from the 26.3 version:
   Adrenaline waits for terrain jobs in the stop, and one of Villages & Pillages' asks for a chunk.
 - Pehkui looks up every scale of every entity each tick in a locked map. An entity remembers them
   in an array here (`PehkuiEntityMixin`), added only when Pehkui is installed.
+- Mods keep plain maps in static fields and change them while things tick. The ones of Homestead's
+  mods that a region reaches are guarded as their classes load (`SharedCollections`); the log says at
+  start-up for each whether it worked. `tools/ci/shared_maps.py` finds candidates in a mods folder.
 - A search for one entity type walks only that type's entities (`ConcurrentInt2ObjectMap.valuesOf`),
   and every walk over a level's entities has vanilla's order.
 - Not ported yet: `crowd_profile.py`.
