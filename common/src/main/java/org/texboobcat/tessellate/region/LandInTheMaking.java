@@ -67,18 +67,24 @@ public final class LandInTheMaking {
         if (chunk == null) {
             return null;
         }
-        if (status != ChunkStatus.FULL) {
-            return chunk.getStatus().isOrAfter(status) ? chunk : null;
+        if (status == ChunkStatus.FULL) {
+            return current.finished(level, chunk);
         }
+        return chunk.getStatus().isOrAfter(status) ? chunk : null;
+    }
+
+    @Nullable
+    private ChunkAccess finished(ServerLevel level, ChunkAccess chunk) {
         if (chunk instanceof ImposterProtoChunk finished) {
             return finished.getWrapped();
         }
-        if (!(chunk instanceof ProtoChunk unfinished)) {
-            return chunk instanceof LevelChunk ? chunk : null;
+        if (chunk instanceof ProtoChunk unfinished) {
+            ChunkPos pos = chunk.getPos();
+            tell(pos.x, pos.z);
+            return this.views.computeIfAbsent(pos.toLong(),
+                key -> new UnfinishedChunk(level, unfinished));
         }
-        tell(x, z);
-        return current.views.computeIfAbsent(ChunkPos.asLong(x, z),
-            key -> new UnfinishedChunk(level, unfinished));
+        return chunk instanceof LevelChunk ? chunk : null;
     }
 
     private static void tell(int x, int z) {
@@ -87,7 +93,7 @@ public final class LandInTheMaking {
             LOGGER.info("tessellate: a mod asked for the chunk at {} {} while that land was being "
                 + "made, which freezes a server for good; it is answered from the unfinished land. "
                 + "Told once. Asked by: {}", x, z, StackWalker.getInstance().walk(
-                    frames -> frames.skip(4).limit(12).map(StackWalker.StackFrame::toString)
+                    frames -> frames.skip(5).limit(12).map(StackWalker.StackFrame::toString)
                         .collect(Collectors.joining(" < "))));
         }
     }
