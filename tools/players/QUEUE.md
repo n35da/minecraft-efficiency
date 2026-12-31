@@ -3247,3 +3247,134 @@ python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json 
   ]
 }
 ```
+
+### q61-1201-mt22 (runner, Homestead on 1.20.1)
+mt.22 sorts the block entities into regions only after a change instead of every tick, which took
+about 3.5% of q58's spread tick. Spread runs of mt.22 and mt.21 in turns, then one crowded run.
+mt.22 also times the writing of changed chunks on the main thread (`chunk-saves`). Mod only, all
+with the two Java options.
+
+No setup and nothing to download except the two builds. In the folder that holds `repo`,
+`repo-1201` and `1201`:
+
+```
+git -C repo pull
+git -C repo-1201 fetch origin claude/backport-1.20.1
+git -C repo-1201 checkout --detach 63c19d96ce1737c33b61bf0aeb4da1941aa3fbde
+python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json --entry q61
+```
+
+- About 75 minutes. No game open, and other programs on 3 of the 16 threads or fewer.
+- If a server freezes or a stop hangs, let the script end it, and go on with the next run.
+- Push what the script wrote to `results/q61`, nothing more is needed.
+
+```runner
+{
+  "builds": {
+    "mt22": {
+      "run": 53020078756,
+      "artifact": "tessellate-1.20.1-63c19d96ce1737c33b61bf0aeb4da1941aa3fbde",
+      "jar": "tessellate-fabric-1.3.0+1.20.1-mt.22.jar",
+      "sha256": null
+    },
+    "mt21": {
+      "run": 53013024587,
+      "artifact": "tessellate-1.20.1-2923ed3b6bf84150647d0111449ffede265e6d0d",
+      "jar": "tessellate-fabric-1.3.0+1.20.1-mt.21.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-spread-mt22",
+      "build": "mt22",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "2-spread-mt21",
+      "build": "mt21",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "3-spread-mt22",
+      "build": "mt22",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "4-spread-mt21",
+      "build": "mt21",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "5-crowded-mt22",
+      "build": "mt22",
+      "bench": [
+        "--scenarios",
+        "crowded",
+        "--variants",
+        "mod",
+        "--measure",
+        "300",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    }
+  ]
+}
+```
