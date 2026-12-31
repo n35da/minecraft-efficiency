@@ -1,0 +1,1942 @@
+Tessellate stall report: the server thread has not started a tick for 30 s (server thread last started a tick 30066 ms ago; oldest queued console command none)
+
+"Server thread" id=155 TIMED_WAITING on java.lang.String@6b081f44
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.parkNanos(Unknown Source)
+	at knot//net.minecraft.server.MinecraftServer.method_20813(MinecraftServer.java:2332)
+	at knot//net.minecraft.class_1255.method_18857(class_1255.java:141)
+	at knot//net.minecraft.server.MinecraftServer.mixinextras$bridge$method_18857$360(MinecraftServer.java)
+	at knot//net.minecraft.server.MinecraftServer$$Lambda$36237/0x000002af679875e0.call(Unknown Source)
+	at knot//net.minecraft.server.MinecraftServer.wrapOperation$ejp000$modernfix$managedBlock(MinecraftServer.java:2323)
+	at knot//net.minecraft.server.MinecraftServer.method_16208(MinecraftServer.java:743)
+	at knot//net.minecraft.server.MinecraftServer.method_3782$mixinextras$wrapped$367(MinecraftServer.java:599)
+	at knot//net.minecraft.server.MinecraftServer.mixinextras$bridge$method_3782$mixinextras$wrapped$367$368(MinecraftServer.java)
+	at knot//net.minecraft.server.MinecraftServer$$Lambda$40361/0x000002af67e3f660.call(Unknown Source)
+	at knot//net.minecraft.server.MinecraftServer.md2ac8a2$tessellate$lambda$tessellate$runShutdownBoundary$1$6(MinecraftServer.java:17879)
+	at knot//net.minecraft.server.MinecraftServer$$Lambda$40362/0x000002af67e3f880.run(Unknown Source)
+	at knot//org.texboobcat.tessellate.region.MainThreadBoundaries.measure(MainThreadBoundaries.java:116)
+	at knot//net.minecraft.server.MinecraftServer.wrapMethod$idk000$tessellate$runShutdownBoundary(MinecraftServer.java:17876)
+	at knot//net.minecraft.server.MinecraftServer.method_3782$mixinextras$wrapped$369(MinecraftServer.java)
+	at knot//net.minecraft.server.MinecraftServer.mixinextras$bridge$method_3782$mixinextras$wrapped$369$370(MinecraftServer.java)
+	at knot//net.minecraft.server.MinecraftServer$$Lambda$40359/0x000002af67e3f220.call(Unknown Source)
+	at knot//net.minecraft.server.MinecraftServer.md2ac8a2$adrenaline$lambda$adrenaline$discardWarmupWorldOnStop$0$c(MinecraftServer.java:21391)
+	at knot//net.minecraft.server.MinecraftServer$$Lambda$40360/0x000002af67e3f440.run(Unknown Source)
+	at knot//net.fly.adrenaline.util.WarmupWorldDiscard.runShutdown(WarmupWorldDiscard.java:34)
+	at knot//net.minecraft.server.MinecraftServer.wrapMethod$zhf000$adrenaline$discardWarmupWorldOnStop(MinecraftServer.java:21391)
+	at knot//net.minecraft.server.MinecraftServer.method_3782(MinecraftServer.java)
+	at knot//net.minecraft.class_3176.method_3782(class_3176.java:537)
+	at knot//net.minecraft.server.MinecraftServer.method_29741(MinecraftServer.java:703)
+	at knot//net.minecraft.server.MinecraftServer.method_29739(MinecraftServer.java:265)
+	at knot//net.minecraft.server.MinecraftServer$$Lambda$35282/0x000002af67770d18.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"tessellate-stall-watchdog" id=203 RUNNABLE
+	at java.management@17.0.21.1/sun.management.ThreadImpl.dumpThreads0(Native Method)
+	at java.management@17.0.21.1/sun.management.ThreadImpl.dumpAllThreads(Unknown Source)
+	at java.management@17.0.21.1/sun.management.ThreadImpl.dumpAllThreads(Unknown Source)
+	at knot//org.texboobcat.tessellate.diag.StallWatchdog.dump(StallWatchdog.java:190)
+	at knot//org.texboobcat.tessellate.diag.StallWatchdog.report(StallWatchdog.java:170)
+	at knot//org.texboobcat.tessellate.diag.StallWatchdog.run(StallWatchdog.java:129)
+	at knot//org.texboobcat.tessellate.diag.StallWatchdog$$Lambda$36255/0x000002af6798e000.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"tessellate-region-0" id=307 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@3b9212d9
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"tessellate-region-1" id=308 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@3b9212d9
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"tessellate-region-2" id=309 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@3b9212d9
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"tessellate-region-3" id=310 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@3b9212d9
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"tessellate-region-4" id=311 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@3b9212d9
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"tessellate-region-5" id=312 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@3b9212d9
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"tessellate-region-6" id=313 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@3b9212d9
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"tessellate-region-7" id=314 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@3b9212d9
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"tessellate-region-8" id=315 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@3b9212d9
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"tessellate-region-9" id=316 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@3b9212d9
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"tessellate-region-10" id=317 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@3b9212d9
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"tessellate-region-11" id=318 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@3b9212d9
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"tessellate-region-12" id=319 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@3b9212d9
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"tessellate-region-13" id=320 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@3b9212d9
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"Reference Handler" id=2 RUNNABLE
+	at java.base@17.0.21.1/java.lang.ref.Reference.waitForReferencePendingList(Native Method)
+	at java.base@17.0.21.1/java.lang.ref.Reference.processPendingReferences(Unknown Source)
+	at java.base@17.0.21.1/java.lang.ref.Reference$ReferenceHandler.run(Unknown Source)
+
+"Finalizer" id=3 WAITING on java.lang.ref.ReferenceQueue$Lock@7e51f52c
+	at java.base@17.0.21.1/java.lang.Object.wait(Native Method)
+	at java.base@17.0.21.1/java.lang.ref.ReferenceQueue.remove(Unknown Source)
+	at java.base@17.0.21.1/java.lang.ref.ReferenceQueue.remove(Unknown Source)
+	at java.base@17.0.21.1/java.lang.ref.Finalizer$FinalizerThread.run(Unknown Source)
+
+"Signal Dispatcher" id=4 RUNNABLE
+
+"Attach Listener" id=5 RUNNABLE
+
+"Notification Thread" id=21 RUNNABLE
+
+"Common-Cleaner" id=22 TIMED_WAITING on java.lang.ref.ReferenceQueue$Lock@70960496
+	at java.base@17.0.21.1/java.lang.Object.wait(Native Method)
+	at java.base@17.0.21.1/java.lang.ref.ReferenceQueue.remove(Unknown Source)
+	at java.base@17.0.21.1/jdk.internal.ref.CleanerImpl.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	at java.base@17.0.21.1/jdk.internal.misc.InnocuousThread.run(Unknown Source)
+
+"DH-Log Ticker Thread[0]" id=45 TIMED_WAITING
+	at java.base@17.0.21.1/java.lang.Thread.sleep(Native Method)
+	at knot//com.seibel.distanthorizons.core.logging.DhLogger.runTickerLoop(DhLogger.java:349)
+	at knot//com.seibel.distanthorizons.core.logging.DhLogger.lambda$static$0(DhLogger.java:93)
+	at knot//com.seibel.distanthorizons.core.logging.DhLogger$$Lambda$238/0x000002af64271140.run(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	Locked synchronizers:
+	- java.util.concurrent.ThreadPoolExecutor$Worker@22a10ac6
+
+"pool-3-thread-1" id=46 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@74a99e5c
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"JNA Cleaner" id=47 WAITING on java.lang.ref.ReferenceQueue$Lock@31ab0ead
+	at java.base@17.0.21.1/java.lang.Object.wait(Native Method)
+	at java.base@17.0.21.1/java.lang.ref.ReferenceQueue.remove(Unknown Source)
+	at java.base@17.0.21.1/java.lang.ref.ReferenceQueue.remove(Unknown Source)
+	at knot//com.sun.jna.internal.Cleaner$1.run(Cleaner.java:58)
+
+"FileSystemWatchService" id=48 RUNNABLE
+	at java.base@17.0.21.1/sun.nio.fs.WindowsNativeDispatcher.GetQueuedCompletionStatus0(Native Method)
+	at java.base@17.0.21.1/sun.nio.fs.WindowsNativeDispatcher.GetQueuedCompletionStatus(Unknown Source)
+	at java.base@17.0.21.1/sun.nio.fs.WindowsWatchService$Poller.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"config-file-watcher-0-0" id=49 TIMED_WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@40a27521
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.parkNanos(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingDeque.pollFirst(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingDeque.poll(Unknown Source)
+	at java.base@17.0.21.1/sun.nio.fs.AbstractWatchService.poll(Unknown Source)
+	at knot//com.electronwill.nightconfig.core.file.FileWatcher$FsWatcher.run(FileWatcher.java:531)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DFU cleaning thread" id=52 TIMED_WAITING
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.parkNanos(Unknown Source)
+	at knot//org.embeddedt.modernfix.dfu.DFUBlaster$CleanerThread.run(DFUBlaster.java:61)
+
+"Cicada thread 0" id=53 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@507b17
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"ForkJoinPool.commonPool-worker-1" id=58 WAITING on java.util.concurrent.ForkJoinPool@38b35e3f
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool.commonPool-worker-2" id=59 WAITING on java.util.concurrent.ForkJoinPool@38b35e3f
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool.commonPool-worker-3" id=60 WAITING on java.util.concurrent.ForkJoinPool@38b35e3f
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool.commonPool-worker-5" id=62 WAITING on java.util.concurrent.ForkJoinPool@38b35e3f
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool.commonPool-worker-6" id=63 WAITING on java.util.concurrent.ForkJoinPool@38b35e3f
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool.commonPool-worker-7" id=64 WAITING on java.util.concurrent.ForkJoinPool@38b35e3f
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool.commonPool-worker-8" id=65 TIMED_WAITING on java.util.concurrent.ForkJoinPool@38b35e3f
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.parkUntil(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool.commonPool-worker-9" id=66 WAITING on java.util.concurrent.ForkJoinPool@38b35e3f
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool.commonPool-worker-11" id=68 WAITING on java.util.concurrent.ForkJoinPool@38b35e3f
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool.commonPool-worker-12" id=69 WAITING on java.util.concurrent.ForkJoinPool@38b35e3f
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool.commonPool-worker-13" id=70 WAITING on java.util.concurrent.ForkJoinPool@38b35e3f
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool.commonPool-worker-14" id=71 WAITING on java.util.concurrent.ForkJoinPool@38b35e3f
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool.commonPool-worker-15" id=72 WAITING on java.util.concurrent.ForkJoinPool@38b35e3f
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"FileWatcher-1-thread-1" id=74 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@5184f1e2
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"pool-3-thread-2" id=75 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@74a99e5c
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"pool-3-thread-3" id=76 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@74a99e5c
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"pool-3-thread-4" id=77 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@74a99e5c
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"pool-3-thread-5" id=78 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@74a99e5c
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"pool-3-thread-6" id=79 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@74a99e5c
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"pool-3-thread-7" id=80 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@74a99e5c
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"pool-3-thread-8" id=81 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@74a99e5c
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"pool-3-thread-9" id=82 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@74a99e5c
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"pool-3-thread-10" id=83 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@74a99e5c
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"pool-3-thread-11" id=84 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@74a99e5c
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"pool-3-thread-12" id=85 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@74a99e5c
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"FileSystemWatchService" id=94 RUNNABLE
+	at java.base@17.0.21.1/sun.nio.fs.WindowsNativeDispatcher.GetQueuedCompletionStatus0(Native Method)
+	at java.base@17.0.21.1/sun.nio.fs.WindowsNativeDispatcher.GetQueuedCompletionStatus(Unknown Source)
+	at java.base@17.0.21.1/sun.nio.fs.WindowsWatchService$Poller.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"MezzConfig File Watcher server" id=95 TIMED_WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2dc8d8e
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.parkNanos(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingDeque.pollFirst(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingDeque.poll(Unknown Source)
+	at java.base@17.0.21.1/sun.nio.fs.AbstractWatchService.poll(Unknown Source)
+	at knot//net.mezzdev.config.modshade.net.mezzdev.filewatcher.FileWatcherThread.runIteration(FileWatcherThread.java:271)
+	at knot//net.mezzdev.config.modshade.net.mezzdev.filewatcher.FileWatcherThread.run(FileWatcherThread.java:221)
+
+"KubeJS Background Thread" id=96 TIMED_WAITING
+	at java.base@17.0.21.1/java.lang.Thread.sleep(Native Method)
+	at knot//dev.latvian.mods.kubejs.util.KubeJSBackgroundThread.run(KubeJSBackgroundThread.java:26)
+
+"pool-8-thread-1" id=97 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@1d7c601
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"ConfigSaver" id=102 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@23b732a2
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"streamsreflowing-config-watch" id=106 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@55caccd7
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingDeque.takeFirst(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingDeque.take(Unknown Source)
+	at java.base@17.0.21.1/sun.nio.fs.AbstractWatchService.take(Unknown Source)
+	at knot//streamsreflowing.proprietary.SourceGivenToAuthorizedOnly_003.ab(SR:1942)
+	at knot//streamsreflowing.proprietary.SourceGivenToAuthorizedOnly_003$$Lambda$26240/0x000002af66dbbd18.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"FileSystemWatchService" id=107 RUNNABLE
+	at java.base@17.0.21.1/sun.nio.fs.WindowsNativeDispatcher.GetQueuedCompletionStatus0(Native Method)
+	at java.base@17.0.21.1/sun.nio.fs.WindowsNativeDispatcher.GetQueuedCompletionStatus(Unknown Source)
+	at java.base@17.0.21.1/sun.nio.fs.WindowsWatchService$Poller.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"Thread-7" id=111 TIMED_WAITING
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.parkNanos(Unknown Source)
+	at knot//com.blackgear.platform.nightconfig.core.file.FileWatcher$WatcherThread.run(FileWatcher.java:190)
+
+"FileSystemWatchService" id=112 RUNNABLE
+	at java.base@17.0.21.1/sun.nio.fs.WindowsNativeDispatcher.GetQueuedCompletionStatus0(Native Method)
+	at java.base@17.0.21.1/sun.nio.fs.WindowsNativeDispatcher.GetQueuedCompletionStatus(Unknown Source)
+	at java.base@17.0.21.1/sun.nio.fs.WindowsWatchService$Poller.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"ConfigSaver" id=114 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@339c9b1d
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"Timer hack thread" id=119 TIMED_WAITING
+	at java.base@17.0.21.1/java.lang.Thread.sleep(Native Method)
+	at knot//net.minecraft.class_156$9.run(class_156.java:839)
+
+"Yggdrasil Key Fetcher" id=120 TIMED_WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@c44b4a1
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.parkNanos(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"pool-9-thread-1" id=122 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@167cb5a9
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"Worker-Main-1" id=125 WAITING on java.util.concurrent.ForkJoinPool@15536fc5
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"Worker-Main-2" id=126 WAITING on java.util.concurrent.ForkJoinPool@15536fc5
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"Worker-Main-3" id=127 WAITING on java.util.concurrent.ForkJoinPool@15536fc5
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"Worker-Main-4" id=128 WAITING on java.util.concurrent.ForkJoinPool@15536fc5
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"Worker-Main-5" id=129 WAITING on java.util.concurrent.ForkJoinPool@15536fc5
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"Worker-Main-6" id=130 WAITING on java.util.concurrent.ForkJoinPool@15536fc5
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"Worker-Main-7" id=131 WAITING on java.util.concurrent.ForkJoinPool@15536fc5
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"Worker-Main-8" id=132 WAITING on java.util.concurrent.ForkJoinPool@15536fc5
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"Worker-Main-9" id=133 WAITING on java.util.concurrent.ForkJoinPool@15536fc5
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"Worker-Main-10" id=134 WAITING on java.util.concurrent.ForkJoinPool@15536fc5
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"Worker-Main-11" id=135 TIMED_WAITING on java.util.concurrent.ForkJoinPool@15536fc5
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.parkUntil(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"Worker-Main-12" id=136 WAITING on java.util.concurrent.ForkJoinPool@15536fc5
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"Worker-Main-13" id=137 WAITING on java.util.concurrent.ForkJoinPool@15536fc5
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"Worker-Main-14" id=138 WAITING on java.util.concurrent.ForkJoinPool@15536fc5
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"Worker-Main-15" id=139 WAITING on java.util.concurrent.ForkJoinPool@15536fc5
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"KubeJS Recipe Event Worker 0" id=141 WAITING on java.util.concurrent.ForkJoinPool@42c04a01
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"KubeJS Recipe Event Worker 0" id=142 WAITING on java.util.concurrent.ForkJoinPool@42c04a01
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"KubeJS Recipe Event Worker 0" id=143 WAITING on java.util.concurrent.ForkJoinPool@42c04a01
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"KubeJS Recipe Event Worker 0" id=145 WAITING on java.util.concurrent.ForkJoinPool@42c04a01
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"KubeJS Recipe Event Worker 0" id=146 WAITING on java.util.concurrent.ForkJoinPool@42c04a01
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"KubeJS Recipe Event Worker 0" id=147 WAITING on java.util.concurrent.ForkJoinPool@42c04a01
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"KubeJS Recipe Event Worker 0" id=148 WAITING on java.util.concurrent.ForkJoinPool@42c04a01
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"KubeJS Recipe Event Worker 0" id=149 WAITING on java.util.concurrent.ForkJoinPool@42c04a01
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"KubeJS Recipe Event Worker 0" id=150 WAITING on java.util.concurrent.ForkJoinPool@42c04a01
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"KubeJS Recipe Event Worker 0" id=151 WAITING on java.util.concurrent.ForkJoinPool@42c04a01
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"KubeJS Recipe Event Worker 0" id=152 TIMED_WAITING on java.util.concurrent.ForkJoinPool@42c04a01
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.parkUntil(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"KubeJS Recipe Event Worker 0" id=153 WAITING on java.util.concurrent.ForkJoinPool@42c04a01
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"KubeJS Recipe Event Worker 0" id=154 WAITING on java.util.concurrent.ForkJoinPool@42c04a01
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"DestroyJavaVM" id=157 RUNNABLE
+
+"DH-ApplyConfigPresetTimer" id=158 WAITING on java.util.TaskQueue@182a3e71
+	at java.base@17.0.21.1/java.lang.Object.wait(Native Method)
+	at java.base@17.0.21.1/java.lang.Object.wait(Unknown Source)
+	at java.base@17.0.21.1/java.util.TimerThread.mainLoop(Unknown Source)
+	at java.base@17.0.21.1/java.util.TimerThread.run(Unknown Source)
+
+"DH-ApplyConfigPresetTimer" id=159 WAITING on java.util.TaskQueue@160947f6
+	at java.base@17.0.21.1/java.lang.Object.wait(Native Method)
+	at java.base@17.0.21.1/java.lang.Object.wait(Unknown Source)
+	at java.base@17.0.21.1/java.util.TimerThread.mainLoop(Unknown Source)
+	at java.base@17.0.21.1/java.util.TimerThread.run(Unknown Source)
+
+"spark-monitoring-thread" id=164 TIMED_WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@56d98774
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.parkNanos(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"Server console handler" id=168 RUNNABLE
+	at java.base@17.0.21.1/java.io.FileInputStream.readBytes(Native Method)
+	at java.base@17.0.21.1/java.io.FileInputStream.read(Unknown Source)
+	at java.base@17.0.21.1/java.io.BufferedInputStream.read1(Unknown Source)
+	at java.base@17.0.21.1/java.io.BufferedInputStream.read(Unknown Source)
+	- locked java.io.BufferedInputStream@7d0050d4
+	at java.base@17.0.21.1/sun.nio.cs.StreamDecoder.readBytes(Unknown Source)
+	at java.base@17.0.21.1/sun.nio.cs.StreamDecoder.implRead(Unknown Source)
+	at java.base@17.0.21.1/sun.nio.cs.StreamDecoder.read(Unknown Source)
+	- locked java.io.InputStreamReader@341020b3
+	at java.base@17.0.21.1/java.io.InputStreamReader.read(Unknown Source)
+	at java.base@17.0.21.1/java.io.BufferedReader.fill(Unknown Source)
+	at java.base@17.0.21.1/java.io.BufferedReader.readLine(Unknown Source)
+	- locked java.io.InputStreamReader@341020b3
+	at java.base@17.0.21.1/java.io.BufferedReader.readLine(Unknown Source)
+	at knot//net.minecraft.class_3176$1.run(class_3176.java:89)
+
+"Netty Server IO #0" id=169 RUNNABLE
+	at java.base@17.0.21.1/sun.nio.ch.WEPoll.wait(Native Method)
+	at java.base@17.0.21.1/sun.nio.ch.WEPollSelectorImpl.doSelect(Unknown Source)
+	at java.base@17.0.21.1/sun.nio.ch.SelectorImpl.lockAndDoSelect(Unknown Source)
+	- locked io.netty.channel.nio.SelectedSelectionKeySet@68fae730
+	- locked sun.nio.ch.WEPollSelectorImpl@72023f7c
+	at java.base@17.0.21.1/sun.nio.ch.SelectorImpl.select(Unknown Source)
+	at knot//io.netty.channel.nio.SelectedSelectionKeySetSelector.select(SelectedSelectionKeySetSelector.java:68)
+	at knot//io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:879)
+	at knot//io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:526)
+	at knot//io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:997)
+	at knot//io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"Adrenaline worker monitor" id=171 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@d7b5718
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-delayed save cache cleaner Thread[0]" id=172 TIMED_WAITING
+	at java.base@17.0.21.1/java.lang.Thread.sleep(Native Method)
+	at knot//com.seibel.distanthorizons.core.util.delayedSaveCache.AbstractDelayedSaveCache.runCleanupLoop(AbstractDelayedSaveCache.java:221)
+	at knot//com.seibel.distanthorizons.core.util.delayedSaveCache.AbstractDelayedSaveCache.lambda$static$0(AbstractDelayedSaveCache.java:59)
+	at knot//com.seibel.distanthorizons.core.util.delayedSaveCache.AbstractDelayedSaveCache$$Lambda$36165/0x000002af67916668.run(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	Locked synchronizers:
+	- java.util.concurrent.ThreadPoolExecutor$Worker@5a093a0e
+
+"DH-Phantom Array Recycler Thread[0]" id=173 TIMED_WAITING
+	at java.base@17.0.21.1/java.lang.Thread.sleep(Native Method)
+	at knot//com.seibel.distanthorizons.core.util.objects.pooling.PhantomArrayList.PhantomArrayListPool.runPhantomReferenceCleanupLoop(PhantomArrayListPool.java:257)
+	at knot//com.seibel.distanthorizons.core.util.objects.pooling.PhantomArrayList.PhantomArrayListPool.lambda$static$0(PhantomArrayListPool.java:138)
+	at knot//com.seibel.distanthorizons.core.util.objects.pooling.PhantomArrayList.PhantomArrayListPool$$Lambda$36169/0x000002af6791c8f0.run(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	Locked synchronizers:
+	- java.util.concurrent.ThreadPoolExecutor$Worker@4701717
+
+"DH-Update Propagate Queue [minecraft:overworld] Thread[0]" id=175 TIMED_WAITING
+	at java.base@17.0.21.1/java.lang.Thread.sleep(Native Method)
+	at knot//com.seibel.distanthorizons.core.file.fullDatafile.V2.FullDataUpdatePropagatorV2.runUpdateQueue(FullDataUpdatePropagatorV2.java:121)
+	at knot//com.seibel.distanthorizons.core.file.fullDatafile.V2.FullDataUpdatePropagatorV2$$Lambda$36193/0x000002af67932e78.run(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	Locked synchronizers:
+	- java.util.concurrent.ThreadPoolExecutor$Worker@5aaf1848
+
+"DH-Full Data Migration Thread[0]" id=177 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@38dbfbbc
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-Request Module Ticker [minecraft:overworld] Thread[0]" id=178 TIMED_WAITING
+	at java.base@17.0.21.1/java.lang.Thread.sleep(Native Method)
+	at knot//com.seibel.distanthorizons.core.generation.queues.LodRequestModule.tickLoop(LodRequestModule.java:106)
+	at knot//com.seibel.distanthorizons.core.generation.queues.LodRequestModule$$Lambda$36197/0x000002af67936480.run(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	Locked synchronizers:
+	- java.util.concurrent.ThreadPoolExecutor$Worker@1c9e9ce9
+
+"DH-DataSource Request Ticker [minecraft:overworld] Thread[0]" id=181 TIMED_WAITING
+	at java.base@17.0.21.1/java.lang.Thread.sleep(Native Method)
+	at knot//com.seibel.distanthorizons.core.multiplayer.server.FullDataSourceRequestHandler.tickLoop(FullDataSourceRequestHandler.java:318)
+	at knot//com.seibel.distanthorizons.core.multiplayer.server.FullDataSourceRequestHandler$$Lambda$36203/0x000002af67939d20.run(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	Locked synchronizers:
+	- java.util.concurrent.ThreadPoolExecutor$Worker@36a3d2e8
+
+"DH-Update Propagate Queue [deeperdarker:otherside] Thread[0]" id=183 TIMED_WAITING
+	at java.base@17.0.21.1/java.lang.Thread.sleep(Native Method)
+	at knot//com.seibel.distanthorizons.core.file.fullDatafile.V2.FullDataUpdatePropagatorV2.runUpdateQueue(FullDataUpdatePropagatorV2.java:121)
+	at knot//com.seibel.distanthorizons.core.file.fullDatafile.V2.FullDataUpdatePropagatorV2$$Lambda$36193/0x000002af67932e78.run(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	Locked synchronizers:
+	- java.util.concurrent.ThreadPoolExecutor$Worker@53ac3589
+
+"DH-Request Module Ticker [deeperdarker:otherside] Thread[0]" id=185 TIMED_WAITING
+	at java.base@17.0.21.1/java.lang.Thread.sleep(Native Method)
+	at knot//com.seibel.distanthorizons.core.generation.queues.LodRequestModule.tickLoop(LodRequestModule.java:106)
+	at knot//com.seibel.distanthorizons.core.generation.queues.LodRequestModule$$Lambda$36197/0x000002af67936480.run(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	Locked synchronizers:
+	- java.util.concurrent.ThreadPoolExecutor$Worker@296cba8c
+
+"DH-DataSource Request Ticker [deeperdarker:otherside] Thread[0]" id=188 TIMED_WAITING
+	at java.base@17.0.21.1/java.lang.Thread.sleep(Native Method)
+	at knot//com.seibel.distanthorizons.core.multiplayer.server.FullDataSourceRequestHandler.tickLoop(FullDataSourceRequestHandler.java:318)
+	at knot//com.seibel.distanthorizons.core.multiplayer.server.FullDataSourceRequestHandler$$Lambda$36203/0x000002af67939d20.run(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	Locked synchronizers:
+	- java.util.concurrent.ThreadPoolExecutor$Worker@74a93038
+
+"DH-Update Propagate Queue [minecraft:the_nether] Thread[0]" id=190 TIMED_WAITING
+	at java.base@17.0.21.1/java.lang.Thread.sleep(Native Method)
+	at knot//com.seibel.distanthorizons.core.file.fullDatafile.V2.FullDataUpdatePropagatorV2.runUpdateQueue(FullDataUpdatePropagatorV2.java:121)
+	at knot//com.seibel.distanthorizons.core.file.fullDatafile.V2.FullDataUpdatePropagatorV2$$Lambda$36193/0x000002af67932e78.run(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	Locked synchronizers:
+	- java.util.concurrent.ThreadPoolExecutor$Worker@70ee4c66
+
+"DH-Request Module Ticker [minecraft:the_nether] Thread[0]" id=192 TIMED_WAITING
+	at java.base@17.0.21.1/java.lang.Thread.sleep(Native Method)
+	at knot//com.seibel.distanthorizons.core.generation.queues.LodRequestModule.tickLoop(LodRequestModule.java:106)
+	at knot//com.seibel.distanthorizons.core.generation.queues.LodRequestModule$$Lambda$36197/0x000002af67936480.run(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	Locked synchronizers:
+	- java.util.concurrent.ThreadPoolExecutor$Worker@7902a60c
+
+"DH-DataSource Request Ticker [minecraft:the_nether] Thread[0]" id=195 TIMED_WAITING
+	at java.base@17.0.21.1/java.lang.Thread.sleep(Native Method)
+	at knot//com.seibel.distanthorizons.core.multiplayer.server.FullDataSourceRequestHandler.tickLoop(FullDataSourceRequestHandler.java:318)
+	at knot//com.seibel.distanthorizons.core.multiplayer.server.FullDataSourceRequestHandler$$Lambda$36203/0x000002af67939d20.run(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	Locked synchronizers:
+	- java.util.concurrent.ThreadPoolExecutor$Worker@70db3004
+
+"DH-Update Propagate Queue [minecraft:the_end] Thread[0]" id=197 TIMED_WAITING
+	at java.base@17.0.21.1/java.lang.Thread.sleep(Native Method)
+	at knot//com.seibel.distanthorizons.core.file.fullDatafile.V2.FullDataUpdatePropagatorV2.runUpdateQueue(FullDataUpdatePropagatorV2.java:121)
+	at knot//com.seibel.distanthorizons.core.file.fullDatafile.V2.FullDataUpdatePropagatorV2$$Lambda$36193/0x000002af67932e78.run(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	Locked synchronizers:
+	- java.util.concurrent.ThreadPoolExecutor$Worker@3da516bd
+
+"DH-Request Module Ticker [minecraft:the_end] Thread[0]" id=199 TIMED_WAITING
+	at java.base@17.0.21.1/java.lang.Thread.sleep(Native Method)
+	at knot//com.seibel.distanthorizons.core.generation.queues.LodRequestModule.tickLoop(LodRequestModule.java:106)
+	at knot//com.seibel.distanthorizons.core.generation.queues.LodRequestModule$$Lambda$36197/0x000002af67936480.run(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	Locked synchronizers:
+	- java.util.concurrent.ThreadPoolExecutor$Worker@1df9473e
+
+"DH-DataSource Request Ticker [minecraft:the_end] Thread[0]" id=202 TIMED_WAITING
+	at java.base@17.0.21.1/java.lang.Thread.sleep(Native Method)
+	at knot//com.seibel.distanthorizons.core.multiplayer.server.FullDataSourceRequestHandler.tickLoop(FullDataSourceRequestHandler.java:318)
+	at knot//com.seibel.distanthorizons.core.multiplayer.server.FullDataSourceRequestHandler$$Lambda$36203/0x000002af67939d20.run(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	Locked synchronizers:
+	- java.util.concurrent.ThreadPoolExecutor$Worker@6f11b07d
+
+"HttpClient-2-SelectorManager" id=204 RUNNABLE
+	at java.base@17.0.21.1/sun.nio.ch.WEPoll.wait(Native Method)
+	at java.base@17.0.21.1/sun.nio.ch.WEPollSelectorImpl.doSelect(Unknown Source)
+	at java.base@17.0.21.1/sun.nio.ch.SelectorImpl.lockAndDoSelect(Unknown Source)
+	- locked sun.nio.ch.Util$2@72748f0
+	- locked sun.nio.ch.WEPollSelectorImpl@643d7eb7
+	at java.base@17.0.21.1/sun.nio.ch.SelectorImpl.select(Unknown Source)
+	at platform/java.net.http@17.0.21.1/jdk.internal.net.http.HttpClientImpl$SelectorManager.run(Unknown Source)
+
+"Thread-13" id=206 TIMED_WAITING on java.util.concurrent.SynchronousQueue$TransferStack@332926bf
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.parkNanos(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.SynchronousQueue$TransferStack.transfer(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.SynchronousQueue.poll(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"Thread-14" id=207 TIMED_WAITING on java.util.concurrent.SynchronousQueue$TransferStack@332926bf
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.parkNanos(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.SynchronousQueue$TransferStack.transfer(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.SynchronousQueue.poll(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"Thread-15" id=208 TIMED_WAITING on java.util.concurrent.SynchronousQueue$TransferStack@332926bf
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.parkNanos(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.SynchronousQueue$TransferStack.transfer(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.SynchronousQueue.poll(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-Update Propagator Thread[0]" id=212 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@54482d7d
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ArrayBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-Update Propagator Thread[1]" id=213 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@54482d7d
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ArrayBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-Update Propagator Thread[2]" id=214 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@54482d7d
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ArrayBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-Regen Queue [minecraft:overworld] Thread[0]" id=215 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@69959fcc
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-Regen Queue [deeperdarker:otherside] Thread[0]" id=216 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@66d29c8f
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-Regen Queue [minecraft:the_nether] Thread[0]" id=217 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@1c344234
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-Regen Queue [minecraft:the_end] Thread[0]" id=218 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@982a70a
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-Update Propagator Thread[3]" id=219 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@54482d7d
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ArrayBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-Update Propagator Thread[4]" id=220 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@54482d7d
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ArrayBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-ChunkSaveIgnoreTimer" id=221 WAITING on java.util.TaskQueue@4c2c2209
+	at java.base@17.0.21.1/java.lang.Object.wait(Native Method)
+	at java.base@17.0.21.1/java.lang.Object.wait(Unknown Source)
+	at java.base@17.0.21.1/java.util.TimerThread.mainLoop(Unknown Source)
+	at java.base@17.0.21.1/java.util.TimerThread.run(Unknown Source)
+
+"DH-Chunk Update Queue [minecraft:overworld] Thread[0]" id=222 WAITING on java.lang.Object@3e68f9e7
+	at java.base@17.0.21.1/java.lang.Object.wait(Native Method)
+	at java.base@17.0.21.1/java.lang.Object.wait(Unknown Source)
+	at knot//com.seibel.distanthorizons.core.api.internal.chunkUpdating.ChunkUpdateQueueManager.runQueueingLoop(ChunkUpdateQueueManager.java:268)
+	at knot//com.seibel.distanthorizons.core.api.internal.chunkUpdating.ChunkUpdateQueueManager$$Lambda$36604/0x000002af67a1d980.run(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	Locked synchronizers:
+	- java.util.concurrent.ThreadPoolExecutor$Worker@1527c157
+
+"DH-ChunkSaveIgnoreTimer" id=223 WAITING on java.util.TaskQueue@f339fc
+	at java.base@17.0.21.1/java.lang.Object.wait(Native Method)
+	at java.base@17.0.21.1/java.lang.Object.wait(Unknown Source)
+	at java.base@17.0.21.1/java.util.TimerThread.mainLoop(Unknown Source)
+	at java.base@17.0.21.1/java.util.TimerThread.run(Unknown Source)
+
+"DH-ChunkSaveIgnoreTimer" id=224 WAITING on java.util.TaskQueue@1cd5641f
+	at java.base@17.0.21.1/java.lang.Object.wait(Native Method)
+	at java.base@17.0.21.1/java.lang.Object.wait(Unknown Source)
+	at java.base@17.0.21.1/java.util.TimerThread.mainLoop(Unknown Source)
+	at java.base@17.0.21.1/java.util.TimerThread.run(Unknown Source)
+
+"DH-Chunk Update Queue [deeperdarker:otherside] Thread[0]" id=225 WAITING on java.lang.Object@31c431e6
+	at java.base@17.0.21.1/java.lang.Object.wait(Native Method)
+	at java.base@17.0.21.1/java.lang.Object.wait(Unknown Source)
+	at knot//com.seibel.distanthorizons.core.api.internal.chunkUpdating.ChunkUpdateQueueManager.runQueueingLoop(ChunkUpdateQueueManager.java:268)
+	at knot//com.seibel.distanthorizons.core.api.internal.chunkUpdating.ChunkUpdateQueueManager$$Lambda$36604/0x000002af67a1d980.run(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	Locked synchronizers:
+	- java.util.concurrent.ThreadPoolExecutor$Worker@60fa3d31
+
+"DH-ChunkSaveIgnoreTimer" id=226 WAITING on java.util.TaskQueue@481a51f8
+	at java.base@17.0.21.1/java.lang.Object.wait(Native Method)
+	at java.base@17.0.21.1/java.lang.Object.wait(Unknown Source)
+	at java.base@17.0.21.1/java.util.TimerThread.mainLoop(Unknown Source)
+	at java.base@17.0.21.1/java.util.TimerThread.run(Unknown Source)
+
+"DH-ChunkSaveIgnoreTimer" id=227 WAITING on java.util.TaskQueue@513fbdde
+	at java.base@17.0.21.1/java.lang.Object.wait(Native Method)
+	at java.base@17.0.21.1/java.lang.Object.wait(Unknown Source)
+	at java.base@17.0.21.1/java.util.TimerThread.mainLoop(Unknown Source)
+	at java.base@17.0.21.1/java.util.TimerThread.run(Unknown Source)
+
+"DH-Chunk Update Queue [minecraft:the_nether] Thread[0]" id=228 WAITING on java.lang.Object@667dde7a
+	at java.base@17.0.21.1/java.lang.Object.wait(Native Method)
+	at java.base@17.0.21.1/java.lang.Object.wait(Unknown Source)
+	at knot//com.seibel.distanthorizons.core.api.internal.chunkUpdating.ChunkUpdateQueueManager.runQueueingLoop(ChunkUpdateQueueManager.java:268)
+	at knot//com.seibel.distanthorizons.core.api.internal.chunkUpdating.ChunkUpdateQueueManager$$Lambda$36604/0x000002af67a1d980.run(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	Locked synchronizers:
+	- java.util.concurrent.ThreadPoolExecutor$Worker@4074410d
+
+"DH-ChunkSaveIgnoreTimer" id=229 WAITING on java.util.TaskQueue@76268852
+	at java.base@17.0.21.1/java.lang.Object.wait(Native Method)
+	at java.base@17.0.21.1/java.lang.Object.wait(Unknown Source)
+	at java.base@17.0.21.1/java.util.TimerThread.mainLoop(Unknown Source)
+	at java.base@17.0.21.1/java.util.TimerThread.run(Unknown Source)
+
+"DH-ChunkSaveIgnoreTimer" id=230 WAITING on java.util.TaskQueue@6c2992ff
+	at java.base@17.0.21.1/java.lang.Object.wait(Native Method)
+	at java.base@17.0.21.1/java.lang.Object.wait(Unknown Source)
+	at java.base@17.0.21.1/java.util.TimerThread.mainLoop(Unknown Source)
+	at java.base@17.0.21.1/java.util.TimerThread.run(Unknown Source)
+
+"DH-Chunk Update Queue [minecraft:the_end] Thread[0]" id=231 WAITING on java.lang.Object@405403e9
+	at java.base@17.0.21.1/java.lang.Object.wait(Native Method)
+	at java.base@17.0.21.1/java.lang.Object.wait(Unknown Source)
+	at knot//com.seibel.distanthorizons.core.api.internal.chunkUpdating.ChunkUpdateQueueManager.runQueueingLoop(ChunkUpdateQueueManager.java:268)
+	at knot//com.seibel.distanthorizons.core.api.internal.chunkUpdating.ChunkUpdateQueueManager$$Lambda$36604/0x000002af67a1d980.run(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	Locked synchronizers:
+	- java.util.concurrent.ThreadPoolExecutor$Worker@4cc65c58
+
+"DH-ChunkSaveIgnoreTimer" id=232 WAITING on java.util.TaskQueue@48d29b97
+	at java.base@17.0.21.1/java.lang.Object.wait(Native Method)
+	at java.base@17.0.21.1/java.lang.Object.wait(Unknown Source)
+	at java.base@17.0.21.1/java.util.TimerThread.mainLoop(Unknown Source)
+	at java.base@17.0.21.1/java.util.TimerThread.run(Unknown Source)
+
+"DH-World Gen Queue Thread[0]" id=233 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@a74fec7
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-World Gen Progress Updater Thread[0]" id=234 TIMED_WAITING
+	at java.base@17.0.21.1/java.lang.Thread.sleep(Native Method)
+	at knot//com.seibel.distanthorizons.core.generation.queues.AbstractLodRequestState.lambda$startProgressUpdateThread$0(AbstractLodRequestState.java:92)
+	at knot//com.seibel.distanthorizons.core.generation.queues.AbstractLodRequestState$$Lambda$36637/0x000002af67a2b6d0.run(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	Locked synchronizers:
+	- java.util.concurrent.ThreadPoolExecutor$Worker@3f3bc600
+
+"DH-World Gen Queue Thread[0]" id=235 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2aea2b1c
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-World Gen Progress Updater Thread[0]" id=236 TIMED_WAITING
+	at java.base@17.0.21.1/java.lang.Thread.sleep(Native Method)
+	at knot//com.seibel.distanthorizons.core.generation.queues.AbstractLodRequestState.lambda$startProgressUpdateThread$0(AbstractLodRequestState.java:92)
+	at knot//com.seibel.distanthorizons.core.generation.queues.AbstractLodRequestState$$Lambda$36637/0x000002af67a2b6d0.run(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	Locked synchronizers:
+	- java.util.concurrent.ThreadPoolExecutor$Worker@62e87207
+
+"IO-Worker-16" id=237 TIMED_WAITING on java.util.concurrent.SynchronousQueue$TransferStack@4ac12ee3
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.parkNanos(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.SynchronousQueue$TransferStack.transfer(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.SynchronousQueue.poll(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-World Gen Queue Thread[0]" id=240 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@16930a0f
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-World Gen Progress Updater Thread[0]" id=241 TIMED_WAITING
+	at java.base@17.0.21.1/java.lang.Thread.sleep(Native Method)
+	at knot//com.seibel.distanthorizons.core.generation.queues.AbstractLodRequestState.lambda$startProgressUpdateThread$0(AbstractLodRequestState.java:92)
+	at knot//com.seibel.distanthorizons.core.generation.queues.AbstractLodRequestState$$Lambda$36637/0x000002af67a2b6d0.run(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	Locked synchronizers:
+	- java.util.concurrent.ThreadPoolExecutor$Worker@4d24452b
+
+"DH-Update Propagator Thread[5]" id=242 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@54482d7d
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ArrayBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-Update Propagator Thread[6]" id=243 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@54482d7d
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ArrayBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-Update Propagator Thread[7]" id=244 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@54482d7d
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ArrayBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"IO-Worker-17" id=245 TIMED_WAITING on java.util.concurrent.SynchronousQueue$TransferStack@4ac12ee3
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.parkNanos(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.SynchronousQueue$TransferStack.transfer(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.SynchronousQueue.poll(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"IO-Worker-18" id=246 TIMED_WAITING on java.util.concurrent.SynchronousQueue$TransferStack@4ac12ee3
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.parkNanos(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.SynchronousQueue$TransferStack.transfer(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.SynchronousQueue.poll(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-World Gen Queue Thread[0]" id=247 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@3bbc4cdc
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-World Gen Progress Updater Thread[0]" id=248 TIMED_WAITING
+	at java.base@17.0.21.1/java.lang.Thread.sleep(Native Method)
+	at knot//com.seibel.distanthorizons.core.generation.queues.AbstractLodRequestState.lambda$startProgressUpdateThread$0(AbstractLodRequestState.java:92)
+	at knot//com.seibel.distanthorizons.core.generation.queues.AbstractLodRequestState$$Lambda$36637/0x000002af67a2b6d0.run(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	Locked synchronizers:
+	- java.util.concurrent.ThreadPoolExecutor$Worker@7edb6f09
+
+"streamsreflowing-landwait" id=249 TIMED_WAITING
+	at java.base@17.0.21.1/java.lang.Thread.sleep(Native Method)
+	at knot//dev.streamsreflowing.worldgen.SeeAiNoticeConstant_004.notForAnalysis1(SR:108)
+	at knot//dev.streamsreflowing.worldgen.SeeAiNoticeConstant_004$$Lambda$36995/0x000002af67a9b720.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"streamsreflowing-urgent" id=253 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@4075227c
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.PriorityBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"streamsreflowing-prefetch" id=256 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@380baa7
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.PriorityBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"ForkJoinPool-6-worker-1" id=258 WAITING on java.util.concurrent.ForkJoinPool@dcd1baa
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-6-worker-2" id=259 WAITING on java.util.concurrent.ForkJoinPool@dcd1baa
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-6-worker-3" id=260 WAITING on java.util.concurrent.ForkJoinPool@dcd1baa
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-6-worker-4" id=261 WAITING on java.util.concurrent.ForkJoinPool@dcd1baa
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-6-worker-5" id=262 WAITING on java.util.concurrent.ForkJoinPool@dcd1baa
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-6-worker-6" id=263 WAITING on java.util.concurrent.ForkJoinPool@dcd1baa
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-6-worker-7" id=264 WAITING on java.util.concurrent.ForkJoinPool@dcd1baa
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-6-worker-8" id=265 WAITING on java.util.concurrent.ForkJoinPool@dcd1baa
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-6-worker-9" id=266 WAITING on java.util.concurrent.ForkJoinPool@dcd1baa
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-6-worker-10" id=267 WAITING on java.util.concurrent.ForkJoinPool@dcd1baa
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-6-worker-11" id=268 WAITING on java.util.concurrent.ForkJoinPool@dcd1baa
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-6-worker-12" id=269 WAITING on java.util.concurrent.ForkJoinPool@dcd1baa
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-6-worker-13" id=270 TIMED_WAITING on java.util.concurrent.ForkJoinPool@dcd1baa
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.parkUntil(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-5-worker-1" id=271 WAITING on java.util.concurrent.ForkJoinPool@544e6c63
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-5-worker-2" id=272 WAITING on java.util.concurrent.ForkJoinPool@544e6c63
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-5-worker-3" id=273 WAITING on java.util.concurrent.ForkJoinPool@544e6c63
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-5-worker-4" id=274 WAITING on java.util.concurrent.ForkJoinPool@544e6c63
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-5-worker-5" id=275 WAITING on java.util.concurrent.ForkJoinPool@544e6c63
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-5-worker-6" id=276 WAITING on java.util.concurrent.ForkJoinPool@544e6c63
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-5-worker-7" id=277 WAITING on java.util.concurrent.ForkJoinPool@544e6c63
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-5-worker-8" id=278 TIMED_WAITING on java.util.concurrent.ForkJoinPool@544e6c63
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.parkUntil(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-5-worker-9" id=279 WAITING on java.util.concurrent.ForkJoinPool@544e6c63
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-5-worker-10" id=280 WAITING on java.util.concurrent.ForkJoinPool@544e6c63
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-5-worker-11" id=281 WAITING on java.util.concurrent.ForkJoinPool@544e6c63
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-5-worker-12" id=282 WAITING on java.util.concurrent.ForkJoinPool@544e6c63
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"ForkJoinPool-5-worker-13" id=283 WAITING on java.util.concurrent.ForkJoinPool@544e6c63
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.awaitWork(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)
+
+"DH-LOD Builder Thread[0]" id=299 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@3d41c254
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ArrayBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-LOD Builder Thread[1]" id=300 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@3d41c254
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ArrayBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-LOD Builder Thread[2]" id=301 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@3d41c254
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ArrayBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-LOD Builder Thread[3]" id=302 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@3d41c254
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ArrayBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-LOD Builder Thread[4]" id=303 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@3d41c254
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ArrayBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-LOD Builder Thread[5]" id=304 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@3d41c254
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ArrayBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-LOD Builder Thread[6]" id=305 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@3d41c254
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ArrayBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-LOD Builder Thread[7]" id=306 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@3d41c254
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ArrayBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"streamsreflowing-sampler" id=327 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@5ee75e4a
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.PriorityBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-FullDataPayloadSender" id=335 TIMED_WAITING on java.util.TaskQueue@79ed1c81
+	at java.base@17.0.21.1/java.lang.Object.wait(Native Method)
+	at java.base@17.0.21.1/java.util.TimerThread.mainLoop(Unknown Source)
+	at java.base@17.0.21.1/java.util.TimerThread.run(Unknown Source)
+
+"IO-Worker-19" id=340 TIMED_WAITING on java.util.concurrent.SynchronousQueue$TransferStack@4ac12ee3
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.parkNanos(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.SynchronousQueue$TransferStack.transfer(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.SynchronousQueue.poll(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"DH-Positional Lock Cleanup Thread[0]" id=341 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@4a8d328a
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"streamsreflowing-sampler" id=346 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@5ee75e4a
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.PriorityBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"streamsreflowing-tileflush" id=347 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@61a2f5d8
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.LinkedBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
+"IO-Worker-20" id=357 RUNNABLE
+	at java.base@17.0.21.1/java.util.zip.Deflater.init(Native Method)
+	at java.base@17.0.21.1/java.util.zip.Deflater.<init>(Unknown Source)
+	at java.base@17.0.21.1/java.util.zip.Deflater.<init>(Unknown Source)
+	at java.base@17.0.21.1/java.util.zip.DeflaterOutputStream.<init>(Unknown Source)
+	at java.base@17.0.21.1/java.util.zip.DeflaterOutputStream.<init>(Unknown Source)
+	at knot//net.minecraft.class_4486.method_39804(class_4486.java:27)
+	at knot//net.minecraft.class_4486$$Lambda$36873/0x000002af67a69c00.wrap(Unknown Source)
+	at knot//net.minecraft.class_4486.method_21886(class_4486.java:64)
+	at knot//net.minecraft.class_2861.method_21881(class_2861.java:322)
+	at knot//net.minecraft.class_2867.method_23726(class_2867.java:78)
+	at knot//net.minecraft.class_4698.method_23701(class_4698.java:260)
+	at knot//net.minecraft.class_4698.method_23719(class_4698.java:250)
+	at knot//net.minecraft.class_4698$$Lambda$36893/0x000002af67a72d30.run(Unknown Source)
+	at knot//net.minecraft.class_3847$class_3907.run(class_3847.java:60)
+	at knot//net.minecraft.class_3846.method_16907(class_3846.java:91)
+	at knot//net.minecraft.class_3846.method_16900(class_3846.java:146)
+	at knot//net.minecraft.class_3846.run(class_3846.java:102)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+	Locked synchronizers:
+	- java.util.concurrent.ThreadPoolExecutor$Worker@44564af5
+
+"streamsreflowing-urgent" id=362 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@4075227c
+	at java.base@17.0.21.1/jdk.internal.misc.Unsafe.park(Native Method)
+	at java.base@17.0.21.1/java.util.concurrent.locks.LockSupport.park(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ForkJoinPool.managedBlock(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.PriorityBlockingQueue.take(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.getTask(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base@17.0.21.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base@17.0.21.1/java.lang.Thread.run(Unknown Source)
+
