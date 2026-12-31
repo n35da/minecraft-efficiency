@@ -168,8 +168,8 @@ def phase_sculk(server, args, data):
     for i in range(6):
         setblock(server, x - 20 + i * 7, Y + 1, z + 14, "minecraft:sculk_shrieker[can_summon=true]")
         setblock(server, x - 20 + i * 7, Y + 1, z - 14, "minecraft:sculk_sensor")
-    killer = "tq_stK"
-    walker = "tq_stW"
+    killer = "tq_stk"
+    walker = "tq_stw"
     actors = []
     if args.players and es.spawn_player(server, killer, cx, Y + 1, cz + 3):
         es.armour(server, killer)
@@ -307,7 +307,7 @@ def phase_rejoin(server, args, data):
     x, z = ZONES["village"]
     spots = [(x - 20, z - 20), (x + 20, z - 20), (x - 20, z + 20), (x + 20, z + 20),
              (x + 200, z), (x - 200, z)]
-    names = [f"tq_stR{i}" for i in range(len(spots))]
+    names = [f"tq_str{i}" for i in range(len(spots))]
     online = set()
     joins = leaves = failed = 0
     answered = True
@@ -351,7 +351,7 @@ def chest_state(i, which):
     return item, stacks
 
 
-INV_PLAYER = "tq_stInv"
+INV_PLAYER = "tq_stinv"
 INV_STATES = (("minecraft:diamond", 10), ("minecraft:gold_ingot", 20))
 
 

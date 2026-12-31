@@ -145,7 +145,8 @@ def mspt(server, data):
 
 def spawn_player(server, name, x, y, z, dim="minecraft:overworld", mode=None, notes=None):
     """Spawns a Carpet fake player. Names start with tq_ so none is a real account: Carpet takes a
-    real account's own spelling, so a short name like edgeF joined under another case. A name with no Mojang account waits on a failed
+    real account's own spelling, so a short name like edgeF joined under another case. They are
+    lower case because 1.20.1 lowers the name of a player it has no account for. A name with no Mojang account waits on a failed
     profile lookup first, so presence is checked directly rather than by the join line,
     and the command is sent once (a second one can race the first)."""
     cmd = f"player {name} spawn at {x} {y} {z} facing 0 0 in {dim}"
@@ -356,30 +357,30 @@ def start_pregen(server, args, data):
 
 def grid_pregen(server, args, data):
     """Without Chunky: a spectator visits a grid of points in each dimension."""
-    if not spawn_player(server, "tq_edgeG", 0, 150, 0, mode="spectator"):
+    if not spawn_player(server, "tq_edgeg", 0, 150, 0, mode="spectator"):
         data["checks"]["grid_pregen_player"] = False
         return
     r, stride = args.pregen_radius, 160
     for dim in DIMS:
         for gx in range(-r, r + 1, stride):
             for gz in range(-r, r + 1, stride):
-                server.send(f"execute in {dim} run tp tq_edgeG {gx} 120 {gz}")
+                server.send(f"execute in {dim} run tp tq_edgeg {gx} 120 {gz}")
                 time.sleep(3)
-    server.command("player tq_edgeG kill", r"tq_edgeG left", 20)
+    server.command("player tq_edgeg kill", r"tq_edgeg left", 20)
 
 
 def spawn_actors(server, args, data):
     """Fake players with a job each. Returns their names."""
     actors = []
     fx, fz = ZONES["farm"]
-    if spawn_player(server, "tq_edgeF", fx, Y + 1, fz):
-        armour(server, "tq_edgeF")
-        server.send("item replace entity tq_edgeF weapon.mainhand with minecraft:netherite_sword")
-        server.send("player tq_edgeF attack interval 8")
-        server.send("player tq_edgeF turn left")
-        actors.append("tq_edgeF")
-    if spawn_player(server, "tq_edgeD", fx + 10, Y + 1, fz + 10):
-        actors.append("tq_edgeD")  # no armour: zombies kill it, then it respawns
+    if spawn_player(server, "tq_edgef", fx, Y + 1, fz):
+        armour(server, "tq_edgef")
+        server.send("item replace entity tq_edgef weapon.mainhand with minecraft:netherite_sword")
+        server.send("player tq_edgef attack interval 8")
+        server.send("player tq_edgef turn left")
+        actors.append("tq_edgef")
+    if spawn_player(server, "tq_edged", fx + 10, Y + 1, fz + 10):
+        actors.append("tq_edged")  # no armour: zombies kill it, then it respawns
     for i in range(args.mobs):
         x, z = fx - 28 + (i % 14) * 4, fz - 28 + (i // 14) * 4
         mob = ("zombie", "zombie", "villager", "chicken", "cow")[i % 5]
@@ -388,7 +389,7 @@ def spawn_actors(server, args, data):
         server.send(f"summon minecraft:iron_golem {fx - 20 + i * 5} {Y + 1} {fz + 20}")
     ax, az = ZONES["merge_a"]
     bx, bz = ZONES["merge_b"]
-    for name, (x, z) in (("tq_edgeM1", (ax, az)), ("tq_edgeM2", (bx, bz))):
+    for name, (x, z) in (("tq_edgem1", (ax, az)), ("tq_edgem2", (bx, bz))):
         if spawn_player(server, name, x, Y + 1, z, mode="spectator",
                         notes=data.setdefault("player_notes", {})):
             actors.append(name)
@@ -397,23 +398,23 @@ def spawn_actors(server, args, data):
                     # Invulnerable: in round 3 a content mod's mobs killed 28 of vanilla's 30.
                     "{Tags:[\"edgemove\"],Invulnerable:1b,PersistenceRequired:1b}")
     px, pz = ZONES["portal"]
-    if spawn_player(server, "tq_edgeP", px - 20, Y + 1, pz - 20):
-        armour(server, "tq_edgeP")
-        server.send("item replace entity tq_edgeP weapon.mainhand with minecraft:ender_pearl 16")
-        actors.append("tq_edgeP")
+    if spawn_player(server, "tq_edgep", px - 20, Y + 1, pz - 20):
+        armour(server, "tq_edgep")
+        server.send("item replace entity tq_edgep weapon.mainhand with minecraft:ender_pearl 16")
+        actors.append("tq_edgep")
     loc = data.get("locate", {})
     village = loc.get("minecraft:overworld minecraft:village_plains")
-    if isinstance(village, list) and spawn_player(server, "tq_edgeV", village[0], 150, village[1]):
-        armour(server, "tq_edgeV")
-        server.send(f"spreadplayers {village[0]} {village[1]} 0 2 false tq_edgeV")
-        server.send("effect give tq_edgeV minecraft:bad_omen 600 0")
-        actors.append("tq_edgeV")
+    if isinstance(village, list) and spawn_player(server, "tq_edgev", village[0], 150, village[1]):
+        armour(server, "tq_edgev")
+        server.send(f"spreadplayers {village[0]} {village[1]} 0 2 false tq_edgev")
+        server.send("effect give tq_edgev minecraft:bad_omen 600 0")
+        actors.append("tq_edgev")
         data.setdefault("ticked_near", []).append(["minecraft:overworld", village[0], village[1]])
     fortress = loc.get("minecraft:the_nether minecraft:fortress")
-    if isinstance(fortress, list) and spawn_player(server, "tq_edgeN", fortress[0], 70, fortress[1],
+    if isinstance(fortress, list) and spawn_player(server, "tq_edgen", fortress[0], 70, fortress[1],
                                                    dim="minecraft:the_nether"):
-        armour(server, "tq_edgeN")
-        actors.append("tq_edgeN")
+        armour(server, "tq_edgen")
+        actors.append("tq_edgen")
         data.setdefault("ticked_near", []).append(["minecraft:the_nether", fortress[0], fortress[1]])
     data["actors"] = actors
     return actors
@@ -438,9 +439,9 @@ def build_portals(server, data):
         server.send(f"summon minecraft:armor_stand {px + 21.5} {Y + 0.3} {pz + 1.5} "
                     "{Tags:[\"edgeend\"]}")
     # A player takes the nether portal the vanilla way, after standing in it.
-    if spawn_player(server, "tq_edgeT", px + 11.5, y + 1, pz + 0.5):
-        armour(server, "tq_edgeT")
-        data.setdefault("actors", []).append("tq_edgeT")
+    if spawn_player(server, "tq_edget", px + 11.5, y + 1, pz + 0.5):
+        armour(server, "tq_edget")
+        data.setdefault("actors", []).append("tq_edget")
 
 
 def build_tnt(server):
@@ -469,26 +470,26 @@ def busy(server, args, data, actors):
         # Players walk towards each other (regions merge), then apart again (they split).
         frac = (i % 40) / 20 if (i % 40) < 20 else (40 - i % 40) / 20
         gap = int((bx - ax) * frac / 2)
-        if "tq_edgeM1" in actors:
-            server.send(f"tp tq_edgeM1 {ax + gap} {Y + 10} {az}")
-        if "tq_edgeM2" in actors:
-            server.send(f"tp tq_edgeM2 {bx - gap} {Y + 10} {az}")
+        if "tq_edgem1" in actors:
+            server.send(f"tp tq_edgem1 {ax + gap} {Y + 10} {az}")
+        if "tq_edgem2" in actors:
+            server.send(f"tp tq_edgem2 {bx - gap} {Y + 10} {az}")
         if i % 5 == 0:  # mobs jump between the two boxes, i.e. between regions
             target = bx if (i // 5) % 2 else ax
             server.send(f"tp @e[tag=edgemove] {target} {Y + 1} {az}")
-        if "tq_edgeP" in actors and i % 3 == 0:
-            server.send(f"player tq_edgeP look {(i * 37) % 360 - 180} -35")
-            server.send("player tq_edgeP use once")
-        if "tq_edgeF" in actors:
-            server.send("player tq_edgeF turn left")
-        if i == 10 and "tq_edgeD" in actors:
-            server.send("kill tq_edgeD")
+        if "tq_edgep" in actors and i % 3 == 0:
+            server.send(f"player tq_edgep look {(i * 37) % 360 - 180} -35")
+            server.send("player tq_edgep use once")
+        if "tq_edgef" in actors:
+            server.send("player tq_edgef turn left")
+        if i == 10 and "tq_edged" in actors:
+            server.send("kill tq_edged")
         if not mspt(server, data):
             answered = False
             break
-        if i == 15 and spawn_player(server, "tq_edgeE", 100.5, 49, 0.5, dim="minecraft:the_end"):
-            armour(server, "tq_edgeE")
-            actors.append("tq_edgeE")
+        if i == 15 and spawn_player(server, "tq_edgee", 100.5, 49, 0.5, dim="minecraft:the_end"):
+            armour(server, "tq_edgee")
+            actors.append("tq_edgee")
         server.log.flush()
         for m in re.finditer(r"Task (finished|stopped|cancelled) for ([\w:]+)",
                              Path(server.log.name).read_text(errors="replace")):
@@ -511,19 +512,19 @@ def phase_after_busy(server, args, data, compare):
     ne = count(server, "@e[tag=edgeportal]", "minecraft:the_nether") or 0
     data["portal_travellers"] = {"overworld": ow, "nether": ne}
     data["end_travellers"] = count(server, "@e[tag=edgeend]", "minecraft:the_end")
-    data["player_through_portal"] = test(server, "entity @a[name=tq_edgeT]", "minecraft:the_nether")
+    data["player_through_portal"] = test(server, "entity @a[name=tq_edget]", "minecraft:the_nether")
     compare["portal_travellers_total"] = ow + ne
     compare["end_travellers"] = data["end_travellers"]
     data["movers"] = count(server, "@e[tag=edgemove]")
     compare["movers"] = data["movers"]
-    data["respawned"] = test(server, "entity @a[name=tq_edgeD]")
+    data["respawned"] = test(server, "entity @a[name=tq_edged]")
     data["dragon_before_kill"] = count(server, "@e[type=minecraft:ender_dragon]", "minecraft:the_end")
     data["leftover_tnt"] = count(server, "@e[type=minecraft:tnt]")
     data["leftover_falling"] = count(server, "@e[type=minecraft:falling_block]")
     compare["explosions_settled"] = data["leftover_tnt"] == 0 and data["leftover_falling"] == 0
     for objective in ("edgekills", "edgezk"):
-        line = server.command(f"scoreboard players get tq_edgeF {objective}",
-                              r"tq_edgeF has (\d+)|Can't get value|(?i:unknown|none is set)", 15)
+        line = server.command(f"scoreboard players get tq_edgef {objective}",
+                              r"tq_edgef has (\d+)|Can't get value|(?i:unknown|none is set)", 15)
         m = re.search(r"has (\d+)", line or "")
         data[f"score_{objective}"] = int(m.group(1)) if m else 0
     line = server.command("scoreboard players get #ticks edgetick", r"#ticks has (\d+)|(?i:can't|unknown)", 15)
@@ -934,7 +935,7 @@ def first_run(server, args, data, compare, out, name, variant):
     pregen = start_pregen(server, args, data)
     actors = spawn_actors(server, args, data)
     checks["fake_players_joined"] = all(
-        a in actors for a in ("tq_edgeF", "tq_edgeD", "tq_edgeM1", "tq_edgeM2", "tq_edgeP"))
+        a in actors for a in ("tq_edgef", "tq_edged", "tq_edgem1", "tq_edgem2", "tq_edgep"))
     build_portals(server, data)
     build_tnt(server)
     if not busy(server, args, data, actors):
