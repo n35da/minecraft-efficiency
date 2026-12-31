@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.mojang.logging.LogUtils;
+import net.minecraft.Util;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import org.spongepowered.asm.mixin.Mixin;
@@ -107,16 +108,48 @@ public abstract class MinecraftServerMixin {
     @Unique
     private boolean tessellate$levelsClosing;
 
+    @Shadow
+    protected long nextTickTime;
+
+    @Unique
+    private static final long TESSELLATE$STUCK_MILLIS = 5000L;
+    @Unique
+    private static final long TESSELLATE$SERVE_MILLIS = 100L;
+
+    // When the next round of serving chunks may begin, and when the current one ends (0: none).
+    @Unique
+    private long tessellate$nextServe;
+    @Unique
+    private long tessellate$serveUntil;
+
     // Adrenaline waits, when the server stops, for the terrain jobs still running. A job of the
     // Villages & Pillages mod asks the server for a chunk, which only the server thread can hand
     // out, and vanilla does not serve such asks outside a tick's own time: both wait for ever and
-    // nothing is saved. A server that is stopping serves them whenever it waits, as vanilla's own
-    // stop does a moment later.
+    // nothing is saved. A stopping server that has waited five seconds serves them for a moment,
+    // and again every five seconds. Not sooner and not all the time: serving also starts new
+    // terrain jobs, so the wait for them would go on until all terrain is made (a minute and more).
     @ModifyReturnValue(method = "pollTaskInternal", at = @At("RETURN"))
     private boolean tessellate$serveChunksWhileStopping(boolean ranOne) {
         if (ranOne || this.tessellate$levelsClosing || !RegionTracker.shuttingDown()) {
             return ranOne;
         }
+        long now = Util.getMillis();
+        if (now - this.nextTickTime < TESSELLATE$STUCK_MILLIS || now < this.tessellate$nextServe) {
+            return false;
+        }
+        if (this.tessellate$serveUntil == 0L) {
+            this.tessellate$serveUntil = now + TESSELLATE$SERVE_MILLIS;
+        }
+        if (now < this.tessellate$serveUntil && tessellate$serveOneChunkTask()) {
+            return true;
+        }
+        this.tessellate$serveUntil = 0L;
+        this.tessellate$nextServe = now + TESSELLATE$STUCK_MILLIS;
+        return false;
+    }
+
+    @Unique
+    private boolean tessellate$serveOneChunkTask() {
         for (ServerLevel level : getAllLevels()) {
             if (level.getChunkSource().pollTask()) {
                 return true;

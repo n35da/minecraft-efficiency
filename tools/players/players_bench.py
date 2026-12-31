@@ -1427,10 +1427,13 @@ def run_one(args, scenario, variant, run_dir):
         # through "Saving worlds", exited 0 without being killed and logged no exception
         # after it started saving.
         save_at = max((i for i, l in enumerate(history) if "Saving worlds" in l), default=-1)
+        save_problems = [l for l in history[max(save_at, 0):]
+                         if "Exception" in l or "/ERROR]" in l] if save_at >= 0 else []
         summary["clean_save"] = bool(
             server and save_at >= 0 and summary["exit_code"] == 0
             and not getattr(server, "killed", False)
-            and not any("Exception" in l or "/ERROR]" in l for l in history[save_at:]))
+            and not save_problems)
+        summary["save_problems"] = [l[:300] for l in save_problems[:5]]
         problems = [l for l in history if PROBLEM_RE.search(l)]
         # Stack traces of ERROR lines, so a worker failure can be traced to its code.
         stacks = []

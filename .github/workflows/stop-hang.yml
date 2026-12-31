@@ -72,6 +72,7 @@ jobs:
               s = json.loads(f.read_text())
               print(s["variant"], "clean:", s.get("clean_save"), "stop s:", s.get("stop_seconds"),
                     "died:", s.get("died"), s.get("error"))
+              print("  exit code:", s.get("exit_code"), "problems:", s.get("save_problems"))
               for dump in sorted(f.parent.glob("threads-*.txt")):
                   text = dump.read_text(errors="replace")
                   for block in text.split("\n\n"):
