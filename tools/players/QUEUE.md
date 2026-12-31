@@ -2355,3 +2355,104 @@ crash excerpt and stall file, the "waited for loading chunks" lines and each run
   ]
 }
 ```
+
+### q54-1201-homestead-first (runner, goes on with q52's setup)
+Takes the place of q52, whose setup stopped on a network timeout. First look at the 1.20.1 build with Homestead 2.0.2, Distant Horizons 3.5.0 and
+Minecraft Comes Alive 7.7.7. Mod only: 5 minutes each crowded, spread and travel.
+The mod's slowing of busy areas is off for crowded and spread, so their speeds count as measured.
+Travel keeps the mod's normal settings; its report says how many area ticks were slowed.
+Its players move on only into land that is loaded already (`--travel-loaded`): teleports into land
+that does not exist yet freeze the server with or without the mod.
+The scripts come from a newer commit than the build, for that option; the build is unchanged.
+
+Setup, in the folder that holds `repo`, `repo-1201`, `1201` and `server` (use the PC's own paths
+from runner-config.json for `server`, `repo`, `results` and `jars`, and `--gh` as in q52). Leave the
+`1201` folder as it is: the setup keeps every file whose size and hash match the pack's own list,
+fetches the rest again (the cut-short twigs jar too), and tries again after a timeout.
+
+```
+git -C repo fetch origin
+git -C repo-1201 checkout --detach 87a3894e441488fb2331046d665ed279b9b68eba
+python repo-1201/tools/players/setup_server.py --root 1201 --homestead --no-plain --pregen-hours 1 --xmx 8G --eula-from server/eula.txt --queue-repo repo --results results --jars jars
+```
+
+- Writes only to the folders `repo-1201` and `1201`, and copies the EULA answer from `server`.
+- Downloads what is still missing of q52's list, the same files from the same places: Homestead's mods (766 MB), Distant Horizons, Minecraft Comes Alive, Chunky
+  and spark from Modrinth; Minecraft 1.20.1 and its libraries from Mojang; Java 17 from Adoptium;
+  Fabric Loader and API and Architectury from their Maven sites; Carpet 1.4.112 from GitHub.
+- Setup starts the server once without the mod, only to make the map around the 17 places the
+  runs use (about 23,000 chunks). That stops by itself after 1 hour and keeps what it made.
+- Time: about 10 minutes, plus up to 1 hour for the map, plus about 35 minutes for the runs.
+  Start it only with 2 hours of the loop left.
+- A line that says "trying again" is normal. After six failed tries for one file it stops; the same
+  command then goes on from there, so run it once more before giving up.
+- If that second try stops with an error too, push its last 50 lines with paths removed, and skip
+  this entry.
+
+Run it with the worktree's script and the new config, not the ones for 26.3:
+
+```
+python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json --entry q54
+```
+
+```runner
+{
+  "builds": {
+    "mt2": {
+      "run": 52898105618,
+      "artifact": "tessellate-1.20.1-f9957646d17a70bd34edaf38a32ca87ac6f15bc9",
+      "jar": "tessellate-fabric-1.3.0+1.20.1-mt.2.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-crowded",
+      "build": "mt2",
+      "bench": [
+        "--scenarios",
+        "crowded",
+        "--variants",
+        "mod",
+        "--measure",
+        "300",
+        "--sprint",
+        "600",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false"
+      ]
+    },
+    {
+      "name": "2-spread",
+      "build": "mt2",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "300",
+        "--sprint",
+        "600",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false"
+      ]
+    },
+    {
+      "name": "3-travel",
+      "build": "mt2",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "300",
+        "--sprint",
+        "0",
+        "--travel-loaded"
+      ]
+    }
+  ]
+}
+```
