@@ -18,4 +18,5 @@ Written by run_entry.py at 2026-12-31T09:49:38+00:00 (UTC). Raw numbers only; no
 - "waited for loading chunks" on mt.42: run 2 417 entity ticks, 0 gave up; run 4 804, 0 gave up.
 - Average tick without the extra load: mt.42 14.58 and 14.21 ms, mt.39 14.64 ms.
 - travel_batches: 875, 980, 973, 980 for runs 1 to 4.
-- No crash and no serial fallback, race or region worker error line in any of the four consoles.
+- **Correction, run 1 ran out of memory.** The first version of this note said that no run crashed, as the table still does. Run 1's server threw `java.lang.OutOfMemoryError: Java heap space` from 04:11:48, did not answer `stop`, and was killed. Its GC log has 372 full collections and 444 s of pauses; the 6 GB heap was nearly full from about minute 7 to the end. Runs 2 to 4 have no full collection.
+- No serial fallback, race or region worker error line in any of the four consoles.

@@ -21,3 +21,4 @@ Written by run_entry.py at 2026-12-31T08:54:37+00:00 (UTC). Raw numbers only; no
 - "waited for loading chunks": run 1 638, 0 gave up; run 2 914, 0 gave up; run 3 686, 1 gave up. The stopped runs print no such line.
 - travel_batches: 980 in each of runs 1 to 3; the stopped runs have none in `summary.json`.
 - No serial fallback, race or region worker error line in any of the six consoles.
+- **Added after q53, memory:** the heap was nearly full (about 6.0 of 6 GB still in use after the last collections) in all three stopped runs, with 55, 72 and 73 full collections and 75, 94 and 92 s of GC pauses for runs 4, 5 and 6. Runs 1 to 3 have no full collection and about 16 s of pauses. The three mt.42 travel runs that the watchdog stopped in q51 are different: no full collection, 2.0 to 2.5 GB in use at the end.
