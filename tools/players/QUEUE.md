@@ -2034,7 +2034,9 @@ mt.41 and mt.42 under the same conditions. Before each run, note in the results 
 program (such as a game client) is using the CPU, as in q48 to q51; nothing on the PC needs to be
 changed for this. If a run is stopped by the watchdog, keep going with the next one. Push the raw
 output, the slow-tick lines, any crash excerpt and stall file, and the "waited for loading chunks"
-lines, after each run if you can.
+lines, after each run if you can. Runs 5 and 6 use --travel-paced (scripts at 287ffd3 or newer):
+the next moves go out only after the server has run the last ones, to see whether the benchmark's
+own queued teleports cause the long ticks.
 
 ```runner
 {
@@ -2113,6 +2115,40 @@ lines, after each run if you can.
         "600",
         "--sprint",
         "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "5-travel-paced-mt41",
+      "build": "mt41",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--travel-paced",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "6-travel-paced-mt42",
+      "build": "mt42",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--travel-paced",
         "--extra-mods",
         "{content_mods}"
       ]
