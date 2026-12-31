@@ -1,0 +1,121 @@
+	- tessellate 1.3.0+26.3-mt.42
+[01:09:01] [main/INFO]: Force-disabling mixin 'alloc.chunk_random.LevelMixin' as rule 'mixin.alloc.chunk_random' (added by mods [tessellate]) disables it and children
+[01:09:01] [main/INFO]: Force-disabling mixin 'alloc.chunk_random.ServerLevelMixin' as rule 'mixin.alloc.chunk_random' (added by mods [tessellate]) disables it and children
+[01:09:01] [main/INFO]: Force-disabling mixin 'entity.inactive_navigations.HappyGhastMixin' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[01:09:01] [main/INFO]: Force-disabling mixin 'entity.inactive_navigations.LivingEntityMixin' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[01:09:01] [main/INFO]: Force-disabling mixin 'entity.inactive_navigations.MobMixin' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[01:09:01] [main/INFO]: Force-disabling mixin 'entity.inactive_navigations.PathNavigationAccess' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[01:09:01] [main/INFO]: Force-disabling mixin 'entity.inactive_navigations.PathNavigationMixin' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[01:09:01] [main/INFO]: Force-disabling mixin 'entity.inactive_navigations.ServerLevel$EntityCallbacksMixin' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[01:09:01] [main/INFO]: Force-disabling mixin 'entity.inactive_navigations.ServerLevelMixin' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[01:09:01] [main/INFO]: Force-disabling mixin 'util.block_tracking.BlockStateBaseMixin' as rule 'mixin.util.block_tracking' (added by mods [tessellate]) disables it and children
+[01:09:01] [main/INFO]: Force-disabling mixin 'util.block_tracking.LevelChunkSection$BlockCounterMixin' as rule 'mixin.util.block_tracking' (added by mods [tessellate]) disables it and children
+[01:09:01] [main/INFO]: Force-disabling mixin 'util.block_tracking.LevelChunkSectionMixin' as rule 'mixin.util.block_tracking' (added by mods [tessellate]) disables it and children
+[01:09:01] [main/INFO]: Force-disabling mixin 'util.entity_movement_tracking.EntitySectionMixin' as rule 'mixin.util.entity_movement_tracking' (added by mods [tessellate]) disables it and children
+[01:09:01] [main/INFO]: Force-disabling mixin 'util.entity_movement_tracking.PersistentEntitySectionManagerAccessor' as rule 'mixin.util.entity_movement_tracking' (added by mods [tessellate]) disables it and children
+[01:09:01] [main/INFO]: Force-disabling mixin 'util.entity_movement_tracking.ServerEntityManagerListenerMixin' as rule 'mixin.util.entity_movement_tracking' (added by mods [tessellate]) disables it and children
+[01:09:01] [main/INFO]: Force-disabling mixin 'util.entity_movement_tracking.ServerLevelAccessor' as rule 'mixin.util.entity_movement_tracking' (added by mods [tessellate]) disables it and children
+[01:09:01] [main/INFO]: Force-disabling mixin 'world.game_events.dispatch.GameEventDispatcherMixin' as rule 'mixin.world.game_events.dispatch' (added by mods [tessellate]) disables it and children
+[01:09:01] [main/INFO]: Force-disabling mixin 'world.game_events.dispatch.LevelChunkMixin' as rule 'mixin.world.game_events.dispatch' (added by mods [tessellate]) disables it and children
+[01:09:11] [main/INFO]: Found new data pack tessellate, loading it automatically
+[01:09:14] [Server thread/INFO]: tessellate: entity id/uuid indexes made concurrent
+[01:09:14] [Server thread/INFO]: tessellate: entity sections sharded by region cell (shift 2)
+[01:09:14] [Server thread/INFO]: tessellate: a mod's plain collection on the level: apiLookupCaches (Object2ReferenceOpenHashMap). If serial fallbacks name it, add its name to compatibility.concurrentLevelFields.
+[01:09:14] [Server thread/INFO]: tessellate: a mod's plain collection on the level: balm$pendingBlockEntityOnLoadCallbacks (ArrayList). Tessellate cannot replace this kind of collection; if serial fallbacks name it, report it with the mod's name.
+[01:09:14] [Server thread/INFO]: tessellate: a mod's plain collection on the level: precookedMobs (HashMap). If serial fallbacks name it, add its name to compatibility.concurrentLevelFields.
+[01:09:14] [Server thread/INFO]: tessellate: a mod's plain collection on the level: loadedChunks (HashSet). If serial fallbacks name it, add its name to compatibility.concurrentLevelFields.
+[01:09:14] [Server thread/INFO]: tessellate: made Naturalist's level mob-part set concurrent
+[01:09:14] [Server thread/INFO]: tessellate: tracking regions in minecraft:overworld
+[01:09:15] [Server thread/INFO]: tessellate: entity id/uuid indexes made concurrent
+[01:09:15] [Server thread/INFO]: tessellate: entity sections sharded by region cell (shift 2)
+[01:09:15] [Server thread/INFO]: tessellate: made Naturalist's level mob-part set concurrent
+[01:09:15] [Server thread/INFO]: tessellate: tracking regions in minecraft:the_nether
+[01:09:15] [Server thread/INFO]: tessellate: entity id/uuid indexes made concurrent
+[01:09:15] [Server thread/INFO]: tessellate: entity sections sharded by region cell (shift 2)
+[01:09:15] [Server thread/INFO]: tessellate: made Naturalist's level mob-part set concurrent
+[01:09:15] [Server thread/INFO]: tessellate: tracking regions in minecraft:the_end
+[01:09:15] [Server thread/INFO]: tessellate: stall watchdog on; a thread dump goes to D:\Projects\minecraft-efficiency-mod\server\logs if the server thread stops ticking or a console command waits for 30 s
+[01:09:15] [Server thread/INFO]: tessellate: started 14 region worker thread(s)
+[01:09:15] [Server thread/INFO]: tessellate: parallel region ticking enabled (wait-for-all-regions mode, ownership audit: demote, per-type fallback: on).
+[01:09:15] [Server thread/INFO]: tessellate: ticking block entities on the main thread: techreborn:*
+[01:09:15] [Server thread/INFO]: tessellate: other mods also wrap calls in the level tick (check them if the level behaves differently with Tessellate): com.ishland.c2me.fixes.worldgen.threading_issues.mixin.threading.MixinServerWorld#wrapOperation$zih000$c2me-fixes-worldgen-threading-issues$wrapIsTrackingEntity, net.caffeinemc.mods.lithium.mixin.world.explosions.block_raycast.skip_air.no_air_counting.ServerLevelMixin#wrapOperation$con000$lithium$delayExploding, net.caffeinemc.mods.lithium.mixin.world.explosions.block_raycast.skip_air.no_air_counting.ServerLevelMixin#wrapOperation$con000$lithium$runDelayedExplosionWithoutCountingBlocks, net.caffeinemc.mods.lithium.mixin.world.explosions.block_raycast.skip_air.no_air_counting.ServerLevelMixin#wrapOperation$con000$lithium$runDelayedExplosionWithoutCountingBlocks$mixinextras$bridge$300, org.betterx.betterend.mixin.common.ServerLevelMixin#wrapOperation$zfk000$betterend$be_hasEnderDragonFight, carpet.mixins.Level_fillUpdatesMixin#redirect$znj000$carpet$updateNeighborsMaybe, carpet.mixins.Level_scarpetPlopMixin#redirect$bab000$carpet$fixSampleHeightmap, com.ishland.c2me.fixes.worldgen.threading_issues.mixin.threading_detections.random_instances.MixinWorld#redirect$zjd000$c2me-fixes-worldgen-threading-issues$redirectWorldRandomInit, net.caffeinemc.mods.lithium.mixin.entity.collisions.unpushable_cramming.LevelMixin#redirect$cjk001$lithium$getOtherPushableEntities, net.caffeinemc.mods.lithium.mixin.world.block_entity_ticking.chunk_tickable.LevelMixin#redirect$cnb000$lithium$optimizedShouldTick
+[01:09:15] [Server thread/INFO]: tessellate: compatibility fix applied to net.blay09.mods.waystones.core.WarpPortalManager
+[01:09:15] [Server thread/INFO]: tessellate: compatibility fix applied to de.ambertation.wover.block.api.redstone.DiscoNetworks
+[01:09:15] [Server thread/INFO]: tessellate: compatibility fix applied to de.ambertation.wover.challenge.impl.ChallengeRuns
+[01:09:15] [Server thread/INFO]: tessellate: compatibility fix applied to reborncore.common.misc.world.ChunkPosMultiMap
+[01:09:22] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 1106 ms so far; server thread TIMED_WAITING: Unsafe.park:-2 < LockSupport.parkNanos:271 < BlockableEventLoop.waitForTasks:168 < BlockableEventLoop.managedBlock:158 < ServerChunkCache.mixinextras$bridge$managedBlock$163:-1 < ServerChunkCache.wrapOperation$zhd000$c2me-base$instrumentAwaitChunk:4117 < ServerChunkCache.getChunkBlocking:1825 < ServerChunkCache.getChunk$mixinextras$wrapped$167:1739 < ServerChunkCache.mixinextras$bridge$getChunk$mixinextras$wrapped$167$168:-1 < ServerChunkCache.wrapMethod$zhd000$c2me-base$instrumentGetChunk:4131 < ServerChunkCache.getChunk:-1 < Level.getChunk:215 < Level.getChunk:9577 < ServerLevel.setChunkForced:1467 < ForceLoadCommand.changeForceLoad:172 < ForceLoadCommand.lambda$register$1:55 < ContextChain.runExecutable$mixinextras$wrapped$10:73 < ContextChain.mixinextras$bridge$runExecutable$mixinextras$wrapped$10$11:-1 < ... 34 more
+[01:09:23] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 2166 ms so far; server thread TIMED_WAITING: Unsafe.park:-2 < LockSupport.parkNanos:271 < BlockableEventLoop.waitForTasks:168 < BlockableEventLoop.managedBlock:158 < ServerChunkCache.mixinextras$bridge$managedBlock$163:-1 < ServerChunkCache.wrapOperation$zhd000$c2me-base$instrumentAwaitChunk:4117 < ServerChunkCache.getChunkBlocking:1825 < ServerChunkCache.getChunk$mixinextras$wrapped$167:1739 < ServerChunkCache.mixinextras$bridge$getChunk$mixinextras$wrapped$167$168:-1 < ServerChunkCache.wrapMethod$zhd000$c2me-base$instrumentGetChunk:4131 < ServerChunkCache.getChunk:-1 < Level.getChunk:215 < Level.getChunk:9577 < ServerLevel.setChunkForced:1467 < ForceLoadCommand.changeForceLoad:172 < ForceLoadCommand.lambda$register$1:55 < ContextChain.runExecutable$mixinextras$wrapped$10:73 < ContextChain.mixinextras$bridge$runExecutable$mixinextras$wrapped$10$11:-1 < ... 34 more
+[01:09:24] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 3224 ms so far; server thread RUNNABLE: Thread.yield0:-2 < Thread.yield:462 < BlockableEventLoop.waitForTasks:167 < BlockableEventLoop.managedBlock:158 < ServerChunkCache.mixinextras$bridge$managedBlock$163:-1 < ServerChunkCache.wrapOperation$zhd000$c2me-base$instrumentAwaitChunk:4117 < ServerChunkCache.getChunkBlocking:1825 < ServerChunkCache.getChunk$mixinextras$wrapped$167:1739 < ServerChunkCache.mixinextras$bridge$getChunk$mixinextras$wrapped$167$168:-1 < ServerChunkCache.wrapMethod$zhd000$c2me-base$instrumentGetChunk:4131 < ServerChunkCache.getChunk:-1 < Level.getChunk:215 < Level.getChunk:9577 < ServerLevel.setChunkForced:1467 < ForceLoadCommand.changeForceLoad:172 < ForceLoadCommand.lambda$register$1:55 < ContextChain.runExecutable$mixinextras$wrapped$10:73 < ContextChain.mixinextras$bridge$runExecutable$mixinextras$wrapped$10$11:-1 < ... 34 more
+[01:10:15] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 1169 ms so far; server thread RUNNABLE: DistanceManager$FixedPlayerDistanceChunkTracker.runAllUpdates:243 < DistanceManager.runAllUpdates:74 < ServerChunkCache.mixinextras$bridge$runAllUpdates$164:-1 < ServerChunkCache.wrapOperation$zhf000$c2me-base$consolidatePriorityUpdates:4580 < ServerChunkCache.mixinextras$bridge$wrapOperation$zhf000$c2me-base$consolidatePriorityUpdates$166:-1 < ServerChunkCache.md7c0bbc$c2me-rewrites-chunk-system$lambda$consolidateSchedules$0$19:6668 < ScopedValueContainer.callWithoutScope:162 < ScopedValueContainer.call:147 < ScopedValue$Carrier.call:419 < ServerChunkCache.wrapOperation$zmb000$c2me-rewrites-chunk-system$consolidateSchedules:6666 < ServerChunkCache.runDistanceManagerUpdates:273 < ServerChunkCache$MainThreadExecutor.pollTask:626 < BlockableEventLoop.managedBlock:156 < ServerChunkCache.mixinextras$bridge$managedBlock$163:-1 < ServerChunkCache.wrapOperation$zhd000$c2me-base$instrumentAwaitChunk:4117 < ServerChunkCache.getChunkBlocking:1825 < ServerChunkCache.getChunk$mixinextras$wrapped$167:1739 < ServerChunkCache.mixinextras$bridge$getChunk$mixinextras$wrapped$167$168:-1 < ... 50 more
+[01:10:15] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 2029 ms so far; server thread RUNNABLE: Thread.yield0:-2 < Thread.yield:462 < BlockableEventLoop.waitForTasks:167 < BlockableEventLoop.managedBlock:158 < ServerChunkCache.mixinextras$bridge$managedBlock$163:-1 < ServerChunkCache.wrapOperation$zhd000$c2me-base$instrumentAwaitChunk:4117 < ServerChunkCache.getChunkBlocking:1825 < ServerChunkCache.getChunk$mixinextras$wrapped$167:1739 < ServerChunkCache.mixinextras$bridge$getChunk$mixinextras$wrapped$167$168:-1 < ServerChunkCache.wrapMethod$zhd000$c2me-base$instrumentGetChunk:4131 < ServerChunkCache.getChunk:-1 < Level.getChunk:215 < ChunkAwareBlockCollisionSweeper.nextSection:114 < ChunkAwareBlockCollisionSweeperBlockPos.computeNext:29 < ChunkAwareBlockCollisionSweeperBlockPos.computeNext:13 < AbstractIterator.tryToComputeNext:141 < AbstractIterator.hasNext:136 < Level.findSupportingBlock:5594 < ... 41 more
+[01:10:17] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 3140 ms so far; server thread RUNNABLE: Thread.yield0:-2 < Thread.yield:462 < BlockableEventLoop.waitForTasks:167 < BlockableEventLoop.managedBlock:158 < ServerChunkCache.mixinextras$bridge$managedBlock$163:-1 < ServerChunkCache.wrapOperation$zhd000$c2me-base$instrumentAwaitChunk:4117 < ServerChunkCache.getChunkBlocking:1825 < ServerChunkCache.getChunk$mixinextras$wrapped$167:1739 < ServerChunkCache.mixinextras$bridge$getChunk$mixinextras$wrapped$167$168:-1 < ServerChunkCache.wrapMethod$zhd000$c2me-base$instrumentGetChunk:4131 < ServerChunkCache.getChunk:-1 < Level.getChunk:215 < ChunkAwareBlockCollisionSweeper.nextSection:114 < ChunkAwareBlockCollisionSweeperBlockPos.computeNext:29 < ChunkAwareBlockCollisionSweeperBlockPos.computeNext:13 < AbstractIterator.tryToComputeNext:141 < AbstractIterator.hasNext:136 < Level.findSupportingBlock:5594 < ... 41 more
+[01:10:18] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 4222 ms so far; server thread RUNNABLE: Thread.yield0:-2 < Thread.yield:462 < BlockableEventLoop.waitForTasks:167 < BlockableEventLoop.managedBlock:158 < ServerChunkCache.mixinextras$bridge$managedBlock$163:-1 < ServerChunkCache.wrapOperation$zhd000$c2me-base$instrumentAwaitChunk:4117 < ServerChunkCache.getChunkBlocking:1825 < ServerChunkCache.getChunk$mixinextras$wrapped$167:1739 < ServerChunkCache.mixinextras$bridge$getChunk$mixinextras$wrapped$167$168:-1 < ServerChunkCache.wrapMethod$zhd000$c2me-base$instrumentGetChunk:4131 < ServerChunkCache.getChunk:-1 < Level.getChunk:215 < ChunkAwareBlockCollisionSweeper.nextSection:114 < ChunkAwareBlockCollisionSweeperBlockPos.computeNext:29 < ChunkAwareBlockCollisionSweeperBlockPos.computeNext:13 < AbstractIterator.tryToComputeNext:141 < AbstractIterator.hasNext:136 < Level.findSupportingBlock:5594 < ... 41 more
+[01:10:45] [tessellate-stall-watchdog/WARN]: tessellate: the server thread has not started a tick for 30 s (server thread last started a tick 30146 ms ago; oldest queued console command waiting 30111 ms); thread dump written to D:\Projects\minecraft-efficiency-mod\server\logs\tessellate-stall-20261231-011045.txt
+Tessellate stall report: the server thread has not started a tick for 30 s (server thread last started a tick 30146 ms ago; oldest queued console command waiting 30111 ms)
+	at knot//net.minecraft.commands.Commands.wrapMethod$ddn000$tessellate$deferWorkerCommand(Commands.java:3174)
+	at knot//net.minecraft.commands.Commands.md7c0bbc$tessellate$lambda$tessellate$runCommandBoundary$0$1(Commands.java:3155)
+	at knot//org.texboobcat.tessellate.region.MainThreadBoundaries.measure(MainThreadBoundaries.java:116)
+	at knot//net.minecraft.commands.Commands.wrapMethod$ddn000$tessellate$runCommandBoundary(Commands.java:3152)
+	at knot//net.minecraft.server.MinecraftServer.md7c0bbc$tessellate$lambda$tessellate$timeNetwork$0$e(MinecraftServer.java:10355)
+	at knot//org.texboobcat.tessellate.region.PhaseStats.measure(PhaseStats.java:110)
+	at knot//net.minecraft.server.MinecraftServer.wrapOperation$dgh000$tessellate$timeNetwork(MinecraftServer.java:10355)
+"tessellate-stall-watchdog" id=151 RUNNABLE
+	at knot//org.texboobcat.tessellate.diag.StallWatchdog.dump(StallWatchdog.java:190)
+	at knot//org.texboobcat.tessellate.diag.StallWatchdog.report(StallWatchdog.java:170)
+	at knot//org.texboobcat.tessellate.diag.StallWatchdog.run(StallWatchdog.java:129)
+	at knot//org.texboobcat.tessellate.diag.StallWatchdog$$Lambda/0x0000000017fb8e00.run(Unknown Source)
+"tessellate-region-0" id=5090 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-1" id=5091 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-2" id=5092 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-3" id=5093 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-4" id=5094 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-5" id=5095 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-6" id=5096 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-7" id=5097 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-8" id=5098 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-9" id=5099 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-10" id=5100 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-11" id=5101 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-12" id=5102 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-13" id=5103 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+	at knot//net.minecraft.commands.Commands.wrapMethod$ddn000$tessellate$deferWorkerCommand(Commands.java:3174)
+	at knot//net.minecraft.commands.Commands.md7c0bbc$tessellate$lambda$tessellate$runCommandBoundary$0$1(Commands.java:3155)
+	at knot//org.texboobcat.tessellate.region.MainThreadBoundaries.measure(MainThreadBoundaries.java:116)
+	at knot//net.minecraft.commands.Commands.wrapMethod$ddn000$tessellate$runCommandBoundary(Commands.java:3152)
+	at knot//net.minecraft.server.MinecraftServer.md7c0bbc$tessellate$lambda$tessellate$timeNetwork$0$e(MinecraftServer.java:10355)
+	at knot//org.texboobcat.tessellate.region.PhaseStats.measure(PhaseStats.java:110)
+	at knot//net.minecraft.server.MinecraftServer.wrapOperation$dgh000$tessellate$timeNetwork(MinecraftServer.java:10355)
+	at knot//net.minecraft.commands.Commands.wrapMethod$ddn000$tessellate$deferWorkerCommand(Commands.java:3174)
+	at knot//net.minecraft.commands.Commands.md7c0bbc$tessellate$lambda$tessellate$runCommandBoundary$0$1(Commands.java:3155)
+	at knot//org.texboobcat.tessellate.region.MainThreadBoundaries.measure(MainThreadBoundaries.java:116)
+	at knot//net.minecraft.commands.Commands.wrapMethod$ddn000$tessellate$runCommandBoundary(Commands.java:3152)
+	at knot//net.minecraft.server.MinecraftServer.md7c0bbc$tessellate$lambda$tessellate$timeNetwork$0$e(MinecraftServer.java:10355)
+	at knot//org.texboobcat.tessellate.region.PhaseStats.measure(PhaseStats.java:110)
+	at knot//net.minecraft.server.MinecraftServer.wrapOperation$dgh000$tessellate$timeNetwork(MinecraftServer.java:10355)
+	at knot//net.minecraft.commands.Commands.wrapMethod$ddn000$tessellate$deferWorkerCommand(Commands.java:3174)
+	at knot//net.minecraft.commands.Commands.md7c0bbc$tessellate$lambda$tessellate$runCommandBoundary$0$1(Commands.java:3155)
+	at knot//org.texboobcat.tessellate.region.MainThreadBoundaries.measure(MainThreadBoundaries.java:116)
+	at knot//net.minecraft.commands.Commands.wrapMethod$ddn000$tessellate$runCommandBoundary(Commands.java:3152)
+	at knot//net.minecraft.server.MinecraftServer.md7c0bbc$tessellate$lambda$tessellate$timeNetwork$0$e(MinecraftServer.java:10355)
+	at knot//org.texboobcat.tessellate.region.PhaseStats.measure(PhaseStats.java:110)
+	at knot//net.minecraft.server.MinecraftServer.wrapOperation$dgh000$tessellate$timeNetwork(MinecraftServer.java:10355)
+"tessellate-region-0" daemon prio=8 Id=5090 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-1" daemon prio=8 Id=5091 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-10" daemon prio=8 Id=5100 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-11" daemon prio=8 Id=5101 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-12" daemon prio=8 Id=5102 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-13" daemon prio=8 Id=5103 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-2" daemon prio=8 Id=5092 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-3" daemon prio=8 Id=5093 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-4" daemon prio=8 Id=5094 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-5" daemon prio=8 Id=5095 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-6" daemon prio=8 Id=5096 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-7" daemon prio=8 Id=5097 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-8" daemon prio=8 Id=5098 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-region-9" daemon prio=8 Id=5099 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2b91424c
+"tessellate-stall-watchdog" daemon prio=8 Id=151 TIMED_WAITING
+	at knot//org.texboobcat.tessellate.diag.StallWatchdog.run(StallWatchdog.java:115)
+	at knot//org.texboobcat.tessellate.diag.StallWatchdog$$Lambda/0x0000000017fb8e00.run(Unknown Source)
+		tessellate: Tessellate 1.3.0+26.3-mt.42
+	Active Data Packs: vanilla, bclib, betterend, betternether, fabric-convention-tags-v2, farmersdelight, friendsandfoes, lithostitched, naturalist (incompatible), storagedrawers, techreborn, tessellate, travelersbackpack, waystones (incompatible), wover-block, wover-generator, wover-preset, wover-sets, wover-story, wover-surface, wover-tag
+	Available Data Packs: bclib, betterend, betterend:flamboyant_extensions, betterend:glimmerwild_extensions, betterend:nourish_extensions, betterend:patchouli_extensions, betternether, betternether:glimmerwild_extensions, betternether:vanilla-hammers_extensions, betternether:vanillaexcavators_extensions, fabric-convention-tags-v2, farmersdelight, friendsandfoes, lithostitched, minecart_improvements, naturalist (incompatible), redstone_experiments, storagedrawers, techreborn, tessellate, trade_rebalance, travelersbackpack, vanilla, waystones (incompatible), wover-block, wover-generator, wover-preset, wover-sets, wover-story, wover-surface, wover-tag

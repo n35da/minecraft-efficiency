@@ -1,0 +1,33 @@
+{
+  "build": "mt42",
+  "jar_sha256": "b5c5f5b68acbaac052d495110fc8c4e50a7942bbce36314263a21fbf839b466e",
+  "bench": [
+    "--scenarios",
+    "travel",
+    "--variants",
+    "mod",
+    "--measure",
+    "600",
+    "--sprint",
+    "0",
+    "--extra-mods",
+    "{content_mods}"
+  ],
+  "started_utc": "2026-12-31T06:08:58+00:00",
+  "finished_utc": "2026-12-31T06:11:24+00:00",
+  "bench_exit_code": 0,
+  "cpu_load_percent_every_10s": [
+    55.1,
+    57.5,
+    95.3,
+    88.3,
+    73.1,
+    96.8,
+    92.0,
+    97.0,
+    98.7,
+    99.7,
+    96.5,
+    96.8
+  ]
+}
