@@ -33,4 +33,6 @@ Different from the 26.3 version:
   Horizons and MCA Reborn) that `players_bench.py` and `run_entry.py` use.
 - Entity selectors ask for tags before anything else (`EntitySelectorParserMixin`). Datapacks run on
   the main thread, and in Homestead their selectors were the largest part of it.
+- A search for one entity type walks only that type's entities (`ConcurrentInt2ObjectMap.valuesOf`),
+  and every walk over a level's entities has vanilla's order.
 - Not ported yet: `crowd_profile.py`.

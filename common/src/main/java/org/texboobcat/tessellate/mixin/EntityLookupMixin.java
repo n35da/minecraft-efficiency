@@ -1,12 +1,20 @@
 package org.texboobcat.tessellate.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.objects.ObjectCollection;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.entity.EntityAccess;
 import net.minecraft.world.level.entity.EntityLookup;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -16,6 +24,7 @@ import org.texboobcat.tessellate.region.ConcurrentInt2ObjectMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import javax.annotation.Nullable;
 
 // Makes the level's entity id and UUID indexes safe to write from more than one thread.
 //
@@ -53,5 +62,28 @@ public abstract class EntityLookupMixin<T extends EntityAccess> {
         // Logged because a swap that silently did not happen looks exactly like one that did,
         // right up until two workers corrupt the index.
         TESSELLATE_LOGGER.info("tessellate: entity id/uuid indexes made concurrent");
+    }
+
+    // A search for one entity type, such as a datapack's @e[type=blaze,tag=x], walks only the
+    // entities of that type, in the same order. Vanilla walks every entity of the level and asks
+    // each for its type.
+    @WrapOperation(
+        method = "getEntities(Lnet/minecraft/world/level/entity/EntityTypeTest;"
+            + "Lnet/minecraft/util/AbortableIterationConsumer;)V",
+        at = @At(value = "INVOKE", target = "Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;values()"
+            + "Lit/unimi/dsi/fastutil/objects/ObjectCollection;", remap = false))
+    private ObjectCollection<T> tessellate$walkOneType(Int2ObjectMap<T> map,
+            Operation<ObjectCollection<T>> original,
+            @Local(argsOnly = true) EntityTypeTest<T, ?> test) {
+        if (test instanceof EntityType<?> && map instanceof ConcurrentInt2ObjectMap<T> indexed) {
+            return indexed.valuesOf(test, EntityLookupMixin::tessellate$typeOf);
+        }
+        return original.call(map);
+    }
+
+    @Unique
+    @Nullable
+    private static Object tessellate$typeOf(EntityAccess entity) {
+        return entity instanceof Entity known ? known.getType() : null;
     }
 }

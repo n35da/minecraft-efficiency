@@ -62,6 +62,36 @@ class ConcurrentInt2ObjectMapTest {
     }
 
     @Test
+    void groupsHoldTheirValuesInOrder() {
+        ConcurrentInt2ObjectMap<Object> map = new ConcurrentInt2ObjectMap<>();
+        Random random = new Random(3);
+        List<Class<?>> kinds = List.of(String.class, Integer.class, Long.class, Double.class);
+        for (int round = 0; round < 200; round++) {
+            for (int i = 0; i < 5; i++) {
+                int key = random.nextInt(60);
+                switch (random.nextInt(4)) {
+                    case 0 -> map.remove(key);
+                    case 1 -> map.put(key, "v" + key);
+                    case 2 -> map.put(key, (Object) Integer.valueOf(key));
+                    default -> map.put(key, (Object) Long.valueOf(key));
+                }
+            }
+            for (Class<?> kind : kinds) {
+                List<Object> wanted = new ArrayList<>(map.values());
+                wanted.removeIf(v -> v.getClass() != kind);
+                assertEquals(wanted, new ArrayList<>(map.valuesOf(kind, Object::getClass)));
+            }
+        }
+        map.clear();
+        map.put(1, "one");
+        map.put(2, "two");
+        Iterator<Object> walk = map.valuesOf(String.class, Object::getClass).iterator();
+        map.remove(2);
+        assertEquals("one", walk.next());
+        assertFalse(walk.hasNext());
+    }
+
+    @Test
     void aWalkCanRemove() {
         ConcurrentInt2ObjectMap<String> map = new ConcurrentInt2ObjectMap<>();
         for (int i = 0; i < 4; i++) {

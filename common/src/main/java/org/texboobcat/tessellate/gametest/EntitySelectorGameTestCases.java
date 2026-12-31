@@ -47,6 +47,14 @@ public final class EntitySelectorGameTestCases {
             e -> e.getType() == EntityType.SHEEP && e.getTags().contains(red), 3);
         check(helper, level, "@e[tag=" + red + ",type=!cow,limit=100,sort=arbitrary]",
             e -> e.getType() != EntityType.COW && e.getTags().contains(red), 3);
+        // The search by type must see what was added and removed since the last one.
+        Mob late = helper.spawn(EntityType.SHEEP, new BlockPos(1, 1, 5));
+        late.addTag(red);
+        check(helper, level, "@e[type=sheep,tag=" + red + "]",
+            e -> e.getType() == EntityType.SHEEP && e.getTags().contains(red), 4);
+        late.discard();
+        check(helper, level, "@e[type=sheep,tag=" + red + "]",
+            e -> e.getType() == EntityType.SHEEP && e.getTags().contains(red), 3);
         List<? extends Entity> untagged = find(level, "@e[tag=]");
         helper.assertTrue(!untagged.isEmpty() && untagged.stream().allMatch(e -> e.getTags().isEmpty()),
             "tag= must find entities without a tag");
