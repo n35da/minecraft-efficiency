@@ -226,8 +226,7 @@ def phase_sculk(server, args, data):
 
 # ---------------------------------------------------------------- villagers and job sites
 
-def phase_village(server, args, data, compare):
-    x, z = ZONES["village"]
+def place_village(server, x, z):
     x1, z1, x2, z2 = es.zone_box(x, z, 32)
     fill(server, x1, Y, z1, x2, Y, z2, "minecraft:stone")
     fill(server, x1, Y, z1, x2, Y + 4, z2, "minecraft:glass", "hollow")
@@ -241,9 +240,68 @@ def phase_village(server, args, data, compare):
         setblock(server, bx, Y + 1, bz, "minecraft:red_bed[facing=north,part=foot]")
         setblock(server, bx, Y + 1, bz - 1, "minecraft:red_bed[facing=north,part=head]")
     setblock(server, x + 2, Y + 1, z, "minecraft:bell[attachment=floor]")
+
+
+def summon_villagers(server, x, z):
     for i in range(12):
         server.send(f"summon minecraft:villager {x - 24 + (i % 4) * 5} {Y + 1} {z - 10 + (i // 4) * 8} "
                     "{Tags:[\"stvil\"],PersistenceRequired:1b}")
+
+
+JOBLESS = "@e[tag=stvil,nbt={VillagerData:{profession:\"minecraft:none\"}}%s]"
+
+
+def many_villages(server, args, data):
+    """Many villages at once, several times over: how often does a villager find no job in the time
+    the smoke gives it? With one village a run, a rare miss can't be told from a fault."""
+    checks = data["checks"]
+    checks["started"] = server.wait_for(r"Done \(\d", args.start_timeout) is not None
+    if not checks["started"]:
+        return
+    server.command("time set 1000", r"(?i)time", 15)
+    spots = [(4096 + 384 * (i % 4), 4096 + 384 * (i // 4)) for i in range(args.villages)]
+    for x, z in spots:
+        x1, z1, x2, z2 = es.zone_box(x, z)
+        server.command(f"forceload add {x1} {z1} {x2} {z2}", r"(?i)marked|forceload|chunks", 180)
+        place_village(server, x, z)
+    rounds = []
+    for n in range(args.village_rounds):
+        server.command("time set 1000", r"(?i)time", 15)
+        for x, z in spots:
+            summon_villagers(server, x, z)
+        start = time.time()
+        curve = []
+        while time.time() - start < args.village_seconds and server.alive():
+            time.sleep(10)
+            left = es.count(server, JOBLESS % "")
+            curve.append((round(time.time() - start), left))
+            if left == 0:
+                break
+        es.mspt(server, data)
+        stuck = []
+        for x, z in spots:
+            box = f",x={x - 48},y=0,z={z - 48},dx=95,dy=319,dz=95"
+            left = es.count(server, JOBLESS % box)
+            if left:
+                brain = server.command(f"data get entity {JOBLESS % (box + ',limit=1')} Brain",
+                                       r"has the following entity data|No entity", 30)
+                where = server.command(f"data get entity {JOBLESS % (box + ',limit=1')} Pos",
+                                       r"has the following entity data|No entity", 30)
+                stuck.append({"village": (x, z), "jobless": left, "brain": brain, "pos": where})
+        rounds.append({"curve": curve, "stuck": stuck, "alive": es.count(server, "@e[tag=stvil]")})
+        print(f"  round {n}: {json.dumps(rounds[-1])}", flush=True)
+        server.command("kill @e[tag=stvil]", r"(?i)killed|no entity", 30)
+        time.sleep(10)
+    data["village_rounds"] = rounds
+    print(f"== {len(spots) * len(rounds)} villages, "
+          f"{sum(len(r['stuck']) for r in rounds)} with a jobless villager, "
+          f"mspt {data['mspt']}", flush=True)
+
+
+def phase_village(server, args, data, compare):
+    x, z = ZONES["village"]
+    place_village(server, x, z)
+    summon_villagers(server, x, z)
     time.sleep(5)
     data["villagers_placed"] = es.count(server, "@e[tag=stvil]")
     # Read once before any can find a job, so a selector that matches nothing cannot pass.
@@ -596,7 +654,10 @@ def run_variant(name, args, base, mods, label):
     server = args.server_class(args.java, work, out / "console.log", args.xmx)
     ran = False
     try:
-        ran = first_run(server, args, result, compare, name, mods)
+        if args.villages:
+            many_villages(server, args, result)
+        else:
+            ran = first_run(server, args, result, compare, name, mods)
         if ran:
             result["_server"] = server
             server = phase_kills(args, work, out, result)
@@ -686,6 +747,9 @@ def main():
     p.add_argument("--wither-seconds", type=int, default=90)
     p.add_argument("--sculk-seconds", type=int, default=120)
     p.add_argument("--village-seconds", type=int, default=240)
+    p.add_argument("--villages", type=int, default=0, help="only this many villages at once, "
+                   "--village-rounds times, to see how often a villager finds no job")
+    p.add_argument("--village-rounds", type=int, default=4)
     p.add_argument("--techreborn-seconds", type=int, default=60)
     p.add_argument("--sample-every", type=int, default=3)
     p.add_argument("--rejoin-seconds", type=int, default=150)
