@@ -1,6 +1,7 @@
 package org.texboobcat.tessellate.region;
 
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.CountDownLatch;
@@ -15,6 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class StoppedTickTest {
 
+    // Other tests on this thread make stopped ticks as well.
+    @BeforeEach
     @AfterEach
     void forget() {
         StoppedTick.clear();
