@@ -2,7 +2,8 @@ name: Pack profile
 
 # Where Homestead's tick time goes with and without the mod: the same scenario twice, profiled with
 # spark, broken down by step, mod and ticked class. The runner is small, so the shares count, not
-# the speeds. The generated world is kept between runs.
+# the speeds. The mod's own slowing of overloaded areas is off, so both runs do
+# the same work. The generated world is kept between runs.
 
 on:
   push:
@@ -10,6 +11,7 @@ on:
     paths:
       - '.github/workflows/pack-profile.yml'
       - 'tools/players/pack_breakdown.py'
+      - 'common/src/main/**'
   workflow_dispatch:
 
 permissions:
@@ -63,6 +65,7 @@ jobs:
           python tools/players/players_bench.py --server-dir build/pc/1201/homestead \
             --java "$JAVA_HOME_17_X64/bin/java" --xmx 9G --tessellate-jar "$jar" \
             --scenarios ${{ matrix.scenario }} --settle 60 --measure 180 --sprint 0 \
+            --tessellate-set regions.adaptiveThrottling=false \
             --spark-profile --results build/pc/results
       - name: Break the ticks down
         if: ${{ !cancelled() }}

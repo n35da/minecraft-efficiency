@@ -31,4 +31,6 @@ Different from the 26.3 version:
   region calls them.
 - `tools/players/setup_server.py` builds the 1.20.1 test servers (plain, and Homestead with Distant
   Horizons and MCA Reborn) that `players_bench.py` and `run_entry.py` use.
+- Entity selectors ask for tags before anything else (`EntitySelectorParserMixin`). Datapacks run on
+  the main thread, and in Homestead their selectors were the largest part of it.
 - Not ported yet: `crowd_profile.py`.

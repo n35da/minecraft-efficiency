@@ -24,13 +24,13 @@ import spark_summary as ss
 TICK = ("MinecraftServer.method_3748", "MinecraftServer.tickServer")
 PLAIN = re.compile(r"^(java|javax|jdk|sun|com\.sun|net\.minecraft|com\.mojang|it\.unimi|org\.slf4j|"
                    r"org\.apache|io\.netty|com\.google|native|org\.spongepowered|"
-                   r"com\.llamalad7|net\.fabricmc\.loader)\b")
+                   r"com\.llamalad7|mixinextras|libc|libjvm|net\.fabricmc\.loader)\b")
 HANDLER = re.compile(r"^(?:md[0-9a-f]+|handler|redirect|wrapOperation|wrapMethod|modify\w*|"
                      r"localvar|constant|wrapWithCondition)\$\w+?\$([a-z][\w-]*?)\$")
-OWN = re.compile(r"^([a-z][a-z0-9_]{2,})\$\w+")
+OWN = re.compile(r"^(?!method_|lambda|mixinextras|class_)([a-z][a-z0-9_]{2,})\$\w+")
 ENTITY_TICK = re.compile(r"\.(method_5773|tick)$")
 WAITS = re.compile(r"(CountDownLatch\.await|RegionWorkers\.\w*(await|run|join)\w*|Unsafe\.park|"
-                   r"LockSupport\.park\w*|Thread\.yield|Object\.wait)")
+                   r"LockSupport\.park\w*|Thread\.yield|Object\.wait|\bso\.6$|pthread_\w*wait)")
 
 
 def load_mappings(path):

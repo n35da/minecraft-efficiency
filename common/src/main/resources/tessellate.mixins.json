@@ -15,6 +15,7 @@
     "CollectingNeighborUpdaterAccessor",
     "EntityCallbacksMixin",
     "EntityMixin",
+    "EntitySelectorParserMixin",
     "FluidRandomTickMixin",
     "EntityLookupMixin",
     "EntitySectionMixin",

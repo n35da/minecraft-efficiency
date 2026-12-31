@@ -148,6 +148,13 @@ public final class RegionalChunkGameTests {
     }
 
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void tagSelectorsFindTheSameEntities(GameTestHelper helper)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        org.texboobcat.tessellate.gametest.EntitySelectorGameTestCases
+            .tagSelectorsFindTheSameEntities(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
     public void chunkMissBuildsNoCrashReport(GameTestHelper helper) {
         RegionalChunkGameTestCases.chunkMissBuildsNoCrashReport(helper);
     }

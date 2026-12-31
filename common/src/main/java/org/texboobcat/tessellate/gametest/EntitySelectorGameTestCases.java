@@ -1,0 +1,86 @@
+package org.texboobcat.tessellate.gametest;
+
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.selector.EntitySelectorParser;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+
+// Selectors ask for tags first (EntitySelectorParserMixin). They must still find the same
+// entities in the same order as asking every question of every entity, dead ones left out.
+public final class EntitySelectorGameTestCases {
+
+    private EntitySelectorGameTestCases() {
+    }
+
+    public static void tagSelectorsFindTheSameEntities(GameTestHelper helper)
+            throws CommandSyntaxException {
+        ServerLevel level = helper.getLevel();
+        String red = "tq_red_" + helper.absolutePos(BlockPos.ZERO).asLong();
+        String blue = red + "_blue";
+        Mob dead = null;
+        for (int i = 0; i < 12; i++) {
+            Mob mob = helper.spawn(i % 2 == 0 ? EntityType.SHEEP : EntityType.COW,
+                new BlockPos(1 + i % 5, 1, 1 + i / 5));
+            mob.setNoAi(true);
+            if (i % 3 != 0) {
+                mob.addTag(red);
+            }
+            if (i % 4 == 0) {
+                mob.addTag(blue);
+            }
+            if (i == 8) {
+                dead = mob;
+            }
+        }
+        dead.setHealth(0.0F);
+        helper.assertTrue(dead.getTags().contains(red) && dead.getTags().contains(blue)
+            && !dead.isAlive(), "the test needs a dead mob with both tags");
+
+        check(helper, level, "@e[tag=" + red + "]", e -> e.getTags().contains(red), 7);
+        check(helper, level, "@e[tag=" + red + ",tag=" + blue + "]",
+            e -> e.getTags().contains(red) && e.getTags().contains(blue), 1);
+        check(helper, level, "@e[tag=" + red + ",tag=!" + blue + "]",
+            e -> e.getTags().contains(red) && !e.getTags().contains(blue), 6);
+        check(helper, level, "@e[type=sheep,tag=" + red + "]",
+            e -> e.getType() == EntityType.SHEEP && e.getTags().contains(red), 3);
+        check(helper, level, "@e[tag=" + red + ",type=!cow,limit=100,sort=arbitrary]",
+            e -> e.getType() != EntityType.COW && e.getTags().contains(red), 3);
+        helper.assertTrue(find(level, "@e[tag=]").size() > 0
+            && find(level, "@e[tag=]").stream().allMatch(e -> e.getTags().isEmpty()),
+            "tag= must find entities without a tag");
+        helper.succeed();
+    }
+
+    private static List<? extends Entity> find(ServerLevel level, String selector)
+            throws CommandSyntaxException {
+        CommandSourceStack source = level.getServer().createCommandSourceStack().withLevel(level);
+        return new EntitySelectorParser(new StringReader(selector)).parse().findEntities(source);
+    }
+
+    private static void check(GameTestHelper helper, ServerLevel level, String selector,
+                              Predicate<Entity> wanted, int count) throws CommandSyntaxException {
+        List<Entity> expected = new ArrayList<>();
+        for (ServerLevel each : level.getServer().getAllLevels()) {
+            for (Entity entity : each.getAllEntities()) {
+                if (entity.isAlive() && wanted.test(entity)) {
+                    expected.add(entity);
+                }
+            }
+        }
+        List<? extends Entity> found = find(level, selector);
+        helper.assertTrue(expected.size() == count,
+            selector + ": the test made " + expected.size() + " matches, not " + count);
+        helper.assertTrue(expected.equals(found),
+            selector + " found " + found.size() + " entities, expected " + expected.size()
+                + " in the game's own order");
+    }
+}
