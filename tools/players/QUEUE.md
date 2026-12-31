@@ -2165,13 +2165,16 @@ Goes after q51. First look at the 1.20.1 build with Homestead 2.0.2, Distant Hor
 Minecraft Comes Alive 7.7.7. Mod only: 5 minutes each crowded, spread and travel.
 The mod's slowing of busy areas is off for crowded and spread, so their speeds count as measured.
 Travel keeps the mod's normal settings; its report says how many area ticks were slowed.
+Its players move on only into land that is loaded already (`--travel-loaded`): teleports into land
+that does not exist yet freeze the server with or without the mod.
+The scripts come from a newer commit than the build, for that option; the build is unchanged.
 
 One-time setup, in the folder that holds `repo` and `server` (use the PC's own paths from
 runner-config.json for `server`, `repo`, `results` and `jars`):
 
 ```
 git -C repo fetch origin
-git -C repo worktree add --detach ../repo-1201 f9957646d17a70bd34edaf38a32ca87ac6f15bc9
+git -C repo worktree add --detach ../repo-1201 d59be1ee2f45348bae409a79b357b8d5a8b1ef66
 python repo-1201/tools/players/setup_server.py --root 1201 --homestead --no-plain --pregen-hours 1 --xmx 8G --eula-from server/eula.txt --queue-repo repo --results results --jars jars
 ```
 
@@ -2245,7 +2248,8 @@ python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json 
         "--measure",
         "300",
         "--sprint",
-        "0"
+        "0",
+        "--travel-loaded"
       ]
     }
   ]
