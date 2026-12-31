@@ -1,7 +1,10 @@
 package org.texboobcat.tessellate.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ChunkHolder;
+import net.minecraft.server.level.DistanceManager;
 import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -9,11 +12,14 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.texboobcat.tessellate.Config;
+import org.texboobcat.tessellate.region.ChunkMemo;
 import org.texboobcat.tessellate.region.LevelRegionIndex;
 import org.texboobcat.tessellate.region.RegionTracker;
 import org.texboobcat.tessellate.region.RegionWorkers;
@@ -38,6 +44,28 @@ public abstract class ChunkMapMixin {
     @Shadow
     @Final
     ServerLevel level;
+
+    // The entity tracker asks for every entity whether its chunk ticks entities, and many share a
+    // chunk. Tickets do not move while it runs, so each chunk is asked about once.
+    @Unique
+    private final ChunkMemo<Boolean> tessellate$entityTicking = new ChunkMemo<>();
+
+    @WrapOperation(method = "tick()V", require = 0, at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/server/level/ChunkMap$DistanceManager;inEntityTickingRange(J)Z"))
+    private boolean tessellate$askOncePerChunk(@Coerce DistanceManager manager, long chunkPos,
+                                               Operation<Boolean> original) {
+        Boolean known = this.tessellate$entityTicking.get(chunkPos);
+        if (known == null) {
+            known = original.call(manager, chunkPos);
+            this.tessellate$entityTicking.put(chunkPos, known);
+        }
+        return known;
+    }
+
+    @Inject(method = "tick()V", at = {@At("HEAD"), @At("RETURN")})
+    private void tessellate$forgetTickingChunks(CallbackInfo ci) {
+        this.tessellate$entityTicking.clear();
+    }
 
     @Inject(method = "onFullChunkStatusChange", at = @At("HEAD"))
     private void tessellate$trackEntityTicking(ChunkPos chunkPos, FullChunkStatus status, CallbackInfo ci) {
