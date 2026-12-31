@@ -54,6 +54,7 @@ public abstract class PehkuiEntityMixin {
     // up again.
     @Unique
     private AtomicReferenceArray<Object> tessellate$growScales() {
+        PehkuiScaleIndex.logOnce();
         AtomicReferenceArray<Object> old = this.tessellate$scales;
         int length = Math.min(PehkuiScaleIndex.MOST, PehkuiScaleIndex.NEXT.get());
         AtomicReferenceArray<Object> longer = new AtomicReferenceArray<>(length);

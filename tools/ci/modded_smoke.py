@@ -393,6 +393,8 @@ def run_variant(name, args, base, mods, results, label):
             checks["no_fallback_or_race"] = not problems
             checks["no_worker_errors"] = not worker_errors
             checks["enabled"] = any("parallel region ticking enabled" in l for l in lines)
+            if any((work / "mods").glob("[Pp]ehkui*.jar")):
+                checks["pehkui_scales"] = any("remember their Pehkui scales" in l for l in lines)
         for stall in sorted((work / "logs").glob("tessellate-stall-*.txt")) \
                 if (work / "logs").exists() else []:
             shutil.copy(stall, out)
