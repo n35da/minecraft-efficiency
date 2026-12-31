@@ -95,6 +95,56 @@ def resolve(slug, mc, seen, out, missing, log):
         resolve(proj["slug"], mc, seen, out, missing, log)
 
 
+def pick_version(slug, number, mc):
+    """The Fabric version of a Modrinth project whose version number starts with number."""
+    q = urllib.parse.urlencode({"game_versions": json.dumps([mc]),
+                                "loaders": json.dumps(["fabric"])})
+    versions = ps.fetch_json(f"{MODRINTH}/project/{urllib.parse.quote(slug)}/version?{q}")
+    for v in versions:
+        if not number or v["version_number"].startswith(number) or v["name"].endswith(number):
+            f = next((x for x in v["files"] if x.get("primary")), v["files"][0])
+            return v, f
+    known = ", ".join(v["version_number"] for v in versions[:10])
+    raise SystemExit(f"{slug}: no version {number} for {mc} (newest: {known})")
+
+
+def fetch_pack(spec, mc, folder):
+    """Downloads a Modrinth modpack's server files. Returns (jars, overlay folder, loader)."""
+    slug, _, number = spec.partition("@")
+    version, file = pick_version(slug, number, mc)
+    print(f"== pack {slug} {version['version_number']} {file['filename']}", flush=True)
+    archive = ps.fetch(file["url"], folder / file["filename"])
+    overlay = folder / "overlay"
+    jars, client_only = [], 0
+    with zipfile.ZipFile(archive) as z:
+        index = json.loads(z.read("modrinth.index.json"))
+        for prefix in ("overrides/", "server-overrides/"):
+            for info in z.infolist():
+                rel = info.filename[len(prefix):]
+                if not info.filename.startswith(prefix) or info.is_dir():
+                    continue
+                dest = (overlay / rel).resolve()
+                if overlay.resolve() not in dest.parents:
+                    raise SystemExit(f"unsafe path in the pack: {info.filename}")
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(z.read(info))
+    for entry in index["files"]:
+        if entry.get("env", {}).get("server") == "unsupported":
+            client_only += 1
+            continue
+        dest = (overlay / entry["path"]).resolve()
+        if overlay.resolve() not in dest.parents:
+            raise SystemExit(f"unsafe path in the pack: {entry['path']}")
+        ps.fetch(entry["downloads"][0], dest)
+    if (overlay / "mods").exists():  # the variants copy mods themselves
+        jars = sorted((overlay / "mods").glob("*.jar"))
+        jars = [Path(shutil.move(j, folder / j.name)) for j in jars]
+    loader = index["dependencies"].get("fabric-loader")
+    print(f"== pack: {len(jars)} server mod(s), {client_only} client-only left out, "
+          f"loader {loader}", flush=True)
+    return jars, overlay, loader
+
+
 def drive(server, args, out, name):
     checks, data = {}, {"mspt": []}
     checks["started"] = server.wait_for(r"Done \(\d", args.start_timeout) is not None
@@ -174,6 +224,8 @@ def run_variant(name, args, base, mods, results, label):
     (work / "mods").mkdir()
     for m in mods:
         shutil.copy(m, work / "mods")
+    if getattr(args, "overlay", None):
+        shutil.copytree(args.overlay, work, dirs_exist_ok=True)
     (work / "eula.txt").write_text("eula=true\n")
     (work / "server.properties").write_text("\n".join([
         "online-mode=false", "view-distance=8",
@@ -308,7 +360,10 @@ def main():
     p.add_argument("--architectury", required=True)
     p.add_argument("--mod-jar", required=True)
     p.add_argument("--carpet", required=True, help="Carpet jar for fake players")
-    p.add_argument("--set", action="append", required=True,
+    p.add_argument("--pack", help="slug@version of a Modrinth modpack: its server mods and "
+                   "configs become a set named pack, on the pack's own loader")
+    p.add_argument("--pack-add", default="", help="slug@version,... added to the pack")
+    p.add_argument("--set", action="append", default=[],
                    help="label=slug,slug,... (Modrinth project slugs)")
     p.add_argument("--fake-players", type=int, default=12)
     p.add_argument("--travellers", type=int, default=4)
@@ -325,6 +380,16 @@ def main():
     args.java = str(Path(args.java).resolve()) if os.sep in args.java else args.java
     args.pause_seconds = 0
 
+    pack = []
+    if args.pack:
+        folder = Path(args.workdir) / "pack"
+        pack, args.overlay, loader = fetch_pack(args.pack, args.mc, folder)
+        args.loader = loader or args.loader
+        for spec in [s.strip() for s in args.pack_add.split(",") if s.strip()]:
+            slug, _, number = spec.partition("@")
+            version, file = pick_version(slug, number, args.mc)
+            print(f"== added {slug} {version['version_number']} {file['filename']}", flush=True)
+            pack.append(ps.fetch(file["url"], folder / file["filename"]))
     base, base_mods = ps.prepare_base(args)
     if args.newest_fabric_api:
         # Content mods often need a newer Fabric API than the one the build pins; a modded server
@@ -339,6 +404,17 @@ def main():
         else:
             print(f"== newest Fabric API not found ({missing}); keeping {args.fabric_api}")
     results, resolution = [], {}
+    if pack:
+        ids = {mod_id(j) for j in pack}
+        shared = [m for m in base_mods if mod_id(m) not in ids]
+        for name in args.variants.split(","):
+            mods = shared + [Path(args.carpet)] + pack
+            if name != "vanilla":
+                mods.append(Path(args.mod_jar))
+            r = run_variant(name, args, base, mods, args.results, "pack")
+            results.append(r)
+            print_summary(r)
+        args.overlay = None
     for spec in args.set:
         label, _, slugs = spec.partition("=")
         found, missing, log = [], [], []
@@ -359,14 +435,22 @@ def main():
                 mods.append(Path(args.mod_jar))
             r = run_variant(name, args, base, mods, args.results, label)
             r["dropped_for_incompatibility"] = dropped
-            summary = {k: r.get(k) for k in ("set", "variant", "checks", "mspt_median", "joined",
-                                              "missing_players", "exit_code", "warn_error_lines",
-                                              "tessellate_problems", "worker_errors", "compat_fixes",
-                                              "regions_report", "incompatible",
-                                              "dropped_for_incompatibility")}
-            summary["exception_lines"] = r.get("exception_lines", [])[:10]
-            print(json.dumps(summary, indent=2), flush=True)
+            print_summary(r)
             results.append(r)
+    return finish(args, results, resolution)
+
+
+def print_summary(r):
+    summary = {k: r.get(k) for k in ("set", "variant", "checks", "mspt_median", "joined",
+                                      "missing_players", "exit_code", "warn_error_lines",
+                                      "tessellate_problems", "worker_errors", "compat_fixes",
+                                      "regions_report", "incompatible",
+                                      "dropped_for_incompatibility")}
+    summary["exception_lines"] = r.get("exception_lines", [])[:10]
+    print(json.dumps(summary, indent=2), flush=True)
+
+
+def finish(args, results, resolution):
     Path(args.results).mkdir(parents=True, exist_ok=True)
     Path(args.results, "resolution.json").write_text(json.dumps(resolution, indent=2))
     Path(args.results, "summary.json").write_text(json.dumps(results, indent=2))

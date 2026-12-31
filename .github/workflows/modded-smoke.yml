@@ -47,6 +47,11 @@ jobs:
               travelersbackpack,immersive-aircraft,open-parties-and-claims
           - tag: create
             set: 'create=create-fabric'
+          # The whole pack the port is for, with its two additions.
+          - tag: homestead
+            args: >-
+              --pack homestead@2.0.2 --pack-add distanthorizons@3.5.0,minecraft-comes-alive-reborn@7.7.7
+              --xmx 9G --mobs 120 --fake-players 8 --travellers 2
     name: modded-smoke (${{ matrix.tag }})
     steps:
       - uses: actions/checkout@v7
@@ -87,6 +92,7 @@ jobs:
           EXTRA_SETS: ${{ github.event.inputs.sets }}
         run: |
           set_arg=$(echo "$SET" | tr -d ' \n')
+          sets=(); if [ -n "$set_arg" ]; then sets=(--set "$set_arg"); fi
           python tools/ci/modded_smoke.py \
             --java "$JAVA_HOME_17_X64/bin/java" \
             --loader newest \
@@ -94,7 +100,7 @@ jobs:
             --architectury "${{ steps.v.outputs.arch }}" \
             --mod-jar "${{ steps.v.outputs.jar }}" \
             --carpet "$CARPET" \
-            --set "$set_arg" \
+            "${sets[@]}" ${{ matrix.args }} \
             $EXTRA_SETS
       - name: Upload results
         if: ${{ always() }}
