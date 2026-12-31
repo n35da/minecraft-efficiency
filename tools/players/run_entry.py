@@ -129,6 +129,9 @@ def fetch_build(cfg, name, build):
                         "-R", "n35da/minecraft-efficiency", "-n", build["artifact"],
                         "-D", str(target)], check=True)
     if not jar.exists():
+        # An artifact with one folder of jars unpacks without that folder's path.
+        jar = next(iter(sorted(target.rglob(jar.name))), jar)
+    if not jar.exists():
         raise SystemExit(f"{jar} is not in the artifact of run {build['run']}")
     digest = sha256(jar)
     if build.get("sha256") and build["sha256"] != digest:
