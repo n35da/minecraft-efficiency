@@ -47,6 +47,13 @@ jobs:
               travelersbackpack,immersive-aircraft,open-parties-and-claims
           - tag: create
             set: 'create=create-fabric'
+          - tag: mca
+            set: 'mca=minecraft-comes-alive-reborn'
+            args: >-
+              --extra-mob mca:male_villager --extra-mob mca:female_villager
+              --extra-mob mca:grim_reaper
+          - tag: dh
+            set: 'dh=distanthorizons'
           # Create's machines, networks, contraptions and rails, stepped next to vanilla.
           - tag: create-machines
             machines: true

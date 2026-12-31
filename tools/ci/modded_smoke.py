@@ -187,6 +187,19 @@ def fetch_pack(spec, mc, folder):
     return jars, overlay, loader
 
 
+def far_areas(server, args):
+    """Closed boxes with mobs far from spawn, so several regions are busy at once."""
+    import edge_smoke as es  # it imports this module too
+    for x, z in ((1500, 0), (0, 1500), (-1500, -1500))[:args.far_areas]:
+        server.command(f"forceload add {x - 32} {z - 32} {x + 31} {z + 31}",
+                       r"(?i)marked|forceload|chunks", 300)
+        es.build_platform(server, x, z, True)
+        for i in range(args.mobs // 2):
+            mob = (["cow", "zombie", "villager", "chicken"] + args.extra_mob)[
+                i % (4 + len(args.extra_mob))]
+            server.send(f"summon {mob} {x - 28 + (i % 15) * 4} {es.Y + 1} {z - 28 + (i // 15) * 4}")
+
+
 def drive(server, args, out, name):
     checks, data = {}, {"mspt": []}
     checks["started"] = server.wait_for(r"Done \(\d", args.start_timeout) is not None
@@ -197,6 +210,7 @@ def drive(server, args, out, name):
     for i in range(args.mobs):
         mob = "cow" if i % 3 else "zombie"
         server.send(f"summon {mob} {(i % 16) * 4 - 32} 100 {(i // 16) * 4 - 32}")
+    far_areas(server, args)
     names = []
     for i in range(args.fake_players):
         name = f"msmk{i}"
@@ -410,6 +424,8 @@ def main():
     p.add_argument("--fake-players", type=int, default=12)
     p.add_argument("--travellers", type=int, default=4)
     p.add_argument("--mobs", type=int, default=240)
+    p.add_argument("--far-areas", type=int, default=3)
+    p.add_argument("--extra-mob", action="append", default=[], help="entity id added to the mobs")
     p.add_argument("--settle", type=int, default=30)
     p.add_argument("--seconds", type=int, default=150)
     p.add_argument("--sample-every", type=int, default=5)

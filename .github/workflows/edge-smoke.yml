@@ -14,7 +14,6 @@ on:
       - 'fabric/**'
       - 'tools/ci/edge_smoke.py'
       - 'tools/ci/pause_smoke.py'
-      - 'tools/ci/modded_smoke.py'
       - '.github/workflows/edge-smoke.yml'
       - 'gradle.properties'
   workflow_dispatch:
