@@ -28,8 +28,9 @@ public final class EntitySelectorGameTestCases {
         String blue = red + "_blue";
         Mob dead = null;
         for (int i = 0; i < 12; i++) {
-            Mob mob = helper.spawn(i % 2 == 0 ? EntityType.SHEEP : EntityType.COW,
-                new BlockPos(1 + i % 5, 1, 1 + i / 5));
+            BlockPos at = new BlockPos(1 + i % 5, 1, 1 + i / 5);
+            Mob mob = i % 2 == 0 ? helper.spawn(EntityType.SHEEP, at)
+                : helper.spawn(EntityType.COW, at);
             mob.setNoAi(true);
             if (i % 3 != 0) {
                 mob.addTag(red);
