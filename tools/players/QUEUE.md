@@ -1481,3 +1481,443 @@ raw output and the heap-after-GC file only.
   ]
 }
 ```
+
+### q47-mt40-vs-mt39-travel (runner)
+Six travel runs, content mods, alternating mt.40 and mt.39. mt.40 lets a mob at the edge of the
+loaded area wait for its chunk instead of freezing the server, which should remove the 3 to 5 s
+tick seen about a minute into every travel run so far. Counts for PASS-CRITERIA items 1 and 9
+(three travel runs on mt.40, p99 under 100 ms) and item 8. Runs first. Push the raw output only,
+including the "waited for loading chunks" and "slow tick" lines.
+
+```runner
+{
+  "builds": {
+    "mt40": {
+      "run": 52873871629,
+      "artifact": "tessellate-26.3-20b5775aa0d02e829de55806aa07e06782184825",
+      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.40.jar",
+      "sha256": null
+    },
+    "mt39": {
+      "run": 52766344514,
+      "artifact": "tessellate-26.3-c1d5d1190d9806d73b6b040abdda7e24a7ffad16",
+      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.39.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-travel-mt40",
+      "build": "mt40",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "2-travel-mt39",
+      "build": "mt39",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "3-travel-mt40",
+      "build": "mt40",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "4-travel-mt39",
+      "build": "mt39",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "5-travel-mt40",
+      "build": "mt40",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "6-travel-mt39",
+      "build": "mt39",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    }
+  ]
+}
+```
+
+### q48-mt40-vs-mt39-crowded (runner)
+Six crowded runs, content mods, alternating mt.40 and mt.39 (items 1, 8 and 10). Runs after q47.
+Push the raw output only.
+
+```runner
+{
+  "builds": {
+    "mt40": {
+      "run": 52873871629,
+      "artifact": "tessellate-26.3-20b5775aa0d02e829de55806aa07e06782184825",
+      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.40.jar",
+      "sha256": null
+    },
+    "mt39": {
+      "run": 52766344514,
+      "artifact": "tessellate-26.3-c1d5d1190d9806d73b6b040abdda7e24a7ffad16",
+      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.39.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-crowded-mt40",
+      "build": "mt40",
+      "bench": [
+        "--scenarios",
+        "crowded",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "600",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "2-crowded-mt39",
+      "build": "mt39",
+      "bench": [
+        "--scenarios",
+        "crowded",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "600",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "3-crowded-mt40",
+      "build": "mt40",
+      "bench": [
+        "--scenarios",
+        "crowded",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "600",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "4-crowded-mt39",
+      "build": "mt39",
+      "bench": [
+        "--scenarios",
+        "crowded",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "600",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "5-crowded-mt40",
+      "build": "mt40",
+      "bench": [
+        "--scenarios",
+        "crowded",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "600",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "6-crowded-mt39",
+      "build": "mt39",
+      "bench": [
+        "--scenarios",
+        "crowded",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "600",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    }
+  ]
+}
+```
+
+### q49-mt40-vs-mt39-spread (runner)
+Six spread runs, content mods, alternating mt.40 and mt.39 (items 8 and 10). Runs after q48.
+Push the raw output only.
+
+```runner
+{
+  "builds": {
+    "mt40": {
+      "run": 52873871629,
+      "artifact": "tessellate-26.3-20b5775aa0d02e829de55806aa07e06782184825",
+      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.40.jar",
+      "sha256": null
+    },
+    "mt39": {
+      "run": 52766344514,
+      "artifact": "tessellate-26.3-c1d5d1190d9806d73b6b040abdda7e24a7ffad16",
+      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.39.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-spread-mt40",
+      "build": "mt40",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "2-spread-mt39",
+      "build": "mt39",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "3-spread-mt40",
+      "build": "mt40",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "4-spread-mt39",
+      "build": "mt39",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "5-spread-mt40",
+      "build": "mt40",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "6-spread-mt39",
+      "build": "mt39",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    }
+  ]
+}
+```
+
+### q50-mt40-crowded-6core (runner)
+One crowded run on mt.40 limited to 6 cores and 12 threads with a 6 GB heap, as in q38
+(item 1). Runs after q49. Push the raw output only.
+
+```runner
+{
+  "builds": {
+    "mt40": {
+      "run": 52873871629,
+      "artifact": "tessellate-26.3-20b5775aa0d02e829de55806aa07e06782184825",
+      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.40.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-crowded-6core",
+      "build": "mt40",
+      "bench": [
+        "--scenarios",
+        "crowded",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "600",
+        "--cpus",
+        "12",
+        "--xmx",
+        "6G",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    }
+  ]
+}
+```
+
+### q51-mt40-soak-90 (runner)
+One 90-minute spread run on mt.40 with the content mods, then a 1200-tick sprint (items 1 and 4).
+Runs after q50. Push the raw output and the heap-after-GC file only.
+
+```runner
+{
+  "builds": {
+    "mt40": {
+      "run": 52873871629,
+      "artifact": "tessellate-26.3-20b5775aa0d02e829de55806aa07e06782184825",
+      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.40.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-spread-soak-90",
+      "build": "mt40",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "5400",
+        "--sprint",
+        "1200",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    }
+  ]
+}
+```
