@@ -2724,3 +2724,149 @@ python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json 
   ]
 }
 ```
+
+### q57-1201-mt15 (runner, Homestead on 1.20.1)
+q56 showed that Homestead's datapacks still take a fifth of the spread-out tick, and that a stop
+while terrain is being made takes 40 seconds. This build ends more of the datapacks' searches at
+once, looks only at the creatures of the types a search names, remembers creature sizes for
+Pehkui, and hands out chunks to a stopping server only when its stop seems stuck. Same runs as
+q56, with a profile of the crowded scenario in place of the second stop. Mod only, all with the
+two Java options.
+
+No setup and nothing to download except the build. In the folder that holds `repo`, `repo-1201`
+and `1201`:
+
+```
+git -C repo pull
+git -C repo-1201 fetch origin claude/backport-1.20.1
+git -C repo-1201 checkout --detach e0d636bd09a2192ca35ae02383e1bc13c2fb5c82
+python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json --entry q57
+```
+
+- About 45 minutes. No game open, and other programs on 3 of the 16 threads or fewer.
+- If a stop hangs, let the script end it (it waits 3 minutes), and go on with the next run.
+- Push what the script wrote to `results/q57`, nothing more is needed.
+
+```runner
+{
+  "builds": {
+    "mt15": {
+      "run": 52967451865,
+      "artifact": "tessellate-1.20.1-e0d636bd09a2192ca35ae02383e1bc13c2fb5c82",
+      "jar": "tessellate-fabric-1.3.0+1.20.1-mt.15.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-spread",
+      "build": "mt15",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "300",
+        "--sprint",
+        "600",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "2-crowded",
+      "build": "mt15",
+      "bench": [
+        "--scenarios",
+        "crowded",
+        "--variants",
+        "mod",
+        "--measure",
+        "300",
+        "--sprint",
+        "600",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "3-spread-profile",
+      "build": "mt15",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "120",
+        "--sprint",
+        "0",
+        "--spark-profile",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "4-crowded-profile",
+      "build": "mt15",
+      "bench": [
+        "--scenarios",
+        "crowded",
+        "--variants",
+        "mod",
+        "--measure",
+        "120",
+        "--sprint",
+        "0",
+        "--spark-profile",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "5-travel",
+      "build": "mt15",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "300",
+        "--sprint",
+        "0",
+        "--travel-loaded",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "6-stop-while-generating",
+      "build": "mt15",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "30",
+        "--sprint",
+        "0",
+        "--travel-loaded",
+        "--stop-at-once",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    }
+  ]
+}
+```
