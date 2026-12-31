@@ -15,13 +15,15 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 
-// Mods keep plain maps and lists in static fields and change them while things tick, which is
-// safe on one thread. Here two regions can change one at once: q58 caught Repurposed Structures'
-// loot map at it. For the fields named below the collection is wrapped in the JDK's synchronized
-// one where the mod creates it, so each call on it is whole and nothing else changes. A name with
+// Mods keep plain maps and lists in static fields and change them while things tick, which is safe
+// on one thread. Here two regions can change one at once: q58 caught Repurposed Structures' loot
+// map at it. For the fields named below the collection is wrapped in the JDK's synchronized one
+// where the mod creates it, so each call on it is whole and nothing else changes. A name with
 // brackets is a method that looks something up and makes it when it is missing, which only one
-// thread at a time may do: it becomes synchronized. A field of the very type WeakHashMap or
-// ArrayDeque gets one of our own collections in place of the mod's, which is still empty then.
+// thread at a time may do: it becomes synchronized. A field of the very type HashMap, WeakHashMap
+// or ArrayDeque gets one of our own collections in place of the mod's, which is still empty then.
+// A name with a star is a method that makes the collections kept inside such a map: it makes
+// concurrent ones, which may also be walked while another region changes them.
 //
 // Used while classes load, so it must not touch a class of the game.
 public final class SharedCollections {
@@ -57,6 +59,66 @@ public final class SharedCollections {
             List.of("isInCombat()", "getFade()", "triggerCombat()"),
         "net.trique.mythicupgrades.MythicState",
             List.of("TOPAZ_PENDING_WAVES", "TOPAZ_TOOL_HIT_COUNTS"),
+        "com.simibubi.create.content.kinetics.belt.BeltHelper", List.of("uprightCache"),
+        "com.simibubi.create.content.kinetics.belt.BeltShapes", List.of("cache"),
+        "com.simibubi.create.content.logistics.chute.ChuteShapes",
+            List.of("cache", "collisionCache"),
+        // What backpacks and shulker boxes hold: saved to disk too.
+        "net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackStorage",
+            List.of("backpackContents", "accessLogRecords", "updatedBackpackSettingsFlags"),
+        "net.p3pp3rf1y.sophisticatedstorage.block.ItemContentsStorage", List.of("storageContents"),
+        "net.p3pp3rf1y.sophisticatedcore.upgrades.jukebox.ServerStorageSoundHandler",
+            List.of("lastWorldCheck", "worldStorageSoundKeepAlive", "putKeepAliveInfo*"),
+        "net.jmb19905.niftycarts.util.NiftyWorld", List.of("pulling"),
+        "net.astralya.hexalia.block.entity.custom.WindsongBlockEntity",
+            List.of("DETACHED_BARRIERS"),
+        "net.astralya.hexalia.event.SagePendantEvents", List.of("ACTIVE_RELEASES"),
+        "net.astralya.hexalia.gameplay.mutation.MutationProcess", List.of("ACTIVE"),
+        "net.astralya.hexalia.gameplay.censer.CenserEffectHandler",
+            List.of("ACTIVE_EFFECTS", "SPATIAL_CACHE", "WITHERING_CALM_CACHE", "putActive*",
+                "trackTargetPrevention*", "onUndeadVeilStart*"),
+        "icy.betterhorses.net.item.HearthlightBlock", List.of("lights", "hold*"),
+        "net.trique.mythicupgrades.handler.NecoiumShareHandler",
+            List.of("levelTickCache", "processedPerTick", "onTick*"),
+        "net.mehvahdjukaar.moonlight.core.fake_player.FakeGenericPlayer",
+            List.of("FAKE_PLAYERS", "get()"),
+        "net.mehvahdjukaar.supplementaries.common.misc.songs.SongsManager",
+            List.of("CURRENTLY_PAYING"),
+        "net.cozystudios.cozystudioscore.world.TranquilLanternSpawnBlocker",
+            List.of("ACTIVE_LANTERNS", "LANTERNS_BY_CHUNK", "indexAdd()", "indexRemove()"),
+        "com.natamus.collective_common_fabric.events.CollectiveEvents",
+            List.of("entitiesToSpawn", "entitiesToRide"),
+        "com.natamus.collective_common_fabric.functions.SpawnEntityFunctions",
+            List.of("spawnEntityOnNextTick()", "startRidingEntityOnNextTick()"),
+        "net.emilsg.clutter.block.entity.SeatEntity", List.of("IS_OCCUPIED"),
+        "net.emilsg.clutter.util.ModDamageSources", List.of("sourceMap"),
+        "net.satisfy.wildernature.util.contract.ContractInProgress", List.of("progressPerPlayer"),
+        "net.satisfy.beachparty.core.util.SandCastleManager",
+            List.of("sandCastleChunks", "registerSandCastle*"),
+        "net.satisfy.beachparty.core.util.BeachpartyUtil",
+            List.of("CHAIRS", "addChairEntity()", "removeChairEntity()", "getChairEntity()",
+                "getPreviousPlayerPosition()", "isOccupied()", "isPlayerSitting()"),
+        "net.satisfy.farm_and_charm.core.util.GeneralUtil",
+            List.of("CHAIRS", "addChairEntity()", "removeChairEntity()", "getChairEntity()",
+                "getPreviousPlayerPosition()", "isOccupied()", "isPlayerSitting()"),
+        "net.satisfy.meadow.core.util.GeneralUtil",
+            List.of("CHAIRS", "addChairEntity()", "removeChairEntity()", "getChairEntity()",
+                "getPreviousPlayerPosition()", "isOccupied()", "isPlayerSitting()"),
+        "net.satisfy.vinery.core.util.GeneralUtil",
+            List.of("CHAIRS", "addChairEntity()", "removeChairEntity()", "getChairEntity()",
+                "getPreviousPlayerPosition()", "isOccupied()", "isPlayerSitting()"),
+        "de.cristelknight.doapi.common.util.ChairUtil",
+            List.of("CHAIRS", "addChairEntity()", "removeChairEntity()", "getChairEntity()",
+                "getPreviousPlayerPosition()", "isOccupied()", "isPlayerSitting()"),
+        "com.imjustseiyin.sit.SitUtil",
+            List.of("OCCUPIED", "addSitEntity()", "removeSitEntity()", "getSitEntity()",
+                "getPreviousPlayerPosition()", "isOccupied()"),
+        "bl4ckscor3.mod.sit.SitUtil",
+            List.of("OCCUPIED", "addSitEntity()", "removeSitEntity()", "getSitEntity()",
+                "getPreviousPlayerPosition()", "isOccupied()", "isPlayerSitting()"),
+        "com.illusivesoulworks.veinmining.common.veinmining.logic.BlockProcessor",
+            List.of("checkedBlocks", "checkedPairs", "checkedTags"),
+        "net.rasanovum.viaromana.speed.SpeedHandler", List.of("lastPathWalkPositions"),
         "eu.pb4.graves.GravesMod", List.of("DO_ON_NEXT_TICK"),
         "dev.emi.trinkets.api.SlotAttributes", List.of("CACHED_UUIDS"),
         "net.arcana.friendsforlife.TaskScheduler", List.of("TASKS")
@@ -67,8 +129,10 @@ public final class SharedCollections {
         "Ljava/util/Set;", "synchronizedSet",
         "Ljava/util/List;", "synchronizedList",
         "Ljava/util/Collection;", "synchronizedCollection");
+    private static final String INT_MAP = "Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;";
 
     private static final Map<String, String> REPLACEMENTS = Map.of(
+        "Ljava/util/HashMap;", "org/texboobcat/tessellate/compat/SharedHashMap",
         "Ljava/util/WeakHashMap;", "org/texboobcat/tessellate/compat/SharedWeakHashMap",
         "Ljava/util/ArrayDeque;", "org/texboobcat/tessellate/compat/PerThreadDeque");
 
@@ -88,7 +152,10 @@ public final class SharedCollections {
     public static List<String> missing(ClassNode node, List<String> names) {
         List<String> missing = new ArrayList<>(names);
         node.fields.forEach(field -> missing.remove(field.name));
-        node.methods.forEach(method -> missing.remove(method.name + "()"));
+        node.methods.forEach(method -> {
+            missing.remove(method.name + "()");
+            missing.remove(method.name + "*");
+        });
         return missing;
     }
 
@@ -101,6 +168,10 @@ public final class SharedCollections {
                     && (method.access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_NATIVE)) == 0) {
                 method.access |= Opcodes.ACC_SYNCHRONIZED;
                 left.remove(method.name + "()");
+            }
+            String maker = method.name.replaceFirst("^lambda\\$(.+)\\$\\d+$", "$1") + "*";
+            if (names.contains(maker) && makeConcurrent(method)) {
+                left.remove(maker);
             }
             if (method.name.equals("<clinit>") || method.name.equals("<init>")) {
                 guardStores(node, method, names, left);
@@ -128,6 +199,12 @@ public final class SharedCollections {
                 "java/util/Collections", wrapper, "(" + store.desc + ")" + store.desc, false));
             return true;
         }
+        if (store.desc.equals(INT_MAP)) {
+            method.instructions.insertBefore(store, new MethodInsnNode(Opcodes.INVOKESTATIC,
+                "it/unimi/dsi/fastutil/ints/Int2ObjectMaps", "synchronize",
+                "(" + INT_MAP + ")" + INT_MAP, false));
+            return true;
+        }
         String replacement = REPLACEMENTS.get(store.desc);
         if (replacement == null || !storesNewEmptyOne(store)) {
             return false;
@@ -135,6 +212,47 @@ public final class SharedCollections {
         method.instructions.insertBefore(store, newInstance(replacement));
         method.maxStack += 1;
         return true;
+    }
+
+    // new HashMap() and new HashSet(), where they go into a map or are returned as a Map, Set or
+    // Object right away, so that nothing relies on their class.
+    private static boolean makeConcurrent(MethodNode method) {
+        boolean made = false;
+        String returned = method.desc.substring(method.desc.indexOf(')') + 1);
+        for (AbstractInsnNode insn : method.instructions.toArray()) {
+            if (!(insn instanceof MethodInsnNode call) || !call.name.equals("<init>")
+                    || !call.desc.equals("()V") || !isTaken(call, returned)) {
+                continue;
+            }
+            if (call.owner.equals("java/util/HashSet")) {
+                InsnList code = new InsnList();
+                code.add(new InsnNode(Opcodes.POP));
+                code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, CONCURRENT_MAP, "newKeySet",
+                    "()L" + CONCURRENT_MAP + "$KeySetView;", false));
+                method.instructions.insert(call, code);
+                made = true;
+            } else if (call.owner.equals("java/util/HashMap")) {
+                method.instructions.insert(call, newInstance(CONCURRENT_MAP));
+                method.maxStack += 1;
+                made = true;
+            }
+        }
+        return made;
+    }
+
+    private static final String CONCURRENT_MAP = "java/util/concurrent/ConcurrentHashMap";
+
+    private static boolean isTaken(AbstractInsnNode made, String returned) {
+        AbstractInsnNode next = made.getNext();
+        while (next != null && next.getOpcode() < 0) {
+            next = next.getNext();
+        }
+        if (next instanceof MethodInsnNode call) {
+            return call.owner.equals("java/util/Map") && call.name.equals("put");
+        }
+        return next != null && next.getOpcode() == Opcodes.ARETURN
+            && List.of("Ljava/util/Map;", "Ljava/util/Set;", "Ljava/lang/Object;")
+                .contains(returned);
     }
 
     // new T() is stored right away, so nobody can have put anything in it.

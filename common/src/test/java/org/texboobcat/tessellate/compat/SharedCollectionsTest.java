@@ -14,12 +14,14 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
@@ -37,6 +39,18 @@ class SharedCollectionsTest {
         static final WeakHashMap<String, Integer> WEAK = new WeakHashMap<>();
         static final ArrayDeque<String> STACK = new ArrayDeque<>();
         static final WeakHashMap<String, Integer> FILLED = new WeakHashMap<>(Map.of("c", 1));
+
+        public static Object[] nested() {
+            Map<String, Object> outer = new HashMap<>();
+            outer.computeIfAbsent("map", key -> new HashMap<>());
+            outer.computeIfAbsent("set", key -> new HashSet<>());
+            outer.put("put", new HashSet<>());
+            HashSet<String> own = new HashSet<>();
+            own.add("d");
+            outer.put("own", own);
+            return new Object[] {outer.get("map"), outer.get("set"), outer.get("put"),
+                outer.get("own")};
+        }
 
         public static Object[] all() {
             COUNTS.computeIfAbsent("a", key -> 1);
@@ -70,7 +84,7 @@ class SharedCollectionsTest {
     @Test
     void wrapsWhatItCanAndNamesTheRest() throws Exception {
         ClassNode node = read(ModCaches.class);
-        assertEquals(List.of("CONCRETE", "FILLED", "GONE", "gone()"), SharedCollections.guard(node,
+        assertEquals(List.of("FILLED", "GONE", "gone()"), SharedCollections.guard(node,
             List.of("COUNTS", "NAMES", "CONCRETE", "WEAK", "STACK", "FILLED", "GONE", "all()",
                 "gone()")));
         assertEquals(List.of("GONE", "gone()"), SharedCollections.missing(node,
@@ -82,11 +96,22 @@ class SharedCollectionsTest {
         assertEquals(Map.of("a", 1), all[0]);
         assertEquals(Collections.synchronizedList(new ArrayList<>()).getClass(), all[1].getClass());
         assertEquals(List.of("b"), all[1]);
-        assertEquals(HashMap.class, all[2].getClass());
+        assertEquals(SharedHashMap.class, all[2].getClass());
         assertEquals(HashMap.class, all[3].getClass());
         assertEquals(SharedWeakHashMap.class, all[4].getClass());
         assertEquals(PerThreadDeque.class, all[5].getClass());
         assertEquals(WeakHashMap.class, all[6].getClass());
+    }
+
+    @Test
+    void theCollectionsInsideAMapAreConcurrent() throws Exception {
+        ClassNode node = read(ModCaches.class);
+        assertEquals(List.of("all*"), SharedCollections.guard(node, List.of("nested*", "all*")));
+        Object[] nested = (Object[]) new Loader().define(node).getMethod("nested").invoke(null);
+        assertEquals(ConcurrentHashMap.class, nested[0].getClass());
+        assertEquals(ConcurrentHashMap.KeySetView.class, nested[1].getClass());
+        assertEquals(ConcurrentHashMap.KeySetView.class, nested[2].getClass());
+        assertEquals(HashSet.class, nested[3].getClass());
     }
 
     @Test
