@@ -1,0 +1,11 @@
+== pack homestead 2.0.2 Homestead 2.0.2.mrpack
+== twigs-3.1.0-fabric.jar: the copy here is damaged or cut short; fetching it again
+== createdeco-2.1.1-1.20.1-fabric.jar: TimeoutError('The read operation timed out'); trying again in 5 s (1 of 6 tries failed)
+== createdeco-2.1.1-1.20.1-fabric.jar: TimeoutError('The read operation timed out'); trying again in 10 s (2 of 6 tries failed)
+== pack downloads: cdn.modrinth.com 766 MB
+== pack: script events {'ServerEvents.recipes': 9, 'StartupEvents.registry': 4, 'ItemEvents.modification': 2}
+== pack: 299 server mod(s), 76 client-only left out, loader 0.20.1; needed although marked client-only: ['athena-fabric-1.20.1-3.1.2.jar']
+== config 1201\runner-homestead.json
+== homestead: terrain is ready around all 17 places
+== homestead: ready
+== downloads and unpacked pack: 1224 MB

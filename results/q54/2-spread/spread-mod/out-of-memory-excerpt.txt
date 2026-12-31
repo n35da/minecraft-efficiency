@@ -1,0 +1,59 @@
+# > stop
+[05:23:19] [Server thread/INFO]: Stopping the server
+[05:23:20] [Server thread/INFO]: Via Romana schedulers shut down.
+[05:23:20] [Server thread/INFO]: Stopping IO worker...
+[05:23:20] [Server thread/INFO]: Stopped IO worker!
+[05:23:20] [Server thread/INFO]: Stopping server
+[05:23:20] [Server thread/INFO]: Saving players
+[05:23:20] [Server thread/INFO]: Saving worlds
+[05:23:21] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 1251 ms so far; server thread RUNNABLE: ConcurrentLinkedQueue.size:-1 < class_3898.method_20605:520 < class_3898.method_17233:486 < class_3215.mixinextras$bridge$method_17233$147:-1 < class_32
+[05:23:22] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 2162 ms so far; server thread RUNNABLE: ConcurrentLinkedQueue.size:-1 < class_3898.method_20605:520 < class_3898.method_17233:486 < class_3215.mixinextras$bridge$method_17233$147:-1 < class_32
+[05:23:23] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 3174 ms so far; server thread TIMED_WAITING: Unsafe.park:-2 < LockSupport.parkNanos:-1 < MinecraftServer.method_20813:2332 < class_1255.method_18857:141 < MinecraftServer.mixinextras$bridge$me
+[05:23:24] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 4228 ms so far; server thread RUNNABLE: ConcurrentLinkedQueue.size:-1 < class_3898.method_20605:520 < class_3898.method_17233:486 < class_3215.mixinextras$bridge$method_17233$147:-1 < class_32
+[576.592s][warning][gc,alloc] Worker-Main-15: Retried waiting for GCLocker too often allocating 262147 words
+[05:23:25] [Worker-Main-15/ERROR]: Caught exception in thread Thread[Worker-Main-15,4,main]
+java.lang.OutOfMemoryError: Java heap space
+	at it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap.clone(Long2ObjectOpenHashMap.java:1333) ~[fastutil-8.5.9.jar:?]
+	at net.minecraft.world.chunk.light.SkyLightStorage$Data.copy(SkyLightStorage.java:164) ~[server-intermediary.jar:?]
+	at net.minecraft.world.chunk.light.SkyLightStorage$Data.copy(SkyLightStorage.java:144) ~[server-intermediary.jar:?]
+	at net.minecraft.world.chunk.light.LightStorage.notifyChanges(LightStorage.java:287) ~[server-intermediary.jar:?]
+	at net.minecraft.world.chunk.light.ChunkLightProvider.doLightUpdates(ChunkLightProvider.java:180) ~[server-intermediary.jar:?]
+	at net.minecraft.world.chunk.light.LightingProvider.doLightUpdates(LightingProvider.java:56) ~[server-intermediary.jar:?]
+	at net.minecraft.server.world.ServerLightingProvider.runTasks(ServerLightingProvider.java:187) ~[server-intermediary.jar:?]
+	at net.minecraft.server.world.ServerLightingProvider.method_19505(ServerLightingProvider.java:166) ~[server-intermediary.jar:?]
+	at net.minecraft.server.world.ServerLightingProvider$$Lambda$37091/0x0000026d40aa17f8.run(Unknown Source) ~[?:?]
+	at net.minecraft.util.thread.TaskExecutor.runNext(TaskExecutor.java:91) ~[server-intermediary.jar:?]
+	at net.minecraft.util.thread.TaskExecutor.runWhile(TaskExecutor.java:146) ~[server-intermediary.jar:?]
+	at net.minecraft.util.thread.TaskExecutor.run(TaskExecutor.java:102) ~[server-intermediary.jar:?]
+	at java.util.concurrent.ForkJoinTask$RunnableExecuteAction.exec(Unknown Source) ~[?:?]
+	at java.util.concurrent.ForkJoinTask.doExec(Unknown Source) ~[?:?]
+	at java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(Unknown Source) ~[?:?]
+	at java.util.concurrent.ForkJoinPool.scan(Unknown Source) ~[?:?]
+	at java.util.concurrent.ForkJoinPool.runWorker(Unknown Source) ~[?:?]
+	at java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source) ~[?:?]
+[576.876s][warning][gc,alloc] Worker-Main-2: Retried waiting for GCLocker too often allocating 262147 words
+[05:23:25] [Worker-Main-2/ERROR]: Caught exception in thread Thread[Worker-Main-2,4,main]
+java.lang.OutOfMemoryError: Java heap space
+	at it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap.rehash(Long2ByteOpenHashMap.java:1368) ~[fastutil-8.5.9.jar:?]
+	at it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap.removeEntry(Long2ByteOpenHashMap.java:212) ~[fastutil-8.5.9.jar:?]
+	at it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap.remove(Long2ByteOpenHashMap.java:347) ~[fastutil-8.5.9.jar:?]
+	at net.minecraft.world.chunk.light.LightStorage.setSectionPropagation(LightStorage.java:264) ~[server-intermediary.jar:?]
+	at net.minecraft.world.chunk.light.LightStorage.setSectionStatus(LightStorage.java:252) ~[server-intermediary.jar:?]
+	at net.minecraft.world.chunk.light.ChunkLightProvider.setSectionStatus(ChunkLightProvider.java:156) ~[server-intermediary.jar:?]
+	at net.minecraft.world.chunk.light.LightingProvider.setSectionStatus(LightingProvider.java:71) ~[server-intermediary.jar:?]
+	at net.minecraft.server.world.ServerLightingProvider.method_20388(ServerLightingProvider.java:74) ~[server-intermediary.jar:?]
+	at net.minecraft.server.world.ServerLightingProvider$$Lambda$39902/0x0000026d40dc5678.run(Unknown Source) ~[?:?]
+	at net.minecraft.server.world.ServerLightingProvider.runTasks(ServerLightingProvider.java:181) ~[server-intermediary.jar:?]
+	at net.minecraft.server.world.ServerLightingProvider.method_17313(ServerLightingProvider.java:109) ~[server-intermediary.jar:?]
+	at net.minecraft.server.world.ServerLightingProvider$$Lambda$37067/0x0000026d40a9f090.run(Unknown Source) ~[?:?]
+	at net.minecraft.server.world.ChunkTaskPrioritySystem.method_17634(ChunkTaskPrioritySystem.java:62) ~[server-intermediary.jar:?]
+	at net.minecraft.server.world.ChunkTaskPrioritySystem$$Lambda$37082/0x0000026d40aa55c8.run(Unknown Source) ~[?:?]
+	at net.minecraft.util.thread.TaskExecutor.runNext(TaskExecutor.java:91) ~[server-intermediary.jar:?]
+	at net.minecraft.util.thread.TaskExecutor.runWhile(TaskExecutor.java:146) ~[server-intermediary.jar:?]
+	at net.minecraft.util.thread.TaskExecutor.run(TaskExecutor.java:102) ~[server-intermediary.jar:?]
+	at java.util.concurrent.ForkJoinTask$RunnableExecuteAction.exec(Unknown Source) ~[?:?]
+	at java.util.concurrent.ForkJoinTask.doExec(Unknown Source) ~[?:?]
+	at java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(Unknown Source) ~[?:?]
+	at java.util.concurrent.ForkJoinPool.scan(Unknown Source) ~[?:?]
+	at java.util.concurrent.ForkJoinPool.runWorker(Unknown Source) ~[?:?]
+	at java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source) ~[?:?]
