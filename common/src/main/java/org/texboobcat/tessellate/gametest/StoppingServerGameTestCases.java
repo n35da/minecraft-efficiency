@@ -32,12 +32,12 @@ public final class StoppingServerGameTestCases {
         // it always has time for chunk work. A server that has begun to stop has none. The names
         // are those of the development environment, the only place where this runs.
         Field nextTick = MinecraftServer.class.getDeclaredField("nextTickTime");
-        Field delayedTasks = MinecraftServer.class.getDeclaredField("mayHaveDelayedTasks");
+        Field delayedTasks = MinecraftServer.class.getDeclaredField("delayedTasksMaxNextTickTime");
         nextTick.setAccessible(true);
         delayedTasks.setAccessible(true);
         long planned = nextTick.getLong(server);
         nextTick.setLong(server, 0L);
-        delayedTasks.setBoolean(server, false);
+        delayedTasks.setLong(server, 0L);
         String withoutHelp;
         try {
             waitFor(server, asked, 500);
