@@ -252,6 +252,10 @@ public final class TessellateCommand {
             org.texboobcat.tessellate.region.ChunkTickLists.rebuilt(),
             org.texboobcat.tessellate.region.ChunkTickLists.mismatches()));
         lines.add(String.format(
+            "land in the making: %d step(s), %d question(s) that would have frozen the server",
+            org.texboobcat.tessellate.region.LandInTheMaking.steps(),
+            org.texboobcat.tessellate.region.LandInTheMaking.answered()));
+        lines.add(String.format(
             "ticking chunks asked: %d region list(s) on workers, %d on the main thread",
             org.texboobcat.tessellate.region.TickingChunks.filledOnWorkers(),
             org.texboobcat.tessellate.region.TickingChunks.filledOnMain()));

@@ -1,17 +1,23 @@
 package org.texboobcat.tessellate.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.NaturalSpawner;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.texboobcat.tessellate.region.LandInTheMaking;
 import org.texboobcat.tessellate.region.MobCountBiomes;
 import org.texboobcat.tessellate.region.ParallelNaturalSpawner;
 
@@ -37,6 +43,13 @@ public abstract class NaturalSpawnerMixin {
         boolean accepted = original.call(level, mob, distance);
         return accepted && (!ParallelNaturalSpawner.active()
             || ParallelNaturalSpawner.reserve(mob));
+    }
+
+    // The animals that a new chunk starts with.
+    @WrapMethod(method = "spawnMobsForChunkGeneration")
+    private static void tessellate$makingLand(ServerLevelAccessor level, Holder<Biome> biome,
+            ChunkPos pos, RandomSource random, Operation<Void> original) {
+        LandInTheMaking.during(level, () -> original.call(level, biome, pos, random));
     }
 
     @Inject(method = "getRoughBiome", at = @At("HEAD"), cancellable = true)

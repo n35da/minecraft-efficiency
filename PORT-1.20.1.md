@@ -44,6 +44,9 @@ Different from the 26.3 version:
 - A stopping server answers other threads' requests for chunks at once (`StoppingRequests`), and once it
   has waited five seconds also those from before the stop (`MinecraftServerMixin`). Homestead's
   Adrenaline waits for terrain jobs in the stop, and one of Villages & Pillages' asks for a chunk.
+- A thread that decorates a new chunk and asks the level, not the view it was given, for that land
+  waits for ever, and the server with it; vanilla does too. It is answered from the unfinished land
+  (`LandInTheMaking`). A drowned on a zombie nautilus in an ocean ruin did it in Homestead.
 - Pehkui looks up every scale of every entity each tick in a locked map. An entity remembers them
   in an array here (`PehkuiEntityMixin`), added only when Pehkui is installed.
 - Mods keep plain maps in static fields and change them while things tick. The ones of Homestead's

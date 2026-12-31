@@ -181,6 +181,12 @@ public final class RegionalChunkGameTests {
             .aStoppingServerHandsOutChunksWhileItWaits(helper);
     }
 
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
+    public void landInTheMakingAnswersForItself(GameTestHelper helper) throws Exception {
+        org.texboobcat.tessellate.gametest.LandInTheMakingGameTestCases
+            .landInTheMakingAnswersForItself(helper);
+    }
+
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
     public void chunkMissBuildsNoCrashReport(GameTestHelper helper) {
         RegionalChunkGameTestCases.chunkMissBuildsNoCrashReport(helper);

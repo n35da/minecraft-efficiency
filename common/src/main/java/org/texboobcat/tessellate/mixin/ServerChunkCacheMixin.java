@@ -708,8 +708,15 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
                                          CallbackInfoReturnable<ChunkAccess> cir) {
         if (!RegionWorkers.isWorkerThread()) {
             if (RegionTracker.shuttingDown() && Thread.currentThread() != this.mainThread) {
+                if (tessellate$askTheLandInTheMaking(x, z, status, cir)) {
+                    return;
+                }
                 cir.setReturnValue(org.texboobcat.tessellate.region.StoppingRequests.ask(
                     this.mainThread, () -> getChunk(x, z, status, load)));
+                return;
+            }
+            if (Thread.currentThread() != this.mainThread) {
+                tessellate$askTheLandInTheMaking(x, z, status, cir);
                 return;
             }
             tessellate$waitInsteadOfBlocking(x, z, status, load);
@@ -717,6 +724,18 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
         }
 
         cir.setReturnValue(tessellate$getChunkForWorker(x, z, status, load));
+    }
+
+    @Unique
+    private boolean tessellate$askTheLandInTheMaking(int x, int z, ChunkStatus status,
+            CallbackInfoReturnable<ChunkAccess> cir) {
+        ChunkAccess chunk = org.texboobcat.tessellate.region.LandInTheMaking.answer(
+            this.level, x, z, status);
+        if (chunk == null) {
+            return false;
+        }
+        cir.setReturnValue(chunk);
+        return true;
     }
 
     // Main thread, during an edge entity's rerun (ChunkWait): a full chunk that is not loaded gets
