@@ -26,8 +26,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [spread, crowded]
-    name: pack-profile (${{ matrix.scenario }})
+        include:
+          - {scenario: crowded, variants: 'vanilla,mod', workers: 0}
+          - {scenario: spread, variants: 'vanilla,mod', workers: 0}
+          # The same work with one and with three region workers: how the split work scales, and
+          # what the mod adds to it.
+          - {scenario: spread, variants: mod, workers: 1}
+          - {scenario: spread, variants: mod, workers: 3}
+    name: pack-profile (${{ matrix.scenario }}, ${{ matrix.variants }}, workers ${{ matrix.workers }})
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -65,7 +71,9 @@ jobs:
           python tools/players/players_bench.py --server-dir build/pc/1201/homestead \
             --java "$JAVA_HOME_17_X64/bin/java" --xmx 9G --tessellate-jar "$jar" \
             --scenarios ${{ matrix.scenario }} --settle 60 --measure 180 --sprint 0 \
+            --variants ${{ matrix.variants }} \
             --tessellate-set regions.adaptiveThrottling=false \
+            --tessellate-set regions.workerThreads=${{ matrix.workers }} \
             --spark-profile --results build/pc/results
       - name: Break the ticks down
         if: ${{ !cancelled() }}
