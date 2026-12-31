@@ -1,0 +1,39 @@
+name: Look into a pack mod
+
+# Shows how a mod of the test pack does something that a hook builds on.
+
+on:
+  push:
+    branches: [claude/backport-1.20.1]
+    paths:
+      - '.github/workflows/inspect-pack-mod.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: |
+          url=$(curl -sf 'https://api.modrinth.com/v2/project/pehkui/version?game_versions=%5B%221.20.1%22%5D&loaders=%5B%22fabric%22%5D' \
+            | jq -r '[.[]|select(.version_number|startswith("3.8.2"))][0].files[0].url')
+          curl -sfL -o mod.jar "$url"; mkdir x; cd x; unzip -q ../mod.jar
+          show() { echo "== $1"; javap -p -c "$1" | sed -E 's/^ +[0-9]+: //' | sed -n "$2"; }
+          show virtuoel/pehkui/util/ScaleUtils.class '/ tickScale(/,/^$/p'
+          echo "== members of ScaleData"; javap -p virtuoel/pehkui/api/ScaleData.class
+          show virtuoel/pehkui/api/ScaleData.class '/ void tick()/,/^$/p'
+          show virtuoel/pehkui/api/ScaleData.class '/ void onUpdate()/,/^$/p;/ markForSync(/,/^$/p;/ setTargetScale(/,/^$/p;/ setScale(/,/^$/p;/ setBaseScale(/,/^$/p'
+          echo "== members of ScaleType"; javap -p virtuoel/pehkui/api/ScaleType.class
+          echo "== who listens to the tick events"
+          for c in $(grep -rlE 'getPreTickEvent|getPostTickEvent' --include='*.class' .); do echo "$c"; done
+          echo "== who writes the fields of ScaleData"
+          for c in $(grep -rl 'virtuoel/pehkui/api/ScaleData' --include='*.class' . | sort); do
+            javap -p -c "$c" | grep -E 'putfield .*ScaleData\.|putfield .*Field [a-zA-Z]+:' | grep -E 'ScaleData\.' | sed "s|^|$c |"; done | head
+          javap -p -c virtuoel/pehkui/api/ScaleData.class | awk '/^  [a-z].*\(/{m=$0} /putfield/{print m " -> " $NF}' | sort -u | cut -c1-200
