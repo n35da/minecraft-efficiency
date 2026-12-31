@@ -2,6 +2,7 @@ package org.texboobcat.tessellate.region;
 
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.LongCollection;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -18,8 +19,9 @@ import org.slf4j.Logger;
 
 // 1.20.1's ChunkMap.anyPlayerCloseEnoughForSpawning, with the player check done against one array
 // of positions per tick instead of the player map for every ticking chunk. The test is vanilla's:
-// players who are not spectators, x and z only, from the chunk's centre, strictly below 128
-// blocks (vanilla's first test, a player within 8 chunks, is always true for those). Because a
+// a player recorded within 8 chunks (vanilla records a player's chunk when a move packet arrives, so
+// it lags behind a teleport), and a player who is not a spectator, x and z only, from the chunk's
+// centre, strictly below 128 blocks. Because a
 // mod may change vanilla's check, the first call and every CHECK_INTERVAL calls also ask vanilla
 // for every ticking chunk and compare. On a difference vanilla's answer is used and the next call
 // is checked too; three in a row keep this level on vanilla's check until the restart.
@@ -44,15 +46,18 @@ public final class SpawnCandidates {
     // whoever ticks it. On a check call, or after a switch to vanilla's method, the eligible
     // chunks are decided here.
     public SpawnEligibility collect(Long2ObjectMap<ChunkHolder> visible,
-                                    Collection<ServerPlayer> players, Predicate<ChunkPos> vanilla) {
+                                    Collection<ServerPlayer> players, LongCollection recorded,
+                                    Predicate<ChunkPos> vanilla) {
         if (this.vanillaOnly) {
             return explicit(tickingChunks(visible, vanilla));
         }
         int count = snapshot(players);
+        long[] recordedChunks = recorded.toLongArray();
         if (++this.callsSinceCheck >= CHECK_INTERVAL) {
             this.callsSinceCheck = 0;
             List<LevelChunk> fast = tickingChunks(visible,
-                pos -> anyClose(this.xs, this.zs, count, pos.x, pos.z));
+                pos -> anyRecordedNear(recordedChunks, pos.x, pos.z)
+                    && anyClose(this.xs, this.zs, count, pos.x, pos.z));
             List<LevelChunk> reference = tickingChunks(visible, vanilla);
             CHECKED.incrementAndGet();
             if (realDifference(fast, reference, visible)) {
@@ -63,7 +68,7 @@ public final class SpawnCandidates {
             return explicit(reference);
         }
         FAST.incrementAndGet();
-        return SpawnEligibility.rule(null, this.xs, this.zs, count);
+        return SpawnEligibility.rule(null, recordedChunks, this.xs, this.zs, count);
     }
 
     private static List<LevelChunk> tickingChunks(Long2ObjectMap<ChunkHolder> visible,
@@ -143,6 +148,16 @@ public final class SpawnCandidates {
             }
         }
         return count;
+    }
+
+    // DistanceManager.hasPlayersNearby: a recorded player chunk at most 8 chunks away on both axes.
+    static boolean anyRecordedNear(long[] recorded, int chunkX, int chunkZ) {
+        for (long pos : recorded) {
+            if (Math.abs((int) pos - chunkX) <= 8 && Math.abs((int) (pos >>> 32) - chunkZ) <= 8) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // Vanilla's playerIsCloseEnoughForSpawning for each player: the chunk's centre block (8) to

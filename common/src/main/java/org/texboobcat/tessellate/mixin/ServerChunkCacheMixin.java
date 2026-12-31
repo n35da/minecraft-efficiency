@@ -149,7 +149,8 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
         this.lastInhabitedUpdate = gameTime;
         this.tessellate$border = this.level.getWorldBorder();
 
-        boolean chunksRunNormally = !this.level.isDebug();
+        boolean chunksRunNormally = !this.level.isDebug()
+            && org.texboobcat.tessellate.compat.TickFreeze.runsNormally(this.level);
         Map<Integer, List<LevelChunk>> regional = new HashMap<>();
         List<LevelChunk> unowned = new ArrayList<>();
         final org.texboobcat.tessellate.region.SpawnEligibility eligibleChunks =
@@ -233,6 +234,8 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
             eligible = this.tessellate$spawnCandidates.collect(
                 ((ChunkMapInvoker) this.chunkMap).tessellate$getVisibleChunks(),
                 this.level.players(),
+                ((org.texboobcat.tessellate.mixin.accessor.DistanceManagerAccessor) this.distanceManager)
+                    .tessellate$getPlayersPerChunk().keySet(),
                 ((ChunkMapInvoker) this.chunkMap)::tessellate$anyPlayerCloseEnoughForSpawning);
             PhaseStats.end(PhaseStats.Phase.SPAWN_CANDIDATES, candidatesStart);
         }

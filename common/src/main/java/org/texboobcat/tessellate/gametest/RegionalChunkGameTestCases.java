@@ -605,7 +605,9 @@ public final class RegionalChunkGameTestCases {
             helper.assertTrue(level.hasChunkAt(outputPos.east(2)), "pending chunk has no ticket");
             RegionWorkers.runAllAndWait(List.of(() -> {
                 helper.assertTrue(source.getChunk(pending.x, pending.z, ChunkStatus.FULL, false) == null,
-                    "pending chunk unexpectedly completed before the worker probe");
+                    "pending chunk unexpectedly completed before the worker probe: "
+                        + ((org.texboobcat.tessellate.mixin.ChunkMapInvoker) source.chunkMap)
+                            .tessellate$getVisibleChunkIfPresent(pending.toLong()).getLastAvailableStatus());
                 level.updateNeighbourForOutputSignal(outputPos, Blocks.STONE);
                 level.updateNeighbourForOutputSignal(outputPos.east(), Blocks.STONE);
             }, () -> { }));
@@ -1109,6 +1111,9 @@ public final class RegionalChunkGameTestCases {
         here.teleportTo(level, start.getX() + 0.5, start.getY(), start.getZ() + 0.5, Set.of(),
             0.0F, 0.0F);
         ServerPlayer away = mockPlayerFactory.apply(nether, "test-mock-criteria-away");
+        // 1.20.1 puts a new player in the overworld whatever level it was made with.
+        away.teleportTo(nether, 0.5, 100.0, 0.5, Set.of(), 0.0F, 0.0F);
+        helper.assertTrue(away.level() == nether, "the mock player did not reach the nether");
         MainThreadBoundaries.Snapshot before = MainThreadBoundaries.snapshot(
             MainThreadBoundaries.Boundary.CROSS_REGION_WRITES);
         RegionWorkers.runAllAndWait(List.of(() -> {

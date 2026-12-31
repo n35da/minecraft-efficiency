@@ -15,10 +15,11 @@ import org.texboobcat.tessellate.region.PhaseStats;
 @Mixin(MinecraftServer.class)
 public abstract class MinecraftServerTimingMixin {
 
-    @WrapOperation(method = {"tickServer", "tickChildren"}, at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/server/MinecraftServer;tickConnection()V"), require = 0)
-    private void tessellate$timeNetwork(MinecraftServer server, Operation<Void> original) {
-        PhaseStats.measure(PhaseStats.Phase.NETWORK, () -> original.call(server));
+    @WrapOperation(method = "tickChildren", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/server/network/ServerConnectionListener;tick()V"), require = 0)
+    private void tessellate$timeNetwork(net.minecraft.server.network.ServerConnectionListener listener,
+            Operation<Void> original) {
+        PhaseStats.measure(PhaseStats.Phase.NETWORK, () -> original.call(listener));
     }
 
     @WrapOperation(method = "tickChildren", at = @At(value = "INVOKE",

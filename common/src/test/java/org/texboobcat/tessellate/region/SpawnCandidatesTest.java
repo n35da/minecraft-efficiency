@@ -48,13 +48,24 @@ class SpawnCandidatesTest {
         long far = pack(20, 0);
         candidates.add(near);
         candidates.add(far);
-        SpawnEligibility rule = SpawnEligibility.rule(candidates, new double[] {8.0},
+        SpawnEligibility rule = SpawnEligibility.rule(candidates, new long[] {pack(0, 0)}, new double[] {8.0},
             new double[] {8.0}, 1);
         assertTrue(rule.contains(near));
         assertFalse(rule.contains(notCandidate));
         assertFalse(rule.contains(far));
         assertTrue(SpawnEligibility.of(candidates).contains(far));
         assertFalse(SpawnEligibility.NONE.contains(near));
+    }
+
+    // Vanilla's first test: a player recorded at most 8 chunks away on both axes, also past zero.
+    @Test
+    void recordedPlayerWithinEightChunks() {
+        long[] recorded = {pack(-3, 5)};
+        assertTrue(SpawnCandidates.anyRecordedNear(recorded, 5, -3));
+        assertTrue(SpawnCandidates.anyRecordedNear(recorded, -11, 13));
+        assertFalse(SpawnCandidates.anyRecordedNear(recorded, 6, 5));
+        assertFalse(SpawnCandidates.anyRecordedNear(recorded, -3, 14));
+        assertFalse(SpawnCandidates.anyRecordedNear(new long[0], 0, 0));
     }
 
     // ChunkPos.pack, without loading Minecraft classes.
