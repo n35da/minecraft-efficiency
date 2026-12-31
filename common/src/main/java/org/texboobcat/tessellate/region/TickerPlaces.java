@@ -56,6 +56,16 @@ final class TickerPlaces {
         return region == null ? KeptGroups.UNOWNED : region.id();
     }
 
+    // Whether no region is so slow that it ticks its members in turns.
+    boolean allRegionsTickWhole() {
+        for (Region region : this.regionizer.regions()) {
+            if (region.tickDivisor() > 1) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     // For List.removeIf: true for a removed ticker, whose position is then forgotten.
     boolean dropIfRemoved(TickingBlockEntity ticker) {
         if (!ticker.isRemoved()) {

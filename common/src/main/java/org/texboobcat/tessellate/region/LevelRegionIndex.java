@@ -1214,15 +1214,7 @@ public final class LevelRegionIndex implements RegionizerListener {
     // Not with async region loops, whose tasks may still read the groups while they grow, and not
     // while a slow region ticks its members in turns.
     private boolean keepsTickerGroups() {
-        if (Config.asyncRegionLoops) {
-            return false;
-        }
-        for (Region region : this.regionizer.regions()) {
-            if (region.sliceOn(this.serverTick) >= 0) {
-                return false;
-            }
-        }
-        return true;
+        return !Config.asyncRegionLoops && this.tickerPlaces.allRegionsTickWhole();
     }
 
     private Map<Integer, List<TickingBlockEntity>> keptBlockEntityTickers(
