@@ -51,7 +51,7 @@ jobs:
             set: 'mca=minecraft-comes-alive-reborn'
             args: >-
               --extra-mob mca:male_villager --extra-mob mca:female_villager
-              --extra-mob mca:grim_reaper
+              --extra-mob mca:grim_reaper --villages
           - tag: dh
             set: 'dh=distanthorizons'
           # Create's machines, networks, contraptions and rails, stepped next to vanilla.
@@ -61,6 +61,7 @@ jobs:
           - tag: homestead
             args: >-
               --pack homestead@2.0.2 --pack-add distanthorizons@3.5.0,minecraft-comes-alive-reborn@7.7.7
+              --extra-mob mca:male_villager --extra-mob mca:female_villager --villages
               --xmx 9G --mobs 120 --fake-players 8 --travellers 2
     name: modded-smoke (${{ matrix.tag }})
     steps:

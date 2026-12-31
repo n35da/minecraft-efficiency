@@ -210,6 +210,39 @@ def far_areas(server, args):
             server.send(f"summon {mob} {x - 28 + (i % 15) * 4} {es.Y + 1} {z - 28 + (i // 15) * 4}")
 
 
+        if args.villages:
+            build_village(server, x, z, es.Y)
+
+
+def build_village(server, x, z, y):
+    """A bell and four cottages with beds, a door and a workstation inside one far area, so
+    villagers of each area find homes and jobs (and MCA records a village) at the same time."""
+    server.send(f"setblock {x} {y + 1} {z} minecraft:bell")
+    for cx, cz, job in ((x - 20, z - 20, "composter"), (x + 14, z - 20, "lectern"),
+                        (x - 20, z + 14, "smoker"), (x + 14, z + 14, "loom")):
+        server.send(f"fill {cx} {y} {cz} {cx + 6} {y + 3} {cz + 6} minecraft:oak_planks hollow")
+        for bx in (cx + 1, cx + 3, cx + 5):
+            server.send(f"setblock {bx} {y + 1} {cz + 2} "
+                        "minecraft:white_bed[part=foot,facing=north]")
+            server.send(f"setblock {bx} {y + 1} {cz + 1} "
+                        "minecraft:white_bed[part=head,facing=north]")
+        server.send(f"setblock {cx + 1} {y + 1} {cz + 5} minecraft:{job}")
+        server.send(f"setblock {cx + 5} {y + 1} {cz + 5} minecraft:torch")
+        for half, dy in (("lower", 1), ("upper", 2)):
+            server.send(f"setblock {cx + 3} {y + dy} {cz + 6} "
+                        f"minecraft:oak_door[half={half},facing=north]")
+
+
+def village_lines(server, out):
+    """MCA's own list of the villages it knows, as console lines."""
+    log = out / "console.log"
+    before = len(log.read_text(errors="replace"))
+    server.send("mca-admin listVillages")
+    server.command("list", r"There are \d+ of a max", 60)
+    return re.findall(r"\d+: .* with \d+ buildings and \d+/\d+ villager\(s\)",
+                      log.read_text(errors="replace")[before:])
+
+
 def drive(server, args, out, name):
     checks, data = {}, {"mspt": []}
     checks["started"] = server.wait_for(r"Done \(\d", args.start_timeout) is not None
@@ -271,6 +304,9 @@ def drive(server, args, out, name):
         server.command("tessellate phases", r"spawn reservations", 30)
         server.command("tessellate regions", r"total: \d+ region", 30)
         server.command("tessellate violations", r"(?i)violation", 30)
+    if args.villages:
+        data["villages"] = village_lines(server, out)
+        checks["a_village_in_each_area"] = len(data["villages"]) >= args.far_areas
     for name in names:
         server.command(f"player {name} kill", rf"{name} left", 20)
     checks["save_all"] = server.command("save-all flush", r"Saved the game", 180) is not None
@@ -455,6 +491,8 @@ def main():
     p.add_argument("--travellers", type=int, default=4)
     p.add_argument("--mobs", type=int, default=240)
     p.add_argument("--far-areas", type=int, default=3)
+    p.add_argument("--villages", action="store_true",
+                   help="build homes, jobs and a bell in every far area, and ask MCA for its villages")
     p.add_argument("--extra-mob", action="append", default=[], help="entity id added to the mobs")
     p.add_argument("--settle", type=int, default=30)
     p.add_argument("--seconds", type=int, default=150)
@@ -531,7 +569,7 @@ def main():
 def print_summary(r):
     summary = {k: r.get(k) for k in ("set", "variant", "checks", "mspt_median", "last_ticks", "joined",
                                       "missing_players", "exit_code", "warn_error_lines",
-                                      "tessellate_problems", "worker_errors", "compat_fixes",
+                                      "villages", "tessellate_problems", "worker_errors", "compat_fixes",
                                       "regions_report", "incompatible",
                                       "dropped_for_incompatibility")}
     summary["exception_lines"] = r.get("exception_lines", [])[:10]
