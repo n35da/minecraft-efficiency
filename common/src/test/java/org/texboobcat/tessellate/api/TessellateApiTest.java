@@ -27,11 +27,11 @@ class TessellateApiTest {
 
     @Test
     void registersMainThreadEntityTypes() {
-        assertFalse(TessellateApi.requiresMainThreadEntityTick(EntityType.ALLAY));
+        assertFalse(TessellateApi.requiresMainThreadEntityTick(EntityType.SNIFFER));
 
-        TessellateApi.registerMainThreadEntity(EntityType.ALLAY);
+        TessellateApi.registerMainThreadEntity(EntityType.SNIFFER);
 
-        assertTrue(TessellateApi.requiresMainThreadEntityTick(EntityType.ALLAY));
+        assertTrue(TessellateApi.requiresMainThreadEntityTick(EntityType.SNIFFER));
         assertThrows(NullPointerException.class,
             () -> TessellateApi.registerMainThreadEntity(null));
     }
@@ -49,21 +49,21 @@ class TessellateApiTest {
 
     @Test
     void resolvesConfiguredEntityIds() {
-        TessellateApi.configureMainThreadEntities(List.of("minecraft:allay"));
+        TessellateApi.configureMainThreadEntities(List.of("minecraft:sniffer"));
 
-        assertTrue(TessellateApi.requiresMainThreadEntityTick(EntityType.ALLAY));
+        assertTrue(TessellateApi.requiresMainThreadEntityTick(EntityType.SNIFFER));
         assertFalse(TessellateApi.requiresMainThreadEntityTick(EntityType.BAT));
 
         TessellateApi.configureMainThreadEntities(List.of());
-        assertFalse(TessellateApi.requiresMainThreadEntityTick(EntityType.ALLAY));
+        assertFalse(TessellateApi.requiresMainThreadEntityTick(EntityType.SNIFFER));
     }
 
     @Test
     void remoteEntityIdsAreIndependentFromLocalConfig() {
-        TessellateApi.configureMainThreadEntities(List.of("minecraft:allay"));
+        TessellateApi.configureMainThreadEntities(List.of("minecraft:sniffer"));
         TessellateApi.configureRemoteMainThreadEntities(List.of("minecraft:bat"));
         try {
-            assertTrue(TessellateApi.requiresMainThreadEntityTick(EntityType.ALLAY));
+            assertTrue(TessellateApi.requiresMainThreadEntityTick(EntityType.SNIFFER));
             assertTrue(TessellateApi.requiresMainThreadEntityTick(EntityType.BAT));
         } finally {
             TessellateApi.configureMainThreadEntities(List.of());
