@@ -1,0 +1,17 @@
+=== list
+[16:05:38] [Server thread/INFO]: There are 16 of a max of 20 players online: bench_s0, bench_s1, bench_s2, bench_s3, bench_s4, bench_s5, bench_s6, bench_s7, bench_s8, bench_s9, bench_s10, bench_s11, bench_s12, bench_s13, bench_s14, bench_s15
+
+=== forceload query
+[16:05:40] [Server thread/INFO]: A force loaded chunk was found in minecraft:overworld at: [0, 0]
+
+=== spark tps
+[16:05:42] [spark-worker-pool-1-thread-1/INFO]: [?] TPS from last 5s, 10s, 1m, 5m, 15m:
+[16:05:42] [spark-worker-pool-1-thread-1/INFO]: [?]  9.71, 9.75, 9.84, 9.82, 14.0
+[16:05:42] [spark-worker-pool-1-thread-1/INFO]: [?] 
+[16:05:42] [spark-worker-pool-1-thread-1/INFO]: [?] Tick durations (min/med/95%ile/max ms) from last 10s, 1m:
+[16:05:42] [spark-worker-pool-1-thread-1/INFO]: [?]  75.1/93.9/135.2/159.3;  75.1/92.4/136.5/160.1
+[16:05:42] [spark-worker-pool-1-thread-1/INFO]: [?] 
+[16:05:42] [spark-worker-pool-1-thread-1/INFO]: [?] CPU usage from last 10s, 1m, 15m:
+[16:05:42] [spark-worker-pool-1-thread-1/INFO]: [?]  18%, 16%, 18%  (system)
+[16:05:42] [spark-worker-pool-1-thread-1/INFO]: [?]  12%, 10%, 12%  (process)
+

@@ -1,0 +1,45 @@
+[16:17:38] [streamsreflowing-prefetch/INFO]: [SR-NETHASH] plate PlateKey[cx=-9, cz=11] segs=12006 lakes=0 shape=b05dd31e9ca17d8b
+[16:17:38] [streamsreflowing-prefetch/INFO]: SR-D0064 97 97 16 32 interpolated false false
+[16:17:38] [streamsreflowing-prefetch/INFO]: SR-D0065 50 50 32 458 banded CPU
+[16:17:38] [streamsreflowing-prefetch/INFO]: SR-D0066 on 688 1163 59
+# > execute as bench_t0 at @s positioned ~20 180 ~0 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t1 at @s positioned ~-20 180 ~0 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t2 at @s positioned ~0 180 ~20 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t3 at @s positioned ~0 180 ~-20 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t4 at @s positioned ~14 180 ~14 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t5 at @s positioned ~-14 180 ~14 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t6 at @s positioned ~14 180 ~-14 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t7 at @s positioned ~-14 180 ~-14 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > list
+[16:17:38] [Server thread/INFO]: Teleported bench_t0 to -4255.500000, 180.000000, 6000.500000
+[16:17:38] [Server thread/INFO]: Teleported bench_t3 to -6000.573624, 180.000000, 4318.150574
+[16:17:38] [Server thread/INFO]: Teleported bench_t4 to -293.500000, 180.000000, 11706.500000
+[16:17:38] [Server thread/INFO]: Teleported bench_t5 to -11215.500000, 180.000000, 11216.500000
+[16:17:38] [Server thread/INFO]: Teleported bench_t6 to -825.500000, 180.000000, 826.500000
+[16:17:38] [Server thread/INFO]: Teleported bench_t7 to -11705.500000, 180.000000, 294.500000
+[16:17:38] [Server thread/INFO]: There are 8 of a max of 20 players online: bench_t0, bench_t1, bench_t2, bench_t3, bench_t4, bench_t5, bench_t6, bench_t7
+[16:17:38] [streamsreflowing-prefetch/INFO]: SR-D0054 PlateKey[cx=-8, cz=11] 0 0 0 24 6347 264
+[16:17:38] [streamsreflowing-prefetch/INFO]: SR-D0055 PlateKey[cx=-8, cz=11] 2548 59 131 2417 5
+[16:17:38] [streamsreflowing-prefetch/INFO]: [SR-NETHASH] plate PlateKey[cx=-8, cz=11] segs=1093 lakes=0 shape=6493efd616e21379
+[16:17:39] [ForkJoinPool-5-worker-12/WARN]: Skipped emitting ENTITY_MOUNT game event for entity ZombieNautilus['Zombie Nautilus'/92936, l='ServerLevel[world]', x=-11775.14, y=7.00, z=246.98] as it would cause deadlock
+# > execute as bench_t0 at @s positioned ~20 180 ~0 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t1 at @s positioned ~-20 180 ~0 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t2 at @s positioned ~0 180 ~20 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t3 at @s positioned ~0 180 ~-20 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t4 at @s positioned ~14 180 ~14 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t5 at @s positioned ~-14 180 ~14 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t6 at @s positioned ~14 180 ~-14 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t7 at @s positioned ~-14 180 ~-14 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > list
+# > script run t=sort(system_info('server_last_tick_times'));str('MSPT %.2f P50 %.2f P95 %.2f P99 %.2f',reduce(t,_a+_,0)/100,t:49,t:94,t:98)
+# > script run t=sort(system_info('server_last_tick_times'));str('MSPT %.2f P50 %.2f P95 %.2f P99 %.2f',reduce(t,_a+_,0)/100,t:49,t:94,t:98)
+# > script run t=sort(system_info('server_last_tick_times'));str('MSPT %.2f P50 %.2f P95 %.2f P99 %.2f',reduce(t,_a+_,0)/100,t:49,t:94,t:98)
+# > script run t=sort(system_info('server_last_tick_times'));str('MSPT %.2f P50 %.2f P95 %.2f P99 %.2f',reduce(t,_a+_,0)/100,t:49,t:94,t:98)
+# > script run t=sort(system_info('server_last_tick_times'));str('MSPT %.2f P50 %.2f P95 %.2f P99 %.2f',reduce(t,_a+_,0)/100,t:49,t:94,t:98)
+# > script run t=sort(system_info('server_last_tick_times'));str('MSPT %.2f P50 %.2f P95 %.2f P99 %.2f',reduce(t,_a+_,0)/100,t:49,t:94,t:98)
+# > list
+# > forceload query
+# > spark tps
+# > stop
+# stop timed out, killing the server
+# exit code 1
