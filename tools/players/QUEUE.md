@@ -2870,3 +2870,163 @@ python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json 
   ]
 }
 ```
+
+### q58-1201-mt18 (runner, Homestead on 1.20.1)
+q57's run 3 waited 60 s in its stop where q55's run 4 hung. This build answers the terrain jobs'
+requests for chunks at once while the server stops, and it ends two more of the datapacks'
+searches early. Runs 1 to 3 measure as q57 did; runs 4 to 7 are short and stop the server at once,
+three of them with the players spread out, where both hangs came. Mod only, all with the two Java
+options.
+
+No setup and nothing to download except the build. In the folder that holds `repo`, `repo-1201`
+and `1201`:
+
+```
+git -C repo pull
+git -C repo-1201 fetch origin claude/backport-1.20.1
+git -C repo-1201 checkout --detach 731fedfc6c5e2ad6e0bc372fb57616ed9d2c78f5
+python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json --entry q58
+```
+
+- About 45 minutes. No game open, and other programs on 3 of the 16 threads or fewer.
+- If a stop hangs, let the script end it (it waits 3 minutes), and go on with the next run.
+- Push what the script wrote to `results/q58`, nothing more is needed.
+
+```runner
+{
+  "builds": {
+    "mt18": {
+      "run": 52978858012,
+      "artifact": "tessellate-1.20.1-731fedfc6c5e2ad6e0bc372fb57616ed9d2c78f5",
+      "jar": "tessellate-fabric-1.3.0+1.20.1-mt.18.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-spread",
+      "build": "mt18",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "300",
+        "--sprint",
+        "600",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "2-crowded",
+      "build": "mt18",
+      "bench": [
+        "--scenarios",
+        "crowded",
+        "--variants",
+        "mod",
+        "--measure",
+        "300",
+        "--sprint",
+        "600",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "3-spread-profile",
+      "build": "mt18",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "120",
+        "--sprint",
+        "0",
+        "--spark-profile",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "4-stop-spread",
+      "build": "mt18",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "20",
+        "--sprint",
+        "0",
+        "--stop-at-once",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "5-stop-spread",
+      "build": "mt18",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "40",
+        "--sprint",
+        "0",
+        "--stop-at-once",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "6-stop-spread",
+      "build": "mt18",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "60",
+        "--sprint",
+        "0",
+        "--stop-at-once",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "7-stop-travel",
+      "build": "mt18",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "30",
+        "--sprint",
+        "0",
+        "--travel-loaded",
+        "--stop-at-once",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    }
+  ]
+}
+```
