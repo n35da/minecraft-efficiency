@@ -1,0 +1,32 @@
+name: Look into a pack mod
+
+# Shows how a mod of the test pack does something, when a hook into it does not work as expected.
+
+on:
+  push:
+    branches: [claude/backport-1.20.1]
+    paths:
+      - '.github/workflows/inspect-pack-mod.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: |
+          url=$(curl -sf 'https://api.modrinth.com/v2/project/pehkui/version?game_versions=%5B%221.20.1%22%5D&loaders=%5B%22fabric%22%5D' \
+            | jq -r '[.[]|select(.version_number|startswith("3.8.2"))][0].files[0].url')
+          echo "$url"; curl -sfL -o mod.jar "$url"; mkdir x; cd x; unzip -q ../mod.jar
+          find . -name '*.mixins.json' | head
+          for c in $(grep -rl pehkui_getScaleData --include='*.class' . | grep -i mixin); do
+            echo "== $c"; javap -p -v "$c" | grep -A3 'Mixin\|priority' | head -12
+            javap -p -c "$c" | sed -n '/pehkui_getScaleData(\|pehkui$tick\|pehkui_constructScaleData(/,/^$/p' | head -140
+          done
