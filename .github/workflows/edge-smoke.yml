@@ -23,8 +23,8 @@ permissions:
   contents: read
 
 concurrency:
-  # A manual run gets its own group, so several can run side by side to check a flaky result.
-  group: edge-smoke-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'push' }}
+  # One group per commit: a later push must not stop a long run whose result is still wanted.
+  group: edge-smoke-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:

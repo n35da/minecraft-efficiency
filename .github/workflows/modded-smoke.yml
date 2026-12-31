@@ -24,7 +24,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: modded-smoke-${{ github.ref }}
+  # One group per commit: a later push must not stop a long run whose result is still wanted.
+  group: modded-smoke-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:

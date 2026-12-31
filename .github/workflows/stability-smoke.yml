@@ -23,7 +23,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: stability-smoke-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'push' }}
+  # One group per commit: a later push must not stop a long run whose result is still wanted.
+  group: stability-smoke-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
