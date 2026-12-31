@@ -2580,3 +2580,147 @@ python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json 
   ]
 }
 ```
+
+### q56-1201-mt11 (runner, Homestead on 1.20.1)
+The build after q55's findings: datapack searches that cannot find anything end at once, loaded
+land is sorted into areas faster, the mob count skips biome lookups it does not need, and a server
+that is stopping hands out chunks while it waits, which is what q55's run 4 hung on. Runs 1 to 4
+measure; runs 5 and 6 stop the server while it is still making terrain. Mod only, all with the two
+Java options that kept q55's stops from failing.
+
+No setup and nothing to download except the build. In the folder that holds `repo`, `repo-1201`
+and `1201`:
+
+```
+git -C repo pull
+git -C repo-1201 fetch origin claude/backport-1.20.1
+git -C repo-1201 checkout --detach 0f56cf3afde24e68bf4572f449e877c55de572b7
+python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json --entry q56
+```
+
+- About 45 minutes. No game open, and other programs on 3 of the 16 threads or fewer.
+- If a stop hangs, let the script end it (it waits 3 minutes), and go on with the next run.
+- Push what the script wrote to `results/q56`, nothing more is needed.
+
+```runner
+{
+  "builds": {
+    "mt11": {
+      "run": 52959602133,
+      "artifact": "tessellate-1.20.1-0f56cf3afde24e68bf4572f449e877c55de572b7",
+      "jar": "tessellate-fabric-1.3.0+1.20.1-mt.11.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-spread",
+      "build": "mt11",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "300",
+        "--sprint",
+        "600",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "2-crowded",
+      "build": "mt11",
+      "bench": [
+        "--scenarios",
+        "crowded",
+        "--variants",
+        "mod",
+        "--measure",
+        "300",
+        "--sprint",
+        "600",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "3-spread-profile",
+      "build": "mt11",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "120",
+        "--sprint",
+        "0",
+        "--spark-profile",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "4-travel",
+      "build": "mt11",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "300",
+        "--sprint",
+        "0",
+        "--travel-loaded",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "5-stop-while-generating",
+      "build": "mt11",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "30",
+        "--sprint",
+        "0",
+        "--travel-loaded",
+        "--stop-at-once",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "6-stop-while-generating-again",
+      "build": "mt11",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "45",
+        "--sprint",
+        "0",
+        "--travel-loaded",
+        "--stop-at-once",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    }
+  ]
+}
+```
