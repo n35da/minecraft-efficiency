@@ -37,6 +37,10 @@ Different from the 26.3 version:
   at once (`EntitySelectorMixin`). Datapacks look for their bosses that way every tick.
 - On Java 17 to 21 a large world's shutdown can fail with a false OutOfMemoryError (JDK-8192647).
   The log names the two Java options against it at start-up (`JavaOptionsHint`).
+- The mob count looks up a mob's biome only for the types that have a spawn cost in some biome
+  (`MobCountBiomes`).
+- A server that is stopping hands out chunks whenever it waits (`MinecraftServerMixin`). Homestead's
+  Adrenaline waits for terrain jobs in the stop, and one of Villages & Pillages' asks for a chunk.
 - A search for one entity type walks only that type's entities (`ConcurrentInt2ObjectMap.valuesOf`),
   and every walk over a level's entities has vanilla's order.
 - Not ported yet: `crowd_profile.py`.

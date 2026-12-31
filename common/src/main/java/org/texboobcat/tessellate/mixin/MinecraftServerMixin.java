@@ -1,10 +1,13 @@
 package org.texboobcat.tessellate.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.mojang.logging.LogUtils;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -95,5 +98,36 @@ public abstract class MinecraftServerMixin {
             return;
         }
         original.call();
+    }
+
+    @Shadow
+    public abstract Iterable<ServerLevel> getAllLevels();
+
+    // The server thread, once it begins to close the levels: their chunk systems are gone then.
+    @Unique
+    private boolean tessellate$levelsClosing;
+
+    // Adrenaline waits, when the server stops, for the terrain jobs still running. A job of the
+    // Villages & Pillages mod asks the server for a chunk, which only the server thread can hand
+    // out, and vanilla does not serve such asks outside a tick's own time: both wait for ever and
+    // nothing is saved. A server that is stopping serves them whenever it waits, as vanilla's own
+    // stop does a moment later.
+    @ModifyReturnValue(method = "pollTaskInternal", at = @At("RETURN"))
+    private boolean tessellate$serveChunksWhileStopping(boolean ranOne) {
+        if (ranOne || this.tessellate$levelsClosing || !RegionTracker.shuttingDown()) {
+            return ranOne;
+        }
+        for (ServerLevel level : getAllLevels()) {
+            if (level.getChunkSource().pollTask()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Inject(method = "stopServer", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/server/level/ServerLevel;close()V"))
+    private void tessellate$noteLevelsClosing(CallbackInfo ci) {
+        this.tessellate$levelsClosing = true;
     }
 }

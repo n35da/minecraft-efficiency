@@ -258,9 +258,11 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
     private NaturalSpawner.SpawnState tessellate$createSpawnState(int spawnableChunks) {
         // Counts every mob of the level, chunk by chunk; no chunk comes or goes meanwhile.
         this.tessellate$countedChunks.clear();
-        try {
-            return NaturalSpawner.createState(spawnableChunks, this.level.getAllEntities(),
-                this::tessellate$countInChunk, new LocalMobCapCalculator(this.chunkMap));
+        try (org.texboobcat.tessellate.region.MobCountBiomes biomes =
+                org.texboobcat.tessellate.region.MobCountBiomes.forLevel(this.level)) {
+            return NaturalSpawner.createState(spawnableChunks,
+                biomes.watch(this.level.getAllEntities()), this::tessellate$countInChunk,
+                new LocalMobCapCalculator(this.chunkMap));
         } finally {
             this.tessellate$countedChunks.clear();
         }
