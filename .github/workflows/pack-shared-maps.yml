@@ -39,9 +39,6 @@ jobs:
           mkdir -p build/pc && echo "eula=true" > build/pc/eula.txt
           python tools/players/setup_server.py --root build/pc/1201 --eula-from build/pc/eula.txt \
             --homestead --no-plain --xmx 8G --java "$JAVA_HOME_17_X64/bin/java" --pregen 0
-      - name: List the shared maps
-        if: ${{ !cancelled() }}
-        run: python tools/ci/shared_maps.py build/pc/1201/homestead/mods
       - name: How the likely ones use theirs
         if: ${{ !cancelled() }}
         run: |
@@ -66,3 +63,6 @@ jobs:
             --show net/arcana/friendsforlife/TaskScheduler.TASKS \
             --show com/railwayteam/railways/content/conductor/ConductorEntity.RECENTLY_DISMOUNTED_PLAYERS \
             --show net/fabricmc/fabric/impl/content/registry/FlammableBlockRegistryImpl.REGISTRIES
+      - name: List the shared maps
+        if: ${{ !cancelled() }}
+        run: python tools/ci/shared_maps.py build/pc/1201/homestead/mods

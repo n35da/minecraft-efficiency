@@ -4,7 +4,7 @@ runs, or in the one object that such a field holds, in code that a mixin into th
 
 The game ticks on one thread, so mods keep such maps without locks. With Tessellate two regions
 can change one at once. A real race is caught when it throws, but then the regions run one after
-the other for the rest of the session; this finds the candidates beforehand.
+the other for a while; this finds the candidates beforehand.
 
     python tools/ci/shared_maps.py <mods folder> [--show some/Class.field]...
 
@@ -51,11 +51,13 @@ def methods(text):
     """(class, method, [instruction]) for each method in the output of javap."""
     owner, name, body = None, None, []
     for line in text.splitlines():
-        found = re.match(r"^\S.*\b(?:class|interface|enum|record) ([\w.$]+)", line)
+        found = re.match(r"^\S.*\b(?:class|interface|enum|record) ([^\s<{]+)", line)
         if found:
             if name:
                 yield owner, name, body
             owner, name, body = found.group(1).replace(".", "/"), None, []
+            continue
+        if not owner:
             continue
         found = re.match(r"^  \S.*?([\w$<>.]+)\(.*\)|^  static \{\};", line)
         if found:
@@ -176,9 +178,13 @@ def show(jar, wanted):
                     continue
                 locked = any(op.startswith("monitorenter") for op in body)
                 print(f"  {user.split('/')[-1]}.{name}{'  (takes a lock)' if locked else ''}")
+                body = [re.sub(r"\s+// ", " ", re.sub(r"#\d+,?( +\d+)?", "", op))
+                        .replace("java/util/", "").replace("java/lang/", "")[:110] for op in body]
+                if len(body) <= 70:
+                    print("      " + " | ".join(body))
+                    continue
                 for i in at[:6]:
-                    print("      " + " | ".join(re.sub(r"\s+// ", " ", re.sub(r"#\d+,?( +\d+)?", "", op))[:110]
-                                              for op in body[i:i + 5]))
+                    print("      " + " | ".join(body[i:i + 8]))
 
 
 def main():
