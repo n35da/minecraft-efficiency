@@ -20,7 +20,7 @@ public final class TessellateFabricConfig {
             file.load();
             org.texboobcat.tessellate.Config.apply(read(file));
             org.texboobcat.tessellate.Config.configureCompatibility(
-                strings(file, "compatibility.forceSerialMods", List.of()),
+                typeNames(file, "compatibility.forceSerialMods", List.of()),
                 text(file, "compatibility.reportEndpoint",
                     org.texboobcat.tessellate.Config.DEFAULT_REPORT_ENDPOINT),
                 text(file, "compatibility.reportApiKey",
