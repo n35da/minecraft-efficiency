@@ -134,20 +134,28 @@ def scan(jar):
             if handle:
                 # Lambdas belong to the class; its synthetic methods carry the caller's name.
                 calls[here].add((owner, "lambda$" + name))
-    reached = set()
-    todo = [(m, 0) for m in list(calls) + [w for v in changes.values() for w in v]
-            if m[0] in mixins]
+    # Besides the mixins, the game calls the methods that a mod's own blocks and entities override
+    # (method_123), and an event the handlers that the mod gave it, usually from its initializer.
+    reached = {}
     known = set(calls) | {w for v in changes.values() for w in v}
+    todo = []
+    for m in known:
+        why = ("mixin" if m[0] in mixins else "override" if re.match(r"method_\d+$", m[1])
+               else "handler" if re.search(r"lambda\$\w*([iI]nit|[rR]egister|[sS]etup)", m[1])
+               else None)
+        if why:
+            todo.append((m, 0, why))
+    todo.sort(key=lambda t: t[2] != "handler")
     byname = collections.defaultdict(list)
     for m in known:
         byname[(m[0], re.sub(r"\$\d+$", "", m[1]))].append(m)
     while todo:
-        m, depth = todo.pop()
+        m, depth, why = todo.pop()
         if m in reached or depth > 5:
             continue
-        reached.add(m)
+        reached[m] = why
         for c in calls.get(m, ()):
-            todo.extend((x, depth + 1) for x in byname.get(c, ()))
+            todo.extend((x, depth + 1, why) for x in byname.get(c, ()))
     hits = {}
     for field, writers in changes.items():
         if field not in plain:
@@ -156,7 +164,7 @@ def scan(jar):
             continue
         near = sorted(w for w in writers if w in reached and not ELSEWHERE.search(w[0]))
         if near:
-            hits[field + (kinds[field],)] = near
+            hits[field + (kinds[field],)] = [w + (reached[w],) for w in near]
     return jar.name, hits, mixins, None
 
 
@@ -231,7 +239,7 @@ def main():
             for name, hits, _, _ in pool.map(scan, jars):
                 for field, writers in sorted(hits.items()):
                     print(f"{name}: {field[0]}.{field[1]}  {field[2]}  <- "
-                          + ", ".join(f"{w[0].split('/')[-1]}.{w[1]}" for w in writers[:4]),
+                          + ", ".join(f"{w[0].split('/')[-1]}.{w[1]} ({w[2]})" for w in writers[:4]),
                           flush=True)
 
 
