@@ -2,12 +2,16 @@ package org.texboobcat.tessellate.region;
 
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.LongFunction;
+import javax.annotation.Nullable;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.slf4j.Logger;
@@ -59,7 +63,7 @@ public final class ChunkTickLists {
     private void resort(LevelRegionIndex index, Map<Long, ChunkHolder> holders, boolean check) {
         Map<Integer, List<ChunkHolder>> freshRegional = new Int2ObjectOpenHashMap<>();
         List<ChunkHolder> freshUnowned = new ArrayList<>();
-        sort(index, holders.values(), freshRegional, freshUnowned);
+        sort(index.regionizer()::regionForChunkLong, holders, freshRegional, freshUnowned);
         if (check) {
             this.ticksSinceCheck = 0;
             if (!sameMembers(this.regional, this.unowned, freshRegional, freshUnowned)) {
@@ -75,15 +79,28 @@ public final class ChunkTickLists {
         this.holdersSize = holders.size();
     }
 
-    private static void sort(LevelRegionIndex index, Iterable<ChunkHolder> holders,
-                             Map<Integer, List<ChunkHolder>> regional, List<ChunkHolder> unowned) {
-        for (ChunkHolder holder : holders) {
-            Region region = index.regionForChunk(holder.getPos());
-            if (region == null) {
-                unowned.add(holder);
-            } else {
-                regional.computeIfAbsent(region.id(), ignored -> new ArrayList<>()).add(holder);
+    // Reads the positions from the map's keys, which lie side by side in memory. The holders are
+    // only passed on: a server with players far apart has tens of thousands, and looking into each
+    // one took most of the time.
+    static <T> void sort(LongFunction<Region> regionAt, Map<Long, T> holders,
+                         Map<Integer, List<T>> regional, List<T> unowned) {
+        if (holders instanceof Long2ObjectMap<T> byPosition) {
+            for (Long2ObjectMap.Entry<T> entry : Long2ObjectMaps.fastIterable(byPosition)) {
+                addTo(regionAt.apply(entry.getLongKey()), entry.getValue(), regional, unowned);
             }
+            return;
+        }
+        for (Map.Entry<Long, T> entry : holders.entrySet()) {
+            addTo(regionAt.apply(entry.getKey()), entry.getValue(), regional, unowned);
+        }
+    }
+
+    private static <T> void addTo(@Nullable Region region, T holder,
+                                  Map<Integer, List<T>> regional, List<T> unowned) {
+        if (region == null) {
+            unowned.add(holder);
+        } else {
+            regional.computeIfAbsent(region.id(), ignored -> new ArrayList<>()).add(holder);
         }
     }
 
