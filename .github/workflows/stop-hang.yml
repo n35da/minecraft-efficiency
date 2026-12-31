@@ -1,0 +1,89 @@
+name: Stop while generating
+
+# Stops Homestead while it is making new terrain, again and again, with and without the mod. On
+# the PC one stop hung: a mod's terrain job asked the server thread for a chunk while the server
+# thread waited, in another mod's stop hook, for the terrain jobs to end.
+
+on:
+  push:
+    branches: [claude/backport-1.20.1]
+    paths:
+      - '.github/workflows/stop-hang.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stop-hang-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  stop-hang:
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [vanilla, mod]
+        seed: [1, 2]
+    name: stop (${{ matrix.variant }}, ${{ matrix.seed }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+      - name: Build the Fabric jar
+        run: bash ./gradlew :fabric:build -x test --no-daemon --stacktrace
+      - name: Build the Homestead server
+        env:
+          PYTHONUNBUFFERED: '1'
+        run: |
+          mkdir -p build/pc && echo "eula=true" > build/pc/eula.txt
+          python tools/players/setup_server.py --root build/pc/1201 --eula-from build/pc/eula.txt \
+            --homestead --no-plain --xmx 8G --java "$JAVA_HOME_17_X64/bin/java" --pregen 0
+      - name: Stop it while it makes terrain
+        run: |
+          jar=$(ls fabric/build/libs/*.jar | grep -v -e '-dev' -e '-sources' | head -1)
+          for n in 1 2 3 4 5 6 7 8; do
+            python tools/players/players_bench.py --server-dir build/pc/1201/homestead \
+              --java "$JAVA_HOME_17_X64/bin/java" --xmx 8G --tessellate-jar "$jar" \
+              --scenarios travel --travel-loaded --stop-at-once --variants ${{ matrix.variant }} \
+              --settle $((5 + 5 * n + ${{ matrix.seed }})) --measure 5 --sprint 0 \
+              --jvm=-XX:G1HeapRegionSize=8M --jvm=-XX:GCLockerRetryAllocationCount=100 \
+              --results build/pc/results
+          done
+      - name: What each stop did
+        if: ${{ !cancelled() }}
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for f in sorted(Path("build/pc/results").rglob("summary.json")):
+              s = json.loads(f.read_text())
+              print(s["variant"], "clean:", s.get("clean_save"), "stop s:", s.get("stop_seconds"),
+                    "died:", s.get("died"), s.get("error"))
+              for dump in sorted(f.parent.glob("threads-*.txt")):
+                  text = dump.read_text(errors="replace")
+                  for block in text.split("\n\n"):
+                      if block.startswith('"Server thread"') or ".adrenaline." in block \
+                              or "getChunkOffThread" in block:
+                          print("\n".join(l[:180] for l in block.splitlines()[:60]), "\n")
+          PY
+      - name: What the stop hook waits for
+        if: ${{ !cancelled() && matrix.variant == 'vanilla' && matrix.seed == 1 }}
+        run: |
+          jar=$(ls build/pc/1201/homestead/mods/*drenaline*.jar | head -1); echo "$jar"
+          mkdir -p /tmp/hook && cd /tmp/hook && unzip -qo "$OLDPWD/$jar"
+          for c in $(grep -rl cancelWorldgenJobsOnStop --include='*.class' .); do
+            echo "== $c"; javap -p -c "$c" | sed -n '/cancelWorldgenJobsOnStop/,/return$/p' | head -60
+          done

@@ -228,13 +228,20 @@ class Server:
                 return m
         return None
 
-    def stop(self, timeout=180):
+    def stop(self, timeout=180, on_slow=None, slow_after=60):
+        """on_slow is called once if the server has not ended slow_after seconds after "stop"."""
         self.killed = getattr(self, "killed", False)
         if self.alive():
             try:
                 self.send("stop")
             except (ServerDied, OSError):
                 pass
+            if on_slow:
+                try:
+                    self.proc.wait(timeout=slow_after)
+                except subprocess.TimeoutExpired:
+                    on_slow()
+                    timeout -= slow_after
             try:
                 self.proc.wait(timeout=timeout)
             except subprocess.TimeoutExpired:
@@ -1387,8 +1394,9 @@ def run_one(args, scenario, variant, run_dir):
             end = time.time() + 20
             while time.time() < end:
                 driver()
-        summary["reports"] = {k: v[-40:] for k, v in
-                              collect_reports(server, variant, run_dir).items()}
+        if not args.stop_at_once:
+            summary["reports"] = {k: v[-40:] for k, v in
+                                  collect_reports(server, variant, run_dir).items()}
         if cleanup:
             summary["network"] = cleanup()
             cleanup = None
@@ -1407,7 +1415,8 @@ def run_one(args, scenario, variant, run_dir):
         stop_at = time.time()
         if server:
             gc_marks.append(("stopping", stop_at - server.started_at))
-        summary["exit_code"] = server.stop() if server else None
+        summary["exit_code"] = server.stop(on_slow=lambda: jstack_dumps(
+            args.java, server.proc.pid, run_dir, log, count=1)) if server else None
         summary["stop_seconds"] = round(time.time() - stop_at, 1)
         history = server.history() if server else []
         # Tessellate logs its mode during the first ticks, after "Done (".
@@ -1531,6 +1540,9 @@ def main():
     p.add_argument("--travel-loaded", action="store_true",
                    help="travel: like --travel-paced, and a player moves on only into land that "
                         "is loaded already, as one that flies there would")
+    p.add_argument("--stop-at-once", action="store_true",
+                   help="stop right after the measurement, without asking for reports, so that "
+                        "the server is still making terrain when it stops")
     p.add_argument("--spread-players", type=int, default=16)
     p.add_argument("--spark-profile", action="store_true",
                    help="profile all threads with spark during the measurement and save it")
