@@ -637,6 +637,38 @@ public final class RegionalChunkGameTestCases {
         }
     }
 
+    private static void assertNavigationWaitsForOwner(GameTestHelper helper, ServerLevel level,
+            BlockPos pos, LevelRegionIndex index, Region region) {
+        Mob probe = net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
+        helper.assertTrue(probe != null, "could not create navigation lease probe");
+        probe.setNoAi(true);
+        probe.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        helper.assertTrue(level.addFreshEntity(probe), "could not insert navigation lease probe");
+        try {
+            var state = index.stateFor(region);
+            assertNavigationLease(helper, state,
+                () -> probe.getNavigation().createPath(pos.east(), 0));
+            assertNavigationLease(helper, state, probe.getNavigation()::recomputePath);
+        } finally {
+            probe.discard();
+        }
+    }
+
+    private static void assertNavigationLease(GameTestHelper helper,
+            org.texboobcat.tessellate.region.RegionTickState state, Runnable navigation) {
+        helper.assertTrue(state.tryClaim(), "could not claim navigation-test owner");
+        var release = java.util.concurrent.CompletableFuture.runAsync(state::release,
+            java.util.concurrent.CompletableFuture.delayedExecutor(200, TimeUnit.MILLISECONDS));
+        try {
+            navigation.run();
+            helper.assertTrue(!state.isInFlight(),
+                "main-thread navigation touched a mob while its owner was still ticking");
+        } finally {
+            release.join();
+            state.release();
+        }
+    }
+
     private static void assertWorkerChunkFuture(GameTestHelper helper, ServerLevel level,
                                                 BlockPos loadedPos) {
         AtomicBoolean completed = new AtomicBoolean();

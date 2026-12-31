@@ -37,6 +37,17 @@ public abstract class MinecraftServerMixin {
         }
     }
 
+    // The server's profiler is stack-based and mob AI reaches it without asking the level, so
+    // workers get the one that records nothing here as well (LevelMixin does the same).
+    @Inject(method = "getProfiler", at = @At("HEAD"), cancellable = true)
+    private void tessellate$workerProfiler(
+            org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<
+                net.minecraft.util.profiling.ProfilerFiller> cir) {
+        if (RegionWorkers.isWorkerThread()) {
+            cir.setReturnValue(net.minecraft.util.profiling.InactiveProfiler.INSTANCE);
+        }
+    }
+
     @WrapMethod(method = "saveAllChunks")
     private boolean tessellate$runSaveBoundary(boolean suppressLogs, boolean flush, boolean force,
                                             Operation<Boolean> original) {
