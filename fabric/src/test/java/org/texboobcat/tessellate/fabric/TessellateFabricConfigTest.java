@@ -37,4 +37,16 @@ class TessellateFabricConfigTest {
         assertEquals(false, input.get("guard.strict"));
         assertEquals(25.0, input.get("regions.budgetMillis"));
     }
+
+    @Test
+    void keepsWholeModNamesAmongTheMainThreadEntities() {
+        com.electronwill.nightconfig.core.Config input =
+            com.electronwill.nightconfig.core.Config.inMemory();
+        assertEquals(Config.DEFAULT_MAIN_THREAD_ENTITIES,
+            TessellateFabricConfig.read(input).mainThreadEntities());
+
+        input.set("compatibility.mainThreadEntities", java.util.List.of("mca:*", "Bad Mod:*", "*"));
+        assertEquals(java.util.List.of("mca:*"),
+            TessellateFabricConfig.read(input).mainThreadEntities());
+    }
 }

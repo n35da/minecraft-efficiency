@@ -23,7 +23,6 @@ one. It writes only below --root. The EULA answer is copied from the owner's own
 import argparse
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -35,7 +34,8 @@ import modded_smoke as ms  # noqa: E402
 import pause_smoke as ps  # noqa: E402
 
 MC = "1.20.1"
-CARPET = "1.4.112"
+CARPET_URL = ("https://github.com/gnembon/fabric-carpet/releases/download/1.4.112/"
+              "fabric-carpet-1.20-1.4.112%2Bv230608.jar")
 PACK = "homestead@2.0.2"
 PACK_ADD = ("distanthorizons@3.5.0", "minecraft-comes-alive-reborn@7.7.7")
 ADOPTIUM = "https://api.adoptium.net/v3/binary/latest/17/ga/{os}/x64/jre/hotspot/normal/eclipse"
@@ -57,11 +57,8 @@ def java17(args, downloads):
 
 
 def carpet_jar(downloads):
-    release = ps.fetch_json(
-        f"https://api.github.com/repos/gnembon/fabric-carpet/releases/tags/{CARPET}")
-    asset = next(a for a in release["assets"] if a["name"].endswith(".jar")
-                 and not re.search(r"-(sources|dev)\.jar$", a["name"]))
-    return ps.fetch(asset["browser_download_url"], downloads / asset["name"])
+    # The file's own address: GitHub's API allows only a few unsigned questions an hour.
+    return ps.fetch(CARPET_URL, downloads / CARPET_URL.rsplit("/", 1)[1].replace("%2B", "+"))
 
 
 def newest(slug, downloads):

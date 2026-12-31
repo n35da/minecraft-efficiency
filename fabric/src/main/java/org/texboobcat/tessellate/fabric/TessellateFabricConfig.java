@@ -75,7 +75,7 @@ public final class TessellateFabricConfig {
             integer(config, "regions.workerThreads", 0, 0, 64),
             bool(config, "regions.threadLocalRandom", true),
             bool(config, "compatibility.serializeEntityTicks", false),
-            strings(config, "compatibility.mainThreadEntities",
+            typeNames(config, "compatibility.mainThreadEntities",
                 org.texboobcat.tessellate.Config.DEFAULT_MAIN_THREAD_ENTITIES),
             bool(config, "guard.diagnoseEntitySectionRaces", false),
             bool(config, "guard.strict", false),
@@ -126,14 +126,16 @@ public final class TessellateFabricConfig {
         return value;
     }
 
-    private static List<String> strings(com.electronwill.nightconfig.core.Config config,
+    // Entity type ids, or "modid:*" for every type of a mod.
+    private static List<String> typeNames(com.electronwill.nightconfig.core.Config config,
                                         String path, List<String> defaultValue) {
         Object raw = config.getOptional(path).orElse(defaultValue);
         List<String> value = raw instanceof List<?> list
             ? list.stream()
                 .filter(String.class::isInstance)
                 .map(String.class::cast)
-                .filter(id -> ResourceLocation.tryParse(id) != null)
+                .filter(id -> ResourceLocation.tryParse(
+                    id.endsWith(":*") ? id.substring(0, id.length() - 1) + "x" : id) != null)
                 .toList()
             : defaultValue;
         config.set(path, value);
