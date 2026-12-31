@@ -167,6 +167,13 @@ public final class RegionalChunkGameTests {
             .onlyMobsWithoutSpawnCostSkipTheirBiome(helper);
     }
 
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
+    public void aStoppingServerHandsOutChunksWhileItWaits(GameTestHelper helper)
+            throws InterruptedException {
+        org.texboobcat.tessellate.gametest.StoppingServerGameTestCases
+            .aStoppingServerHandsOutChunksWhileItWaits(helper);
+    }
+
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
     public void chunkMissBuildsNoCrashReport(GameTestHelper helper) {
         RegionalChunkGameTestCases.chunkMissBuildsNoCrashReport(helper);

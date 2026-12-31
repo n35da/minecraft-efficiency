@@ -1,0 +1,52 @@
+package org.texboobcat.tessellate.gametest;
+
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkStatus;
+import org.texboobcat.tessellate.region.RegionTracker;
+
+// Homestead's stop waits, on the server thread, for terrain jobs, and one of them can ask the
+// server for a chunk. Outside a tick's own time vanilla leaves such an ask waiting, for ever if
+// the server thread waits for the asker (MinecraftServerMixin).
+public final class StoppingServerGameTestCases {
+
+    // Longer than a tick and vanilla's allowance after it, so no time is left for chunk work.
+    private static final long USED_UP_MILLIS = 150;
+
+    private StoppingServerGameTestCases() {
+    }
+
+    public static void aStoppingServerHandsOutChunksWhileItWaits(GameTestHelper helper)
+            throws InterruptedException {
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        ChunkPos far = new ChunkPos(helper.absolutePos(BlockPos.ZERO));
+        CompletableFuture<ChunkAccess> asked = CompletableFuture.supplyAsync(
+            () -> level.getChunkSource().getChunk(far.x + 40, far.z + 40,
+                ChunkStatus.STRUCTURE_STARTS, true));
+
+        Thread.sleep(USED_UP_MILLIS);
+        waitFor(server, asked, 500);
+        boolean servedWithoutHelp = asked.isDone();
+        RegionTracker.beginShutdown();
+        try {
+            waitFor(server, asked, 10_000);
+        } finally {
+            RegionTracker.serverStarting();
+        }
+        helper.assertTrue(!servedWithoutHelp, "the wait had time left, so it shows nothing");
+        helper.assertTrue(asked.isDone() && asked.join() != null,
+            "a stopping server left a request for a chunk waiting");
+        helper.succeed();
+    }
+
+    private static void waitFor(MinecraftServer server, CompletableFuture<?> asked, long millis) {
+        long end = System.nanoTime() + millis * 1_000_000L;
+        server.managedBlock(() -> asked.isDone() || System.nanoTime() - end >= 0);
+    }
+}
