@@ -3378,3 +3378,95 @@ python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json 
   ]
 }
 ```
+
+### q62-1201-without-the-mod (runner, Homestead on 1.20.1 without Tessellate)
+One baseline: the same Homestead pack, world, players and Java options as q60 and q61, without
+Tessellate (`--variants vanilla` leaves only its jar out). The owner agreed to this one run on
+December 31. It covers these three runs and nothing else; the four-setup benchmark still waits for
+its own yes. The runner wants a build name, so the entry names mt.21, but its jar is not used.
+
+No setup and nothing to download. In the folder that holds `repo`, `repo-1201` and `1201`:
+
+```
+git -C repo pull
+git -C repo-1201 fetch origin claude/backport-1.20.1
+git -C repo-1201 checkout --detach 2923ed3b6bf84150647d0111449ffede265e6d0d
+python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json --entry q62
+```
+
+- About 35 minutes, after q61. No game open, and other programs on 3 of the 16 threads or fewer;
+  say in the notes how much they used.
+- The travel server may stand still for good, as in q59: by its code the pack can do that
+  without Tessellate too, and the fix is in Tessellate. Let the script end it, and push what was measured.
+- Check that `tessellate` is not in any run's mod list, and say so in the notes.
+- Push what the script wrote to `results/q62`, nothing more is needed.
+
+```runner
+{
+  "builds": {
+    "mt21": {
+      "run": 53013024587,
+      "artifact": "tessellate-1.20.1-2923ed3b6bf84150647d0111449ffede265e6d0d",
+      "jar": "tessellate-fabric-1.3.0+1.20.1-mt.21.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-crowded-without",
+      "build": "mt21",
+      "bench": [
+        "--scenarios",
+        "crowded",
+        "--variants",
+        "vanilla",
+        "--measure",
+        "300",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "2-spread-without",
+      "build": "mt21",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "vanilla",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "3-travel-without",
+      "build": "mt21",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "vanilla",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--travel-loaded",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    }
+  ]
+}
+```
