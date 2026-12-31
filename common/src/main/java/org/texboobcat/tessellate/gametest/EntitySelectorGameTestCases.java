@@ -26,25 +26,17 @@ public final class EntitySelectorGameTestCases {
         ServerLevel level = helper.getLevel();
         String red = "tq_red_" + helper.absolutePos(BlockPos.ZERO).asLong();
         String blue = red + "_blue";
-        Mob dead = null;
         for (int i = 0; i < 12; i++) {
             BlockPos at = new BlockPos(1 + i % 5, 1, 1 + i / 5);
             Mob mob = i % 2 == 0 ? helper.spawn(EntityType.SHEEP, at)
                 : helper.spawn(EntityType.COW, at);
-            mob.setNoAi(true);
-            if (i % 3 != 0) {
-                mob.addTag(red);
-            }
-            if (i % 4 == 0) {
-                mob.addTag(blue);
-            }
+            addTags(mob, i, red, blue);
             if (i == 8) {
-                dead = mob;
+                mob.setHealth(0.0F);
+                helper.assertTrue(mob.getTags().contains(red) && mob.getTags().contains(blue)
+                    && !mob.isAlive(), "the test needs a dead mob with both tags");
             }
         }
-        dead.setHealth(0.0F);
-        helper.assertTrue(dead.getTags().contains(red) && dead.getTags().contains(blue)
-            && !dead.isAlive(), "the test needs a dead mob with both tags");
 
         check(helper, level, "@e[tag=" + red + "]", e -> e.getTags().contains(red), 7);
         check(helper, level, "@e[tag=" + red + ",tag=" + blue + "]",
@@ -55,10 +47,20 @@ public final class EntitySelectorGameTestCases {
             e -> e.getType() == EntityType.SHEEP && e.getTags().contains(red), 3);
         check(helper, level, "@e[tag=" + red + ",type=!cow,limit=100,sort=arbitrary]",
             e -> e.getType() != EntityType.COW && e.getTags().contains(red), 3);
-        helper.assertTrue(find(level, "@e[tag=]").size() > 0
-            && find(level, "@e[tag=]").stream().allMatch(e -> e.getTags().isEmpty()),
+        List<? extends Entity> untagged = find(level, "@e[tag=]");
+        helper.assertTrue(!untagged.isEmpty() && untagged.stream().allMatch(e -> e.getTags().isEmpty()),
             "tag= must find entities without a tag");
         helper.succeed();
+    }
+
+    private static void addTags(Mob mob, int i, String red, String blue) {
+        mob.setNoAi(true);
+        if (i % 3 != 0) {
+            mob.addTag(red);
+        }
+        if (i % 4 == 0) {
+            mob.addTag(blue);
+        }
     }
 
     private static List<? extends Entity> find(ServerLevel level, String selector)
