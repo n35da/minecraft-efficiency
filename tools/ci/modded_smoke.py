@@ -182,6 +182,11 @@ def fetch_pack(spec, mc, folder):
         host = urllib.parse.urlparse(entry["downloads"][0]).hostname
         hosts[host] = hosts.get(host, 0) + entry.get("fileSize", 0)
     print("== pack downloads: " + ", ".join(f"{h} {n / 1e6:.0f} MB" for h, n in hosts.items()))
+    events = {}
+    for script in overlay.glob("kubejs/*_scripts/**/*.js"):
+        for event in re.findall(r"\b\w+Events\.\w+", script.read_text(errors="replace")):
+            events[event] = events.get(event, 0) + 1
+    print(f"== pack: script events {events}")  # scripts share one engine, whatever region calls
     # The variants copy mods themselves.
     jars = [Path(shutil.move(j, folder / j.name)) for j in sorted((overlay / "mods").glob("*.jar"))]
     jars, added = add_needed(jars, client_only)
