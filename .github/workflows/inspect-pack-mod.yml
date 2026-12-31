@@ -18,9 +18,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - run: |
-          curl -sf --retry 5 --retry-all-errors 'https://api.modrinth.com/v2/project/incendium/version?' > v.json
-          jq -r '.[]|.version_number+" "+.files[0].filename' v.json | grep 1.20; url=$(jq -r '[.[]|.files[]|select(.filename|test("1.20.x_v5.3.5.jar"))][0].url' v.json)
-          curl -sfL --retry 5 --retry-all-errors -o mod.jar "$url"; mkdir x; cd x; unzip -q ../mod.jar
+          url=$(curl -sfg --retry 5 'https://api.modrinth.com/v2/project/homestead/version' | jq -r '[.[]|.files[]|select(.filename|test("2.0.2"))][0].url' || true)
+          echo "pack: $url"; curl -sfL --retry 5 -o pack.zip "$url"; unzip -q pack.zip -d pack
+          url=$(jq -r '.files[]|select(.path|test("ncendium"))|.downloads[0]' pack/modrinth.index.json | head -1); echo "mod: $url"
+          if [ -n "$url" ]; then curl -sfL --retry 5 -o mod.jar "$url"; else cp "$(find pack -iname '*incendium*' | head -1)" mod.jar; fi
+          mkdir x; cd x; unzip -q ../mod.jar
           echo "== who changes the scores that every-tick searches ask for"
           grep -rnoE 'scoreboard (players|objectives) (set|add|remove|operation|reset) [^ ]+( [^ ]+)?( [^ ]+)?' --include='*.mcfunction' . \
             | grep -E 'in\.(frozen|cd_shield)' | sed 's|.*/functions/||' | sort | uniq -c | sort -rn | head -40
