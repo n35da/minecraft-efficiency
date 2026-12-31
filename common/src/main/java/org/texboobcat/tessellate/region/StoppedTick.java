@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import org.slf4j.Logger;
 
 import java.util.concurrent.atomic.AtomicBoolean;
+import javax.annotation.Nullable;
 
 // Remembers that this thread's current tick was stopped on purpose, to run again on the main
 // thread (EntityMainThreadRetry) or to wait for a chunk (ChunkWait). Both stop a tick with an
@@ -11,22 +12,27 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class StoppedTick {
 
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final ThreadLocal<Throwable> STOPPED = new ThreadLocal<>();
-
-    private static final ThreadLocal<Throwable> HELD = new ThreadLocal<>();
+    // One for each thread that ticks, kept for its lifetime: it is cleared before every tick.
+    private static final ThreadLocal<State> STATE = ThreadLocal.withInitial(State::new);
     private static final AtomicBoolean ANNOUNCED = new AtomicBoolean();
+
+    private static final class State {
+        @Nullable private Throwable stopped;
+        @Nullable private Throwable held;
+    }
 
     private StoppedTick() {
     }
 
     static void mark(Throwable stop) {
-        STOPPED.set(stop);
+        STATE.get().stopped = stop;
     }
 
     // Before each tick: a stop that something swallowed must not colour the next tick.
     static void clear() {
-        STOPPED.remove();
-        HELD.remove();
+        State state = STATE.get();
+        state.stopped = null;
+        state.held = null;
     }
 
     // Called where a mod is about to catch a tick's exception (Neruina, KubeJS). An exception that this
@@ -41,15 +47,16 @@ public final class StoppedTick {
                 + "because that tick only moves to the main thread ({})", failure.toString());
         }
         // The other mod may have wrapped the stop in an exception of its own.
-        Throwable stop = STOPPED.get();
-        HELD.set(stop == null ? failure : stop);
+        State state = STATE.get();
+        state.held = state.stopped == null ? failure : state.stopped;
         return null;
     }
 
     public static void throwHeld() {
-        Throwable failure = HELD.get();
+        State state = STATE.get();
+        Throwable failure = state.held;
         if (failure != null) {
-            HELD.remove();
+            state.held = null;
             throw StoppedTick.<RuntimeException>unchecked(failure);
         }
     }
@@ -60,6 +67,6 @@ public final class StoppedTick {
     }
 
     public static boolean pending() {
-        return STOPPED.get() != null;
+        return STATE.get().stopped != null;
     }
 }
