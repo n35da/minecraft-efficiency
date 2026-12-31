@@ -34,7 +34,15 @@ public final class TessellateMixinPlugin implements IMixinConfigPlugin {
         if (Boolean.getBoolean("tessellate.testProbes")) {
             mixins.add("diag.LevelTicksWrapperProbeMixin");
         }
+        if (present("com/simibubi/create/content/trains/track/TrackPropagator.class")) {
+            mixins.add("compat.CreateBlockEntityRemovalMixin");
+            mixins.add("compat.CreateRailRemovalMixin");
+        }
         return mixins;
+    }
+
+    private static boolean present(String classFile) {
+        return TessellateMixinPlugin.class.getClassLoader().getResource(classFile) != null;
     }
 
     @Override

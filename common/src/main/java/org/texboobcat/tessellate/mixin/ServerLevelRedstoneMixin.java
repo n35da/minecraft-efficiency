@@ -45,6 +45,13 @@ public abstract class ServerLevelRedstoneMixin {
     private void tessellate$deferRedstoneTick(BlockPos pos, Block block, CallbackInfo ci) {
         ServerLevel level = (ServerLevel) (Object) this;
         if (RegionWorkers.isWorkerThread()
+            && org.texboobcat.tessellate.api.TessellateApiInternal.requiresMainThreadBlockTick(block)) {
+            BlockPos target = pos.immutable();
+            RedstoneUpdates.defer(() -> this.tickBlock(target, block));
+            ci.cancel();
+            return;
+        }
+        if (RegionWorkers.isWorkerThread()
             && (block instanceof RedstoneTorchBlock || block instanceof DiodeBlock || block instanceof ObserverBlock)
             && !RedstoneUpdates.canRun(level, pos)) {
             BlockPos target = pos.immutable();

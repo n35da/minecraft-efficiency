@@ -69,6 +69,17 @@ class TessellateApiTest {
     }
 
     @Test
+    void wholeModsKeepTheirBlockTicksOnTheMainThread() {
+        var stone = net.minecraft.world.level.block.Blocks.STONE;
+        assertFalse(TessellateApi.requiresMainThreadBlockTick(stone));
+        TessellateApi.configureMainThreadBlockEntities(List.of("minecraft:*"));
+        assertTrue(TessellateApi.requiresMainThreadBlockTick(stone));
+        TessellateApi.configureMainThreadBlockEntities(List.of("minecraft:hopper"));
+        assertFalse(TessellateApi.requiresMainThreadBlockTick(stone));
+        TessellateApi.configureMainThreadBlockEntities(List.of());
+    }
+
+    @Test
     void remoteEntityIdsAreIndependentFromLocalConfig() {
         TessellateApi.configureMainThreadEntities(List.of("minecraft:camel"));
         TessellateApi.configureRemoteMainThreadEntities(List.of("minecraft:bat"));

@@ -91,6 +91,7 @@ public final class TessellateApi {
     static void configureMainThreadBlockEntities(Collection<String> blockEntityIds) {
         configuredBlockEntities = configuredBlockEntities(parseIds(blockEntityIds));
         configuredBlockEntityNamespaces = parseNamespaces(blockEntityIds);
+        MAIN_THREAD_BLOCKS.clear();
     }
 
     // The mods named whole, as "modid:*".
@@ -102,6 +103,17 @@ public final class TessellateApi {
             .map(id -> id.substring(0, id.length() - 2))
             .filter(ns -> ResourceLocation.tryParse(ns + ":x") != null)
             .collect(java.util.stream.Collectors.toUnmodifiableSet());
+    }
+
+    // Scheduled ticks of a mod named whole ("modid:*") run on the main thread as well: a rail or a
+    // contact without a block entity changes the same shared networks.
+    private static final ConcurrentMap<net.minecraft.world.level.block.Block, Boolean>
+        MAIN_THREAD_BLOCKS = new ConcurrentHashMap<>();
+
+    static boolean requiresMainThreadBlockTick(net.minecraft.world.level.block.Block block) {
+        Set<String> namespaces = configuredBlockEntityNamespaces;
+        return !namespaces.isEmpty() && MAIN_THREAD_BLOCKS.computeIfAbsent(block, candidate ->
+            namespaces.contains(BuiltInRegistries.BLOCK.getKey(candidate).getNamespace()));
     }
 
     // "modid:*" in mainThreadBlockEntities: every block entity type of that mod.

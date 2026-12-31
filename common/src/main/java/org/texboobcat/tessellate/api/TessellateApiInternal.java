@@ -27,4 +27,8 @@ public final class TessellateApiInternal {
     public static void configureRemoteMainThreadBlockEntities(Collection<String> blockEntityIds) {
         TessellateApi.configureRemoteMainThreadBlockEntities(blockEntityIds);
     }
+
+    public static boolean requiresMainThreadBlockTick(net.minecraft.world.level.block.Block block) {
+        return TessellateApi.requiresMainThreadBlockTick(block);
+    }
 }
