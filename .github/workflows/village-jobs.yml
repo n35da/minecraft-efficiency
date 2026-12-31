@@ -9,7 +9,7 @@ permissions:
 jobs:
   village-jobs:
     runs-on: ubuntu-latest
-    timeout-minutes: 80
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
@@ -58,7 +58,7 @@ jobs:
             --architectury "${{ steps.v.outputs.arch }}" \
             --mod-jar "${{ steps.v.outputs.jar }}" \
             --carpet "$CARPET" \
-            --set "$set_arg" --villages 12
+            --set "$set_arg" --villages 12 --village-seconds 540
       - name: Upload results
         if: ${{ always() }}
         uses: actions/upload-artifact@v7
