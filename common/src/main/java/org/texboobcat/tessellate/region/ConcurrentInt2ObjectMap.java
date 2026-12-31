@@ -171,6 +171,9 @@ public final class ConcurrentInt2ObjectMap<V> extends AbstractInt2ObjectMap<V> {
         private final Snapshot<V> walked;
         private int next;
         private int last = -1;
+        // hasNext() said yes to values[next]: next() must return it even if another thread has
+        // removed it in between.
+        private boolean promised;
 
         private ValueIterator(Snapshot<V> walked) {
             this.walked = walked;
@@ -178,12 +181,16 @@ public final class ConcurrentInt2ObjectMap<V> extends AbstractInt2ObjectMap<V> {
 
         @Override
         public boolean hasNext() {
+            if (this.promised) {
+                return true;
+            }
             // Once the map has changed, each value is checked before it is handed out.
             while (this.next < this.walked.keys.length && snapshot != this.walked
                 && backing.get(this.walked.keys[this.next]) != this.walked.values[this.next]) {
                 this.next++;
             }
-            return this.next < this.walked.keys.length;
+            this.promised = this.next < this.walked.keys.length;
+            return this.promised;
         }
 
         @Override
@@ -191,6 +198,7 @@ public final class ConcurrentInt2ObjectMap<V> extends AbstractInt2ObjectMap<V> {
             if (!hasNext()) {
                 throw new NoSuchElementException();
             }
+            this.promised = false;
             this.last = this.next++;
             return this.walked.value(this.last);
         }
