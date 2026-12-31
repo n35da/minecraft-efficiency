@@ -27,7 +27,8 @@ class CompatibilityTicksTest {
         Config.reset();
         CountDownLatch bothEntered = new CountDownLatch(2);
         CountDownLatch release = new CountDownLatch(1);
-        try (ExecutorService workers = Executors.newFixedThreadPool(2)) {
+        ExecutorService workers = Executors.newFixedThreadPool(2);
+        try {
             Future<?> first = workers.submit(() -> runBlockingTick(bothEntered, release));
             Future<?> second = workers.submit(() -> runBlockingTick(bothEntered, release));
 
@@ -37,6 +38,7 @@ class CompatibilityTicksTest {
             second.get(1, TimeUnit.SECONDS);
         } finally {
             release.countDown();
+            workers.shutdown();
         }
     }
 
@@ -49,7 +51,8 @@ class CompatibilityTicksTest {
         CountDownLatch unrelatedWorkRan = new CountDownLatch(1);
         CountDownLatch secondStarted = new CountDownLatch(1);
         CountDownLatch secondEntered = new CountDownLatch(1);
-        try (ExecutorService workers = Executors.newFixedThreadPool(2)) {
+        ExecutorService workers = Executors.newFixedThreadPool(2);
+        try {
             Future<?> first = workers.submit(() -> runBlockingTick(firstEntered, releaseFirst));
             assertTrue(firstEntered.await(1, TimeUnit.SECONDS));
 
@@ -69,6 +72,7 @@ class CompatibilityTicksTest {
             second.get(1, TimeUnit.SECONDS);
         } finally {
             releaseFirst.countDown();
+            workers.shutdown();
         }
     }
 

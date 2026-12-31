@@ -37,11 +37,11 @@ class LevelRegionIndexCompatibilityTest {
         AtomicBoolean ran = new AtomicBoolean();
         AtomicReference<Throwable> failure = new AtomicReference<>();
         Config.reset();
-        TessellateApiInternal.configureMainThreadEntities(List.of("minecraft:armadillo"));
+        TessellateApiInternal.configureMainThreadEntities(List.of("minecraft:allay"));
         RegionWorkers.start();
         try {
             RegionWorkers.submit(() -> deferred.set(CompatibilityTicks.deferEntity(
-                EntityType.ARMADILLO, () -> ran.set(true))), failure::set);
+                EntityType.ALLAY, () -> ran.set(true))), failure::set);
             RegionWorkers.awaitIdle();
 
             assertNull(failure.get());

@@ -49,21 +49,21 @@ class TessellateApiTest {
 
     @Test
     void resolvesConfiguredEntityIds() {
-        TessellateApi.configureMainThreadEntities(List.of("minecraft:armadillo"));
+        TessellateApi.configureMainThreadEntities(List.of("minecraft:allay"));
 
-        assertTrue(TessellateApi.requiresMainThreadEntityTick(EntityType.ARMADILLO));
+        assertTrue(TessellateApi.requiresMainThreadEntityTick(EntityType.ALLAY));
         assertFalse(TessellateApi.requiresMainThreadEntityTick(EntityType.BAT));
 
         TessellateApi.configureMainThreadEntities(List.of());
-        assertFalse(TessellateApi.requiresMainThreadEntityTick(EntityType.ARMADILLO));
+        assertFalse(TessellateApi.requiresMainThreadEntityTick(EntityType.ALLAY));
     }
 
     @Test
     void remoteEntityIdsAreIndependentFromLocalConfig() {
-        TessellateApi.configureMainThreadEntities(List.of("minecraft:armadillo"));
+        TessellateApi.configureMainThreadEntities(List.of("minecraft:allay"));
         TessellateApi.configureRemoteMainThreadEntities(List.of("minecraft:bat"));
         try {
-            assertTrue(TessellateApi.requiresMainThreadEntityTick(EntityType.ARMADILLO));
+            assertTrue(TessellateApi.requiresMainThreadEntityTick(EntityType.ALLAY));
             assertTrue(TessellateApi.requiresMainThreadEntityTick(EntityType.BAT));
         } finally {
             TessellateApi.configureMainThreadEntities(List.of());
