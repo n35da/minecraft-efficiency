@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Release check for Tessellate: runs a fresh Fabric 26.3 world through the things a real server
+"""Release check for Tessellate: runs a fresh Fabric 1.20.1 world through the things a real server
 does, with and without the mod, and compares what can be compared exactly.
 
 One run of a variant:
@@ -16,7 +16,7 @@ One run of a variant:
    teleported between regions, entities riding through nether and end portals (and back), a
    1,728-block TNT cube and 4,000 falling sand blocks, thunder, and a death and respawn.
 6. A chunk area with entities is unloaded and loaded again; the entities must all come back.
-7. /reload, /tick sprint, difficulty changes, world border moves, killing the dragon.
+7. /reload, /tick warp, difficulty changes, world border moves, killing the dragon.
 8. The server is stopped and started again on the same world; force-loaded chunks, entities and
    chest contents must survive, and the server must keep ticking.
 9. The pregenerated chunks are read from the region files and compared block for block with
@@ -71,7 +71,6 @@ STRUCTURES = [
     ("minecraft:the_end", "minecraft:end_city"),
 ]
 COUNT_RE = r"(?i:Test passed[.,] count: (\d+)|Test passed|Test failed)"
-AVG_RE = re.compile(r"Average time per tick: ([\d.]+) ?ms")
 
 
 # ---------------------------------------------------------------- commands
@@ -95,7 +94,7 @@ def test(server, condition, dim=None, timeout=30):
 
 
 def item_count(server, x, y, z, slot=0):
-    line = server.command(f"data get block {x} {y} {z} Items[{slot}].count",
+    line = server.command(f"data get block {x} {y} {z} Items[{slot}].Count",
                           r"has the following block data: (\d+)|[Ff]ound no elements|"
                           r"is not a block entity|not loaded|Could not", 30)
     if line is None:
@@ -138,11 +137,10 @@ def step(server, ticks, timeout=180):
 
 
 def mspt(server, data):
-    line = server.command("tick query", r"Average time per tick", 30)
-    m = AVG_RE.search(line or "")
-    if m:
-        data["mspt"].append(float(m.group(1)))
-    return line is not None
+    ms_per_tick = ps.mspt(server)
+    if ms_per_tick is not None:
+        data["mspt"].append(ms_per_tick)
+    return ms_per_tick is not None
 
 
 def spawn_player(server, name, x, y, z, dim="minecraft:overworld", mode=None, notes=None):
@@ -194,7 +192,7 @@ def build_platform(server, x, z, boxed):
 
 
 def chest_with(item, stacks):
-    items = ",".join(f'{{Slot:{i}b,id:"{item}",count:64}}' for i in range(stacks))
+    items = ",".join(f'{{Slot:{i}b,id:"{item}",Count:64b}}' for i in range(stacks))
     return f"minecraft:chest[facing=north]{{Items:[{items}]}}"
 
 
@@ -243,8 +241,7 @@ def build_repeater_line(server, x0, z, length=32):
 def phase_setup(server, args, data):
     server.command("difficulty hard", r"(?i)difficulty", 15)
     # Command blocks otherwise post every run to the console, which buried round 2's logs.
-    for rule in ("spawn_monsters true", "spawnMonsters true", "command_block_output false",
-                 "commandBlockOutput false"):
+    for rule in ("doMobSpawning true", "commandBlockOutput false"):
         server.send(f"gamerule {rule}")
     for name, (x, z) in ZONES.items():
         x1, z1, x2, z2 = zone_box(x, z)
@@ -298,7 +295,7 @@ def phase_frozen_mechanics(server, args, data, compare):
     sites = [(hx + 8, hz - 2), (hx + 26, hz - 2), (hx + 8 + 33, hz + 14), (fx + 8, fz + 38),
              (fx + 26, fz + 38), (fx + 8, fz + 44)]
     data["mechanics_ticking_seconds"] = wait_sites_ticking(server, sites)
-    server.command("tick freeze", r"(?i)frozen|freeze", 15)
+    ps.freeze(server)
     chests = [build_hopper_chain(server, hx + 8, hz),
               build_hopper_chain(server, hx + 8, hz + 8),
               build_hopper_chain(server, fx + 8, fz + 40)]
@@ -327,7 +324,7 @@ def phase_frozen_mechanics(server, args, data, compare):
     # chain means a late item; fewer means one was lost.
     data["chain_totals"] = [chain_total(server, *c) for c in chests]
     data["checks"]["hopper_items_kept"] = all(t == 192 for t in data["chain_totals"])
-    server.command("tick unfreeze", r"(?i)unfrozen|running|freeze", 15)
+    ps.unfreeze(server)
     data["frozen_steps"] = steps
     compare["frozen_steps"] = [{k: v for k, v in s.items() if k != "stepped"} for s in steps]
     data["checks"]["frozen_steps_ran"] = all(s["stepped"] for s in steps)
@@ -452,7 +449,7 @@ def build_tnt(server):
                    r"(?i)filled|could not", 60)
     server.command(f"fill {tx + 10} {Y + 30} {tz - 30} {tx + 29} {Y + 39} {tz - 11} minecraft:sand",
                    r"(?i)filled|could not", 60)
-    server.send(f"summon minecraft:tnt {tx} {Y + 12} {tz} {{fuse:0}}")
+    server.send(f"summon minecraft:tnt {tx} {Y + 12} {tz} {{Fuse:0}}")
 
 
 def busy(server, args, data, actors):
@@ -558,7 +555,7 @@ def phase_after_busy(server, args, data, compare):
     checks["reload_answers"] = server.command("reload", r"(?i)reloading|reload", 60) is not None
     time.sleep(5)
     checks["answers_after_reload"] = mspt(server, data)
-    line = server.command("tick sprint 400", r"Sprint completed.*", 300)
+    line = server.command("tick warp 400", r"Time warp completed.*", 300)
     data["sprint"] = line
     checks["sprint_completes"] = line is not None
     server.command("difficulty peaceful", r"(?i)difficulty", 15)
@@ -773,19 +770,18 @@ def worldgen_match(a, b):
 
 def write_datapack(world, pack_format):
     root = world / "datapacks" / "edgepack"
-    (root / "data/edge/function").mkdir(parents=True, exist_ok=True)
-    (root / "data/minecraft/tags/function").mkdir(parents=True, exist_ok=True)
-    meta = {"pack": {"description": "Tessellate edge smoke", "pack_format": pack_format,
-                     "min_format": pack_format, "max_format": pack_format}}
+    (root / "data/edge/functions").mkdir(parents=True, exist_ok=True)
+    (root / "data/minecraft/tags/functions").mkdir(parents=True, exist_ok=True)
+    meta = {"pack": {"description": "Tessellate edge smoke", "pack_format": pack_format}}
     (root / "pack.mcmeta").write_text(json.dumps(meta))
-    (root / "data/edge/function/load.mcfunction").write_text(
+    (root / "data/edge/functions/load.mcfunction").write_text(
         "scoreboard objectives add edgetick dummy\nscoreboard objectives add edgeage dummy\n")
-    (root / "data/edge/function/tick.mcfunction").write_text(
+    (root / "data/edge/functions/tick.mcfunction").write_text(
         "scoreboard players add #ticks edgetick 1\n"
         "execute as @e[type=minecraft:zombie,tag=edgefarm,limit=20,sort=random] "
         "run scoreboard players add @s edgeage 1\n")
-    (root / "data/minecraft/tags/function/tick.json").write_text('{"values":["edge:tick"]}')
-    (root / "data/minecraft/tags/function/load.json").write_text('{"values":["edge:load"]}')
+    (root / "data/minecraft/tags/functions/tick.json").write_text('{"values":["edge:tick"]}')
+    (root / "data/minecraft/tags/functions/load.json").write_text('{"values":["edge:load"]}')
 
 
 def data_pack_format(files_from):
@@ -828,7 +824,7 @@ def new_work(args, base, mods, label, name, datapacks):
         shutil.copy(m, work / "mods")
     (work / "eula.txt").write_text("eula=true\n")
     (work / "server.properties").write_text("\n".join([
-        "online-mode=false", "pause-when-empty-seconds=0", "view-distance=8",
+        "online-mode=false", "view-distance=8",
         "simulation-distance=8", f"level-seed={args.seed}", "spawn-protection=0",
         "max-tick-time=-1", "difficulty=hard", "allow-nether=true", "enable-command-block=true",
         *getattr(args, "property", []), ""]))
@@ -956,12 +952,12 @@ def first_run(server, args, data, compare, out, name, variant):
     for a in actors:
         server.send(f"player {a} kill")
     time.sleep(3)
-    server.command("tick freeze", r"(?i)frozen|freeze", 15)
+    ps.freeze(server)
     data["snapshot"] = snapshot(server, data)
     # A throttled region ticks its hoppers at a fraction of the rate, so a chain there can be
     # behind vanilla's when the snapshot is taken. This says whether that happened.
     data["throttled_at_snapshot"] = throttled_ticks(server, variant)
-    server.command("tick unfreeze", r"(?i)unfrozen|running|freeze", 15)
+    ps.unfreeze(server)
     checks["save_before_stop"] = server.command("save-all flush", r"Saved the game", 300) is not None
     return True
 
@@ -972,9 +968,9 @@ def second_run(server, args, data, compare, out, name):
     if not checks["restarted"]:
         return
     time.sleep(20)  # entities load a moment after their chunks
-    server.command("tick freeze", r"(?i)frozen|freeze", 15)
+    ps.freeze(server)
     after = snapshot(server, data)
-    server.command("tick unfreeze", r"(?i)unfrozen|running|freeze", 15)
+    ps.unfreeze(server)
     data["after_restart"] = after
     before = data.get("snapshot", {})
     checks["same_after_restart"] = after == before
@@ -1102,13 +1098,13 @@ def main():
     p.add_argument("--workdir", default="build/edge-smoke")
     p.add_argument("--results", default="build/edge-smoke-results")
     p.add_argument("--java", default=shutil.which("java") or "java")
-    p.add_argument("--mc", default="26.3")
+    p.add_argument("--mc", default="1.20.1")
     p.add_argument("--loader")
     p.add_argument("--fabric-api")
     p.add_argument("--architectury")
     p.add_argument("--mod-jar", required=True)
     p.add_argument("--carpet", help="Carpet jar (not needed with --server-dir)")
-    p.add_argument("--server-dir", help="use an installed Fabric 26.3 server instead of downloading "
+    p.add_argument("--server-dir", help="use an installed Fabric 1.20.1 server instead of downloading "
                    "one (the PC run): its launcher, libraries and mods/ (Tessellate jars left out) "
                    "are copied into each variant; nothing is downloaded")
     p.add_argument("--extra-mods", help="with --server-dir: a folder of jars added to both "

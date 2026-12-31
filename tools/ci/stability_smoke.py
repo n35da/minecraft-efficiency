@@ -90,7 +90,7 @@ def block_data(server, x, y, z, path, dim=None):
 
 def setup(server, data):
     server.command("difficulty hard", r"(?i)difficulty", 15)
-    for rule in ("command_block_output false", "commandBlockOutput false"):
+    for rule in ("commandBlockOutput false",):
         server.send(f"gamerule {rule}")
     server.command("time set 1000", r"(?i)time", 15)
     for name, (x, z) in ZONES.items():
@@ -113,7 +113,7 @@ def phase_vibration(server, data, compare):
     land = (x + 10, Y + 1, z + 4)
     for pos in (near, far):
         setblock(server, *pos, "minecraft:sculk_sensor")
-    server.command("tick freeze", r"(?i)frozen|freeze", 15)
+    ps.freeze(server)
     es.step(server, 5)
     server.send(f"summon minecraft:arrow {land[0]}.5 {land[1] + 2} {land[2]}.5 "
                 "{Motion:[0.0,-0.4,0.0],Tags:[\"stvib\"]}")
@@ -121,7 +121,7 @@ def phase_vibration(server, data, compare):
     result = {"stepped": stepped}
     for label, pos in (("near", near), ("far", far)):
         result[label] = block_data(server, *pos, "last_vibration_frequency")
-    server.command("tick unfreeze", r"(?i)unfrozen|running|freeze", 15)
+    ps.unfreeze(server)
     data["vibration"] = result
     compare["vibration"] = result
     data["checks"]["vibration_heard_across_regions"] = bool(result.get("far"))
@@ -367,7 +367,7 @@ def read_inventory(server):
                           r"has the following entity data|[Ff]ound no elements|"
                           r"(?i:no entity was found)|could not", 30) or ""
     item = re.search(r'id: "([\w:]+)"', line)
-    count = re.search(r"count: (\d+)", line)
+    count = re.search(r"Count: (\d+)b", line)
     return {"item": item.group(1) if item else None,
             "count": int(count.group(1)) if count else (1 if item else 0)}
 
@@ -383,7 +383,7 @@ def apply_state(server, which):
     x, z = ZONES["save"]
     for i, (dx, dz) in enumerate(CHEST_SPOTS):
         item, stacks = chest_state(i, which)
-        items = ",".join(f'{{Slot:{k}b,id:"{item}",count:64}}' for k in range(stacks))
+        items = ",".join(f'{{Slot:{k}b,id:"{item}",Count:64b}}' for k in range(stacks))
         server.command(f"data merge block {x + dx} {Y + 1} {z + dz} {{Items:[{items}]}}",
                        r"(?i)modified block data|nothing changed|not a block entity|"
                        r"not loaded|could not", 30)
@@ -440,7 +440,7 @@ def phase_save_setup(server, data):
     es.build_platform(server, x, z, boxed=False)
     for i, (dx, dz) in enumerate(STAND_SETS[0]):
         server.send(f"summon minecraft:armor_stand {x + dx}.5 {Y + 1} {z + dz}.5 "
-                    f"{{Tags:[\"ststand\"],CustomName:\"s{i}\",PersistenceRequired:1b}}")
+                    f"{{Tags:[\"ststand\"],CustomName:'\"s{i}\"',PersistenceRequired:1b}}")
     for i, (dx, dz) in enumerate(CHEST_SPOTS):
         item, stacks = chest_state(i, 0)
         setblock(server, x + dx, Y + 1, z + dz, es.chest_with(item, stacks))
@@ -559,43 +559,6 @@ def phase_kills(args, work, out, data):
     return server
 
 
-# ---------------------------------------------------------------- NeoForge
-
-class NeoServer(ps.Server):
-    """An installed NeoForge server, started from the installer's own argument files."""
-
-    def __init__(self, java, cwd, log_path, xmx, jvm_extra=()):  # noqa: D107
-        self.cwd = Path(cwd)
-        self.lines = ps.queue.Queue()
-        self.log = open(log_path, "w", encoding="utf-8", errors="replace")
-        name = "win_args.txt" if os.name == "nt" else "unix_args.txt"
-        args_file = next(self.cwd.glob(f"libraries/net/neoforged/neoforge/*/{name}"))
-        self.proc = ps.subprocess.Popen(
-            [java, f"-Xms{xmx}", f"-Xmx{xmx}", "-Dtessellate.stallSeconds=20", *jvm_extra,
-             f"@{args_file.relative_to(self.cwd).as_posix()}", "nogui"],
-            cwd=self.cwd, stdin=ps.subprocess.PIPE, stdout=ps.subprocess.PIPE,
-            stderr=ps.subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", bufsize=1)
-        ps.threading.Thread(target=self._read, daemon=True).start()
-
-
-def new_work_neoforge(args, mods, label, name):
-    work = Path(args.workdir) / f"{label}-{name}"
-    if work.exists():
-        shutil.rmtree(work)
-    shutil.copytree(args.neoforge_dir, work, ignore=shutil.ignore_patterns(
-        "world", "logs", "crash-reports", "mods", "*.log"))
-    (work / "mods").mkdir()
-    for m in mods:
-        shutil.copy(m, work / "mods")
-    (work / "eula.txt").write_text("eula=true\n")
-    (work / "server.properties").write_text("\n".join([
-        "online-mode=false", "pause-when-empty-seconds=0", "view-distance=8",
-        "simulation-distance=8", f"level-seed={args.seed}", "spawn-protection=0",
-        "max-tick-time=-1", "difficulty=hard", "allow-nether=true", "enable-command-block=true",
-        ""]))
-    return work
-
-
 # ---------------------------------------------------------------- one variant
 
 def first_run(server, args, data, compare, variant, mods):
@@ -623,10 +586,7 @@ def first_run(server, args, data, compare, variant, mods):
 
 
 def run_variant(name, args, base, mods, label):
-    if args.neoforge_dir:
-        work = new_work_neoforge(args, mods, label, name)
-    else:
-        work = es.new_work(args, base, mods, label, name, [])
+    work = es.new_work(args, base, mods, label, name, [])
     out = Path(args.results) / label / name
     out.mkdir(parents=True, exist_ok=True)
     result = {"set": label, "variant": name, "mods": sorted(Path(m).name for m in mods),
@@ -712,16 +672,12 @@ def main():
     p.add_argument("--workdir", default="build/stability-smoke")
     p.add_argument("--results", default="build/stability-smoke-results")
     p.add_argument("--java", default=shutil.which("java") or "java")
-    p.add_argument("--mc", default="26.3")
+    p.add_argument("--mc", default="1.20.1")
     p.add_argument("--loader")
     p.add_argument("--fabric-api")
     p.add_argument("--architectury")
     p.add_argument("--mod-jar", required=True)
     p.add_argument("--carpet")
-    p.add_argument("--neoforge-dir", help="an installed NeoForge server: runs the test on "
-                   "NeoForge, without fake players (no Carpet) and without Modrinth mods")
-    p.add_argument("--mod-deps", action="append", default=[],
-                   help="with --neoforge-dir: jars both variants need (Architectury)")
     p.add_argument("--set", action="append", default=[],
                    help="label=slug,slug,... Modrinth mods added to both variants ('plain=' for none)")
     p.add_argument("--informational", default="")
@@ -744,13 +700,11 @@ def main():
     args = p.parse_args()
     args.java = str(Path(args.java).resolve()) if os.sep in args.java else args.java
     args.property = []
-    args.players = not args.neoforge_dir
-    args.server_class = NeoServer if args.neoforge_dir else ps.Server
-    if args.neoforge_dir:
-        return main_neoforge(args)
+    args.players = True
+    args.server_class = ps.Server
     missing = [o for o in ("loader", "fabric_api", "architectury", "carpet") if not getattr(args, o)]
     if missing:
-        p.error("needed unless --neoforge-dir is given: " + ", ".join(
+        p.error("needed: " + ", ".join(
             "--" + m.replace("_", "-") for m in missing))
     base, base_mods = ps.prepare_base(args)
     args.launcher_path = base / "fabric-server-launch.jar"
@@ -788,18 +742,6 @@ def main():
             r["informational"] = label in informational
             results.append(r)
     return report(args, results, resolution)
-
-
-def main_neoforge(args):
-    """The same phases on an installed NeoForge server, with no other mods."""
-    results = []
-    for name in args.variants.split(","):
-        mods = [Path(m) for m in args.mod_deps]
-        if "mod" in name:
-            mods.append(Path(args.mod_jar))
-        r = run_variant(name, args, None, mods, "neoforge")
-        results.append(r)
-    return report(args, results, {"neoforge": {"mods": [Path(m).name for m in args.mod_deps]}})
 
 
 if __name__ == "__main__":

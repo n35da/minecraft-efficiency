@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Runs a Fabric 26.3 server with sets of Modrinth mods, with and without Tessellate, under
+"""Runs a Fabric 1.20.1 server with sets of Modrinth mods, with and without Tessellate, under
 Carpet fake players and mobs, and checks that the mod keeps working next to them.
 
 For each mod set it resolves the newest Modrinth build for the Minecraft version and Fabric,
 with its required dependencies, and records which projects have no build (those are skipped,
 not failed). Then for each variant it starts the server, loads a busy area, spawns walking and
-teleporting fake players, samples `tick query`, runs `tessellate regions` and `tessellate
+teleporting fake players, samples the tick time, runs `tessellate regions` and `tessellate
 violations`, saves and stops. A variant fails on a crash, a hang, an unclean stop, a Tessellate
 fallback to serial ticking, a likely data race, or an exception thrown on a region worker.
 
@@ -26,7 +26,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pause_smoke as ps  # noqa: E402
 
 MODRINTH = "https://api.modrinth.com/v2"
-AVG_RE = re.compile(r"Average time per tick: ([\d.]+) ?ms")
 PROBLEM_RE = re.compile(r"likely data race|falling back to serial|DEGRADED|"
                         r"ownership violation", re.I)
 WORKER_EXC_RE = re.compile(r"tessellate-(region|worker)[^\]]*/(ERROR|WARN)\]", re.I)
@@ -101,7 +100,7 @@ def drive(server, args, out, name):
     checks["started"] = server.wait_for(r"Done \(\d", args.start_timeout) is not None
     if not checks["started"]:
         return checks, data
-    server.command("gamerule spawn_monsters true", r"(?i)gamerule|incorrect|unknown", 15)
+    server.command("gamerule doMobSpawning true", r"(?i)gamerule|incorrect|unknown", 15)
     server.command("forceload add -64 -64 63 63", r"(?i)marked|forceload|chunks", 120)
     for i in range(args.mobs):
         mob = "cow" if i % 3 else "zombie"
@@ -136,13 +135,11 @@ def drive(server, args, out, name):
             dx = (step * 96) if t % 2 == 0 else -(step * 96)
             dz = (step * 96) if t % 4 < 2 else -(step * 96)
             server.send(f"tp {names[t]} {dx} 180 {dz}")
-        line = server.command("tick query", r"Average time per tick", 30)
-        if line is None:
+        ms_per_tick = ps.mspt(server)
+        if ms_per_tick is None:
             answered = False
             break
-        m = AVG_RE.search(line)
-        if m:
-            data["mspt"].append(float(m.group(1)))
+        data["mspt"].append(ms_per_tick)
         time.sleep(args.sample_every)
     checks["answers_while_loaded"] = answered and server.alive()
     if not checks["answers_while_loaded"]:
@@ -179,7 +176,7 @@ def run_variant(name, args, base, mods, results, label):
         shutil.copy(m, work / "mods")
     (work / "eula.txt").write_text("eula=true\n")
     (work / "server.properties").write_text("\n".join([
-        "online-mode=false", "pause-when-empty-seconds=0", "view-distance=8",
+        "online-mode=false", "view-distance=8",
         "simulation-distance=8", "level-seed=20260316", "spawn-protection=0",
         "max-tick-time=-1", "difficulty=normal", ""]))
     out = Path(results) / label / name
@@ -305,7 +302,7 @@ def main():
     p.add_argument("--workdir", default="build/modded-smoke")
     p.add_argument("--results", default="build/modded-smoke-results")
     p.add_argument("--java", default=shutil.which("java") or "java")
-    p.add_argument("--mc", default="26.3")
+    p.add_argument("--mc", default="1.20.1")
     p.add_argument("--loader", required=True)
     p.add_argument("--fabric-api", required=True)
     p.add_argument("--architectury", required=True)

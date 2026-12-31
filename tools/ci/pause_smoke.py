@@ -94,6 +94,27 @@ class Server:
         return self.proc.poll() is None
 
 
+# Minecraft 1.20.1 has no /tick command. Carpet, which every smoke test with fake players already
+# adds to both variants, brings its own: freeze on/off, step and warp. The average tick time comes
+# from its script command, which reads the server's own last 100 tick times.
+MSPT_CMD = "script run reduce(system_info('server_last_tick_times'),_a+_,0)/100"
+MSPT_RE = r" = (\d+(?:\.\d+)?)"
+
+
+def freeze(server):
+    return server.command("tick freeze on", r"(?i)game is frozen", 15)
+
+
+def unfreeze(server):
+    return server.command("tick freeze off", r"(?i)game runs normally", 15)
+
+
+def mspt(server, timeout=30):
+    """Average ms per tick over the last 100 ticks; None if the server did not answer."""
+    line = server.command(MSPT_CMD, MSPT_RE, timeout)
+    return float(re.search(MSPT_RE, line).group(1)) if line else None
+
+
 def jstack(java, pid, out):
     exe = "jstack"
     for name in ("jstack", "jstack.exe"):
@@ -333,7 +354,7 @@ def main():
     p.add_argument("--workdir", default="build/pause-smoke")
     p.add_argument("--results", default="build/pause-smoke-results")
     p.add_argument("--java", default=shutil.which("java") or "java")
-    p.add_argument("--mc", default="26.3")
+    p.add_argument("--mc", default="1.20.1")
     p.add_argument("--loader", required=True)
     p.add_argument("--fabric-api", required=True)
     p.add_argument("--architectury", required=True)
