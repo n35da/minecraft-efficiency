@@ -98,3 +98,8 @@ jobs:
             echo "=================== $p"
             python tools/players/pack_breakdown.py "$p" ${map:+--mappings "$map"} --min 0.8
           done
+          first=$(find build/pc -name '*.sparkprofile' -printf '%T@ %p\n' | sort -n | cut -d' ' -f2- | head -1)
+          find build/pc -name '*.sparkprofile' -printf '%T@ %p\n' | sort -n | cut -d' ' -f2- | tail -n +2 | while read -r p; do
+            echo "=================== $p against $first"
+            python tools/players/pack_breakdown.py "$p" ${map:+--mappings "$map"} --against "$first"
+          done

@@ -14,6 +14,7 @@ public final class ChunkMemo<V> {
 
     private final long[] chunks = new long[SIZE];
     private final Object[] answers = new Object[SIZE];
+    private boolean used;
 
     // The remembered answer, or null if there is none.
     @Nullable
@@ -27,10 +28,15 @@ public final class ChunkMemo<V> {
         int slot = slot(chunkPos);
         this.chunks[slot] = chunkPos;
         this.answers[slot] = answer;
+        this.used = true;
     }
 
     public void clear() {
-        Arrays.fill(this.answers, null);
+        // Levels without entities leave it empty.
+        if (this.used) {
+            Arrays.fill(this.answers, null);
+            this.used = false;
+        }
     }
 
     private static int slot(long chunkPos) {

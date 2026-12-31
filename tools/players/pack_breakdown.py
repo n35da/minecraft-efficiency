@@ -171,13 +171,44 @@ def report(label, roots, minimum, names):
     return out
 
 
+def main_methods(profile):
+    methods = defaultdict(float)
+    hot(find([r for name, _, roots in ss.read_profile(profile) if name == "Server thread"
+              for r in roots], TICK), methods)
+    return methods
+
+
+def compare(before, after, names):
+    """The methods whose own time on the server thread grew and shrank the most."""
+    old, new = main_methods(before), main_methods(after)
+    print(f"== {sum(old.values()):.0f} ms before, {sum(new.values()):.0f} ms after (own time, "
+          "waiting left out)")
+    # The same method of a mixin can have another number in each run.
+    def plain(methods):
+        out = defaultdict(float)
+        for name, t in methods.items():
+            out[re.sub(r"\$[a-z]{3}\d{3}\$|0x[0-9a-f]+|\$[0-9a-f]{7}\$", "$", readable(name, names))] += t
+        return out
+    old, new = plain(old), plain(new)
+    ranked = sorted(set(old) | set(new), key=lambda n: old.get(n, 0) - new.get(n, 0))
+    for title, rows in (("grew", ranked[:70]), ("shrank", ranked[:-41:-1])):
+        print(f"-- {title}")
+        for name in rows:
+            print(f"{new.get(name, 0) - old.get(name, 0):+8.0f} ms  {old.get(name, 0):6.0f} -> "
+                  f"{new.get(name, 0):6.0f}  {name}")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("profile")
     p.add_argument("--mappings")
+    p.add_argument("--against", help="an earlier profile to compare the methods with")
     p.add_argument("--min", type=float, default=1.0)
     args = p.parse_args()
     names = load_mappings(args.mappings) if args.mappings else {}
+    if args.against:
+        compare(args.against, args.profile, names)
+        return
     threads = ss.read_profile(args.profile)
     main_roots = [r for name, _, roots in threads if name == "Server thread" for r in roots]
     worker_roots = [r for name, _, roots in threads
