@@ -21,8 +21,8 @@ owner agrees.
 4. The heap after garbage collection does not grow by more than 10% over the last hour of the
    soak.
 5. One run on NeoForge on the PC with no errors of the kinds in item 1.
-   For mt.40 and mt.41 (mt.41 fixes a freeze found in mt.40 and is the last 26.3 build), this
-   item is skipped on the owner's decision (Dec 30), not passed: NeoForge passes the stability smoke in CI, but has not run on the PC.
+   For mt.40 to mt.42 (mt.41 and mt.42 fix freezes found in the runs before them; mt.42 is the
+   last 26.3 build), this item is skipped on the owner's decision (Dec 30), not passed: NeoForge passes the stability smoke in CI, but has not run on the PC.
 
 ## Correctness (compared with vanilla on the same seed)
 

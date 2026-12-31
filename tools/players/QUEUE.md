@@ -1939,24 +1939,76 @@ threads with a 6 GB heap. Runs after q49. Push the raw output only.
 }
 ```
 
-### q51-mt41-soak-90 (runner)
-Replaces the earlier q51 (not started): one 90-minute spread run on mt.41 with the content mods,
-then a 1200-tick sprint. Runs after q50. Push the raw output and the heap-after-GC file only.
+### q51-mt42-travel-and-soak-90 (runner)
+Replaces the earlier q51 entry "q51-mt41-soak-90" (not started; do not run it): mt.41 still froze once in travel (q48 run 2, 5.5 s) because a
+mob gave up waiting after 5 s and loaded its chunk the blocking way. mt.42 keeps it waiting while
+the chunk loads (only a chunk still missing after 60 s counts as stuck) and passed every cloud check.
+Three travel runs on mt.42 first, then one 90-minute spread run on mt.42 with the content mods and a
+1200-tick sprint. Push the raw output, the "waited for loading chunks" and "slow tick" lines, and the
+heap-after-GC file. Push the travel runs as soon as they finish, before the soak.
 
 ```runner
 {
   "builds": {
-    "mt41": {
-      "run": 52879454419,
-      "artifact": "tessellate-26.3-568f8566353693895dae4620d0a7c0a5f6ef2669",
-      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.41.jar",
+    "mt42": {
+      "run": 52896656125,
+      "artifact": "tessellate-26.3-719cbe804e254a5bacd526fd19623569a4f9cca3",
+      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.42.jar",
       "sha256": null
     }
   },
   "runs": [
     {
-      "name": "1-spread-soak-90",
-      "build": "mt41",
+      "name": "1-travel-mt42",
+      "build": "mt42",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "2-travel-mt42",
+      "build": "mt42",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "3-travel-mt42",
+      "build": "mt42",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "4-spread-soak-90",
+      "build": "mt42",
       "bench": [
         "--scenarios",
         "spread",
