@@ -3613,3 +3613,154 @@ python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json 
   ]
 }
 ```
+
+### q65-1201-mt23-rest-of-criteria (runner, Homestead on 1.20.1)
+The other runs that PASS-CRITERIA.md item 1 asks for on the soak's build: with q63's travel run this
+makes three travel runs, and it adds three crowded runs and one limited to 6 cores, 12 threads and a
+6 GB heap. Start it only if q64 had no crash, freeze or race; otherwise skip it and say so. Mod only,
+with the two Java options.
+
+No setup and nothing to download except the build. In the folder that holds `repo`, `repo-1201`
+and `1201`:
+
+```
+git -C repo pull
+git -C repo-1201 fetch origin claude/backport-1.20.1
+git -C repo-1201 checkout --detach 518647ef0a97c70ec1cd470c541f6dda950a9657
+python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json --entry q65
+```
+
+- About 75 minutes. No game open, and other programs on 3 of the 16 threads or fewer.
+- If a server freezes or a stop hangs, let the script end it, and go on with the next run.
+- In the notes, please count the "Detected setBlock in a far chunk" lines per run, for q64 too, with
+  the feature they name.
+- Push what the script wrote to `results/q65`, nothing more is needed.
+
+```runner
+{
+  "builds": {
+    "mt23": {
+      "run": 53035488071,
+      "artifact": "tessellate-1.20.1-518647ef0a97c70ec1cd470c541f6dda950a9657",
+      "jar": "tessellate-fabric-1.3.0+1.20.1-mt.23.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-travel",
+      "build": "mt23",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--travel-loaded",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "2-crowded",
+      "build": "mt23",
+      "bench": [
+        "--scenarios",
+        "crowded",
+        "--variants",
+        "mod",
+        "--measure",
+        "300",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "3-travel",
+      "build": "mt23",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--travel-loaded",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "4-crowded",
+      "build": "mt23",
+      "bench": [
+        "--scenarios",
+        "crowded",
+        "--variants",
+        "mod",
+        "--measure",
+        "300",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "5-crowded",
+      "build": "mt23",
+      "bench": [
+        "--scenarios",
+        "crowded",
+        "--variants",
+        "mod",
+        "--measure",
+        "300",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "6-crowded-six-cores",
+      "build": "mt23",
+      "bench": [
+        "--scenarios",
+        "crowded",
+        "--variants",
+        "mod",
+        "--measure",
+        "300",
+        "--sprint",
+        "0",
+        "--cpus",
+        "12",
+        "--xmx",
+        "6G",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    }
+  ]
+}
+```
