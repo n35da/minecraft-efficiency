@@ -1,0 +1,81 @@
+name: Travel stress
+
+# Eight players teleported 40 blocks a second over land that was never generated, on a machine with
+# few cores: does a tick ever last a minute, and does the mod's wait for loading chunks
+# (compatibility.waitForUnloadedChunks) matter for it? The server's own watchdog is on, as on a
+# normal server.
+
+on:
+  push:
+    branches: [claude/backport-1.20.1]
+    paths:
+      - '.github/workflows/travel-stress.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: travel-stress-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  travel-stress:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: vanilla, variant: vanilla, wait: 'true'}
+          - {name: wait on, variant: mod, wait: 'true'}
+          - {name: wait off, variant: mod, wait: 'false'}
+    name: travel-stress (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+      - name: Build the Fabric jar
+        run: bash ./gradlew :fabric:build -x test --no-daemon --stacktrace
+      - name: Build the Homestead server
+        env:
+          PYTHONUNBUFFERED: '1'
+        run: |
+          mkdir -p build/pc && echo "eula=true" > build/pc/eula.txt
+          python tools/players/setup_server.py --root build/pc/1201 --eula-from build/pc/eula.txt \
+            --homestead --no-plain --xmx 9G --pregen 0 --java "$JAVA_HOME_17_X64/bin/java"
+          sed -i 's/^max-tick-time=.*/max-tick-time=60000/' build/pc/1201/homestead/server.properties
+      - name: Travel three times
+        run: |
+          jar=$(ls fabric/build/libs/*.jar | grep -v -e '-dev' -e '-sources' | head -1)
+          for i in 1 2 3; do
+            python tools/players/players_bench.py --server-dir build/pc/1201/homestead \
+              --java "$JAVA_HOME_17_X64/bin/java" --xmx 9G --tessellate-jar "$jar" \
+              --scenarios travel --variants ${{ matrix.variant }} --settle 10 --measure 180 --sprint 0 \
+              --tessellate-set compatibility.waitForUnloadedChunks=${{ matrix.wait }} \
+              --results build/pc/results || true
+          done
+      - name: Show what happened
+        if: ${{ !cancelled() }}
+        run: |
+          grep -h '^| travel' build/pc/results/*/players-summary.md || true
+          for d in build/pc/results/*/*/; do
+            echo "=================== $d"
+            echo "watchdog kills: $(grep -c 'Considering it to be crashed' "$d/console.log")"
+            echo "ticks over 1, 5 and 20 s, as the server says it is behind:"
+            grep -o 'Running [0-9]*ms' "$d/console.log" | grep -o '[0-9]*' | awk '$1>1000{a++} $1>5000{b++} $1>20000{c++} $1>m{m=$1} END{print a+0, b+0, c+0, "longest", m+0, "ms"}'
+            grep 'waited for loading\|throttled region-ticks since\|command-barrier' "$d/reports.txt" | cut -c1-200 || true
+            grep 'slow tick' "$d/console.log" | sed 's/.*server thread//' | grep -o '< [A-Za-z]*Command[A-Za-z]*\.[A-Za-z]*\|< Mob\.[a-z]*\|< LivingEntity.tick\|< Level.getChunk[A-Za-z]*\|< RegionWorkers\.[a-z]*' | sort | uniq -c | sort -rn | head -12
+          done
+          for f in $(find build/pc -name 'tessellate-stall-*.txt' | head -4); do echo "== $f"; head -c 5000 "$f"; done
+          for f in $(find build/pc -path '*crash-reports*' -name '*.txt' | head -2); do echo "== $f"; head -c 5000 "$f"; done
