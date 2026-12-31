@@ -2124,6 +2124,8 @@ lines, after each run if you can.
 ### q52-1201-homestead-first (runner, with a one-time setup)
 Goes after q51. First look at the 1.20.1 build with Homestead 2.0.2, Distant Horizons 3.5.0 and
 Minecraft Comes Alive 7.7.7. Mod only: 5 minutes each crowded, spread and travel.
+The mod's slowing of busy areas is off for crowded and spread, so their speeds count as measured.
+Travel keeps the mod's normal settings; its report says how many area ticks were slowed.
 
 One-time setup, in the folder that holds `repo` and `server` (use the PC's own paths from
 runner-config.json for `server`, `repo`, `results` and `jars`):
@@ -2172,7 +2174,9 @@ python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json 
         "--measure",
         "300",
         "--sprint",
-        "600"
+        "600",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false"
       ]
     },
     {
@@ -2186,7 +2190,9 @@ python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json 
         "--measure",
         "300",
         "--sprint",
-        "600"
+        "600",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false"
       ]
     },
     {
