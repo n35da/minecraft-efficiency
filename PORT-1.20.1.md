@@ -41,7 +41,8 @@ Different from the 26.3 version:
   The log names the two Java options against it at start-up (`JavaOptionsHint`).
 - The mob count looks up a mob's biome only for the types that have a spawn cost in some biome
   (`MobCountBiomes`).
-- A stopping server that has waited five seconds hands out chunks (`MinecraftServerMixin`). Homestead's
+- A stopping server answers other threads' requests for chunks at once (`StoppingRequests`), and once it
+  has waited five seconds also those from before the stop (`MinecraftServerMixin`). Homestead's
   Adrenaline waits for terrain jobs in the stop, and one of Villages & Pillages' asks for a chunk.
 - Pehkui looks up every scale of every entity each tick in a locked map. An entity remembers them
   in an array here (`PehkuiEntityMixin`), added only when Pehkui is installed.

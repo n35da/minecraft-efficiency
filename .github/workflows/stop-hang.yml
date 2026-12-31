@@ -25,7 +25,10 @@ jobs:
       matrix:
         variant: [mod]
         seed: [1, 2]
-    name: stop (${{ matrix.variant }}, ${{ matrix.seed }})
+        # Both hangs on the PC came with the players spread out.
+        scenario: [travel, spread]
+        exclude: [{seed: 2, scenario: travel}]
+    name: stop (${{ matrix.variant }}, ${{ matrix.scenario }}, ${{ matrix.seed }})
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -57,7 +60,7 @@ jobs:
           for n in 1 2 3 4 5 6 7 8; do
             python tools/players/players_bench.py --server-dir build/pc/1201/homestead \
               --java "$JAVA_HOME_17_X64/bin/java" --xmx 8G --tessellate-jar "$jar" \
-              --scenarios travel --travel-loaded --stop-at-once --variants ${{ matrix.variant }} \
+              --scenarios ${{ matrix.scenario }} --travel-loaded --stop-at-once --variants ${{ matrix.variant }} \
               --settle $((5 + 5 * n + ${{ matrix.seed }})) --measure 5 --sprint 0 \
               --jvm=-XX:G1HeapRegionSize=8M --jvm=-XX:GCLockerRetryAllocationCount=100 \
               --results build/pc/results

@@ -8,11 +8,14 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.texboobcat.tessellate.Config;
 import org.texboobcat.tessellate.region.DeferredMainThreadWork;
 import org.texboobcat.tessellate.region.EntityMainThreadRetry;
 import org.texboobcat.tessellate.region.MainThreadBoundaries;
+import org.texboobcat.tessellate.region.RegionTracker;
 import org.texboobcat.tessellate.region.RegionWorkers;
+import org.texboobcat.tessellate.region.StoppingRequests;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -29,6 +32,15 @@ public abstract class BlockableEventLoopMixin {
     private static final Logger TESSELLATE$LOGGER = LogUtils.getLogger();
     @Unique
     private static final AtomicBoolean TESSELLATE$WARNED = new AtomicBoolean();
+
+    // Every event loop of the server thread, the server's own and each level's chunk loop, answers
+    // what other threads ask while the server stops (StoppingRequests).
+    @Inject(method = "pollTask", at = @At("HEAD"), cancellable = true)
+    private void tessellate$answerWhileStopping(CallbackInfoReturnable<Boolean> cir) {
+        if (RegionTracker.shuttingDown() && StoppingRequests.answerOne()) {
+            cir.setReturnValue(true);
+        }
+    }
 
     @Inject(method = "executeBlocking", at = @At("HEAD"), cancellable = true)
     private void tessellate$neverWaitOnAWorker(Runnable runnable, CallbackInfo ci) {

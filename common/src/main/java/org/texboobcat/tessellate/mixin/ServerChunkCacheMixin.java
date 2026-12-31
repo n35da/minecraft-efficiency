@@ -67,6 +67,14 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
     private DistanceManager distanceManager;
 
     @Shadow
+    @Final
+    private Thread mainThread;
+
+    @Shadow
+    @Nullable
+    public abstract ChunkAccess getChunk(int x, int z, ChunkStatus status, boolean load);
+
+    @Shadow
     private long lastInhabitedUpdate;
 
     @Shadow
@@ -699,6 +707,11 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
     private void tessellate$workerChunkRead(int x, int z, ChunkStatus status, boolean load,
                                          CallbackInfoReturnable<ChunkAccess> cir) {
         if (!RegionWorkers.isWorkerThread()) {
+            if (RegionTracker.shuttingDown() && Thread.currentThread() != this.mainThread) {
+                cir.setReturnValue(org.texboobcat.tessellate.region.StoppingRequests.ask(
+                    this.mainThread, () -> getChunk(x, z, status, load)));
+                return;
+            }
             tessellate$waitInsteadOfBlocking(x, z, status, load);
             return;
         }

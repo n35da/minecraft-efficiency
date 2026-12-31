@@ -39,11 +39,22 @@ public final class StoppingServerGameTestCases {
         nextTick.setLong(server, 0L);
         delayedTasks.setLong(server, 0L);
         String withoutHelp;
+        CompletableFuture<Boolean> many;
         try {
             waitFor(server, asked, 500);
             withoutHelp = outcome(asked);
             RegionTracker.beginShutdown();
             waitFor(server, asked, 10_000);
+            // A terrain job goes on asking, for every tree it plants: answered at once, one after
+            // the other, not one in every round of serving.
+            many = CompletableFuture.supplyAsync(() -> {
+                for (int i = 0; i < 200; i++) {
+                    level.getChunkSource().getChunk(far.x + 40, far.z + 40,
+                        ChunkStatus.STRUCTURE_STARTS, true);
+                }
+                return true;
+            });
+            waitFor(server, many, 3_000);
         } finally {
             RegionTracker.serverStarting();
             nextTick.setLong(server, planned);
@@ -52,6 +63,8 @@ public final class StoppingServerGameTestCases {
             "the wait shows nothing: the request was already " + withoutHelp);
         helper.assertTrue("served".equals(outcome(asked)),
             "a stopping server left a request for a chunk " + outcome(asked));
+        helper.assertTrue(many.isDone() && !many.isCompletedExceptionally(),
+            "a stopping server was slow to answer many requests for a chunk");
         helper.succeed();
     }
 

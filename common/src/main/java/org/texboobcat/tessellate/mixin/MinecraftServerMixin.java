@@ -125,9 +125,10 @@ public abstract class MinecraftServerMixin {
     // Adrenaline waits, when the server stops, for the terrain jobs still running. A job of the
     // Villages & Pillages mod asks the server for a chunk, which only the server thread can hand
     // out, and vanilla does not serve such asks outside a tick's own time: both wait for ever and
-    // nothing is saved. A stopping server that has waited five seconds serves them for a moment,
-    // and again every five seconds. Not sooner and not all the time: serving also starts new
-    // terrain jobs, so the wait for them would go on until all terrain is made (a minute and more).
+    // nothing is saved. StoppingRequests answers what is asked during the stop. For what was asked
+    // before it, a server that has waited five seconds serves the chunk systems for a moment, and
+    // again every five seconds. Not sooner and not all the time: serving also starts new terrain
+    // jobs, so the wait for them would go on until all terrain is made (a minute and more).
     @ModifyReturnValue(method = "pollTaskInternal", at = @At("RETURN"))
     private boolean tessellate$serveChunksWhileStopping(boolean ranOne) {
         if (ranOne || this.tessellate$levelsClosing || !RegionTracker.shuttingDown()) {
@@ -140,8 +141,8 @@ public abstract class MinecraftServerMixin {
         if (this.tessellate$serveUntil == 0L) {
             this.tessellate$serveUntil = now + TESSELLATE$SERVE_MILLIS;
         }
-        if (now < this.tessellate$serveUntil && tessellate$serveOneChunkTask()) {
-            return true;
+        if (now < this.tessellate$serveUntil) {
+            return tessellate$serveOneChunkTask();
         }
         this.tessellate$serveUntil = 0L;
         this.tessellate$nextServe = now + TESSELLATE$STUCK_MILLIS;

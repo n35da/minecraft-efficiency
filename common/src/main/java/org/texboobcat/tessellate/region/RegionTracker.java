@@ -196,6 +196,7 @@ public final class RegionTracker {
     // stopped event must not leave the flag set, or every rerun would be dropped.
     public static void serverStarting() {
         shuttingDown = false;
+        StoppingRequests.clear();
     }
 
     // Commands, saves and shutdown all need the same consistent-world boundary.
