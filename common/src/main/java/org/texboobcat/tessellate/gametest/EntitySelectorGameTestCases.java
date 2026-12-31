@@ -14,6 +14,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -65,6 +66,36 @@ public final class EntitySelectorGameTestCases {
         List<? extends Entity> untagged = find(level, "@e[tag=]");
         helper.assertTrue(!untagged.isEmpty() && untagged.stream().allMatch(e -> e.getTags().isEmpty()),
             "tag= must find entities without a tag");
+        helper.succeed();
+    }
+
+    // A search for a tag of types walks only the entities of those types (EntityLookupMixin).
+    public static void typeTagSelectorsFindTheSameEntities(GameTestHelper helper)
+            throws CommandSyntaxException {
+        ServerLevel level = helper.getLevel();
+        String red = "yq_" + Long.toHexString(helper.absolutePos(BlockPos.ZERO).asLong());
+        List<EntityType<? extends Mob>> kinds = List.of(EntityType.SKELETON, EntityType.COW,
+            EntityType.STRAY, EntityType.SHEEP);
+        for (int i = 0; i < 12; i++) {
+            Mob mob = helper.spawn(kinds.get(i % 4), new BlockPos(1 + i % 5, 1, 1 + i / 5));
+            mob.setNoAi(true);
+            mob.addTag(red);
+        }
+        Predicate<Entity> skeleton = e -> e.getTags().contains(red)
+            && e.getType().is(EntityTypeTags.SKELETONS);
+        check(helper, level, "@e[type=#skeletons,tag=" + red + "]", skeleton, 6);
+        check(helper, level, "@e[tag=" + red + ",type = #minecraft:skeletons]", skeleton, 6);
+        check(helper, level, "@e[type=#skeletons,tag=" + red + ",type=!stray]",
+            e -> skeleton.test(e) && e.getType() != EntityType.STRAY, 3);
+        check(helper, level, "@e[type=!#skeletons,tag=" + red + "]",
+            e -> e.getTags().contains(red) && !skeleton.test(e), 6);
+        check(helper, level, "@e[type=#skeletons,type=#raiders,tag=" + red + "]", e -> false, 0);
+        check(helper, level, "@e[type=#tessellate:no_such_tag,tag=" + red + "]", e -> false, 0);
+        Mob late = helper.spawn(EntityType.STRAY, new BlockPos(1, 1, 5));
+        late.addTag(red);
+        check(helper, level, "@e[type=#skeletons,tag=" + red + "]", skeleton, 7);
+        late.discard();
+        check(helper, level, "@e[type=#skeletons,tag=" + red + "]", skeleton, 6);
         helper.succeed();
     }
 

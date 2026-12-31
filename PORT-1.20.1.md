@@ -35,6 +35,8 @@ Different from the 26.3 version:
   the main thread, and in Homestead their selectors were the largest part of it.
 - A selector that asks for a tag no entity has had since the start, or for a score in a range nobody has had, ends
   at once (`EntitySelectorMixin`, `ScoreBounds`). Datapacks look for their bosses that way every tick.
+- A selector for a tag of types, such as `@e[type=#skeletons]`, walks only the entities of those types
+  (`TypesInTag`, `EntityLookupMixin`), as one for a single type already did.
 - On Java 17 to 21 a large world's shutdown can fail with a false OutOfMemoryError (JDK-8192647).
   The log names the two Java options against it at start-up (`JavaOptionsHint`).
 - The mob count looks up a mob's biome only for the types that have a spawn cost in some biome

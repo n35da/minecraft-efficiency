@@ -20,6 +20,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.texboobcat.tessellate.Config;
 import org.texboobcat.tessellate.region.ConcurrentInt2ObjectMap;
+import org.texboobcat.tessellate.region.TypesInTag;
 
 import java.util.Map;
 import java.util.UUID;
@@ -64,8 +65,8 @@ public abstract class EntityLookupMixin<T extends EntityAccess> {
         TESSELLATE_LOGGER.info("tessellate: entity id/uuid indexes made concurrent");
     }
 
-    // A search for one entity type, such as a datapack's @e[type=blaze,tag=x], walks only the
-    // entities of that type, in the same order. Vanilla walks every entity of the level and asks
+    // A search for one entity type, such as a datapack's @e[type=blaze,tag=x], or for the types in
+    // a tag, walks only the entities of those types, in the same order. Vanilla walks every entity of the level and asks
     // each for its type.
     @WrapOperation(
         method = "getEntities(Lnet/minecraft/world/level/entity/EntityTypeTest;"
@@ -77,6 +78,10 @@ public abstract class EntityLookupMixin<T extends EntityAccess> {
             @Local(argsOnly = true) EntityTypeTest<T, ?> test) {
         if (test instanceof EntityType<?> && map instanceof ConcurrentInt2ObjectMap<T> indexed) {
             return indexed.valuesOf(test, EntityLookupMixin::tessellate$typeOf);
+        }
+        if ((Object) test instanceof TypesInTag types
+                && map instanceof ConcurrentInt2ObjectMap<T> indexed) {
+            return indexed.valuesOfGroups(types::holds, EntityLookupMixin::tessellate$typeOf);
         }
         return original.call(map);
     }

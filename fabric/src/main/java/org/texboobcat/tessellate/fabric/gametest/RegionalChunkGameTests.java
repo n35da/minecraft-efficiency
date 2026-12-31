@@ -155,6 +155,13 @@ public final class RegionalChunkGameTests {
     }
 
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void typeTagSelectorsFindTheSameEntities(GameTestHelper helper)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        org.texboobcat.tessellate.gametest.EntitySelectorGameTestCases
+            .typeTagSelectorsFindTheSameEntities(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
     public void needsAreSeenAsSoonAsTheyAreMet(GameTestHelper helper)
             throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         org.texboobcat.tessellate.gametest.EntitySelectorGameTestCases

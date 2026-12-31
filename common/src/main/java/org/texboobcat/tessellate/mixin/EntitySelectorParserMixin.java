@@ -96,7 +96,7 @@ public abstract class EntitySelectorParserMixin {
 
     @Inject(method = "getSelector", at = @At("RETURN"))
     private void tessellate$passNeedsOn(CallbackInfoReturnable<EntitySelector> cir) {
-        if (!this.tessellate$needs.isEmpty()) {
+        if (!this.tessellate$needs.isEmpty() || this.tessellate$needs.typeTag() != null) {
             ((SelectorNeeds.Holder) cir.getReturnValue()).tessellate$setNeeds(this.tessellate$needs);
         }
     }

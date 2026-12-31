@@ -10,12 +10,16 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 
+import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 
 // An Int2ObjectMap that tolerates concurrent writes and iteration.
@@ -53,6 +57,11 @@ public final class ConcurrentInt2ObjectMap<V> extends AbstractInt2ObjectMap<V> {
         // The parts of a whole snapshot, by group. Null until one is asked for.
         @Nullable
         private volatile Map<Object, Snapshot<V>> groups;
+        // Several parts put together, by their groups.
+        private final Map<List<Object>, Snapshot<V>> joined = new ConcurrentHashMap<>();
+        // Of a part: where in the whole snapshot its values are.
+        @Nullable
+        private int[] places;
 
         private Snapshot(int[] keys, Object[] values, @Nullable Snapshot<V> whole) {
             this.keys = keys;
@@ -66,14 +75,57 @@ public final class ConcurrentInt2ObjectMap<V> extends AbstractInt2ObjectMap<V> {
         }
 
         private Snapshot<V> group(Object group, Function<? super V, ?> groupOf) {
+            Snapshot<V> found = groups(groupOf).get(group);
+            return found == null ? new Snapshot<>(NO_KEYS, NO_VALUES, this) : found;
+        }
+
+        private Map<Object, Snapshot<V>> groups(Function<? super V, ?> groupOf) {
             Map<Object, Snapshot<V>> known = this.groups;
             if (known == null) {
                 // Two threads may both do this; they get the same answer.
                 known = split(groupOf);
                 this.groups = known;
             }
-            Snapshot<V> found = known.get(group);
-            return found == null ? new Snapshot<>(NO_KEYS, NO_VALUES, this) : found;
+            return known;
+        }
+
+        private Snapshot<V> groupsLike(Predicate<Object> wanted, Function<? super V, ?> groupOf) {
+            Map<Object, Snapshot<V>> known = groups(groupOf);
+            List<Object> chosen = new ArrayList<>();
+            int count = 0;
+            for (Map.Entry<Object, Snapshot<V>> entry : known.entrySet()) {
+                if (wanted.test(entry.getKey())) {
+                    chosen.add(entry.getKey());
+                    count += entry.getValue().keys.length;
+                }
+            }
+            if (count == this.keys.length) {
+                return this;
+            }
+            return chosen.size() == 1 ? known.get(chosen.get(0))
+                : this.joined.computeIfAbsent(chosen, all -> join(all, known));
+        }
+
+        private Snapshot<V> join(List<Object> chosen, Map<Object, Snapshot<V>> known) {
+            BitSet members = new BitSet(this.keys.length);
+            for (Object group : chosen) {
+                for (int place : known.get(group).places) {
+                    members.set(place);
+                }
+            }
+            return part(members.stream().toArray());
+        }
+
+        private Snapshot<V> part(int[] at) {
+            int[] partKeys = new int[at.length];
+            Object[] partValues = new Object[at.length];
+            for (int i = 0; i < at.length; i++) {
+                partKeys[i] = this.keys[at[i]];
+                partValues[i] = this.values[at[i]];
+            }
+            Snapshot<V> part = new Snapshot<>(partKeys, partValues, this);
+            part.places = at;
+            return part;
         }
 
         private Map<Object, Snapshot<V>> split(Function<? super V, ?> groupOf) {
@@ -82,15 +134,7 @@ public final class ConcurrentInt2ObjectMap<V> extends AbstractInt2ObjectMap<V> {
                 members.computeIfAbsent(groupOf.apply(value(i)), g -> new IntArrayList()).add(i);
             }
             Map<Object, Snapshot<V>> parts = new IdentityHashMap<>();
-            members.forEach((group, at) -> {
-                int[] partKeys = new int[at.size()];
-                Object[] partValues = new Object[at.size()];
-                for (int i = 0; i < partKeys.length; i++) {
-                    partKeys[i] = this.keys[at.getInt(i)];
-                    partValues[i] = this.values[at.getInt(i)];
-                }
-                parts.put(group, new Snapshot<>(partKeys, partValues, this));
-            });
+            members.forEach((group, at) -> parts.put(group, part(at.toIntArray())));
             return parts;
         }
     }
@@ -99,7 +143,17 @@ public final class ConcurrentInt2ObjectMap<V> extends AbstractInt2ObjectMap<V> {
     // call must pass the same groupOf, and a value must stay in its group. Asking for many groups
     // between two changes sorts the values once, however many are asked for.
     public ObjectCollection<V> valuesOf(Object group, Function<? super V, ?> groupOf) {
-        Snapshot<V> part = currentSnapshot().group(group, groupOf);
+        return walk(currentSnapshot().group(group, groupOf));
+    }
+
+    // The values of all the groups that are wanted, in the order of values(). The groupOf is the
+    // same as for valuesOf.
+    public ObjectCollection<V> valuesOfGroups(Predicate<Object> wanted,
+                                              Function<? super V, ?> groupOf) {
+        return walk(currentSnapshot().groupsLike(wanted, groupOf));
+    }
+
+    private ObjectCollection<V> walk(Snapshot<V> part) {
         return new AbstractObjectCollection<>() {
             @Override
             public ObjectIterator<V> iterator() {

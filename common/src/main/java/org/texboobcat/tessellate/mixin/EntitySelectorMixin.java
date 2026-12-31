@@ -4,12 +4,20 @@ import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.commands.arguments.selector.EntitySelector;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Score;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,9 +26,10 @@ import org.texboobcat.tessellate.mixin.accessor.ScoreboardAccessor;
 import org.texboobcat.tessellate.region.ScoreBounds;
 import org.texboobcat.tessellate.region.SeenTags;
 import org.texboobcat.tessellate.region.SelectorNeeds;
+import org.texboobcat.tessellate.region.TypesInTag;
 
 // Ends a search at once when nothing can match it: it asks for a tag that no entity has had since
-// the start, or for a score that nobody has.
+// the start, or for a score that nobody has. Has a search for a tag of types walk only those.
 @Mixin(EntitySelector.class)
 public abstract class EntitySelectorMixin implements SelectorNeeds.Holder {
 
@@ -32,9 +41,21 @@ public abstract class EntitySelectorMixin implements SelectorNeeds.Holder {
     @Nullable
     private SelectorNeeds tessellate$needs;
 
+    @Shadow
+    @Final
+    @Mutable
+    private EntityTypeTest<Entity, ?> type;
+
     @Override
-    public void tessellate$setNeeds(@Nullable SelectorNeeds needs) {
-        this.tessellate$needs = needs;
+    public void tessellate$setNeeds(SelectorNeeds needs) {
+        this.tessellate$needs = needs.isEmpty() ? null : needs;
+        // A selector for one type walks that type alone already.
+        if (needs.typeTag() != null && !(this.type instanceof EntityType<?>)) {
+            ResourceLocation tag = ResourceLocation.tryParse(needs.typeTag());
+            if (tag != null) {
+                this.type = new TypesInTag(TagKey.create(Registries.ENTITY_TYPE, tag));
+            }
+        }
     }
 
     @Inject(method = "addEntities", at = @At("HEAD"), cancellable = true)

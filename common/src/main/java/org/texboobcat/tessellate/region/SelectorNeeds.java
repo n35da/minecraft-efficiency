@@ -16,6 +16,7 @@ public final class SelectorNeeds {
     // As Brigadier reads an unquoted string.
     private static final String NAME = "[0-9A-Za-z_.+-]+";
     private static final Pattern TAG = Pattern.compile("tag\\s*=\\s*(" + NAME + ")");
+    private static final Pattern TYPE_TAG = Pattern.compile("type\\s*=\\s*#([0-9a-z_.:/-]+)");
     private static final Pattern SCORES = Pattern.compile("scores\\s*=\\s*\\{(.*)}",
         Pattern.DOTALL);
     private static final Pattern SCORE = Pattern.compile("(?:^|,)\\s*(" + NAME
@@ -24,6 +25,8 @@ public final class SelectorNeeds {
 
     private final List<String> tags = new ArrayList<>();
     private final List<ScoreNeed> scores = new ArrayList<>();
+    @Nullable
+    private String typeTag;
 
     // A score in the objective from min to max, both included.
     public record ScoreNeed(String objective, int min, int max) {
@@ -61,6 +64,11 @@ public final class SelectorNeeds {
             this.tags.add(tag.group(1));
             return;
         }
+        Matcher type = TYPE_TAG.matcher(text);
+        if (type.matches()) {
+            this.typeTag = this.typeTag == null ? type.group(1) : this.typeTag;
+            return;
+        }
         Matcher scores = SCORES.matcher(text);
         if (scores.matches()) {
             Matcher score = SCORE.matcher(scores.group(1));
@@ -70,6 +78,13 @@ public final class SelectorNeeds {
         }
     }
 
+    // The first tag that the type must be in, as written, or null.
+    @Nullable
+    public String typeTag() {
+        return this.typeTag;
+    }
+
+    // Whether cannotBeMet has nothing to look at.
     public boolean isEmpty() {
         return this.tags.isEmpty() && this.scores.isEmpty();
     }
@@ -91,6 +106,6 @@ public final class SelectorNeeds {
 
     // Implemented by EntitySelector.
     public interface Holder {
-        void tessellate$setNeeds(@Nullable SelectorNeeds needs);
+        void tessellate$setNeeds(SelectorNeeds needs);
     }
 }

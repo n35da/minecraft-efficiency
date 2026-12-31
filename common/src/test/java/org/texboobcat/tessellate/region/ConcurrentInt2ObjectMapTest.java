@@ -80,7 +80,17 @@ class ConcurrentInt2ObjectMapTest {
                 List<Object> wanted = new ArrayList<>(map.values());
                 wanted.removeIf(v -> v.getClass() != kind);
                 assertEquals(wanted, new ArrayList<>(map.valuesOf(kind, Object::getClass)));
+                List<Object> others = new ArrayList<>(map.values());
+                others.removeIf(v -> v.getClass() == kind);
+                for (int again = 0; again < 2; again++) {
+                    assertEquals(others, new ArrayList<>(
+                        map.valuesOfGroups(k -> k != kind, Object::getClass)));
+                }
             }
+            assertEquals(new ArrayList<>(map.values()),
+                new ArrayList<>(map.valuesOfGroups(k -> true, Object::getClass)));
+            assertEquals(List.of(),
+                new ArrayList<>(map.valuesOfGroups(k -> false, Object::getClass)));
         }
         map.clear();
         map.put(1, "one");

@@ -57,6 +57,13 @@ class SelectorNeedsTest {
     }
 
     @Test
+    void remembersTheFirstTypeTag() {
+        assertEquals("a:mobs/x", needs("type=!#b", "type=cow", "type = #a:mobs/x", "type=#c").typeTag());
+        assertEquals(null, needs("type=!#b", "type=cow", "tag=x").typeTag());
+        assertTrue(needs("type=#c").isEmpty());
+    }
+
+    @Test
     void readsRangesAsVanillaDoes() {
         assertEquals(new ScoreNeed("a", 5, 5), ScoreNeed.of("a", "5"));
         assertEquals(new ScoreNeed("a", 1, Integer.MAX_VALUE), ScoreNeed.of("a", "1.."));
