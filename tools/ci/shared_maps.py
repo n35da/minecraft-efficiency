@@ -188,7 +188,7 @@ def show(jar, wanted):
                 print(f"  {user}.{name}{'  (takes a lock)' if locked else ''}")
                 body = [re.sub(r"\s+// ", " ", re.sub(r"#\d+,?( +\d+)?", "", op))
                         .replace("java/util/", "").replace("java/lang/", "")[:110] for op in body]
-                if len(body) <= 70:
+                if len(body) <= 90:
                     print("      " + " | ".join(body))
                     continue
                 for i in at[:6]:
