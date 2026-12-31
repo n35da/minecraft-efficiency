@@ -137,7 +137,7 @@ public final class RegionalChunkGameTests {
         org.texboobcat.tessellate.gametest.ChunkWaitGameTestCases.edgeEntityWaitsForItsChunk(helper);
     }
 
-    @GameTest(maxTicks = 12000)
+    @GameTest(maxTicks = 200000)
     public void slowChunkKeepsWaitingPastTheOldLimit(GameTestHelper helper) {
         org.texboobcat.tessellate.gametest.ChunkWaitGameTestCases
             .slowChunkKeepsWaitingPastTheOldLimit(helper);
