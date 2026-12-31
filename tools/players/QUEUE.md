@@ -1606,17 +1606,21 @@ including the "waited for loading chunks" and "slow tick" lines.
 }
 ```
 
-### q48-mt40-vs-mt39-crowded (runner)
-Six crowded runs, content mods, alternating mt.40 and mt.39 (items 1, 8 and 10). Runs after q47.
-Push the raw output only.
+### q48-mt41-travel-and-crowded (runner)
+Replaces the earlier q48 (not started): mt.40's fix for the travel freeze did not work (q47 run 1),
+and mt.41 fixes it (the waiting mob adds a loading ticket and no longer asks the game to fetch the
+chunk, which waited on the server thread). mt.41 passed every cloud check. First three travel runs
+on mt.41, to see whether the freeze is gone (compare with q47's mt.39 runs), then six crowded runs
+alternating mt.41 and mt.39. Push the raw output only, with the "waited for loading chunks" and
+"slow tick" lines.
 
 ```runner
 {
   "builds": {
-    "mt40": {
-      "run": 52873871629,
-      "artifact": "tessellate-26.3-20b5775aa0d02e829de55806aa07e06782184825",
-      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.40.jar",
+    "mt41": {
+      "run": 52879454419,
+      "artifact": "tessellate-26.3-568f8566353693895dae4620d0a7c0a5f6ef2669",
+      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.41.jar",
       "sha256": null
     },
     "mt39": {
@@ -1628,8 +1632,56 @@ Push the raw output only.
   },
   "runs": [
     {
-      "name": "1-crowded-mt40",
-      "build": "mt40",
+      "name": "1-travel-mt41",
+      "build": "mt41",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "2-travel-mt41",
+      "build": "mt41",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "3-travel-mt41",
+      "build": "mt41",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "4-crowded-mt41",
+      "build": "mt41",
       "bench": [
         "--scenarios",
         "crowded",
@@ -1644,7 +1696,7 @@ Push the raw output only.
       ]
     },
     {
-      "name": "2-crowded-mt39",
+      "name": "5-crowded-mt39",
       "build": "mt39",
       "bench": [
         "--scenarios",
@@ -1660,8 +1712,8 @@ Push the raw output only.
       ]
     },
     {
-      "name": "3-crowded-mt40",
-      "build": "mt40",
+      "name": "6-crowded-mt41",
+      "build": "mt41",
       "bench": [
         "--scenarios",
         "crowded",
@@ -1676,7 +1728,7 @@ Push the raw output only.
       ]
     },
     {
-      "name": "4-crowded-mt39",
+      "name": "7-crowded-mt39",
       "build": "mt39",
       "bench": [
         "--scenarios",
@@ -1692,8 +1744,8 @@ Push the raw output only.
       ]
     },
     {
-      "name": "5-crowded-mt40",
-      "build": "mt40",
+      "name": "8-crowded-mt41",
+      "build": "mt41",
       "bench": [
         "--scenarios",
         "crowded",
@@ -1708,7 +1760,7 @@ Push the raw output only.
       ]
     },
     {
-      "name": "6-crowded-mt39",
+      "name": "9-crowded-mt39",
       "build": "mt39",
       "bench": [
         "--scenarios",
@@ -1727,17 +1779,17 @@ Push the raw output only.
 }
 ```
 
-### q49-mt40-vs-mt39-spread (runner)
-Six spread runs, content mods, alternating mt.40 and mt.39 (items 8 and 10). Runs after q48.
-Push the raw output only.
+### q49-mt41-vs-mt39-spread (runner)
+Replaces the earlier q49 (not started): six spread runs, content mods, alternating mt.41 and
+mt.39. Runs after q48. Push the raw output only.
 
 ```runner
 {
   "builds": {
-    "mt40": {
-      "run": 52873871629,
-      "artifact": "tessellate-26.3-20b5775aa0d02e829de55806aa07e06782184825",
-      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.40.jar",
+    "mt41": {
+      "run": 52879454419,
+      "artifact": "tessellate-26.3-568f8566353693895dae4620d0a7c0a5f6ef2669",
+      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.41.jar",
       "sha256": null
     },
     "mt39": {
@@ -1749,8 +1801,8 @@ Push the raw output only.
   },
   "runs": [
     {
-      "name": "1-spread-mt40",
-      "build": "mt40",
+      "name": "1-spread-mt41",
+      "build": "mt41",
       "bench": [
         "--scenarios",
         "spread",
@@ -1781,8 +1833,8 @@ Push the raw output only.
       ]
     },
     {
-      "name": "3-spread-mt40",
-      "build": "mt40",
+      "name": "3-spread-mt41",
+      "build": "mt41",
       "bench": [
         "--scenarios",
         "spread",
@@ -1813,8 +1865,8 @@ Push the raw output only.
       ]
     },
     {
-      "name": "5-spread-mt40",
-      "build": "mt40",
+      "name": "5-spread-mt41",
+      "build": "mt41",
       "bench": [
         "--scenarios",
         "spread",
@@ -1848,24 +1900,24 @@ Push the raw output only.
 }
 ```
 
-### q50-mt40-crowded-6core (runner)
-One crowded run on mt.40 limited to 6 cores and 12 threads with a 6 GB heap, as in q38
-(item 1). Runs after q49. Push the raw output only.
+### q50-mt41-crowded-6core (runner)
+Replaces the earlier q50 (not started): one crowded run on mt.41 limited to 6 cores and 12
+threads with a 6 GB heap. Runs after q49. Push the raw output only.
 
 ```runner
 {
   "builds": {
-    "mt40": {
-      "run": 52873871629,
-      "artifact": "tessellate-26.3-20b5775aa0d02e829de55806aa07e06782184825",
-      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.40.jar",
+    "mt41": {
+      "run": 52879454419,
+      "artifact": "tessellate-26.3-568f8566353693895dae4620d0a7c0a5f6ef2669",
+      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.41.jar",
       "sha256": null
     }
   },
   "runs": [
     {
       "name": "1-crowded-6core",
-      "build": "mt40",
+      "build": "mt41",
       "bench": [
         "--scenarios",
         "crowded",
@@ -1887,24 +1939,24 @@ One crowded run on mt.40 limited to 6 cores and 12 threads with a 6 GB heap, as 
 }
 ```
 
-### q51-mt40-soak-90 (runner)
-One 90-minute spread run on mt.40 with the content mods, then a 1200-tick sprint (items 1 and 4).
-Runs after q50. Push the raw output and the heap-after-GC file only.
+### q51-mt41-soak-90 (runner)
+Replaces the earlier q51 (not started): one 90-minute spread run on mt.41 with the content mods,
+then a 1200-tick sprint. Runs after q50. Push the raw output and the heap-after-GC file only.
 
 ```runner
 {
   "builds": {
-    "mt40": {
-      "run": 52873871629,
-      "artifact": "tessellate-26.3-20b5775aa0d02e829de55806aa07e06782184825",
-      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.40.jar",
+    "mt41": {
+      "run": 52879454419,
+      "artifact": "tessellate-26.3-568f8566353693895dae4620d0a7c0a5f6ef2669",
+      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.41.jar",
       "sha256": null
     }
   },
   "runs": [
     {
       "name": "1-spread-soak-90",
-      "build": "mt40",
+      "build": "mt41",
       "bench": [
         "--scenarios",
         "spread",
