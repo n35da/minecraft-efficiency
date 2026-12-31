@@ -76,6 +76,7 @@ jobs:
             echo "=================== $d"
             sed -n '/=== tessellate regions/,/=== tessellate violations/p;/=== tessellate demoted/,/=== tessellate parallel/p' "$d/reports.txt" | cut -c1-400
           done
+          python tools/players/pack_functions.py build/pc/1201/homestead
           find build/pc -name '*.sparkprofile' -printf '%T@ %p\n' | sort -n | cut -d' ' -f2- | while read -r p; do
             echo "=================== $p"
             python tools/players/pack_breakdown.py "$p" ${map:+--mappings "$map"} --min 0.8
