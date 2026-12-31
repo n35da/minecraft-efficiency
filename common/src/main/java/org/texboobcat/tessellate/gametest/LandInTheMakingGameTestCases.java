@@ -60,6 +60,15 @@ public final class LandInTheMakingGameTestCases {
         }, 5_000);
         helper.assertTrue(step == unfinished, "an ask for an earlier step got " + step);
 
+        Boolean loaded = elsewhere(() -> {
+            boolean[] found = new boolean[1];
+            LandInTheMaking.during(land, () -> found[0] = level.getChunkSource().getChunk(
+                far.x, far.z, ChunkStatus.FULL, false) != null);
+            return found[0];
+        }, 5_000);
+        helper.assertTrue(Boolean.FALSE.equals(loaded),
+            "land in the making passed for loaded land: " + loaded);
+
         BlockState written = elsewhere(() -> {
             LandInTheMaking.during(land,
                 () -> level.setBlock(pos, Blocks.STONE.defaultBlockState(), 3));

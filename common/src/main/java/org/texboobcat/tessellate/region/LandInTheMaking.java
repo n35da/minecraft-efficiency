@@ -87,6 +87,16 @@ public final class LandInTheMaking {
         return chunk instanceof LevelChunk ? chunk : null;
     }
 
+    // Whether this thread is making this chunk, so that it can't be finished yet.
+    public static boolean unfinishedHere(ServerLevel level, int x, int z) {
+        LandInTheMaking current = CURRENT.get();
+        if (current == null || current.land.getLevel() != level || !current.land.hasChunk(x, z)) {
+            return false;
+        }
+        ChunkAccess chunk = current.land.getChunk(x, z, ChunkStatus.EMPTY, false);
+        return chunk instanceof ProtoChunk && !(chunk instanceof ImposterProtoChunk);
+    }
+
     private static void tell(int x, int z) {
         ANSWERED.incrementAndGet();
         if (TOLD.compareAndSet(false, true)) {

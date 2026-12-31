@@ -708,7 +708,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
                                          CallbackInfoReturnable<ChunkAccess> cir) {
         if (!RegionWorkers.isWorkerThread()) {
             if (RegionTracker.shuttingDown() && Thread.currentThread() != this.mainThread) {
-                if (tessellate$askTheLandInTheMaking(x, z, status, cir)) {
+                if (tessellate$askTheLandInTheMaking(x, z, status, load, cir)) {
                     return;
                 }
                 cir.setReturnValue(org.texboobcat.tessellate.region.StoppingRequests.ask(
@@ -716,7 +716,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
                 return;
             }
             if (Thread.currentThread() != this.mainThread) {
-                tessellate$askTheLandInTheMaking(x, z, status, cir);
+                tessellate$askTheLandInTheMaking(x, z, status, load, cir);
                 return;
             }
             tessellate$waitInsteadOfBlocking(x, z, status, load);
@@ -728,7 +728,14 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
 
     @Unique
     private boolean tessellate$askTheLandInTheMaking(int x, int z, ChunkStatus status,
-            CallbackInfoReturnable<ChunkAccess> cir) {
+            boolean load, CallbackInfoReturnable<ChunkAccess> cir) {
+        // "Only if it is loaded" gets nothing for land that isn't finished.
+        if (!load && status == ChunkStatus.FULL
+                && org.texboobcat.tessellate.region.LandInTheMaking.unfinishedHere(
+                    this.level, x, z)) {
+            cir.setReturnValue(null);
+            return true;
+        }
         ChunkAccess chunk = org.texboobcat.tessellate.region.LandInTheMaking.answer(
             this.level, x, z, status);
         if (chunk == null) {
