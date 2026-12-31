@@ -251,6 +251,20 @@ def summon_villagers(server, x, z):
 JOBLESS = "@e[tag=stvil,nbt={VillagerData:{profession:\"minecraft:none\"}}%s]"
 
 
+def village_state(server, x, z):
+    """Which job sites are taken according to the game, and what each villager remembers."""
+    sites = ",".join(f"[{x + 6 + (i % 6) * 4},{z - 12 + (i // 6) * 6}]" for i in range(12))
+    taken = server.command(f"script run map([{sites}], [_:0, _:1, poi(_:0, {Y + 1}, _:1)])",
+                           r" = |rror", 30)
+    who = f"@e[tag=stvil,x={x - 48},y=0,z={z - 48},dx=95,dy=319,dz=95]"
+    memory = "query(_, 'nbt', 'Brain.memories.\"minecraft:%s\".value')"
+    villagers = server.command(
+        f"script run map(entity_selector('{who}'), [round(query(_, 'x')), round(query(_, 'z')), "
+        f"query(_, 'nbt', 'VillagerData.profession'), {memory % 'job_site'}, "
+        f"{memory % 'potential_job_site'}])", r" = |rror", 30)
+    return {"sites": taken, "villagers": villagers}
+
+
 def many_villages(server, args, data):
     """Many villages at once, several times over: how often does a villager find no job in the time
     the smoke gives it? With one village a run, a rare miss can't be told from a fault."""
@@ -277,6 +291,13 @@ def many_villages(server, args, data):
             curve.append((round(time.time() - start), left))
             if left == 0:
                 break
+            if left <= 3 and len(curve) % 6 == 0:
+                for x, z in spots:
+                    box = f",x={x - 48},y=0,z={z - 48},dx=95,dy=319,dz=95"
+                    if es.count(server, JOBLESS % box):
+                        state = village_state(server, x, z)
+                        print(f"  waiting, round {n}, {curve[-1]}, village {x} {z}: "
+                              f"{json.dumps(state)}", flush=True)
         es.mspt(server, data)
         stuck = []
         for x, z in spots:
@@ -287,7 +308,8 @@ def many_villages(server, args, data):
                                        r"has the following entity data|No entity", 30)
                 where = server.command(f"data get entity {JOBLESS % (box + ',limit=1')} Pos",
                                        r"has the following entity data|No entity", 30)
-                stuck.append({"village": (x, z), "jobless": left, "brain": brain, "pos": where})
+                stuck.append({"village": (x, z), "jobless": left, "brain": brain, "pos": where,
+                              "state": village_state(server, x, z)})
         rounds.append({"curve": curve, "stuck": stuck, "alive": es.count(server, "@e[tag=stvil]")})
         print(f"  round {n}: {json.dumps(rounds[-1])}", flush=True)
         server.command("kill @e[tag=stvil]", r"(?i)killed|no entity", 30)
