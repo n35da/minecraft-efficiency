@@ -568,7 +568,8 @@ class NeoServer(ps.Server):
         self.cwd = Path(cwd)
         self.lines = ps.queue.Queue()
         self.log = open(log_path, "w", encoding="utf-8", errors="replace")
-        args_file = next(self.cwd.glob("libraries/net/neoforged/neoforge/*/unix_args.txt"))
+        name = "win_args.txt" if os.name == "nt" else "unix_args.txt"
+        args_file = next(self.cwd.glob(f"libraries/net/neoforged/neoforge/*/{name}"))
         self.proc = ps.subprocess.Popen(
             [java, f"-Xms{xmx}", f"-Xmx{xmx}", "-Dtessellate.stallSeconds=20", *jvm_extra,
              f"@{args_file.relative_to(self.cwd).as_posix()}", "nogui"],
