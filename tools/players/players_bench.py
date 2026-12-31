@@ -605,11 +605,19 @@ def scenario_travel(server, args, log):
         spawn_fake(server, name, sx + dx * 64, sz + dz * 64, "creative", ["bench_travel"], log)
         server.command(f"tp {name} {sx + dx * 64} 180 {sz + dz * 64}", wait=0.3)
         names.append((name, dx, dz))
-    state = {"next": time.time()}
+    state = {"next": time.time(), "pending": False}
+    # With --travel-paced, a new batch of moves goes out only after the server has run the last
+    # one (it answers the `list` sent after each batch). Without it, moves go out every
+    # TRAVEL_INTERVAL by the wall clock, so while a tick waits for terrain the console queues more
+    # teleports into new terrain, all run in the next tick: a slow tick makes the next one slower.
+    listed = re.compile(r"There are \d+ of a max")
 
     def tick():
         now = time.time()
-        if now >= state["next"]:
+        lines = server.drain()
+        if state["pending"] and any(listed.search(line) for line in lines):
+            state["pending"] = False
+        if now >= state["next"] and not state["pending"]:
             for name, dx, dz in names:
                 step_x = TRAVEL_STEP * dx
                 step_z = TRAVEL_STEP * dz
@@ -618,7 +626,9 @@ def scenario_travel(server, args, log):
                     step_z = round(step_z * 0.7071)
                 server.send(f"execute as {name} at @s run tp @s ~{step_x} 180 ~{step_z}")
             state["next"] = now + TRAVEL_INTERVAL
-            server.drain()
+            if args.travel_paced:
+                server.send("list")
+                state["pending"] = True
         time.sleep(0.05)
     # Movement is driven by wall-clock time, so `tick sprint` would not mean the same thing.
     return tick, False
@@ -1471,6 +1481,8 @@ def main():
     p.add_argument("--seed", type=int, default=20261217)
     p.add_argument("--crowd-players", type=int, default=40)
     p.add_argument("--travel-players", type=int, default=8)
+    p.add_argument("--travel-paced", action="store_true",
+                   help="travel: send the next moves only once the server has run the last ones")
     p.add_argument("--spread-players", type=int, default=16)
     p.add_argument("--spark-profile", action="store_true",
                    help="profile all threads with spark during the measurement and save it")
