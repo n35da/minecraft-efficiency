@@ -177,6 +177,11 @@ def fetch_pack(spec, mc, folder):
         if overlay.resolve() not in dest.parents:
             raise SystemExit(f"unsafe path in the pack: {entry['path']}")
         ps.fetch(entry["downloads"][0], dest)
+    hosts = {}
+    for entry in index["files"]:
+        host = urllib.parse.urlparse(entry["downloads"][0]).hostname
+        hosts[host] = hosts.get(host, 0) + entry.get("fileSize", 0)
+    print("== pack downloads: " + ", ".join(f"{h} {n / 1e6:.0f} MB" for h, n in hosts.items()))
     # The variants copy mods themselves.
     jars = [Path(shutil.move(j, folder / j.name)) for j in sorted((overlay / "mods").glob("*.jar"))]
     jars, added = add_needed(jars, client_only)
