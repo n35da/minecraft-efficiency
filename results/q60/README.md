@@ -13,5 +13,7 @@ Written by run_entry.py at 2026-12-31T19:13:27+00:00 (UTC). Raw numbers only; no
 
 - Scripts at `2923ed3`. No game open; other programs used at most 0.4 of 16 threads (`other-programs-load.txt`).
 - **No freeze in the three 10-minute travel runs.** Every run ended by itself with a clean save, and no stall file was written. No race, serial fallback or `OutOfMemoryError`.
+- **The fix was used in all three travel runs.** Each logged once (13:34:24, 13:46:02, 13:59:24): `a mod asked for the chunk at -736 15 while that land was being made, which freezes a server for good; it is answered from the unfinished land`. The full line is in `self-wait-excerpt.txt` of each travel run. It is told once per run, so the number of such requests is not known.
+- That is the same chunk as in q59's freeze: the Zombie Nautilus logged one second before it stood at x=-11775.14, z=246.98, which is chunk -736 15.
 - Seconds from "Stopping the server" to "All dimensions are saved": 6, 6, 6, 4 for runs 1 to 4.
 - "Can't keep up" lines: 5, 3, 4, 5 for runs 1 to 4.
