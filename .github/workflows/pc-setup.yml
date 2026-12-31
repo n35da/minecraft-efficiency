@@ -25,9 +25,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: ubuntu-latest, server: plain, xmx: 4G, setup: "", scenarios: "crowded,spread"}
-          - {os: windows-latest, server: plain, xmx: 4G, setup: "", scenarios: "crowded,spread"}
-          - {os: ubuntu-latest, server: homestead, xmx: 9G, setup: "--homestead --no-plain", scenarios: crowded}
+          - {os: ubuntu-latest, server: plain, xmx: 4G, pregen: 400, setup: "", scenarios: "crowded,spread"}
+          - {os: windows-latest, server: plain, xmx: 4G, pregen: 400, setup: "", scenarios: "crowded,spread"}
+          - {os: ubuntu-latest, server: homestead, xmx: 9G, pregen: 2500, setup: "--homestead --no-plain --pregen-hours 0.1", scenarios: crowded}
     name: pc-setup (${{ matrix.os }}, ${{ matrix.server }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
@@ -56,7 +56,7 @@ jobs:
         run: |
           mkdir -p build/pc && echo "eula=true" > build/pc/eula.txt
           python tools/players/setup_server.py --root build/pc/1201 --eula-from build/pc/eula.txt \
-            --pregen 400 --xmx ${{ matrix.xmx }} ${{ matrix.setup }} --queue-repo build/pc/queue --results build/pc/results --jars build/pc/jars
+            --pregen ${{ matrix.pregen }} --xmx ${{ matrix.xmx }} ${{ matrix.setup }} --queue-repo build/pc/queue --results build/pc/results --jars build/pc/jars
           cat build/pc/1201/runner-${{ matrix.server }}.json
       - name: Run a queue entry on it
         env:

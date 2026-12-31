@@ -23,6 +23,7 @@ one. It writes only below --root. The EULA answer is copied from the owner's own
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -102,8 +103,16 @@ def first_start(server, java, args, chunky):
             run.command("chunky center 0 0", r"(?i)center", 30)
             run.command(f"chunky radius {args.pregen}", r"(?i)radius", 30)
             run.command("chunky start", r"(?i)started|already", 60)
-            if run.wait_for(r"Task finished for", args.pregen_hours * 3600) is None:
-                raise SystemExit(f"{server.name}: the terrain was not finished in time")
+            finished = run.wait_for(r"Task finished for", args.pregen_hours * 3600)
+            progress = re.findall(r"Task (?:running|finished) for .*",
+                                  Path(run.log.name).read_text(errors="replace"))
+            print(f"== {server.name}: {progress[-1] if progress else 'no terrain report'}")
+            if finished is None:
+                # Chunky works outwards from the centre, so what is missing is the outer edge.
+                print(f"== {server.name}: time is up; going on with the terrain made so far")
+                run.command("chunky pause", r"(?i)paus|stopp|no tasks", 60)
+                run.command("chunky cancel", r"(?i)confirm|no tasks", 30)
+                run.command("chunky confirm", r"(?i)cancel|nothing|no ", 30)
         if run.command("save-all flush", r"Saved the game", 600) is None:
             raise SystemExit(f"{server.name}: the world was not saved")
         run.send("stop")
@@ -136,7 +145,8 @@ def main():
     p.add_argument("--plain", action=argparse.BooleanOptionalAction, default=True)
     p.add_argument("--pregen", type=int, default=2500,
                    help="radius in blocks generated once with Chunky; 0 for none")
-    p.add_argument("--pregen-hours", type=float, default=6)
+    p.add_argument("--pregen-hours", type=float, default=1.5,
+                   help="stop generating after this long and keep what there is")
     p.add_argument("--seed", default="20260316")
     p.add_argument("--xmx", default="8G")
     p.add_argument("--queue-repo", type=Path, default=Path("repo"))
