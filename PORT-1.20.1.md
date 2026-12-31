@@ -18,4 +18,8 @@ Different from the 26.3 version:
 - mt.41's wait for unloaded chunks uses its own ticket type (30 s, renewed on every ask).
 - Not ported because 1.20.1 has nothing like them: the locator-bar and path-type-cache fixes, and
   the fixes for Waystones and WorldWeaver.
-- The game tests and the smoke tests in `tools/ci` still need porting.
+- The smoke tests in `tools/ci` use Carpet 1.4.112 for `/tick freeze`, `/tick step` and
+  `/tick warp`, which 1.20.1 lacks. The mod asks Carpet whether the game is frozen.
+- `mainThreadEntities` takes `modid:*` as well. `create:*` and `mca:*` are on the main thread by
+  default.
+- Not ported yet: `crowd_profile.py` and the player tests in `tools/players`.
