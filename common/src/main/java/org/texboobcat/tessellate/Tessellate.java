@@ -47,6 +47,7 @@ public final class Tessellate {
 
         LifecycleEvent.SERVER_STARTED.register(server -> {
             org.texboobcat.tessellate.diag.StallWatchdog.start(java.nio.file.Path.of("").toAbsolutePath());
+            org.texboobcat.tessellate.diag.JavaOptionsHint.log();
             CompatibilityReporter.setServer(server);
             applyRemoteCompatibilityRules();
             reportConfiguredBlockEntities();

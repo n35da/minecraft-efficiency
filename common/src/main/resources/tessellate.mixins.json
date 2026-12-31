@@ -15,7 +15,9 @@
     "CollectingNeighborUpdaterAccessor",
     "EntityCallbacksMixin",
     "EntityMixin",
+    "EntitySelectorMixin",
     "EntitySelectorParserMixin",
+    "EntityTagsMixin",
     "EntityTrackerMixin",
     "FluidRandomTickMixin",
     "EntityLookupMixin",
@@ -71,6 +73,7 @@
     "timing.ServerLevelTimingMixin",
     "accessor.LevelChunkAccessor",
     "accessor.RandomizableContainerAccessor",
+    "accessor.ScoreboardAccessor",
     "accessor.DistanceManagerAccessor"
   ],
   "client": [],

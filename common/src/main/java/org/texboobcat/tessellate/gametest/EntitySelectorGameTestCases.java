@@ -9,10 +9,17 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.scores.Objective;
+import net.minecraft.world.scores.Scoreboard;
+import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
 // Selectors ask for tags first (EntitySelectorParserMixin). They must still find the same
 // entities in the same order as asking every question of every entity, dead ones left out.
@@ -58,6 +65,48 @@ public final class EntitySelectorGameTestCases {
         List<? extends Entity> untagged = find(level, "@e[tag=]");
         helper.assertTrue(!untagged.isEmpty() && untagged.stream().allMatch(e -> e.getTags().isEmpty()),
             "tag= must find entities without a tag");
+        helper.succeed();
+    }
+
+    // EntitySelectorMixin ends a search that cannot find anything. It must start to find as soon as
+    // there is something, however the tag or the score got there.
+    public static void needsAreSeenAsSoonAsTheyAreMet(GameTestHelper helper)
+            throws CommandSyntaxException {
+        ServerLevel level = helper.getLevel();
+        String name = "nq_" + Long.toHexString(helper.absolutePos(BlockPos.ZERO).asLong());
+        Mob mob = helper.spawn(EntityType.SHEEP, new BlockPos(1, 1, 1));
+        mob.setNoAi(true);
+
+        String byTag = "@e[tag=" + name + "]";
+        check(helper, level, byTag, e -> e.getTags().contains(name), 0);
+        // Not through addTag, as some mods do.
+        mob.getTags().add(name);
+        check(helper, level, byTag, e -> e.getTags().contains(name), 1);
+        check(helper, level, "@e[tag=" + name + ",tag=" + name + "_other]", e -> false, 0);
+
+        String loadedTag = name + "_loaded";
+        CompoundTag saved = mob.saveWithoutId(new CompoundTag());
+        ListTag tags = new ListTag();
+        tags.add(StringTag.valueOf(loadedTag));
+        saved.put("Tags", tags);
+        mob.load(saved);
+        check(helper, level, "@e[type=sheep,tag=" + loadedTag + "]", e -> e == mob, 1);
+
+        Scoreboard scoreboard = level.getScoreboard();
+        String byScore = "@e[scores={" + name + "=1..}]";
+        check(helper, level, byScore, e -> false, 0);
+        Objective objective = scoreboard.addObjective(name, ObjectiveCriteria.DUMMY,
+            Component.literal(name), ObjectiveCriteria.RenderType.INTEGER);
+        try {
+            check(helper, level, byScore, e -> false, 0);
+            scoreboard.getOrCreatePlayerScore(mob.getScoreboardName(), objective).setScore(3);
+            check(helper, level, byScore, e -> e == mob, 1);
+            check(helper, level, "@e[scores={" + name + "=..2}]", e -> false, 0);
+            scoreboard.resetPlayerScore(mob.getScoreboardName(), objective);
+            check(helper, level, byScore, e -> false, 0);
+        } finally {
+            scoreboard.removeObjective(objective);
+        }
         helper.succeed();
     }
 

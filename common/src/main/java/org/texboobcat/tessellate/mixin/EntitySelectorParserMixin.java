@@ -1,18 +1,24 @@
 package org.texboobcat.tessellate.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.mojang.brigadier.StringReader;
 import java.util.Set;
 import java.util.function.Predicate;
+import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 import org.objectweb.asm.Opcodes;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.texboobcat.tessellate.region.SelectorNeeds;
 
 // A selector such as @e[tag=x] asks every entity of the server a list of questions, and entity
 // tags are the cheapest and the most selective one. Vanilla asks first whether the entity is
@@ -39,6 +45,14 @@ public abstract class EntitySelectorParserMixin {
     private Predicate<Entity> tessellate$tags;
     @Unique
     private boolean tessellate$keepOrder;
+    @Unique
+    private int tessellate$optionStart;
+    @Unique
+    private final SelectorNeeds tessellate$needs = new SelectorNeeds();
+
+    @Shadow
+    @Final
+    private StringReader reader;
 
     @ModifyArg(method = "parseOptions", index = 1, at = @At(value = "INVOKE",
         target = "Lnet/minecraft/commands/arguments/selector/options/EntitySelectorOptions;get("
@@ -47,6 +61,7 @@ public abstract class EntitySelectorParserMixin {
             + "EntitySelectorOptions$Modifier;"))
     private String tessellate$startOption(String name) {
         this.tessellate$option = name;
+        this.tessellate$optionStart = this.reader.getCursor();
         if (!TESSELLATE$ONLY_ANSWERS.contains(name)) {
             this.tessellate$keepOrder = true;
         }
@@ -55,6 +70,10 @@ public abstract class EntitySelectorParserMixin {
 
     @Inject(method = "addPredicate", at = @At("HEAD"), cancellable = true)
     private void tessellate$askTagsFirst(Predicate<Entity> predicate, CallbackInfo ci) {
+        if (this.tessellate$option != null && !this.tessellate$keepOrder) {
+            this.tessellate$needs.read(this.tessellate$option + this.reader.getString()
+                .substring(this.tessellate$optionStart, this.reader.getCursor()));
+        }
         if (!"tag".equals(this.tessellate$option) || this.tessellate$keepOrder) {
             return;
         }
@@ -73,5 +92,12 @@ public abstract class EntitySelectorParserMixin {
             + "EntitySelectorParser;predicate:Ljava/util/function/Predicate;"))
     private Predicate<Entity> tessellate$joinTags(Predicate<Entity> rest) {
         return this.tessellate$tags == null ? rest : this.tessellate$tags.and(rest);
+    }
+
+    @Inject(method = "getSelector", at = @At("RETURN"))
+    private void tessellate$passNeedsOn(CallbackInfoReturnable<EntitySelector> cir) {
+        if (!this.tessellate$needs.isEmpty()) {
+            ((SelectorNeeds.Holder) cir.getReturnValue()).tessellate$setNeeds(this.tessellate$needs);
+        }
     }
 }
