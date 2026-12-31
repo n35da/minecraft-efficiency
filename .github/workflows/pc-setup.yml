@@ -28,6 +28,8 @@ jobs:
           - {os: ubuntu-latest, server: plain, xmx: 4G, pregen: 64, setup: "", scenarios: "travel"}
           - {os: windows-latest, server: plain, xmx: 4G, pregen: 64, setup: "", scenarios: "crowded,spread"}
           - {os: ubuntu-latest, server: homestead, xmx: 9G, pregen: 288, setup: "--homestead --no-plain --pregen-hours 0.15", scenarios: crowded}
+          # Goes on from a setup that stopped in the middle of the pack, as it did on the PC.
+          - {os: windows-latest, server: homestead, xmx: 9G, pregen: 48, setup: "--homestead --no-plain --pregen-hours 0.1", scenarios: crowded, stopped: true}
     name: pc-setup (${{ matrix.os }}, ${{ matrix.server }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
@@ -48,6 +50,30 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: true
+      - name: Test the downloads
+        run: python tools/ci/test_fetch.py
+      - name: Stop a first setup in the middle of the pack
+        if: ${{ matrix.stopped }}
+        run: |
+          python - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path[:0] = ["tools/players", "tools/ci"]
+          import modded_smoke as ms, pause_smoke as ps, setup_server as setup
+          whole = ps.fetch
+          def fetch(url, dest, *listed):
+              whole(url, dest, *listed)
+              if Path(dest).name == "twigs-3.1.0-fabric.jar":
+                  with open(dest, "r+b") as f:
+                      f.truncate(2097152)
+                  sys.exit(0)
+              return dest
+          ps.fetch = fetch
+          ms.fetch_pack(setup.PACK, setup.MC, Path("build/pc/1201/downloads/pack"))
+          sys.exit("the pack no longer has the file this stops at")
+          PY
+          find build/pc/1201 -type f | wc -l
+          ls -l build/pc/1201/downloads/pack/overlay/mods/twigs-3.1.0-fabric.jar
       - name: Build the Fabric jar
         run: bash ./gradlew :fabric:build -x test --no-daemon --stacktrace
       - name: Build a server folder

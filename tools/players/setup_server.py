@@ -65,7 +65,7 @@ def carpet_jar(downloads):
 
 def newest(slug, downloads):
     _, file = ms.pick_version(slug, "", MC)
-    return ps.fetch(file["url"], downloads / file["filename"])
+    return ps.fetch_listed(file, downloads / file["filename"])
 
 
 def mod_ids(jar):
@@ -184,7 +184,7 @@ def main():
         for spec in PACK_ADD:
             slug, _, number = spec.partition("@")
             _, file = ms.pick_version(slug, number, MC)
-            pack.append(ps.fetch(file["url"], downloads / file["filename"]))
+            pack.append(ps.fetch_listed(file, downloads / file["filename"]))
     base, base_mods = ps.prepare_base(argparse.Namespace(
         workdir=downloads, mc=MC, loader=loader or "newest", java=java,
         fabric_api=props["fabric_api_version"].strip(),

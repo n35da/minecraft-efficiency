@@ -152,7 +152,7 @@ def fetch_pack(spec, mc, folder):
     slug, _, number = spec.partition("@")
     version, file = pick_version(slug, number, mc)
     print(f"== pack {slug} {version['version_number']} {file['filename']}", flush=True)
-    archive = ps.fetch(file["url"], folder / file["filename"])
+    archive = ps.fetch_listed(file, folder / file["filename"])
     overlay = folder / "overlay"
     client_only = []
     with zipfile.ZipFile(archive) as z:
@@ -167,16 +167,22 @@ def fetch_pack(spec, mc, folder):
                     raise SystemExit(f"unsafe path in the pack: {info.filename}")
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(z.read(info))
+    moved = set()
     for entry in index["files"]:
+        listed = (entry["downloads"][0], entry.get("fileSize"), entry.get("hashes"))
+        name = Path(entry["path"]).name
         if entry.get("env", {}).get("server") == "unsupported":
             if entry["path"].startswith("mods/"):
-                client_only.append(ps.fetch(entry["downloads"][0],
-                                            folder / "client" / Path(entry["path"]).name))
+                client_only.append(ps.fetch(listed[0], folder / "client" / name, *listed[1:]))
             continue
         dest = (overlay / entry["path"]).resolve()
         if overlay.resolve() not in dest.parents:
             raise SystemExit(f"unsafe path in the pack: {entry['path']}")
-        ps.fetch(entry["downloads"][0], dest)
+        if entry["path"] == f"mods/{name}" and ps.intact(folder / name, *listed[1:]):
+            moved.add(folder / name)  # an earlier run got as far as moving it, below
+            dest.unlink(missing_ok=True)
+            continue
+        ps.fetch(listed[0], dest, *listed[1:])
     hosts = {}
     for entry in index["files"]:
         host = urllib.parse.urlparse(entry["downloads"][0]).hostname
@@ -188,7 +194,10 @@ def fetch_pack(spec, mc, folder):
             events[event] = events.get(event, 0) + 1
     print(f"== pack: script events {events}")  # scripts share one engine, whatever region calls
     # The variants copy mods themselves.
-    jars = [Path(shutil.move(j, folder / j.name)) for j in sorted((overlay / "mods").glob("*.jar"))]
+    for j in (overlay / "mods").glob("*.jar"):
+        os.replace(j, folder / j.name)
+        moved.add(folder / j.name)
+    jars = sorted(moved)
     jars, added = add_needed(jars, client_only)
     loader = index["dependencies"].get("fabric-loader")
     print(f"== pack: {len(jars)} server mod(s), {len(client_only) - len(added)} client-only "
@@ -515,7 +524,7 @@ def main():
             slug, _, number = spec.partition("@")
             version, file = pick_version(slug, number, args.mc)
             print(f"== added {slug} {version['version_number']} {file['filename']}", flush=True)
-            pack.append(ps.fetch(file["url"], folder / file["filename"]))
+            pack.append(ps.fetch_listed(file, folder / file["filename"]))
     base, base_mods = ps.prepare_base(args)
     if args.newest_fabric_api:
         # Content mods often need a newer Fabric API than the one the build pins; a modded server

@@ -30,6 +30,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: Test the test tools' downloads
+        run: python3 tools/ci/test_fetch.py
       - name: Build and unit tests
         id: build
         run: bash ./gradlew build --continue --no-daemon --stacktrace

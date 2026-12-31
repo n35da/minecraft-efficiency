@@ -7,6 +7,8 @@ command goes unanswered takes thread dumps with jstack before killing the server
 Stdlib only. Meant for CI, where Mojang's and Fabric's servers can be reached.
 """
 import argparse
+import hashlib
+import http.client
 import json
 import os
 import queue
@@ -17,26 +19,99 @@ import sys
 import threading
 import time
 import urllib.request
+import zipfile
 from pathlib import Path
 
 META = "https://meta.fabricmc.net/v2/versions"
 
 
-def fetch(url, dest):
+FETCH_TRIES = 6
+FETCH_TIMEOUT = 60     # seconds without a single byte
+FETCH_PAUSE = 5        # seconds before the second try; doubles after each
+
+
+def sha_matches(path, hashes):
+    """Compares with the strongest hash Modrinth gives; True when it gives none."""
+    for kind in ("sha512", "sha1"):
+        if hashes and hashes.get(kind):
+            with open(path, "rb") as f:
+                return hashlib.file_digest(f, kind).hexdigest() == hashes[kind].lower()
+    return True
+
+
+def intact(path, size=None, hashes=None):
+    """Whether a downloaded file is there and whole. Without a size or hash to compare with, a
+    jar or zip is whole when its table of contents, which is at its end, is there."""
+    if not path.is_file() or path.stat().st_size == 0:
+        return False
+    if size is not None and path.stat().st_size != size:
+        return False
+    if hashes:
+        return sha_matches(path, hashes)
+    return path.suffix not in (".jar", ".zip", ".mrpack") or zipfile.is_zipfile(path)
+
+
+def retrying(what, action):
+    """Runs action again after a timeout, a lost connection or a damaged download. A web page
+    that is not there (a 4xx answer) fails at once."""
+    pause = FETCH_PAUSE
+    for attempt in range(1, FETCH_TRIES + 1):
+        try:
+            return action()
+        except (OSError, http.client.HTTPException, ValueError) as exc:
+            code = getattr(exc, "code", None)
+            if attempt == FETCH_TRIES or (code and code < 500 and code not in (408, 429)):
+                raise
+            print(f"== {what}: {exc!r}; trying again in {pause} s "
+                  f"({attempt} of {FETCH_TRIES} tries failed)", flush=True)
+            time.sleep(pause)
+            pause *= 2
+
+
+def fetch(url, dest, size=None, hashes=None):
+    """Downloads url to dest, unless a whole copy is there already. The file gets its name only
+    once it is complete, so a download that was stopped is never taken for a good one."""
     dest = Path(dest)
-    if dest.exists() and dest.stat().st_size > 0:
+    if intact(dest, size, hashes):
         return dest
+    if dest.exists():
+        print(f"== {dest.name}: the copy here is damaged or cut short; fetching it again",
+              flush=True)
     dest.parent.mkdir(parents=True, exist_ok=True)
-    req = urllib.request.Request(url, headers={"User-Agent": "tessellate-ci"})
-    with urllib.request.urlopen(req, timeout=120) as r, open(dest, "wb") as f:
-        shutil.copyfileobj(r, f)
-    return dest
+    part = dest.with_name(dest.name + ".part")
+
+    def download():
+        req = urllib.request.Request(url, headers={"User-Agent": "tessellate-ci"})
+        with urllib.request.urlopen(req, timeout=FETCH_TIMEOUT) as r, open(part, "wb") as f:
+            shutil.copyfileobj(r, f)
+            length = r.headers.get("Content-Length")
+        got = part.stat().st_size
+        if length is not None and got != int(length):
+            raise OSError(f"got {got} of {length} bytes")
+        if size is not None and got != size:
+            raise OSError(f"got {got} bytes, the list says {size}")
+        if not sha_matches(part, hashes):
+            raise OSError("the file's hash is not the one in the list")
+        os.replace(part, dest)
+        return dest
+
+    try:
+        return retrying(dest.name, download)
+    finally:
+        part.unlink(missing_ok=True)
+
+
+def fetch_listed(file, dest):
+    """Downloads a file as Modrinth lists it, checked against the listed size and hash."""
+    return fetch(file["url"], dest, file.get("size"), file.get("hashes"))
 
 
 def fetch_json(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "tessellate-ci"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.load(r)
+    def ask():
+        req = urllib.request.Request(url, headers={"User-Agent": "tessellate-ci"})
+        with urllib.request.urlopen(req, timeout=FETCH_TIMEOUT) as r:
+            return json.load(r)
+    return retrying(url.split("?")[0], ask)
 
 
 class Server:
@@ -327,7 +402,39 @@ def fetch_spark(args, base):
         raise RuntimeError(f"no spark build for {args.mc} on Modrinth")
     f = next(x for x in versions[0]["files"] if x.get("primary")) if any(
         x.get("primary") for x in versions[0]["files"]) else versions[0]["files"][0]
-    return fetch(f["url"], base / "extra" / f["filename"])
+    return fetch_listed(f, base / "extra" / f["filename"])
+
+
+def cache_ready(cache):
+    """The launcher has fetched Minecraft and its libraries once the server itself has started
+    far enough to ask for the EULA."""
+    log = cache / "logs" / "latest.log"
+    return (cache / "server.jar").exists() and log.exists() \
+        and "eula" in log.read_text(encoding="utf-8", errors="replace").lower()
+
+
+def fill_server_cache(java, base):
+    """Lets the launcher download the Minecraft server once; each variant starts from a copy."""
+    cache = base / "server-cache"
+    if cache_ready(cache):
+        return
+
+    def fill():
+        # What a stopped download left behind would be used as it is.
+        shutil.rmtree(cache, ignore_errors=True)
+        cache.mkdir(parents=True)
+        shutil.copy(base / "fabric-server-launch.jar", cache)
+        (cache / "eula.txt").write_text("eula=false\n")
+        try:
+            out = subprocess.run([java, "-jar", "fabric-server-launch.jar", "nogui"], cwd=cache,
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                                 errors="replace", timeout=600).stdout
+        except subprocess.TimeoutExpired:
+            raise OSError("the launcher did not finish in 10 minutes") from None
+        if not cache_ready(cache):
+            raise OSError(f"the launcher stopped early: {out[-1500:]}")
+
+    retrying("the Minecraft server's own files", fill)
 
 
 def prepare_base(args):
@@ -346,14 +453,7 @@ def prepare_base(args):
     arch = args.architectury
     fetch(f"https://maven.architectury.dev/dev/architectury/architectury-fabric/{arch}/"
           f"architectury-fabric-{arch}.jar", mods / f"architectury-fabric-{arch}.jar")
-    # Let the launcher download the Minecraft server once, then reuse it for each variant.
-    cache = base / "server-cache"
-    if not (cache / "server.jar").exists():
-        cache.mkdir(exist_ok=True)
-        shutil.copy(base / "fabric-server-launch.jar", cache)
-        (cache / "eula.txt").write_text("eula=false\n")
-        subprocess.run([args.java, "-jar", "fabric-server-launch.jar", "nogui"], cwd=cache,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
+    fill_server_cache(args.java, base)
     return base, sorted(mods.glob("*.jar"))
 
 
