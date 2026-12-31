@@ -1,5 +1,6 @@
 package org.texboobcat.tessellate.gametest;
 
+import java.lang.reflect.Field;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -15,14 +16,11 @@ import org.texboobcat.tessellate.region.RegionTracker;
 // the server thread waits for the asker (MinecraftServerMixin).
 public final class StoppingServerGameTestCases {
 
-    // Longer than a tick and vanilla's allowance after it, so no time is left for chunk work.
-    private static final long USED_UP_MILLIS = 150;
-
     private StoppingServerGameTestCases() {
     }
 
     public static void aStoppingServerHandsOutChunksWhileItWaits(GameTestHelper helper)
-            throws InterruptedException {
+            throws ReflectiveOperationException {
         ServerLevel level = helper.getLevel();
         MinecraftServer server = level.getServer();
         ChunkPos far = new ChunkPos(helper.absolutePos(BlockPos.ZERO));
@@ -30,14 +28,25 @@ public final class StoppingServerGameTestCases {
             () -> level.getChunkSource().getChunk(far.x + 40, far.z + 40,
                 ChunkStatus.STRUCTURE_STARTS, true));
 
-        Thread.sleep(USED_UP_MILLIS);
-        waitFor(server, asked, 500);
-        String withoutHelp = outcome(asked);
-        RegionTracker.beginShutdown();
+        // The test server runs its ticks back to back, so its next tick is planned far ahead and
+        // it always has time for chunk work. A server that has begun to stop has none. The names
+        // are those of the development environment, the only place where this runs.
+        Field nextTick = MinecraftServer.class.getDeclaredField("nextTickTime");
+        Field delayedTasks = MinecraftServer.class.getDeclaredField("mayHaveDelayedTasks");
+        nextTick.setAccessible(true);
+        delayedTasks.setAccessible(true);
+        long planned = nextTick.getLong(server);
+        nextTick.setLong(server, 0L);
+        delayedTasks.setBoolean(server, false);
+        String withoutHelp;
         try {
+            waitFor(server, asked, 500);
+            withoutHelp = outcome(asked);
+            RegionTracker.beginShutdown();
             waitFor(server, asked, 10_000);
         } finally {
             RegionTracker.serverStarting();
+            nextTick.setLong(server, planned);
         }
         helper.assertTrue("waiting".equals(withoutHelp),
             "the wait shows nothing: the request was already " + withoutHelp);

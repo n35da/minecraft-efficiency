@@ -169,7 +169,7 @@ public final class RegionalChunkGameTests {
 
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
     public void aStoppingServerHandsOutChunksWhileItWaits(GameTestHelper helper)
-            throws InterruptedException {
+            throws ReflectiveOperationException {
         org.texboobcat.tessellate.gametest.StoppingServerGameTestCases
             .aStoppingServerHandsOutChunksWhileItWaits(helper);
     }
