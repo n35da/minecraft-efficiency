@@ -3137,3 +3137,113 @@ python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json 
   ]
 }
 ```
+
+### q60-1201-mt21 (runner, Homestead on 1.20.1)
+In q59's run 4 the travel server stood still for good: a thread that was making new land asked the
+server for that same land and waited for itself. This build answers such questions from the
+unfinished land. Three travel runs, where it froze, and one spread run. It also guards the maps
+of about 30 more classes in the pack's mods. Mod only, all with the two Java options.
+
+No setup and nothing to download except the build. In the folder that holds `repo`, `repo-1201`
+and `1201`:
+
+```
+git -C repo pull
+git -C repo-1201 fetch origin claude/backport-1.20.1
+git -C repo-1201 checkout --detach 2923ed3b6bf84150647d0111449ffede265e6d0d
+python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json --entry q60
+```
+
+- About 60 minutes. No game open, and other programs on 3 of the 16 threads or fewer.
+- If a server freezes or a stop hangs, let the script end it, and go on with the next run.
+- Push what the script wrote to `results/q60`, nothing more is needed.
+
+```runner
+{
+  "builds": {
+    "mt21": {
+      "run": 53013024587,
+      "artifact": "tessellate-1.20.1-2923ed3b6bf84150647d0111449ffede265e6d0d",
+      "jar": "tessellate-fabric-1.3.0+1.20.1-mt.21.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-travel",
+      "build": "mt21",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--travel-loaded",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "2-travel",
+      "build": "mt21",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--travel-loaded",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "3-travel",
+      "build": "mt21",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--travel-loaded",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "4-spread",
+      "build": "mt21",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    }
+  ]
+}
+```
