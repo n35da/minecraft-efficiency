@@ -159,6 +159,7 @@ public final class CompatibilityTicks {
                                      java.util.function.Function<Throwable, RuntimeException> wrap) {
         RegionThreadContext.Binding binding = RegionThreadContext.currentBinding();
         Object previous = binding == null ? null : binding.enterSubject(subject);
+        StoppedTick.clear();
         try {
             tick.run();
         } catch (RuntimeException | Error failure) {

@@ -38,6 +38,9 @@ public final class TessellateMixinPlugin implements IMixinConfigPlugin {
             mixins.add("compat.CreateBlockEntityRemovalMixin");
             mixins.add("compat.CreateRailRemovalMixin");
         }
+        if (present("com/bawnorton/neruina/handler/TickHandler.class")) {
+            mixins.add("compat.NeruinaTickHandlerMixin");
+        }
         return mixins;
     }
 

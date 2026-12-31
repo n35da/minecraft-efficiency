@@ -329,7 +329,7 @@ def run_variant(name, args, base, mods, results, label):
         checks["no_crash"] = not crashes
         lines = (out / "console.log").read_text(errors="replace").splitlines()
         problems = [l for l in lines if PROBLEM_RE.search(l) and "no ownership violations" not in l]
-        worker_errors = [l for l in lines if WORKER_EXC_RE.search(l)]
+        worker_errors = new_worker_errors(args, lines, name, label)
         exceptions = [l for l in lines if "Exception" in l and not l.startswith(">>>")]
         result["tessellate_problems"] = problems[:40]
         result["worker_errors"] = worker_errors[:40]
@@ -358,6 +358,23 @@ def run_variant(name, args, base, mods, results, label):
         result["incompatible"] = incompatible_block(lines)
         (out / "result.json").write_text(json.dumps(result, indent=2))
     return result
+
+
+def new_worker_errors(args, lines, name, label):
+    """Warnings and errors logged on region workers that the run without the mod did not log on its
+    server thread too (some mods warn about every fake player). Prints what follows each."""
+    def text(line):
+        return re.sub(r"[0-9a-f-]{8,}|\d+", "#", line.split("]: ", 1)[-1])
+
+    baseline = vars(args).setdefault("baseline", {})
+    if name == "vanilla":
+        baseline[label] = {text(l) for l in lines if "/WARN]" in l or "/ERROR]" in l}
+    found = [(i, l) for i, l in enumerate(lines)
+             if WORKER_EXC_RE.search(l) and text(l) not in baseline.get(label, ())]
+    for i, _ in found[:6]:
+        print(f"===== {label}/{name}: worker warning =====\n"
+              + "\n".join(x[:300] for x in lines[i:i + 45]), flush=True)
+    return [l for _, l in found]
 
 
 def usable_jars(args, base, base_mods, jars, label):
