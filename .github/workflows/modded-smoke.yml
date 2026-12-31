@@ -11,6 +11,7 @@ on:
       - 'common/**'
       - 'fabric/**'
       - 'tools/ci/**'
+      - 'tools/players/**'
       - '.github/workflows/modded-smoke.yml'
       - 'gradle.properties'
   workflow_dispatch:
@@ -57,6 +58,9 @@ jobs:
           # Create's machines, networks, contraptions and rails, stepped next to vanilla.
           - tag: create-machines
             machines: true
+          # The scripts the PC runs: build a server folder, then a short benchmark on it.
+          - tag: pc-setup
+            pc: true
           # The whole pack the port is for, with its two additions.
           - tag: homestead
             args: >-
@@ -105,8 +109,23 @@ jobs:
             --architectury "${{ steps.v.outputs.arch }}" \
             --mod-jar "${{ steps.v.outputs.jar }}" \
             --carpet "$CARPET"
+      - name: Rehearse the PC's setup and benchmark
+        if: ${{ matrix.pc }}
+        run: |
+          mkdir -p build/pc && echo "eula=true" > build/pc/eula.txt
+          python tools/players/setup_server.py --root build/pc/1201 --eula-from build/pc/eula.txt \
+            --pregen 400 --xmx 4G --queue-repo . --results build/pc/results --jars build/pc/jars
+          cat build/pc/1201/runner-plain.json
+          python tools/players/players_bench.py --server-dir build/pc/1201/plain \
+            --java "$(jq -r .java build/pc/1201/runner-plain.json)" --xmx 4G \
+            --tessellate-jar "${{ steps.v.outputs.jar }}" --scenarios crowded,spread \
+            --crowd-players 8 --spread-players 4 --settle 10 --measure 40 --sprint 200 \
+            --results build/pc/results
+          cat build/pc/results/*/players-summary.md
+          for d in build/pc/results/*/*/; do echo "== $d"; head -c 1500 "$d/problems.txt" || true; done
+          ! grep -L '"clean_save": true' build/pc/results/*/*/summary.json | grep .
       - name: Run the mod set
-        if: ${{ !matrix.machines }}
+        if: ${{ !matrix.machines && !matrix.pc }}
         env:
           SET: ${{ matrix.set }}
           EXTRA_SETS: ${{ github.event.inputs.sets }}

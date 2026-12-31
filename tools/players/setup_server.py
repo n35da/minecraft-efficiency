@@ -1,0 +1,192 @@
+"""Builds the Minecraft 1.20.1 test servers for the PC, each in a folder of its own.
+
+    python repo-1201/tools/players/setup_server.py --root 1201 --eula-from server/eula.txt ^
+        --homestead --queue-repo repo --results results --jars jars
+
+It makes, below --root:
+
+* `plain/`      Fabric 1.20.1 with Fabric API, Architectury API, Carpet and spark;
+* `homestead/`  the Homestead 2.0.2 server pack with Distant Horizons, MCA Reborn, Carpet and the
+                APIs above where the pack lacks them (with --homestead);
+* `runner-<name>.json`, the config that `run_entry.py --config` takes for that server.
+
+Each server is started once with the fixed seed, optionally generates the terrain the benchmark
+uses with Chunky (--pregen), and keeps that world as `world-backup`, which every run starts from.
+
+Downloads: the Fabric launcher (meta.fabricmc.net), which fetches Minecraft's own server and its
+libraries from Mojang; Fabric API and Architectury API from their Maven repositories; Carpet from
+its GitHub release; everything else from Modrinth; and Java 17 from Adoptium unless --java names
+one. It writes only below --root. The EULA answer is copied from the owner's own server
+(--eula-from); this script never accepts it by itself.
+"""
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "ci"))
+import modded_smoke as ms  # noqa: E402
+import pause_smoke as ps  # noqa: E402
+
+MC = "1.20.1"
+CARPET = "1.4.112"
+PACK = "homestead@2.0.2"
+PACK_ADD = ("distanthorizons@3.5.0", "minecraft-comes-alive-reborn@7.7.7")
+ADOPTIUM = "https://api.adoptium.net/v3/binary/latest/17/ga/{os}/x64/jre/hotspot/normal/eclipse"
+
+
+def java17(args, downloads):
+    if args.java:
+        return str(Path(args.java).resolve())
+    home = args.root / "java-17"
+    exe = "java.exe" if os.name == "nt" else "java"
+    found = sorted(home.glob(f"*/bin/{exe}"))
+    if not found:
+        kind = "windows" if os.name == "nt" else "linux"
+        archive = ps.fetch(ADOPTIUM.format(os=kind),
+                           downloads / ("jre17.zip" if os.name == "nt" else "jre17.tar.gz"))
+        shutil.unpack_archive(str(archive), str(home))
+        found = sorted(home.glob(f"*/bin/{exe}"))
+    return str(found[0])
+
+
+def carpet_jar(downloads):
+    release = ps.fetch_json(
+        f"https://api.github.com/repos/gnembon/fabric-carpet/releases/tags/{CARPET}")
+    asset = next(a for a in release["assets"] if a["name"].endswith(".jar")
+                 and not re.search(r"-(sources|dev)\.jar$", a["name"]))
+    return ps.fetch(asset["browser_download_url"], downloads / asset["name"])
+
+
+def newest(slug, downloads):
+    _, file = ms.pick_version(slug, "", MC)
+    return ps.fetch(file["url"], downloads / file["filename"])
+
+
+def mod_ids(jar):
+    return ms.described(jar)[0]
+
+
+def install(server, base, jars, overlay, args):
+    """Puts one server together. Later runs only add what is missing."""
+    if not (server / "fabric-server-launch.jar").exists():
+        shutil.copytree(base / "server-cache", server, dirs_exist_ok=True)
+    if overlay:
+        shutil.copytree(overlay, server, dirs_exist_ok=True)
+    mods = server / "mods"
+    mods.mkdir(exist_ok=True)
+    for jar in jars:
+        if not (mods / Path(jar).name).exists():
+            shutil.copy2(jar, mods)
+    shutil.copy2(args.eula_from, server / "eula.txt")
+    (server / "server.properties").write_text("\n".join([
+        f"level-seed={args.seed}", "view-distance=10", "simulation-distance=10",
+        "difficulty=normal", "spawn-protection=0", "max-tick-time=-1", "online-mode=true",
+        "enable-command-block=true", ""]), encoding="utf-8")
+
+
+def first_start(server, java, args, chunky):
+    """Creates the world every benchmark run starts from."""
+    if (server / "world-backup").exists():
+        print(f"== {server.name}: world-backup is there already")
+        return
+    run = ps.Server(java, server, args.root / f"first-start-{server.name}.log", args.xmx)
+    try:
+        if run.wait_for(r"Done \(\d", 1200) is None:
+            raise SystemExit(f"{server.name} did not start; see {run.log.name}")
+        if args.pregen and chunky:
+            run.command("chunky world minecraft:overworld", r"(?i)world", 30)
+            run.command("chunky center 0 0", r"(?i)center", 30)
+            run.command(f"chunky radius {args.pregen}", r"(?i)radius", 30)
+            run.command("chunky start", r"(?i)started|already", 60)
+            if run.wait_for(r"Task finished for", args.pregen_hours * 3600) is None:
+                raise SystemExit(f"{server.name}: the terrain was not finished in time")
+        if run.command("save-all flush", r"Saved the game", 600) is None:
+            raise SystemExit(f"{server.name}: the world was not saved")
+        run.send("stop")
+        run.proc.wait(timeout=600)
+    finally:
+        if run.alive():
+            run.proc.kill()
+        run.log.close()
+    shutil.copytree(server / "world", server / "world-backup")
+    print(f"== {server.name}: ready", flush=True)
+
+
+def write_config(name, server, java, args):
+    config = {"repo": str(args.queue_repo.resolve()), "server_dir": str(server.resolve()),
+              "java": java, "xmx": args.xmx, "content_mods": "",
+              "results": str(args.results.resolve()), "jars": str(args.jars.resolve()),
+              "gh": args.gh}
+    path = args.root / f"runner-{name}.json"
+    path.write_text(json.dumps(config, indent=2), encoding="utf-8")
+    print(f"== config {path}")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("--root", type=Path, required=True, help="new folder for all of it")
+    p.add_argument("--eula-from", type=Path, required=True,
+                   help="eula.txt of a server whose EULA the owner accepted")
+    p.add_argument("--java", help="Java 17 to use instead of downloading one")
+    p.add_argument("--homestead", action="store_true")
+    p.add_argument("--plain", action=argparse.BooleanOptionalAction, default=True)
+    p.add_argument("--pregen", type=int, default=2500,
+                   help="radius in blocks generated once with Chunky; 0 for none")
+    p.add_argument("--pregen-hours", type=float, default=6)
+    p.add_argument("--seed", default="20260316")
+    p.add_argument("--xmx", default="8G")
+    p.add_argument("--queue-repo", type=Path, default=Path("repo"))
+    p.add_argument("--results", type=Path, default=Path("results"))
+    p.add_argument("--jars", type=Path, default=Path("jars"))
+    p.add_argument("--gh", default="gh")
+    args = p.parse_args()
+    if "eula=true" not in args.eula_from.read_text(encoding="utf-8").replace(" ", "").lower():
+        sys.exit(f"{args.eula_from} does not accept the EULA")
+    args.root = args.root.resolve()
+    downloads = args.root / "downloads"
+    downloads.mkdir(parents=True, exist_ok=True)
+    java = java17(args, downloads)
+    subprocess.run([java, "-version"], check=True)
+    props = dict(line.split("=", 1) for line in
+                 (HERE.parents[1] / "gradle.properties").read_text().splitlines()
+                 if "=" in line and not line.startswith("#"))
+    carpet = carpet_jar(downloads)
+    pack, overlay, loader = [], None, None
+    if args.homestead:
+        pack, overlay, loader = ms.fetch_pack(PACK, MC, downloads / "pack")
+        for spec in PACK_ADD:
+            slug, _, number = spec.partition("@")
+            _, file = ms.pick_version(slug, number, MC)
+            pack.append(ps.fetch(file["url"], downloads / file["filename"]))
+    base, base_mods = ps.prepare_base(argparse.Namespace(
+        workdir=downloads, mc=MC, loader=loader or "newest", java=java,
+        fabric_api=props["fabric_api_version"].strip(),
+        architectury=props["architectury_api_version"].strip()))
+    fabric_api = newest("fabric-api", downloads)
+    shared = [fabric_api] + [m for m in base_mods if not m.name.startswith("fabric-api")] + [carpet]
+    chunky, spark = newest("chunky", downloads), newest("spark", downloads)
+    servers = []
+    if args.plain:
+        servers.append(("plain", shared + [spark, chunky], None))
+    if args.homestead:
+        have = set().union(*(mod_ids(j) for j in pack))
+        extra = [j for j in [*shared, spark, chunky] if ms.mod_id(j) not in have]
+        servers.append(("homestead", pack + extra, overlay))
+    for name, jars, configs in servers:
+        server = args.root / name
+        install(server, base, jars, configs, args)
+        write_config(name, server, java, args)
+        first_start(server, java, args, chunky)
+    size = sum(f.stat().st_size for f in downloads.rglob("*") if f.is_file())
+    print(f"== downloads and unpacked pack: {size / 1e6:.0f} MB")
+
+
+if __name__ == "__main__":
+    main()
