@@ -3470,3 +3470,146 @@ python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json 
   ]
 }
 ```
+
+### q63-1201-mt23 (runner, Homestead on 1.20.1)
+mt.23 looks for changed chunks to save in turns: an eighth of the loaded chunks each tick instead of
+all of them, which took about 5 ms of q61's spread tick. Two spread runs and one travel run as in
+q60 and q61. Mod only, all with the two Java options.
+
+No setup and nothing to download except the build. In the folder that holds `repo`, `repo-1201`
+and `1201`:
+
+```
+git -C repo pull
+git -C repo-1201 fetch origin claude/backport-1.20.1
+git -C repo-1201 checkout --detach 518647ef0a97c70ec1cd470c541f6dda950a9657
+python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json --entry q63
+```
+
+- About 40 minutes. No game open, and other programs on 3 of the 16 threads or fewer.
+- If a server freezes or a stop hangs, let the script end it, and go on with the next run.
+- Push what the script wrote to `results/q63`, nothing more is needed.
+
+```runner
+{
+  "builds": {
+    "mt23": {
+      "run": 53035488071,
+      "artifact": "tessellate-1.20.1-518647ef0a97c70ec1cd470c541f6dda950a9657",
+      "jar": "tessellate-fabric-1.3.0+1.20.1-mt.23.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-spread",
+      "build": "mt23",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "2-spread",
+      "build": "mt23",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "3-travel",
+      "build": "mt23",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--travel-loaded",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    }
+  ]
+}
+```
+
+### q64-1201-mt23-soak (runner, Homestead on 1.20.1)
+The 90-minute run of PASS-CRITERIA.md item 1 for a near-final build: q63's build, players spread out.
+Start it only if q63 had no crash, freeze or race; otherwise skip it and say so. Mod only, with the
+two Java options.
+
+No setup and nothing to download except the build. In the folder that holds `repo`, `repo-1201`
+and `1201`:
+
+```
+git -C repo pull
+git -C repo-1201 fetch origin claude/backport-1.20.1
+git -C repo-1201 checkout --detach 518647ef0a97c70ec1cd470c541f6dda950a9657
+python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json --entry q64
+```
+
+- About 1 hour 45 minutes. No game open, and other programs on 3 of the 16 threads or fewer. If a
+  game opens during the 90-minute run, let the run go on and note the time: it still tests
+  stability.
+- If a server freezes or a stop hangs, let the script end it, and push what there is.
+- Push what the script wrote to `results/q64`, nothing more is needed.
+
+```runner
+{
+  "builds": {
+    "mt23": {
+      "run": 53035488071,
+      "artifact": "tessellate-1.20.1-518647ef0a97c70ec1cd470c541f6dda950a9657",
+      "jar": "tessellate-fabric-1.3.0+1.20.1-mt.23.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-spread-soak",
+      "build": "mt23",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "5400",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    }
+  ]
+}
+```
