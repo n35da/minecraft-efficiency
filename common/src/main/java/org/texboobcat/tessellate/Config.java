@@ -12,7 +12,8 @@ public final class Config {
     public static final List<String> DEFAULT_MAIN_THREAD_ENTITIES =
         List.of("creaturefeature:toadstool",
             // Contraptions, trains and packages share networks and lists across the whole world.
-            "create:*",
+            // Railways is Steam 'n' Rails: conductors and its own bogeys on Create's trains.
+            "create:*", "railways:*",
             // Villagers read and change village, family and residency maps shared by all levels.
             "mca:*");
     // TechReborn 6.2.2 keeps working state in static fields and shared objects: the cable

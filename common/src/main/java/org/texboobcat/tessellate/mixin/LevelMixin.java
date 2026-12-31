@@ -336,7 +336,7 @@ public abstract class LevelMixin implements LevelRegionIndex.RegionalLevelAccess
         BlockEntity blockEntity = RegionWorkers.isWorkerThread()
             || TessellateApi.hasMainThreadBlockEntityTypes() ? level.getBlockEntity(pos) : null;
         if (blockEntity != null && CompatibilityTicks.deferBlockEntity(
-                blockEntity.getType(), level, pos,
+                blockEntity, level, pos,
                 () -> tessellate$tickBlockEntity(level, ticker, pos))) {
             return;
         }

@@ -29,6 +29,12 @@ public final class TessellateApiInternal {
     }
 
     public static boolean requiresMainThreadBlockTick(net.minecraft.world.level.block.Block block) {
-        return TessellateApi.requiresMainThreadBlockTick(block);
+        return TessellateApi.requiresMainThreadBlockTick(block)
+            || org.texboobcat.tessellate.compat.CreateClasses.onMainThread(block);
+    }
+
+    /** Whether mainThreadBlockEntities names this mod whole, as "modid:*". */
+    public static boolean namesWholeModBlocks(String modId) {
+        return TessellateApi.configuredBlockEntityNamespaces().contains(modId);
     }
 }

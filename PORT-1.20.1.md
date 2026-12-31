@@ -22,5 +22,6 @@ Different from the 26.3 version:
   `/tick warp`, which 1.20.1 lacks. The mod asks Carpet whether the game is frozen.
 - `mainThreadEntities` takes `modid:*` as well. `create:*` and `mca:*` are on the main thread by
   default, and so are the scheduled ticks of a mod named whole in `mainThreadBlockEntities`. A
+  machine built on Create's classes counts as Create's, whichever add-on it comes from. A
   Create machine or rail that a region worker removes leaves its networks on the main thread.
 - Not ported yet: `crowd_profile.py` and the player tests in `tools/players`.

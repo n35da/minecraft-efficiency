@@ -297,13 +297,16 @@ public final class CompatibilityTicks {
         return true;
     }
 
-    // Also defers a block entity that recently had to rerun on the main thread (S7).
-    public static boolean deferBlockEntity(BlockEntityType<?> type, Object level,
-                                           net.minecraft.core.BlockPos pos, Runnable tick) {
-        if (deferBlockEntity(type, tick)) {
+    // Also defers a machine built on Create's classes, and a block entity that recently had to
+    // rerun on the main thread (S7).
+    public static boolean deferBlockEntity(net.minecraft.world.level.block.entity.BlockEntity entity,
+                                           Object level, net.minecraft.core.BlockPos pos,
+                                           Runnable tick) {
+        if (deferBlockEntity(entity.getType(), tick)) {
             return true;
         }
-        if (RegionWorkers.isWorkerThread() && EntityMainThreadRetry.isSticky(level, pos)) {
+        if (RegionWorkers.isWorkerThread() && (EntityMainThreadRetry.isSticky(level, pos)
+                || org.texboobcat.tessellate.compat.CreateClasses.onMainThread(entity))) {
             DeferredMainThreadWork.deferTickRerun(tick);
             return true;
         }

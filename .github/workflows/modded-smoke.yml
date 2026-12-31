@@ -46,7 +46,7 @@ jobs:
               farmers-delight-refabricated,supplementaries,friends-and-foes,naturalist,waystones,
               travelersbackpack,immersive-aircraft,open-parties-and-claims
           - tag: create
-            set: 'create=create-fabric'
+            set: 'create=create-fabric,create-steam-n-rails,copycats,slice-and-dice'
           - tag: mca
             set: 'mca=minecraft-comes-alive-reborn'
             args: >-
