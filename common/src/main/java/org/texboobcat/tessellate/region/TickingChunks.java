@@ -63,6 +63,14 @@ public final class TickingChunks extends AbstractList<LevelChunk> implements Ran
         return chunks;
     }
 
+    // A random order drawn from the level's own random source, as vanilla draws it.
+    public static void shuffle(List<LevelChunk> list, net.minecraft.util.RandomSource random) {
+        for (int i = list.size(); i > 1; i--) {
+            int j = random.nextInt(i);
+            list.set(i - 1, list.set(j, list.get(i - 1)));
+        }
+    }
+
     @Override
     public LevelChunk get(int index) {
         return chunks().get(index);

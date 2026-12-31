@@ -32,7 +32,7 @@ jobs:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
       - name: Build and unit tests
         id: build
-        run: bash ./gradlew build --no-daemon --stacktrace
+        run: bash ./gradlew build --continue --no-daemon --stacktrace
       - name: Upload mod JARs
         # Keep the jar even when a GameTest fails, so it can still be tried by hand.
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}

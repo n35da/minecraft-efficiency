@@ -2,7 +2,6 @@ package org.texboobcat.tessellate.mixin;
 
 import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
-import net.minecraft.Util;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.DistanceManager;
@@ -35,6 +34,7 @@ import org.texboobcat.tessellate.region.PhaseStats;
 import org.texboobcat.tessellate.region.Region;
 import org.texboobcat.tessellate.region.RegionTracker;
 import org.texboobcat.tessellate.region.RegionWorkers;
+import org.texboobcat.tessellate.region.TickingChunks;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -313,7 +313,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
         }
 
         List<LevelChunk> chunks = tessellate$filterTickChunks(source, run);
-        Util.shuffle(chunks, this.level.random);
+        TickingChunks.shuffle(chunks, this.level.random);
 
         boolean mobSpawning = this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING);
 
@@ -523,7 +523,7 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
                 chunks.add(chunk);
             }
         }
-        Util.shuffle(chunks, this.level.random);
+        TickingChunks.shuffle(chunks, this.level.random);
         return chunks;
     }
 

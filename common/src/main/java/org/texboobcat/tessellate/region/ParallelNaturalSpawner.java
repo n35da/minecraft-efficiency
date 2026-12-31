@@ -142,7 +142,6 @@ public final class ParallelNaturalSpawner {
         public State(ServerLevel level, int spawnableChunkCount,
                      net.minecraft.world.level.NaturalSpawner.SpawnState vanilla,
                      LongFunction<LevelChunk> chunks) {
-            this.level = level;
             this.chunks = chunks;
             List<net.minecraft.server.level.ServerPlayer> live = level.players().stream()
                 .filter(player -> !player.isSpectator())
