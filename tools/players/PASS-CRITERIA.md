@@ -64,7 +64,8 @@ Not passed yet. Met:
   without the mod left two villagers jobless once).
 - 9: travel p99 74 to 79 ms.
 
-Missing, all on the PC with nothing else running:
+Missing, all on the PC with nothing else running. Not queued: 26.3 is parked on the owner's
+decision (Dec 30) to put the PC on 1.20.1, so these stay open until 26.3 is picked up again:
 - 1: three crowded runs and the 6-core crowded run on mt.42 (so far only mt.41 ran them, and the
   6-core run with a game open).
 - 10: crowded and spread, mt.42 alternating with mt.39, three each (q49's spread runs had a game
