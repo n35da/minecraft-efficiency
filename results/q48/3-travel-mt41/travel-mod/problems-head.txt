@@ -1,0 +1,57 @@
+[21:50:05] [main/WARN]: Warnings were found!
+[21:50:08] [main/WARN]: Method overwrite conflict for getClimateSettings in architectury.mixins.json:BiomeAccessor from mod architectury, previously written by carpet.mixins.Biome_scarpetMixin. Skipping method.
+[21:50:08] [main/WARN]: Method overwrite conflict for getClimateSettings in lithostitched.mixins.json:common.BiomeAccessor from mod lithostitched, previously written by carpet.mixins.Biome_scarpetMixin. Skipping method.
+[21:50:14] [main/WARN]: Applying Fixes on Level
+[21:50:16] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[21:50:16] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[21:50:16] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[21:50:16] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[21:50:24] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 1120 ms so far; server thread TIMED_WAITING: Unsafe.park:-2 < LockSupport.parkNanos:271 < BlockableEventLoop.waitForTasks:168 < BlockableEventLoop.managedBlock:158 < ServerChunkCache.mixinextras$bridge$managedBlock$163:-1 < ServerChunkCache.wrapOperation$zhd000$c2me-base$instrumentAwaitChunk:4117 < ServerChunkCache.getChunkBlocking:1825 < ServerChunkCache.getChunk$mixinextras$wrapped$167:1739 < ServerChunkCache.mixinextras$bridge$getChunk$mixinextras$wrapped$167$168:-1 < ServerChunkCache.wrapMethod$zhd000$c2me-base$instrumentGetChunk:4131 < ServerChunkCache.getChunk:-1 < Level.getChunk:215 < Level.getChunk:9577 < ServerLevel.setChunkForced:1467 < ForceLoadCommand.changeForceLoad:172 < ForceLoadCommand.lambda$register$1:55 < ContextChain.runExecutable$mixinextras$wrapped$10:73 < ContextChain.mixinextras$bridge$runExecutable$mixinextras$wrapped$10$11:-1 < ... 34 more
+[21:51:17] [c2me-worker-3/ERROR]: Block-attached entity at invalid position: BlockPos{x=-1, y=-56, z=26}
+[21:51:17] [c2me-worker-3/ERROR]: Block-attached entity at invalid position: BlockPos{x=-2, y=-56, z=26}
+[21:51:17] [c2me-worker-3/ERROR]: Block-attached entity at invalid position: BlockPos{x=0, y=-56, z=26}
+[21:51:18] [c2me-worker-1/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=18}
+[21:51:18] [c2me-worker-1/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=19}
+[21:54:12] [c2me-worker-5/ERROR]: Block-attached entity at invalid position: BlockPos{x=-1, y=-56, z=26}
+[21:54:12] [c2me-worker-5/ERROR]: Block-attached entity at invalid position: BlockPos{x=-2, y=-56, z=26}
+[21:54:12] [c2me-worker-5/ERROR]: Block-attached entity at invalid position: BlockPos{x=0, y=-56, z=26}
+[21:54:12] [c2me-worker-5/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=19}
+[21:54:12] [c2me-worker-7/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=18}
+[21:54:34] [c2me-worker-0/ERROR]: Failed to fetch mob spawner entity at (1097, -34, 6043)
+[21:56:46] [c2me-worker-7/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=18}
+[21:56:49] [c2me-worker-1/ERROR]: Block-attached entity at invalid position: BlockPos{x=-1, y=-56, z=26}
+[21:56:49] [c2me-worker-1/ERROR]: Block-attached entity at invalid position: BlockPos{x=-2, y=-56, z=26}
+[21:56:49] [c2me-worker-1/ERROR]: Block-attached entity at invalid position: BlockPos{x=0, y=-56, z=26}
+[21:56:49] [c2me-worker-1/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=19}
+[21:57:04] [c2me-worker-3/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=18}
+[21:57:04] [c2me-worker-3/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=19}
+[21:57:04] [c2me-worker-5/ERROR]: Block-attached entity at invalid position: BlockPos{x=-1, y=-56, z=26}
+[21:57:04] [c2me-worker-5/ERROR]: Block-attached entity at invalid position: BlockPos{x=-2, y=-56, z=26}
+[21:57:04] [c2me-worker-5/ERROR]: Block-attached entity at invalid position: BlockPos{x=0, y=-56, z=26}
+[21:57:22] [c2me-worker-5/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=18}
+[21:59:35] [c2me-worker-3/ERROR]: Block-attached entity at invalid position: BlockPos{x=-1, y=-56, z=26}
+[21:59:35] [c2me-worker-3/ERROR]: Block-attached entity at invalid position: BlockPos{x=-2, y=-56, z=26}
+[21:59:35] [c2me-worker-3/ERROR]: Block-attached entity at invalid position: BlockPos{x=0, y=-56, z=26}
+[21:59:35] [c2me-worker-3/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=19}
+[21:59:36] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=18}
+[21:59:49] [c2me-worker-1/ERROR]: Block-attached entity at invalid position: BlockPos{x=-1, y=-56, z=26}
+[21:59:49] [c2me-worker-1/ERROR]: Block-attached entity at invalid position: BlockPos{x=-2, y=-56, z=26}
+[21:59:49] [c2me-worker-1/ERROR]: Block-attached entity at invalid position: BlockPos{x=0, y=-56, z=26}
+[22:00:09] [c2me-worker-3/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=18}
+[22:00:09] [c2me-worker-3/ERROR]: Block-attached entity at invalid position: BlockPos{x=-1, y=-56, z=26}
+[22:00:09] [c2me-worker-3/ERROR]: Block-attached entity at invalid position: BlockPos{x=-2, y=-56, z=26}
+[22:00:09] [c2me-worker-3/ERROR]: Block-attached entity at invalid position: BlockPos{x=0, y=-56, z=26}
+[22:00:09] [c2me-worker-3/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=19}
+[22:00:50] [Server thread/WARN]: Trying to set block entity net.minecraft.world.level.block.entity.BrushableBlockEntity@6bd3851b at position BlockPos{x=7055, y=35, z=-6958}, but state Block{minecraft:chest}[facing=north,type=single,waterlogged=false] does not allow it
+[22:00:54] [c2me-worker-5/ERROR]: Block-attached entity at invalid position: BlockPos{x=-1, y=-56, z=26}
+[22:00:54] [c2me-worker-5/ERROR]: Block-attached entity at invalid position: BlockPos{x=-2, y=-56, z=26}
+[22:00:54] [c2me-worker-5/ERROR]: Block-attached entity at invalid position: BlockPos{x=0, y=-56, z=26}
+[22:00:55] [c2me-worker-5/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=18}
+[22:00:55] [c2me-worker-5/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=19}
+[22:01:16] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=18}
+[22:01:16] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=3, y=-53, z=19}
+[22:01:16] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=-1, y=-56, z=26}
+[22:01:16] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=-2, y=-56, z=26}
+[22:01:16] [c2me-worker-4/ERROR]: Block-attached entity at invalid position: BlockPos{x=0, y=-56, z=26}
+[22:01:50] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 1084 ms so far; server thread WAITING: Unsafe.park:-2 < LockSupport.park:223 < CompletableFuture$Signaller.block:1885 < ForkJoinPool.unmanagedBlock:4364 < ForkJoinPool.managedBlock:4310 < CompletableFuture.waitingGet:1919 < CompletableFuture.join:2138 < EntityStorage.flush:140 < PersistentEntitySectionManager.c2me$tryFlush:5089 < ServerLevel.handler$zle000$c2me-opts-scheduling$replaceEntityFlushLogic:14532 < ServerLevel.save:925 < MinecraftServer.saveAllChunks$mixinextras$wrapped$364:613 < MinecraftServer.mixinextras$bridge$saveAllChunks$mixinextras$wrapped$364$365:-1 < MinecraftServer.md648819$tessellate$lambda$tessellate$runSaveBoundary$0$9:9883 < MainThreadBoundaries.call:135 < MinecraftServer.wrapMethod$del000$tessellate$runSaveBoundary:9876 < MinecraftServer.saveAllChunks:-1 < DedicatedServer.saveAllChunks:287 < ... 10 more
+... 56 line(s) in all
