@@ -16,6 +16,7 @@
     "EntityCallbacksMixin",
     "EntityMixin",
     "EntitySelectorParserMixin",
+    "EntityTrackerMixin",
     "FluidRandomTickMixin",
     "EntityLookupMixin",
     "EntitySectionMixin",
