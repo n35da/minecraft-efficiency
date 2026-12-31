@@ -11,7 +11,7 @@ It makes, below --root:
 * `runner-<name>.json`, the config that `run_entry.py --config` takes for that server.
 
 Each server is started once with the fixed seed, optionally generates the terrain the benchmark
-uses with Chunky (--pregen), and keeps that world as `world-backup`, which every run starts from.
+uses with Chunky (--pregen, a square around each place players stand), and keeps that world as `world-backup`, which every run starts from.
 
 Downloads: the Fabric launcher (meta.fabricmc.net), which fetches Minecraft's own server and its
 libraries from Mojang; Fabric API and Architectury API from their Maven repositories; Carpet from
@@ -23,16 +23,17 @@ one. It writes only below --root. The EULA answer is copied from the owner's own
 import argparse
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "ci"))
+sys.path[:0] = [str(HERE.parent / "ci"), str(HERE)]
 import modded_smoke as ms  # noqa: E402
 import pause_smoke as ps  # noqa: E402
+import players_bench as pb  # noqa: E402
 
 MC = "1.20.1"
 CARPET_URL = ("https://github.com/gnembon/fabric-carpet/releases/download/1.4.112/"
@@ -89,6 +90,31 @@ def install(server, base, jars, overlay, args):
         "enable-command-block=true", ""]), encoding="utf-8")
 
 
+def benchmark_spots():
+    """Where the benchmark puts players on terrain that should be there already: the crowded base
+    and the 16 spread-out places. The travel run is meant to make new terrain."""
+    grid = [pb.SPREAD_ORIGIN + i * pb.SPREAD_SPACING for i in range(4)]
+    return [pb.BASE] + [(x, z) for x in grid for z in grid]
+
+
+def pregenerate(name, run, args):
+    """Generates a square around each spot, within --pregen-hours in all."""
+    end = time.time() + args.pregen_hours * 3600
+    spots = benchmark_spots()
+    run.command("chunky world minecraft:overworld", r"(?i)world", 30)
+    run.command(f"chunky radius {args.pregen}", r"(?i)radius", 30)
+    for done, (x, z) in enumerate(spots):
+        run.command(f"chunky center {x} {z}", r"(?i)center", 30)
+        run.command("chunky start", r"(?i)started|already", 60)
+        if run.wait_for(r"Task finished for", max(0, end - time.time())) is None:
+            print(f"== {name}: time is up; terrain is ready around {done} of {len(spots)} places")
+            run.command("chunky pause", r"(?i)paus|stopp|no tasks", 60)
+            run.command("chunky cancel", r"(?i)confirm|no tasks", 30)
+            run.command("chunky confirm", r"(?i)cancel|nothing|no ", 30)
+            return
+    print(f"== {name}: terrain is ready around all {len(spots)} places")
+
+
 def first_start(server, java, args, chunky):
     """Creates the world every benchmark run starts from."""
     if (server / "world-backup").exists():
@@ -99,20 +125,7 @@ def first_start(server, java, args, chunky):
         if run.wait_for(r"Done \(\d", 1200) is None:
             raise SystemExit(f"{server.name} did not start; see {run.log.name}")
         if args.pregen and chunky:
-            run.command("chunky world minecraft:overworld", r"(?i)world", 30)
-            run.command("chunky center 0 0", r"(?i)center", 30)
-            run.command(f"chunky radius {args.pregen}", r"(?i)radius", 30)
-            run.command("chunky start", r"(?i)started|already", 60)
-            finished = run.wait_for(r"Task finished for", args.pregen_hours * 3600)
-            progress = re.findall(r"Task (?:running|finished) for .*",
-                                  Path(run.log.name).read_text(errors="replace"))
-            print(f"== {server.name}: {progress[-1] if progress else 'no terrain report'}")
-            if finished is None:
-                # Chunky works outwards from the centre, so what is missing is the outer edge.
-                print(f"== {server.name}: time is up; going on with the terrain made so far")
-                run.command("chunky pause", r"(?i)paus|stopp|no tasks", 60)
-                run.command("chunky cancel", r"(?i)confirm|no tasks", 30)
-                run.command("chunky confirm", r"(?i)cancel|nothing|no ", 30)
+            pregenerate(server.name, run, args)
         if run.command("save-all flush", r"Saved the game", 600) is None:
             raise SystemExit(f"{server.name}: the world was not saved")
         run.send("stop")
@@ -143,8 +156,8 @@ def main():
     p.add_argument("--java", help="Java 17 to use instead of downloading one")
     p.add_argument("--homestead", action="store_true")
     p.add_argument("--plain", action=argparse.BooleanOptionalAction, default=True)
-    p.add_argument("--pregen", type=int, default=2500,
-                   help="radius in blocks generated once with Chunky; 0 for none")
+    p.add_argument("--pregen", type=int, default=288,
+                   help="blocks generated around each benchmark place, with Chunky; 0 for none")
     p.add_argument("--pregen-hours", type=float, default=1.5,
                    help="stop generating after this long and keep what there is")
     p.add_argument("--seed", default="20260316")

@@ -25,9 +25,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: ubuntu-latest, server: plain, xmx: 4G, pregen: 400, setup: "", scenarios: "crowded,spread"}
-          - {os: windows-latest, server: plain, xmx: 4G, pregen: 400, setup: "", scenarios: "crowded,spread"}
-          - {os: ubuntu-latest, server: homestead, xmx: 9G, pregen: 2500, setup: "--homestead --no-plain --pregen-hours 0.1", scenarios: crowded}
+          - {os: ubuntu-latest, server: plain, xmx: 4G, pregen: 64, setup: "", scenarios: "crowded,spread"}
+          - {os: windows-latest, server: plain, xmx: 4G, pregen: 64, setup: "", scenarios: "crowded,spread"}
+          - {os: ubuntu-latest, server: homestead, xmx: 9G, pregen: 288, setup: "--homestead --no-plain --pregen-hours 0.15", scenarios: crowded}
     name: pc-setup (${{ matrix.os }}, ${{ matrix.server }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
