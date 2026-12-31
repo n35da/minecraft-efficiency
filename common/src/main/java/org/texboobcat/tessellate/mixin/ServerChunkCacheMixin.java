@@ -720,7 +720,14 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
         if (tessellate$getFullChunk(ChunkPos.pack(x, z)) != null) {
             return;
         }
-        ((ServerChunkCache) (Object) this).getChunkFuture(x, z, ChunkStatus.FULL, true);
+        // A loading ticket at the full-chunk level, as vanilla's own request adds, but of a type
+        // that does not expire before the chunk is loaded (UNKNOWN does, after one tick). Calling
+        // getChunkFuture here would block: on the server thread it waits for the chunk (mt.40,
+        // q47). The distance manager picks the ticket up in its next chunk update.
+        ((ServerChunkCache) (Object) this).addTicket(
+            new net.minecraft.server.level.Ticket(net.minecraft.server.level.TicketType.PLAYER_SPAWN,
+                net.minecraft.server.level.ChunkLevel.byStatus(ChunkStatus.FULL)),
+            new ChunkPos(x, z));
         throw org.texboobcat.tessellate.region.ChunkWait.waiting(x, z);
     }
 
