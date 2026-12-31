@@ -32,17 +32,26 @@ public final class StoppingServerGameTestCases {
 
         Thread.sleep(USED_UP_MILLIS);
         waitFor(server, asked, 500);
-        boolean servedWithoutHelp = asked.isDone();
+        String withoutHelp = outcome(asked);
         RegionTracker.beginShutdown();
         try {
             waitFor(server, asked, 10_000);
         } finally {
             RegionTracker.serverStarting();
         }
-        helper.assertTrue(!servedWithoutHelp, "the wait had time left, so it shows nothing");
-        helper.assertTrue(asked.isDone() && asked.join() != null,
-            "a stopping server left a request for a chunk waiting");
+        helper.assertTrue("waiting".equals(withoutHelp),
+            "the wait shows nothing: the request was already " + withoutHelp);
+        helper.assertTrue("served".equals(outcome(asked)),
+            "a stopping server left a request for a chunk " + outcome(asked));
         helper.succeed();
+    }
+
+    private static String outcome(CompletableFuture<ChunkAccess> asked) {
+        if (!asked.isDone()) {
+            return "waiting";
+        }
+        return asked.handle((chunk, failure) -> failure != null ? "failed: " + failure
+            : chunk == null ? "answered with nothing" : "served").join();
     }
 
     private static void waitFor(MinecraftServer server, CompletableFuture<?> asked, long millis) {
