@@ -1,7 +1,8 @@
 package org.texboobcat.tessellate.region;
 
 import java.util.Arrays;
-import java.util.concurrent.atomic.LongAdder;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 
 // Each region worker's last few full chunks, so repeated block reads in the same chunk skip the
@@ -18,8 +19,7 @@ public final class WorkerChunkCache<C> {
         !"false".equals(System.getProperty("tessellate.workerChunkCache"));
 
     private static final int SIZE = 4;
-    private static final LongAdder HITS = new LongAdder();
-    private static final LongAdder MISSES = new LongAdder();
+    private static final List<Counts> ALL_COUNTS = new CopyOnWriteArrayList<>();
 
     private final Predicate<C> loaded;
     private final long[] positions = new long[SIZE];
@@ -27,9 +27,18 @@ public final class WorkerChunkCache<C> {
     private Object level;
     private long epoch = -1;
     private int next;
+    private final Counts counts = new Counts();
+
+    // Written by the cache's own thread alone, more than a hundred thousand times a tick, so a
+    // plain field; the report may read a slightly old number.
+    private static final class Counts {
+        private long hits;
+        private long misses;
+    }
 
     public WorkerChunkCache(Predicate<C> loaded) {
         this.loaded = loaded;
+        ALL_COUNTS.add(this.counts);
     }
 
     // The cached chunk, or null when this thread has none for that position in this barrier.
@@ -37,21 +46,21 @@ public final class WorkerChunkCache<C> {
     public C get(Object level, long chunkPos, long currentEpoch) {
         if (currentEpoch != this.epoch || level != this.level) {
             clear(level, currentEpoch);
-            MISSES.increment();
+            this.counts.misses++;
             return null;
         }
         for (int i = 0; i < SIZE; i++) {
             Object chunk = this.chunks[i];
             if (chunk != null && this.positions[i] == chunkPos) {
                 if (this.loaded.test((C) chunk)) {
-                    HITS.increment();
+                    this.counts.hits++;
                     return (C) chunk;
                 }
                 this.chunks[i] = null;
                 break;
             }
         }
-        MISSES.increment();
+        this.counts.misses++;
         return null;
     }
 
@@ -78,10 +87,10 @@ public final class WorkerChunkCache<C> {
     }
 
     public static long hits() {
-        return HITS.sum();
+        return ALL_COUNTS.stream().mapToLong(c -> c.hits).sum();
     }
 
     public static long misses() {
-        return MISSES.sum();
+        return ALL_COUNTS.stream().mapToLong(c -> c.misses).sum();
     }
 }
