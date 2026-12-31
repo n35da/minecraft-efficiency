@@ -4,14 +4,16 @@ import it.unimi.dsi.fastutil.objects.AbstractObjectCollection;
 import it.unimi.dsi.fastutil.objects.AbstractObjectSet;
 import it.unimi.dsi.fastutil.objects.ObjectCollection;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
-import it.unimi.dsi.fastutil.objects.ObjectIterators;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
 import it.unimi.dsi.fastutil.ints.AbstractInt2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 
 import java.util.Iterator;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.concurrent.ConcurrentHashMap;
+import javax.annotation.Nullable;
 
 // An Int2ObjectMap that tolerates concurrent writes and iteration.
 //
@@ -19,19 +21,46 @@ import java.util.concurrent.ConcurrentHashMap;
 // it makes each call atomic but still requires the caller to hold the lock across an iteration,
 // which vanilla does not do when it walks the level's entity list.
 //
-// Backed by ConcurrentHashMap, so keys are boxed. This is installed only when the
-// entity-storage split is enabled; disabling the split keeps vanilla's faster
-// Int2ObjectLinkedOpenHashMap. The boxed operations are entity add and remove and lookup by
-// network id, none of which run per entity per tick.
+// Lookups by key are answered by a ConcurrentHashMap, so keys are boxed. This is installed only
+// when the entity-storage split is enabled; disabling the split keeps vanilla's
+// Int2ObjectLinkedOpenHashMap.
 //
-// Iteration order is not insertion order. Vanilla's map is linked, so
-// getAllEntities() yields entities in the order they were added; this one yields them in
-// hash order. The tick loop only counts or sorts the results. A caller that takes the first match
-// of an unsorted query can pick a different
-// entity than vanilla would.
+// values() yields the values in the order they were added, as vanilla's linked map does, so a
+// command that takes the first match of an unsorted query picks the entity vanilla would. It
+// walks an array that is copied only after a change: datapack selectors walk every entity of the
+// server dozens of times a tick. An entity added after the walk began is not part of it, and one
+// removed since is left out.
 public final class ConcurrentInt2ObjectMap<V> extends AbstractInt2ObjectMap<V> {
 
     private final ConcurrentHashMap<Integer, V> backing = new ConcurrentHashMap<>();
+    // Guarded by itself.
+    private final Int2ObjectLinkedOpenHashMap<V> ordered = new Int2ObjectLinkedOpenHashMap<>();
+    // Null after a change, until the next walk.
+    @Nullable
+    private volatile Snapshot<V> snapshot;
+
+    private record Snapshot<V>(int[] keys, Object[] values) {
+        @SuppressWarnings("unchecked")
+        V value(int i) {
+            return (V) this.values[i];
+        }
+    }
+
+    private Snapshot<V> currentSnapshot() {
+        Snapshot<V> current = this.snapshot;
+        if (current != null) {
+            return current;
+        }
+        synchronized (this.ordered) {
+            current = this.snapshot;
+            if (current == null) {
+                current = new Snapshot<>(this.ordered.keySet().toIntArray(),
+                    this.ordered.values().toArray());
+                this.snapshot = current;
+            }
+            return current;
+        }
+    }
 
     @Override
     public V get(int key) {
@@ -41,13 +70,25 @@ public final class ConcurrentInt2ObjectMap<V> extends AbstractInt2ObjectMap<V> {
 
     @Override
     public V put(int key, V value) {
-        V previous = this.backing.put(key, value);
+        V previous;
+        synchronized (this.ordered) {
+            previous = this.backing.put(key, value);
+            this.ordered.put(key, value);
+            this.snapshot = null;
+        }
         return previous == null ? this.defRetValue : previous;
     }
 
     @Override
     public V remove(int key) {
-        V previous = this.backing.remove(key);
+        V previous;
+        synchronized (this.ordered) {
+            previous = this.backing.remove(key);
+            if (previous != null) {
+                this.ordered.remove(key);
+                this.snapshot = null;
+            }
+        }
         return previous == null ? this.defRetValue : previous;
     }
 
@@ -73,7 +114,11 @@ public final class ConcurrentInt2ObjectMap<V> extends AbstractInt2ObjectMap<V> {
 
     @Override
     public void clear() {
-        this.backing.clear();
+        synchronized (this.ordered) {
+            this.backing.clear();
+            this.ordered.clear();
+            this.snapshot = null;
+        }
     }
 
     // Overridden rather than derived from the entry set, which would allocate one entry object per
@@ -84,7 +129,7 @@ public final class ConcurrentInt2ObjectMap<V> extends AbstractInt2ObjectMap<V> {
         return new AbstractObjectCollection<>() {
             @Override
             public ObjectIterator<V> iterator() {
-                return ObjectIterators.asObjectIterator(backing.values().iterator());
+                return new ValueIterator(currentSnapshot());
             }
 
             @Override
@@ -119,5 +164,44 @@ public final class ConcurrentInt2ObjectMap<V> extends AbstractInt2ObjectMap<V> {
                 return backing.size();
             }
         };
+    }
+
+    private final class ValueIterator implements ObjectIterator<V> {
+
+        private final Snapshot<V> walked;
+        private int next;
+        private int last = -1;
+
+        private ValueIterator(Snapshot<V> walked) {
+            this.walked = walked;
+        }
+
+        @Override
+        public boolean hasNext() {
+            // Once the map has changed, each value is checked before it is handed out.
+            while (this.next < this.walked.keys.length && snapshot != this.walked
+                && backing.get(this.walked.keys[this.next]) != this.walked.values[this.next]) {
+                this.next++;
+            }
+            return this.next < this.walked.keys.length;
+        }
+
+        @Override
+        public V next() {
+            if (!hasNext()) {
+                throw new NoSuchElementException();
+            }
+            this.last = this.next++;
+            return this.walked.value(this.last);
+        }
+
+        @Override
+        public void remove() {
+            if (this.last < 0) {
+                throw new IllegalStateException();
+            }
+            ConcurrentInt2ObjectMap.this.remove(this.walked.keys[this.last]);
+            this.last = -1;
+        }
     }
 }
