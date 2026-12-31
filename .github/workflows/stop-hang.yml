@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: stop-hang-${{ github.ref }}
+  group: stop-hang-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [vanilla, mod]
+        variant: [mod]
         seed: [1, 2]
     name: stop (${{ matrix.variant }}, ${{ matrix.seed }})
     runs-on: ubuntu-latest
@@ -80,7 +80,7 @@ jobs:
                           print("\n".join(l[:180] for l in block.splitlines()[:60]), "\n")
           PY
       - name: What the stop hook waits for
-        if: ${{ !cancelled() && matrix.variant == 'vanilla' && matrix.seed == 1 }}
+        if: ${{ !cancelled() && matrix.variant == 'vanilla' }}
         run: |
           jar=$(ls build/pc/1201/homestead/mods/*drenaline*.jar | head -1); echo "$jar"
           mkdir -p /tmp/hook && cd /tmp/hook && unzip -qo "$OLDPWD/$jar"

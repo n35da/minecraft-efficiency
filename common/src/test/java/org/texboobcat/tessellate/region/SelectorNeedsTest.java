@@ -1,5 +1,6 @@
 package org.texboobcat.tessellate.region;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -8,6 +9,7 @@ import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.texboobcat.tessellate.region.SelectorNeeds.ScoreNeed;
 
 class SelectorNeedsTest {
 
@@ -26,7 +28,7 @@ class SelectorNeedsTest {
     }
 
     private static boolean cannotBeMet(SelectorNeeds needs, Set<String> tags, Set<String> scores) {
-        return needs.cannotBeMet(tag -> !tags.contains(tag), score -> !scores.contains(score));
+        return needs.cannotBeMet(tag -> !tags.contains(tag), score -> !scores.contains(score.objective()));
     }
 
     @Test
@@ -52,6 +54,22 @@ class SelectorNeedsTest {
             assertTrue(cannotBeMet(needs, Set.of(), others), missing);
         }
         assertTrue(needs("scores={}").isEmpty());
+    }
+
+    @Test
+    void readsRangesAsVanillaDoes() {
+        assertEquals(new ScoreNeed("a", 5, 5), ScoreNeed.of("a", "5"));
+        assertEquals(new ScoreNeed("a", 1, Integer.MAX_VALUE), ScoreNeed.of("a", "1.."));
+        assertEquals(new ScoreNeed("a", Integer.MIN_VALUE, -2), ScoreNeed.of("a", "..-2"));
+        assertEquals(new ScoreNeed("a", -3, 4), ScoreNeed.of("a", "-3..4"));
+        for (String unread : List.of("", "..", "x", "99999999999", "1...3")) {
+            assertEquals(new ScoreNeed("a", Integer.MIN_VALUE, Integer.MAX_VALUE),
+                ScoreNeed.of("a", unread), unread);
+        }
+        SelectorNeeds needs = needs("scores={a=1..,b=-3..4}");
+        assertTrue(needs.cannotBeMet(tag -> false, score -> !score.isMetBy(0)));
+        assertFalse(needs.cannotBeMet(tag -> false, score -> !score.isMetBy(4)));
+        assertTrue(needs.cannotBeMet(tag -> false, score -> !score.isMetBy(5)));
     }
 
     @Test

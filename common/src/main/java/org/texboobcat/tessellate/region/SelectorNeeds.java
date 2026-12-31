@@ -7,7 +7,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 
-// What every entity that a selector finds must have: a tag, or a score in an objective. When no
+// What every entity that a selector finds must have: a tag, or a score in some range. When no
 // entity can have one of them, the search is over before it starts. Datapacks run such searches
 // every tick for things that are rarely there, a boss or a frozen mob, and each one walks every
 // entity of the server on the main thread.
@@ -18,10 +18,39 @@ public final class SelectorNeeds {
     private static final Pattern TAG = Pattern.compile("tag\\s*=\\s*(" + NAME + ")");
     private static final Pattern SCORES = Pattern.compile("scores\\s*=\\s*\\{(.*)}",
         Pattern.DOTALL);
-    private static final Pattern SCORE = Pattern.compile("(?:^|,)\\s*(" + NAME + ")\\s*=");
+    private static final Pattern SCORE = Pattern.compile("(?:^|,)\\s*(" + NAME
+        + ")\\s*=\\s*([^,\\s]*)");
+    private static final Pattern RANGE = Pattern.compile("(-?\\d+)?(\\.\\.)?(-?\\d+)?");
 
     private final List<String> tags = new ArrayList<>();
-    private final List<String> objectives = new ArrayList<>();
+    private final List<ScoreNeed> scores = new ArrayList<>();
+
+    // A score in the objective from min to max, both included.
+    public record ScoreNeed(String objective, int min, int max) {
+
+        public boolean isMetBy(int score) {
+            return score >= this.min && score <= this.max;
+        }
+
+        // As vanilla writes a range: 5, 1.., ..5 or 1..5. A range that cannot be read here counts
+        // as any score.
+        static ScoreNeed of(String objective, String range) {
+            Matcher parts = RANGE.matcher(range);
+            try {
+                if (parts.matches() && (parts.group(1) != null || parts.group(3) != null)) {
+                    boolean open = parts.group(2) != null;
+                    int min = parts.group(1) == null ? Integer.MIN_VALUE
+                        : Integer.parseInt(parts.group(1));
+                    int max = parts.group(3) == null ? Integer.MAX_VALUE
+                        : Integer.parseInt(parts.group(3));
+                    return new ScoreNeed(objective, min, open ? max : min);
+                }
+            } catch (NumberFormatException tooLarge) {
+                // Any score, below.
+            }
+            return new ScoreNeed(objective, Integer.MIN_VALUE, Integer.MAX_VALUE);
+        }
+    }
 
     // option: one option as written, such as "tag=x", "tag=!x" or "scores={a=1..,b=2}". Anything
     // that is not a plain need, a negated tag for one, is ignored.
@@ -36,23 +65,24 @@ public final class SelectorNeeds {
         if (scores.matches()) {
             Matcher score = SCORE.matcher(scores.group(1));
             while (score.find()) {
-                this.objectives.add(score.group(1));
+                this.scores.add(ScoreNeed.of(score.group(1), score.group(2)));
             }
         }
     }
 
     public boolean isEmpty() {
-        return this.tags.isEmpty() && this.objectives.isEmpty();
+        return this.tags.isEmpty() && this.scores.isEmpty();
     }
 
-    public boolean cannotBeMet(Predicate<String> tagNeverSeen, Predicate<String> nobodyHasScore) {
+    public boolean cannotBeMet(Predicate<String> tagNeverSeen,
+                               Predicate<ScoreNeed> nobodyHasScore) {
         for (String tag : this.tags) {
             if (tagNeverSeen.test(tag)) {
                 return true;
             }
         }
-        for (String objective : this.objectives) {
-            if (nobodyHasScore.test(objective)) {
+        for (ScoreNeed score : this.scores) {
+            if (nobodyHasScore.test(score)) {
                 return true;
             }
         }

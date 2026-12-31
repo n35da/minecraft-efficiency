@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Objective;
+import net.minecraft.world.scores.Score;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,7 +19,7 @@ import org.texboobcat.tessellate.region.SeenTags;
 import org.texboobcat.tessellate.region.SelectorNeeds;
 
 // Ends a search at once when nothing can match it: it asks for a tag that no entity has had since
-// the start, or for a score in an objective that nobody has a score in.
+// the start, or for a score that nobody has.
 @Mixin(EntitySelector.class)
 public abstract class EntitySelectorMixin implements SelectorNeeds.Holder {
 
@@ -39,14 +40,14 @@ public abstract class EntitySelectorMixin implements SelectorNeeds.Holder {
     private void tessellate$nothingToFind(List<Entity> found, ServerLevel level, Vec3 at,
             Predicate<Entity> wanted, CallbackInfo ci) {
         if (this.tessellate$needs != null && this.tessellate$needs.cannotBeMet(
-                SeenTags::neverSeen, objective -> tessellate$nobodyHas(level, objective))) {
+                SeenTags::neverSeen, score -> tessellate$nobodyHas(level, score))) {
             ci.cancel();
         }
     }
 
     @Unique
-    private static boolean tessellate$nobodyHas(ServerLevel level, String name) {
-        Objective objective = level.getScoreboard().getObjective(name);
+    private static boolean tessellate$nobodyHas(ServerLevel level, SelectorNeeds.ScoreNeed need) {
+        Objective objective = level.getScoreboard().getObjective(need.objective());
         if (objective == null) {
             return true;
         }
@@ -55,7 +56,8 @@ public abstract class EntitySelectorMixin implements SelectorNeeds.Holder {
             return false;
         }
         for (var scores : holders.values()) {
-            if (scores.containsKey(objective)) {
+            Score score = scores.get(objective);
+            if (score != null && need.isMetBy(score.getScore())) {
                 return false;
             }
         }

@@ -102,6 +102,8 @@ public final class EntitySelectorGameTestCases {
             scoreboard.getOrCreatePlayerScore(mob.getScoreboardName(), objective).setScore(3);
             check(helper, level, byScore, e -> e == mob, 1);
             check(helper, level, "@e[scores={" + name + "=..2}]", e -> false, 0);
+            check(helper, level, "@e[scores={ " + name + " = 3 }]", e -> e == mob, 1);
+            check(helper, level, "@e[scores={" + name + "=-5..4}]", e -> e == mob, 1);
             scoreboard.resetPlayerScore(mob.getScoreboardName(), objective);
             check(helper, level, byScore, e -> false, 0);
         } finally {
