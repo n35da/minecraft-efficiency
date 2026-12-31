@@ -2034,9 +2034,12 @@ mt.41 and mt.42 under the same conditions. Before each run, note in the results 
 program (such as a game client) is using the CPU, as in q48 to q51; nothing on the PC needs to be
 changed for this. If a run is stopped by the watchdog, keep going with the next one. Push the raw
 output, the slow-tick lines, any crash excerpt and stall file, and the "waited for loading chunks"
-lines, after each run if you can. Runs 5 and 6 use --travel-paced (scripts at 287ffd3 or newer):
-the next moves go out only after the server has run the last ones, to see whether the benchmark's
-own queued teleports cause the long ticks.
+lines, after each run if you can. Runs 5 and 6 use --travel-paced: the next moves go out only after
+the server has run the last ones, to see whether the benchmark's own queued teleports cause the
+long ticks. Pull the scripts again right before run 5 (they must include the fix in the commit
+after 1da9d0b: with 287ffd3 alone the players can stop moving) and note in the results the commit
+you used. Each travel run's summary.json now has "travel_batches", the number of move batches
+sent; please list it for every run.
 
 ```runner
 {
