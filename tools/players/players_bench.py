@@ -7,7 +7,7 @@ on it and records tick timings, so the same load can be compared with and withou
 Two kinds of simulated player are used:
 
 * Carpet fake players (`/player NAME spawn`). They tick inside the server like real players but
-  have no network connection. Needs Carpet for 26.3 in mods/ for every run, so both sides of a
+  have no network connection. Needs Carpet 1.4.112 (for 1.20.1) in mods/ for every run, so both sides of a
   comparison have the same mods.
 * Mineflayer bot clients (scenario `network`). They log in over the network through ViaProxy,
   because Mineflayer speaks up to 26.1 and ViaProxy translates to the 26.3 server.
@@ -65,9 +65,13 @@ HERE = Path(__file__).resolve().parent
 
 DONE_RE = re.compile(r"\]: Done \(([\d.]+)s\)!")
 TESSELLATE_ON_RE = re.compile(r"tessellate: parallel region ticking enabled")
-AVG_RE = re.compile(r"Average time per tick: ([\d.]+) ?ms")
-PCT_RE = re.compile(r"P50: ([\d.]+) ?ms.*?P95: ([\d.]+) ?ms.*?P99: ([\d.]+) ?ms", re.S)
-SPRINT_RE = re.compile(r"(\d+) ticks per second, or ([\d.]+) ms per tick")
+# 1.20.1 has no /tick. Carpet's script command reads the server's own last 100 tick times, and
+# Carpet's /tick warp stands in for /tick sprint.
+TICK_CMD = ("script run t=sort(system_info('server_last_tick_times'));"
+            "str('MSPT %.2f P50 %.2f P95 %.2f P99 %.2f',reduce(t,_a+_,0)/100,t:49,t:94,t:98)")
+AVG_RE = re.compile(r"MSPT ([\d.]+) P50")
+PCT_RE = re.compile(r"P50 ([\d.]+) P95 ([\d.]+) P99 ([\d.]+)")
+SPRINT_RE = re.compile(r"completed with (\d+) tps, or ([\d.]+) mspt")
 JOINED_RE = re.compile(r"\]: (?:System chat: )?(\w+) joined the game")
 LEFT_RE = re.compile(r"\]: (\w+) (?:left the game|lost connection: (.*))")
 ERRORISH_RE = re.compile(r"Unknown or incomplete command|Incorrect argument|Unknown|"
@@ -287,7 +291,7 @@ def arrange_mods(server_dir, variant, tessellate_jar):
         shutil.copy2(tessellate_jar, mods / tessellate_jar.name)
     carpet = list(mods.glob("*carpet*.jar"))
     if not carpet:
-        sys.exit("Carpet for 26.3 is not in mods/. Every run needs it, so both sides match.")
+        sys.exit("Carpet for 1.20.1 (1.4.112) is not in mods/. Every run needs it, so both sides match.")
     return sorted(p.name for p in mods.glob("*.jar"))
 
 
@@ -388,7 +392,7 @@ def apply_tessellate_settings(path, pairs):
 # --- measurement ---------------------------------------------------------------------------
 
 def tick_query(server):
-    out = "\n".join(server.command("tick query", wait=1.5))
+    out = "\n".join(server.command(TICK_CMD, wait=1.5))
     avg = AVG_RE.search(out)
     pct = PCT_RE.search(out)
     sample = {"avg_ms": float(avg.group(1)) if avg else None}
@@ -401,7 +405,7 @@ def tick_query(server):
 
 
 def sample_ticks(server, seconds, every=5.0, during=None):
-    """Sample `tick query` every `every` seconds for `seconds`. `during` is called between
+    """Sample the tick times every `every` seconds for `seconds`. `during` is called between
     samples (for scripted movement) with the time left until the next sample."""
     samples = []
     end = time.time() + seconds
@@ -440,7 +444,7 @@ def summarize(samples):
 
 def sprint(server, ticks):
     server.drain()
-    server.send(f"tick sprint {ticks}")
+    server.send(f"tick warp {ticks}")
     m = server.wait_for(SPRINT_RE, timeout=max(120, ticks / 5))
     if not m:
         return {"ticks": ticks, "result": "no summary line"}
@@ -1063,7 +1067,7 @@ def scenario_cables(server, args, log):
         if state["boom"]:
             for (x, z) in CABLE_POINTS:
                 # At the controller's height: from the bottom layer the casings shield it (q23).
-                server.send(f"summon minecraft:tnt {x - 2} {CABLE_Y + 3} {z - 12} {{fuse:1}}")
+                server.send(f"summon minecraft:tnt {x - 2} {CABLE_Y + 3} {z - 12} {{Fuse:1}}")
             log("cables: TNT beside every freezer controller")
         else:
             for (x, z) in CABLE_POINTS:
@@ -1099,10 +1103,10 @@ def scenario_pause(server, args, log, run_dir):
     result["paused"] = already or bool(server.wait_for(PAUSED_RE, timeout=PAUSE_SECONDS + 120))
     log(f"paused: {result['paused']}")
     time.sleep(3)
-    checks = [("list", "There are"), ("tick query", "Average time per tick"),
+    checks = [("list", "There are"), (TICK_CMD, "MSPT"),
               ("tessellate regions", "egion"), ("spark tps", "TPS"), ("list", "There are")]
     for i in range(3):  # the PC benchmark kept sending tick queries while paused
-        checks.insert(2, ("tick query", "Average time per tick"))
+        checks.insert(2, (TICK_CMD, "MSPT"))
     for n, (cmd, expect) in enumerate(checks):
         out = server.command(cmd, wait=20.0 if n == 0 else 10.0)
         ok = any(expect in l for l in out)
@@ -1491,7 +1495,7 @@ def main():
     p.add_argument("--viaproxy-jar", type=Path)
     p.add_argument("--proxy-port", type=int, default=25568)
     p.add_argument("--server-port", type=int, default=25565)
-    p.add_argument("--target-version", default="26.3")
+    p.add_argument("--target-version", default="1.20.1")
     p.add_argument("--bot-version", default="26.1")
     args = p.parse_args()
 
