@@ -1,0 +1,79 @@
+name: Pack profile
+
+# Where Homestead's tick time goes with and without the mod: the same scenario twice, profiled with
+# spark, broken down by step, mod and ticked class. The runner is small, so the shares count, not
+# the speeds. The generated world is kept between runs.
+
+on:
+  push:
+    branches: [claude/backport-1.20.1]
+    paths:
+      - '.github/workflows/pack-profile.yml'
+      - 'tools/players/pack_breakdown.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pack-profile-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  pack-profile:
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [spread, crowded]
+    name: pack-profile (${{ matrix.scenario }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+      - name: Build the Fabric jar
+        run: bash ./gradlew :fabric:build -x test --no-daemon --stacktrace
+      - name: Keep the generated world
+        uses: actions/cache@v4
+        with:
+          path: build/pc/1201/homestead/world-backup
+          key: homestead-2.0.2-world-224-${{ matrix.scenario }}
+      - name: Build the Homestead server
+        env:
+          PYTHONUNBUFFERED: '1'
+        run: |
+          mkdir -p build/pc && echo "eula=true" > build/pc/eula.txt
+          python tools/players/setup_server.py --root build/pc/1201 --eula-from build/pc/eula.txt \
+            --homestead --no-plain --xmx 9G --pregen-hours 0.8 --java "$JAVA_HOME_17_X64/bin/java" \
+            --pregen ${{ matrix.scenario == 'spread' && 224 || 64 }}
+      - name: Run with and without the mod
+        run: |
+          jar=$(ls fabric/build/libs/*.jar | grep -v -e '-dev' -e '-sources' | head -1)
+          python tools/players/players_bench.py --server-dir build/pc/1201/homestead \
+            --java "$JAVA_HOME_17_X64/bin/java" --xmx 9G --tessellate-jar "$jar" \
+            --scenarios ${{ matrix.scenario }} --settle 60 --measure 180 --sprint 0 \
+            --spark-profile --results build/pc/results
+      - name: Break the ticks down
+        if: ${{ !cancelled() }}
+        run: |
+          cat build/pc/results/*/players-summary.md || true
+          map=$(find ~/.gradle .gradle -name mappings.tiny | head -1); echo "mappings: $map"; head -1 "$map"
+          for d in build/pc/results/*/*/; do
+            echo "=================== $d"
+            sed -n '/=== tessellate regions/,/=== tessellate violations/p;/=== tessellate demoted/,/=== tessellate parallel/p' "$d/reports.txt" | cut -c1-400
+          done
+          find build/pc -name '*.sparkprofile' -printf '%T@ %p\n' | sort -n | cut -d' ' -f2- | while read -r p; do
+            echo "=================== $p"
+            python tools/players/pack_breakdown.py "$p" ${map:+--mappings "$map"} --min 0.8
+          done
