@@ -198,6 +198,18 @@ class Server:
             out.append(line)
         return out
 
+    def watch(self, regex):
+        """A function that says whether a line matching `regex` has been printed since now. It
+        sees lines that another command has already read (the tick samples read every line)."""
+        state = {"at": len(self.all_lines), "found": False}
+
+        def found():
+            while not state["found"] and state["at"] < len(self.all_lines):
+                state["found"] = bool(regex.search(self.all_lines[state["at"]]))
+                state["at"] += 1
+            return state["found"]
+        return found
+
     def wait_for(self, regex, timeout):
         end = time.time() + timeout
         while time.time() < end:
@@ -609,11 +621,17 @@ def scenario_travel(server, args, log):
         spawn_fake(server, name, sx + dx * 64, sz + dz * 64, "creative", ["bench_travel"], log)
         server.command(f"tp {name} {sx + dx * 64} 180 {sz + dz * 64}", wait=0.3)
         names.append((name, dx, dz))
-    state = {"next": time.time()}
+    # With --travel-paced, a new batch of moves goes out only after the server has run the last
+    # one (it answers the `list` sent after each batch). Without it, moves go out every
+    # TRAVEL_INTERVAL by the wall clock, so while a tick waits for terrain the console queues more
+    # teleports into new terrain, all run in the next tick: a slow tick makes the next one slower.
+    state = {"next": time.time(), "answered": lambda: True}
+    listed = re.compile(r"There are \d+ of a max")
 
     def tick():
         now = time.time()
-        if now >= state["next"]:
+        if now >= state["next"] and state["answered"]():
+            state["answered"] = server.watch(listed) if args.travel_paced else lambda: True
             for name, dx, dz in names:
                 step_x = TRAVEL_STEP * dx
                 step_z = TRAVEL_STEP * dz
@@ -621,6 +639,8 @@ def scenario_travel(server, args, log):
                     step_x = round(step_x * 0.7071)
                     step_z = round(step_z * 0.7071)
                 server.send(f"execute as {name} at @s run tp @s ~{step_x} 180 ~{step_z}")
+            if args.travel_paced:
+                server.send("list")
             state["next"] = now + TRAVEL_INTERVAL
             server.drain()
         time.sleep(0.05)
@@ -1475,6 +1495,8 @@ def main():
     p.add_argument("--seed", type=int, default=20261217)
     p.add_argument("--crowd-players", type=int, default=40)
     p.add_argument("--travel-players", type=int, default=8)
+    p.add_argument("--travel-paced", action="store_true",
+                   help="travel: send the next moves only once the server has run the last ones")
     p.add_argument("--spread-players", type=int, default=16)
     p.add_argument("--spark-profile", action="store_true",
                    help="profile all threads with spark during the measurement and save it")
