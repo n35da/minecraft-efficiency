@@ -1,0 +1,111 @@
+[10:13:29] [tessellate-region-7/ERROR]: tessellate: falling back to serial region ticking: a region worker hit a likely data race on shared state (ConcurrentModificationException in java.util.HashMap.computeIfAbsent, called from com.telepathicgrunt.repurposedstructures.misc.fabric.lootmanager.StructureModdedLootImporterApplier.checkAndGetModifiedLoot)
+[10:13:29] [tessellate-region-7/ERROR]: tessellate: compatibility candidate: mod=repurposed_structures, frame=knot//com.telepathicgrunt.repurposedstructures.misc.fabric.lootmanager.StructureModdedLootImporterApplier.checkAndGetModifiedLoot(StructureModdedLootImporterApplier.java:28)
+[10:13:29] [Server thread/ERROR]: tessellate: region tick failed on a worker thread
+[10:13:29] [Server thread/ERROR]: tessellate: compatibility candidate: mod=repurposed_structures, frame=knot//com.telepathicgrunt.repurposedstructures.misc.fabric.lootmanager.StructureModdedLootImporterApplier.checkAndGetModifiedLoot(StructureModdedLootImporterApplier.java:28)
+[10:13:29] [Server thread/ERROR]: tessellate: a region worker failed during the full region tick
+java.lang.IllegalStateException: region tick failed on a worker thread
+	at org.texboobcat.tessellate.region.RegionWorkers.throwFailures(RegionWorkers.java:313) ~[tessellate-fabric-1.3.0+1.20.1-mt.18.jar:?]
+	at org.texboobcat.tessellate.region.RegionWorkers.runAllAndWait(RegionWorkers.java:215) ~[tessellate-fabric-1.3.0+1.20.1-mt.18.jar:?]
+	at org.texboobcat.tessellate.region.RegionWorkers.runAllAndWaitOrDegrade(RegionWorkers.java:224) ~[tessellate-fabric-1.3.0+1.20.1-mt.18.jar:?]
+	at org.texboobcat.tessellate.region.LevelRegionIndex.lambda$tickFullRegions$2(LevelRegionIndex.java:391) ~[tessellate-fabric-1.3.0+1.20.1-mt.18.jar:?]
+	at org.texboobcat.tessellate.region.PhaseStats.measure(PhaseStats.java:110) ~[tessellate-fabric-1.3.0+1.20.1-mt.18.jar:?]
+	at org.texboobcat.tessellate.region.LevelRegionIndex.tickFullRegions(LevelRegionIndex.java:390) ~[tessellate-fabric-1.3.0+1.20.1-mt.18.jar:?]
+	at org.texboobcat.tessellate.region.LevelRegionIndex.tickEntitiesByRegion(LevelRegionIndex.java:293) ~[tessellate-fabric-1.3.0+1.20.1-mt.18.jar:?]
+	at net.minecraft.server.world.ServerWorld.wrapOperation$iei000$tessellate$tickEntitiesByRegion(ServerWorld.java:26056) ~[server-intermediary.jar:?]
+	at net.minecraft.server.world.ServerWorld.tick(ServerWorld.java:353) ~[server-intermediary.jar:?]
+	at net.minecraft.server.MinecraftServer.tickWorlds(MinecraftServer.java:897) ~[server-intermediary.jar:?]
+	at net.minecraft.server.dedicated.MinecraftDedicatedServer.tickWorlds(MinecraftDedicatedServer.java:283) ~[server-intermediary.jar:?]
+	at net.minecraft.server.MinecraftServer.tick(MinecraftServer.java:824) ~[server-intermediary.jar:?]
+	at net.minecraft.server.MinecraftServer.handler$bfc000$carpet$modifiedRunLoop(MinecraftServer.java:22442) ~[server-intermediary.jar:?]
+	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:650) ~[server-intermediary.jar:?]
+	at net.minecraft.server.MinecraftServer.method_29739(MinecraftServer.java:265) ~[server-intermediary.jar:?]
+	at java.lang.Thread.run(Unknown Source) ~[?:?]
+Caused by: java.util.ConcurrentModificationException
+	at java.util.HashMap.computeIfAbsent(Unknown Source) ~[?:?]
+	at com.telepathicgrunt.repurposedstructures.misc.fabric.lootmanager.StructureModdedLootImporterApplier.checkAndGetModifiedLoot(StructureModdedLootImporterApplier.java:28) ~[repurposed_structures-7.1.25+1.20.1-fabric.jar:?]
+	at net.minecraft.loot.LootTable.handler$hdp000$repurposed_structures$repurposedstructures_modifyLoot(LootTable.java:3024) ~[server-intermediary.jar:?]
+	at net.minecraft.loot.LootTable.generateLoot(LootTable.java:117) ~[server-intermediary.jar:?]
+	at net.minecraft.loot.LootTable.generateLoot(LootTable.java:111) ~[server-intermediary.jar:?]
+	at net.minecraft.block.AbstractBlock.getDroppedStacks(AbstractBlock.java:274) ~[server-intermediary.jar:?]
+	at net.minecraft.block.AbstractBlock$AbstractBlockState.getDroppedStacks(AbstractBlock.java:1129) ~[server-intermediary.jar:?]
+	at net.minecraft.block.Block.getDroppedStacks(Block.java:324) ~[server-intermediary.jar:?]
+	at net.minecraft.block.Block.dropStacks(Block.java:345) ~[server-intermediary.jar:?]
+	at net.minecraft.fluid.WaterFluid.beforeBreakingBlock(WaterFluid.java:70) ~[server-intermediary.jar:?]
+	at net.minecraft.fluid.FlowableFluid.flow(FlowableFluid.java:261) ~[server-intermediary.jar:?]
+	at net.minecraft.fluid.FlowableFluid.flowToSides(FlowableFluid.java:162) ~[server-intermediary.jar:?]
+	at net.minecraft.fluid.FlowableFluid.tryFlow(FlowableFluid.java:142) ~[server-intermediary.jar:?]
+	at net.minecraft.fluid.FlowableFluid.onScheduledTick(FlowableFluid.java:464) ~[server-intermediary.jar:?]
+	at net.minecraft.fluid.FluidState.onScheduledTick(FluidState.java:79) ~[server-intermediary.jar:?]
+	at net.minecraft.server.world.ServerWorld.tickFluid$mixinextras$wrapped$398(ServerWorld.java:721) ~[server-intermediary.jar:?]
+	at net.minecraft.server.world.ServerWorld.mixinextras$bridge$method_14171$mixinextras$wrapped$398$399(ServerWorld.java) ~[server-intermediary.jar:?]
+	at net.minecraft.server.world.ServerWorld.mde6cbf0$tessellate$lambda$tessellate$tickFluidWithRetry$15$16(ServerWorld.java:26085) ~[server-intermediary.jar:?]
+	at org.texboobcat.tessellate.region.CompatibilityTicks.runAsSubject(CompatibilityTicks.java:164) ~[tessellate-fabric-1.3.0+1.20.1-mt.18.jar:?]
+	at org.texboobcat.tessellate.region.CompatibilityTicks.runBlockWork(CompatibilityTicks.java:341) ~[tessellate-fabric-1.3.0+1.20.1-mt.18.jar:?]
+	at net.minecraft.server.world.ServerWorld.wrapMethod$iei000$tessellate$tickFluidWithRetry(ServerWorld.java:26084) ~[server-intermediary.jar:?]
+	at net.minecraft.server.world.ServerWorld.tickFluid(ServerWorld.java) ~[server-intermediary.jar:?]
+	at net.minecraft.world.tick.WorldTickScheduler.tick(WorldTickScheduler.java:215) ~[server-intermediary.jar:?]
+	at net.minecraft.world.tick.WorldTickScheduler.tick(WorldTickScheduler.java:98) ~[server-intermediary.jar:?]
+	at org.texboobcat.tessellate.region.RegionalLevelTicks.lambda$tick$6(RegionalLevelTicks.java:134) ~[tessellate-fabric-1.3.0+1.20.1-mt.18.jar:?]
+	at org.texboobcat.tessellate.region.RegionalLevelTicks.locked(RegionalLevelTicks.java:382) ~[tessellate-fabric-1.3.0+1.20.1-mt.18.jar:?]
+	at org.texboobcat.tessellate.region.RegionalLevelTicks.tick(RegionalLevelTicks.java:134) ~[tessellate-fabric-1.3.0+1.20.1-mt.18.jar:?]
+	at net.minecraft.server.world.ServerWorld.mixinextras$bridge$method_39377$381(ServerWorld.java) ~[server-intermediary.jar:?]
+	at net.minecraft.server.world.ServerWorld.mde6cbf0$tessellate$lambda$tessellate$measureScheduled$6$1f(ServerWorld.java:25980) ~[server-intermediary.jar:?]
+	at org.texboobcat.tessellate.region.PhaseStats.measure(PhaseStats.java:110) ~[tessellate-fabric-1.3.0+1.20.1-mt.18.jar:?]
+	at net.minecraft.server.world.ServerWorld.mde6cbf0$tessellate$lambda$tessellate$measureScheduled$7$1e(ServerWorld.java:25980) ~[server-intermediary.jar:?]
+	at org.texboobcat.tessellate.region.PhaseStats.measure(PhaseStats.java:110) ~[tessellate-fabric-1.3.0+1.20.1-mt.18.jar:?]
+	at net.minecraft.server.world.ServerWorld.tessellate$measureScheduled(ServerWorld.java:25979) ~[server-intermediary.jar:?]
+	at net.minecraft.server.world.ServerWorld.mde6cbf0$tessellate$lambda$tessellate$tickScheduledByRegion$4$21(ServerWorld.java:25963) ~[server-intermediary.jar:?]
+	at org.texboobcat.tessellate.region.LevelRegionIndex.tickFullRegion(LevelRegionIndex.java:664) ~[tessellate-fabric-1.3.0+1.20.1-mt.18.jar:?]
+	at org.texboobcat.tessellate.region.LevelRegionIndex.lambda$prepareFullRegionTasks$3(LevelRegionIndex.java:431) ~[tessellate-fabric-1.3.0+1.20.1-mt.18.jar:?]
+	at org.texboobcat.tessellate.region.RegionWorkers.lambda$submitAndCountDown$2(RegionWorkers.java:284) ~[tessellate-fabric-1.3.0+1.20.1-mt.18.jar:?]
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source) ~[?:?]
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source) ~[?:?]
+	... 1 more
+[10:13:29] [Server thread/INFO]: Tessellate fell back to serial execution for region-ticking. Suspected mod: repurposed_structures 7.1.25+1.20.1-fabric. [Copy compatibility report]
+# > player bench_s5 spawn at -750 120 -750
+[10:13:30] [Server thread/INFO]: Player bench_s5 is already logged on
+# > gamemode creative bench_s5
+# > tag bench_s5 add bench_spread
+[10:13:32] [Server thread/INFO]: Added tag 'bench_spread' to bench_s5
+# > forceload remove -766 -766 -735 -735
+[10:13:32] [Server thread/INFO]: Unmarked [-48, -48] chunks in minecraft:overworld from [-48, -48] to [-46, -46] for force loading
+# > forceload add -766 734 -735 765
+[10:13:32] [Server thread/INFO]: Marked [-48, 45] chunks in minecraft:overworld from [-48, 45] to [-46, 47] to be force loaded
+# > execute if loaded -750 64 750
+[10:13:33] [Server thread/INFO]: Test passed
+[10:13:33] [streamsreflowing-prefetch/INFO]: SR-D0064 98 97 16 32 interpolated false false
+[10:13:33] [streamsreflowing-prefetch/INFO]: SR-D0065 50 50 32 503 banded CPU
+[10:13:33] [streamsreflowing-prefetch/INFO]: SR-D0066 on 667 1259 53
+[10:13:34] [streamsreflowing-prefetch/INFO]: SR-D0054 PlateKey[cx=-5, cz=-2] 0 0 0 736 126747 172
+[10:13:34] [streamsreflowing-prefetch/INFO]: SR-D0055 PlateKey[cx=-5, cz=-2] 5039 0 2854 2196 56
+[10:13:34] [streamsreflowing-prefetch/INFO]: [SR-NETHASH] plate PlateKey[cx=-5, cz=-2] segs=0 lakes=2 shape=fc1cfa0a6943491b
+[10:13:34] [streamsreflowing-prefetch/INFO]: SR-D0064 97 97 16 32 interpolated false false
+[10:13:34] [streamsreflowing-prefetch/INFO]: SR-D0065 50 50 32 552 banded CPU
+[10:13:34] [streamsreflowing-prefetch/INFO]: SR-D0066 on 819 1392 59
+# > execute positioned -750 0 750 positioned over world_surface run player bench_s6 spawn
+[10:13:34] [Server thread/INFO]: bench_s6[local] logged in with entity id 2251 at (-749.5, 70.0, 750.5)
+[10:13:34] [Server thread/INFO]: Syncing config to bench_s6 (df5b0792-6be5-3e2d-a5a6-10d11a4f50dd)
+[10:13:34] [Server thread/INFO]: Sent config sync packet to 1 player(s)
+[10:13:34] [Server thread/INFO]: Player [bench_s6] joined.
+[10:13:34] [Server thread/INFO]: bench_s6 joined the game
+[10:13:34] [Server thread/INFO]: Sending common config 'fallingtrees:fallingtrees_common' to bench_s6
+[10:13:34] [Server thread/INFO]: spawned in dimension ResourceKey[minecraft:dimension / minecraft:overworld]
+[10:13:34] [Server thread/INFO]: Updating all forceload tickets for df5b0792-6be5-3e2d-a5a6-10d11a4f50dd
+[10:13:35] [streamsreflowing-prefetch/INFO]: SR-D0054 PlateKey[cx=-5, cz=-1] 0 0 0 435 91031 209
+[10:13:35] [streamsreflowing-prefetch/INFO]: SR-D0055 PlateKey[cx=-5, cz=-1] 1891 0 434 1457 22
+[10:13:35] [streamsreflowing-prefetch/INFO]: [SR-NETHASH] plate PlateKey[cx=-5, cz=-1] segs=0 lakes=0 shape=cbf29ce484222325
+[10:13:35] [streamsreflowing-prefetch/INFO]: SR-D0064 98 98 16 32 interpolated false false
+[10:13:35] [streamsreflowing-prefetch/INFO]: SR-D0065 50 50 32 659 banded CPU
+[10:13:35] [streamsreflowing-prefetch/INFO]: SR-D0066 on 1014 1704 60
+[10:13:35] [streamsreflowing-prefetch/INFO]: SR-D0054 PlateKey[cx=-5, cz=0] 0 0 0 858 120720 140
+[10:13:35] [streamsreflowing-prefetch/INFO]: SR-D0055 PlateKey[cx=-5, cz=0] 2681 0 257 2424 9
+[10:13:35] [streamsreflowing-prefetch/INFO]: [SR-NETHASH] plate PlateKey[cx=-5, cz=0] segs=0 lakes=0 shape=cbf29ce484222325
+[10:13:35] [streamsreflowing-prefetch/INFO]: SR-D0064 97 98 16 32 interpolated false false
+[10:13:35] [streamsreflowing-prefetch/INFO]: SR-D0065 50 50 32 774 banded CPU
+[10:13:35] [streamsreflowing-prefetch/INFO]: SR-D0066 on 451 2021 22
+# > gamemode creative bench_s6
+# > tag bench_s6 add bench_spread
+[10:13:36] [Server thread/INFO]: Added tag 'bench_spread' to bench_s6
+# > forceload remove -766 734 -735 765
+[10:13:36] [Server thread/INFO]: Unmarked [-48, 45] chunks in minecraft:overworld from [-48, 45] to [-46, 47] for force loading
+# > forceload add -766 2234 -735 2265

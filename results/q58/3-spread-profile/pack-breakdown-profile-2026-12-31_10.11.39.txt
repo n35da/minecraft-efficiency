@@ -1,0 +1,479 @@
+== server thread, inside the tick: 112180 ms sampled
+100.0% MinecraftServer.method_3748
+ 97.7%   class_3176.method_3813
+ 97.4%     MinecraftServer.method_3813
+ 96.3%       class_3218.method_18765
+ 48.3%         class_3218.wrapOperation$iei000$tessellate$tickEntitiesByRegion > LevelRegionIndex.tickFullRegions
+ 31.5%           PhaseStats.measure > LockSupport.park
+ 31.5%             Unsafe.park
+ 10.9%           DeferredMainThreadWork.drain
+ 10.8%             DeferredMainThreadWork.replayOne > MainThreadBoundaries.replay
+ 10.7%               DeferredMainThreadWork$$Lambda$37382/0x000001c104af1590.run > PhaseStats.measure
+  7.6%                 CompatibilityTicks$$Lambda$37310/0x000001c104ad1e00.run > class_3218.method_31420
+  7.5%                   class_1937.method_18472 > class_3218.method_18762
+  7.1%                     VillagerEntityMCA.method_5773
+  7.1%                       class_1646.method_5773 > class_1309.method_5773
+  6.1%                         VillagerEntityMCA.method_6007
+  6.0%                           class_1296.method_6007
+  6.0%                             class_1308.method_6007
+  6.0%                               class_1309.method_6007
+  4.5%                                 class_1308.method_6023
+  4.1%                                   class_1646.method_5958 > class_4095.method_19542
+  3.4%                                     class_4095.method_18891
+  1.8%                                       class_4097.method_18922
+  1.0%                                         WanderOrTeleportToTargetTask.method_18919 > class_4112.method_18978
+  1.0%                                           class_4112.method_18977 > class_1408.method_18416$mixinextras$wrapped$54
+  0.9%                                             class_13.method_52
+  0.9%                                       class_7894.method_18922 > class_7898$1.trigger
+  1.3%                                 class_1309.method_6091
+  1.1%                                   class_1309.method_26318
+  1.1%                                     class_1297.method_5784
+  0.5%                                       class_1297.wrapOperation$iin000$vanillabackport$vb$captureMovementAndVelocity > class_1297.method_17835
+  0.7%                         class_1297.method_5773
+  0.5%                           class_1308.method_5670 > class_1309.method_5670
+  2.0%                 class_3215$$Lambda$38437/0x000001c104c1e538.run > class_3215.method_14096
+  1.9%                   class_3898.method_18713
+  0.7%                     class_3898$class_3208.method_18736
+  0.6%                     class_3898.sendChunks > class_3898.method_18715
+  0.8%                 class_3218$$Lambda$37379/0x000001c104af0f38.run > class_3218.tessellate$updateNavigations
+  0.8%                   class_3218.tessellate$recomputeNavigations
+  2.9%           class_1937.tessellate$prepareRegionalBlockEntities > LevelRegionIndex.snapshotBlockEntityTickers
+  1.9%             LevelRegionIndex.groupBlockEntityTickers
+  0.8%               LevelRegionIndex.positionOf
+  0.6%                 class_2818$class_5564.method_31705
+  0.6%                   class_2818$class_5563.method_31705
+  1.1%             ArrayList.removeIf > LevelRegionIndex.removeTickerIfRemoved
+  1.1%               class_2818$class_5564.method_31704
+  1.0%           LevelRegionIndex.finishUnownedEntityPhase > class_1937.tessellate$tickRegionalBlockEntities
+  0.8%           LevelRegionIndex.tickUnownedRegionWork
+  0.6%             LevelRegionIndex.runUnownedScheduledDrains
+  0.6%               class_3218$$Lambda$36809/0x000001c104a34bb0.accept > class_3218.mdc40c64$tessellate$lambda$tessellate$measureScheduled$6$1f
+  0.6%           class_1937.tessellate$finishRegionalBlockEntities > class_1937$$Lambda$36897/0x000001c104a56490.test
+  0.6%             class_2818$class_5564.method_31704
+ 32.1%         class_3215.method_12127
+ 26.5%           class_3215.method_14161 > class_3215.handler$ieg000$tessellate$replaceWithRegionalChunkTick
+ 16.9%             class_3215.tessellate$prepareRegionalChunks
+  7.9%               class_3215.tessellate$runParallelNaturalSpawning
+  7.4%                 RegionWorkers.runAllAndWait
+  7.4%                   RegionWorkers.await > LockSupport.park
+  7.4%                     Unsafe.park
+  5.4%               class_3215.tessellate$createSpawnState
+  5.4%                 class_1948.method_27815
+  3.9%                   class_3215$$Lambda$36867/0x000001c104a458b0.query > class_3215.tessellate$countInChunk
+  3.7%                     class_1948$$Lambda$38603/0x000001c104c4c458.accept > class_1948.method_27819
+  1.2%                       class_6540.method_38087
+  0.8%                         class_6540.method_38085 > Long2ObjectOpenHashMap.computeIfAbsent
+  0.6%                           class_6540$$Lambda$38428/0x000001c104c1bd78.get > class_3898.method_37907
+  0.7%                   MobCountBiomes$1.next
+  0.7%                     MobCountBiomes$1.next
+  3.5%               class_3215.tessellate$collectIfNotDebug > class_3215.tessellate$collectTickingChunks
+  3.4%                 ChunkTickLists.fill
+  2.3%                   TickingChunks.ask
+  1.1%                   ChunkTickLists.resort
+  1.0%                     ChunkTickLists.sort
+  9.6%             class_3898.tessellate$tick > class_3898.method_18727
+  7.5%               class_3231.method_18756
+  0.9%                 class_3231.modifyExpressionValue$flb000$pehkui$tick$minimumSquaredDistance > ScaleUtils.getTypedScale
+  0.9%                   ScaleType.getScaleData
+  0.5%               class_3898.wrapOperation$idb000$tessellate$askOncePerChunk > class_6609.method_15480
+  0.5%                 Long2ByteOpenHashMap.get
+  4.6%           class_3215.wrapOperation$ifi000$tessellate$timeChunkMap > class_3898.method_17233
+  4.5%             class_3898.method_20605
+  3.3%               class_3898.method_39925
+  2.9%                 class_3898.method_17228
+  1.5%                   class_3898.handler$cid000$distanthorizons$onChunkSave > MixinChunkMapCommon.onChunkSave
+  1.1%                     ServerLevelWrapper.getWrapper > Map.compute
+  1.0%                       WeakHashMap.get
+  1.0%                         WeakHashMap.getTable
+  1.3%                   class_2852.method_12410 > class_2852.method_12410$mixinextras$wrapped$50
+  1.0%                     class_2852.redirect$zhb000$adrenaline$cacheBiomeCodec > ChunkSerializationContext.prepare
+  0.6%                       ChunkSerializationContext$SectionTask.run > Encoder$1.encode
+  1.0%           class_3215.redirect$bfg000$carpet$pauseTicketSystem > class_3204.method_14045
+ 15.1%         class_3218.redirect$bfe000$carpet$tickTimeConditionally > class_236.method_988
+ 15.0%           class_231.method_974 > class_2991$class_2992.method_12914
+ 15.0%             class_2158$class_2160.method_9198 > CommandDispatcher.execute
+  7.8%               class_3050$$Lambda$31767/0x000001c1044e2568.apply > class_3050.method_13292
+  4.9%                 class_2186.method_9307 > class_2300.method_9816
+  4.6%                   class_2300.method_45915
+  4.6%                     class_2300.method_9823 > class_5570.method_31754
+  3.4%                       class_3218$$Lambda$36777/0x000001c104a2a688.accept > Predicate.lambda$and$0
+  1.7%                         class_2303$$Lambda$34132/0x000001c10466aaf0.test
+  0.9%                       TypesInTag.method_31796 > TypesInTag.tryCast
+  2.9%                 class_2168.method_9232
+  1.4%                   class_1297.method_5477
+  0.6%                   class_1297.method_5476
+  4.7%               class_3050$$Lambda$31724/0x000001c1044dae00.apply > class_3050.method_13262
+  4.5%                 class_3050.method_13313
+  2.2%                   class_2233.method_9452 > class_2233$class_2235.getNames
+  2.0%                     class_2300.method_9816
+  1.5%                       ReferencePipeline.toList > ReferencePipeline.toArray
+  1.2%                         ReferencePipeline.toArray
+  1.1%                           AbstractPipeline.evaluateToArrayNode > AbstractPipeline.evaluate
+  1.0%                             AbstractPipeline.wrapAndCopyInto
+  0.7%                               AbstractPipeline.copyInto
+  0.9%                   class_2214.method_9395
+  0.7%               class_3050$$Lambda$31744/0x000001c1044dda68.apply > class_2186.method_9307
+  0.7%                 class_2300.method_9816
+  1.1%       MinecraftServer.wrapOperation$ifh000$tessellate$timeFunctions > class_2991.method_29460
+  1.1%         class_2991.method_12904 > CommandDispatcher.execute
+  1.1%           class_3050$$Lambda$31767/0x000001c1044e2568.apply > class_2300.method_45915
+  1.0%             class_2300.method_9823 > ConcurrentInt2ObjectMap.valuesOf
+  0.7%               ConcurrentInt2ObjectMap$Snapshot.group > ConcurrentInt2ObjectMap$Snapshot.split
+  0.6%                 class_5570$$Lambda$36779/0x000001c104a2aac0.apply
+  0.6%                   class_5570.tessellate$typeOf
+  1.9%   MinecraftServer.handler$cnd000$fabric-lifecycle-events-v1$onEndTick > ServerTickEvents.lambda$static$2
+  1.6%     LootrEventsInit$$Lambda$20651/0x000001c103526e08.onEndTick > LootrEventsInit.lambda$registerEvents$2
+  1.5%       TileTicker.serverTick
+-- waiting: 44150 ms (39.4%)
+-- by mod
+     33200 ms  29.6%  tessellate
+     12210 ms  10.9%  org.texboobcat.tessellate
+      5490 ms   4.9%  fabric.net.conczin
+      4630 ms   4.1%  lambda
+      1760 ms   1.6%  net.zestyblaze.lootr
+      1700 ms   1.5%  com.seibel.distanthorizons
+      1290 ms   1.1%  virtuoel.pehkui
+      1260 ms   1.1%  carpet
+       770 ms   0.7%  me.jellysquid.mods
+       710 ms   0.6%  net.fly.adrenaline
+       520 ms   0.5%  lithium
+       420 ms   0.4%  eu.pb4
+       410 ms   0.4%  adrenaline
+       260 ms   0.2%  io.wispforest.owo
+       220 ms   0.2%  com.blackgear.platform
+       220 ms   0.2%  xaero.pac
+       200 ms   0.2%  pehkui
+       180 ms   0.2%  owo
+       170 ms   0.2%  carpet.script
+       160 ms   0.1%  com.simibubi.create
+       140 ms   0.1%  carpet.patches
+       140 ms   0.1%  icys-better-horses
+       130 ms   0.1%  com.blackgear.vanillabackport
+       110 ms   0.1%  streamsreflowing
+       110 ms   0.1%  sliceanddice
+        90 ms   0.1%  malte0811.ferritecore
+        90 ms   0.1%  puzzleslib
+        80 ms   0.1%  io.wispforest.accessories
+        70 ms   0.1%  com.electronwill.nightconfig
+        70 ms   0.1%  porting_lib_attributes
+-- by ticked class
+     59120 ms  52.7%  (outside entity and block-entity ticks)
+      7940 ms   7.1%  fabric.net.conczin.mca.entity.VillagerEntityMCA
+       460 ms   0.4%  minecraft.class_1641
+       150 ms   0.1%  carpet.CarpetServer
+       100 ms   0.1%  com.simibubi.create.content.contraptions.minecart.capability.CapabilityMinecartController
+        80 ms   0.1%  fabric.net.conczin.mca.server.world.data.VillageManager
+        40 ms   0.0%  jdk.proxy2.$Proxy320
+        30 ms   0.0%  minecraft.class_2496$$Lambda$37347/0x000001c104ae9db8
+        20 ms   0.0%  com.simibubi.create.content.kinetics.chainConveyor.ServerChainConveyorHandler
+        10 ms   0.0%  fabric.net.conczin.mca.server.ServerInteractionManager
+        10 ms   0.0%  com.simibubi.create.content.schematics.ServerSchematicLoader
+        10 ms   0.0%  net.satisfy.wildernature.network.BountyEntrypoints$$Lambda$29177/0x000001c1041810a0
+        10 ms   0.0%  icy.betterhorses.net.HorseTracker
+        10 ms   0.0%  jdk.proxy2.$Proxy319
+        10 ms   0.0%  com.ninni.spawn.block.AnthillBlock$$Lambda$38865/0x000001c104c9eb90
+        10 ms   0.0%  minecraft.class_7126$$Lambda$39073/0x000001c104ce3790
+        10 ms   0.0%  minecraft.class_5703$$Lambda$39097/0x000001c104ce8fa8
+        10 ms   0.0%  com.railwayteam.railways.content.schedule.RedstoneLinkInstruction
+-- busiest methods, own time
+      6330 ms   5.6%  class_3231.method_18756
+      2560 ms   2.3%  TickingChunks.ask
+      2440 ms   2.2%  class_1948.method_27819
+      2250 ms   2.0%  class_2300.method_9816
+      1940 ms   1.7%  class_2303$$Lambda$34132/0x000001c10466aaf0.test
+      1900 ms   1.7%  class_2818$class_5564.method_31704
+      1810 ms   1.6%  class_3218.method_47541
+      1670 ms   1.5%  class_1297.method_5477
+      1520 ms   1.4%  TileTicker.serverTick
+      1440 ms   1.3%  class_3898.method_18727
+      1400 ms   1.2%  class_3050.method_13313
+      1390 ms   1.2%  class_3898.method_20605
+      1180 ms   1.1%  ServerLevelWrapper.getWrapper
+      1110 ms   1.0%  class_2818$class_5563.method_31705
+      1080 ms   1.0%  class_3204.method_14045
+      1060 ms   0.9%  class_3898$class_3208.method_18736
+      1040 ms   0.9%  ScaleType.getScaleData
+      1030 ms   0.9%  class_2214.method_9395
+       950 ms   0.8%  LevelRegionIndex.groupBlockEntityTickers
+       870 ms   0.8%  class_3218.tessellate$recomputeNavigations
+       830 ms   0.7%  MobCountBiomes$1.next
+       770 ms   0.7%  class_6609.method_15480
+       770 ms   0.7%  class_1948.method_27815
+       760 ms   0.7%  TypesInTag.tryCast
+       720 ms   0.6%  class_2300.method_45914
+       700 ms   0.6%  class_3898.method_18713
+       650 ms   0.6%  class_5570.tessellate$typeOf
+       620 ms   0.6%  ChunkTickLists.sort
+       550 ms   0.5%  class_6880$class_6883.method_40220
+       510 ms   0.5%  class_3898.method_18715
+       450 ms   0.4%  Regionizer.regionForChunkLong
+       430 ms   0.4%  class_3898.method_39925
+       430 ms   0.4%  class_6540.method_38087
+       400 ms   0.4%  class_2841.method_12331
+       390 ms   0.3%  class_3898.method_37907
+       380 ms   0.3%  DhChunkPos.hashCode
+       380 ms   0.3%  class_2168.method_9232
+       380 ms   0.3%  class_3215.method_12121
+       370 ms   0.3%  class_4095.method_18891
+       360 ms   0.3%  CommandDispatcher.execute
+       350 ms   0.3%  ConcurrentInt2ObjectMap.currentSnapshot
+       320 ms   0.3%  class_6540.method_38085
+       320 ms   0.3%  RegionalLevelTicks.rehomeContainers
+       310 ms   0.3%  class_3898.method_17216
+       310 ms   0.3%  class_4097.method_19546
+-- Tessellate's own methods, 10.0% in all
+      2560 ms   2.3%  TickingChunks.ask
+       950 ms   0.8%  LevelRegionIndex.groupBlockEntityTickers
+       870 ms   0.8%  class_3218.tessellate$recomputeNavigations
+       830 ms   0.7%  MobCountBiomes$1.next
+       760 ms   0.7%  TypesInTag.tryCast
+       650 ms   0.6%  class_5570.tessellate$typeOf
+       620 ms   0.6%  ChunkTickLists.sort
+       450 ms   0.4%  Regionizer.regionForChunkLong
+       350 ms   0.3%  ConcurrentInt2ObjectMap.currentSnapshot
+       320 ms   0.3%  RegionalLevelTicks.rehomeContainers
+       300 ms   0.3%  SpawnCandidates.anyClose
+       290 ms   0.3%  RegionTickState.snapshot
+       280 ms   0.2%  Regionizer.regionForChunk
+       220 ms   0.2%  ChunkTickLists.addTo
+       160 ms   0.1%  LevelRegionIndex.positionOf
+       140 ms   0.1%  ConcurrentInt2ObjectMap$Snapshot.split
+       130 ms   0.1%  DeferredMainThreadWork.drain
+       110 ms   0.1%  MainThreadBoundaries.replay
+       100 ms   0.1%  class_3215.mdc40c64$tessellate$lambda$tessellate$broadcastChanged$19$5
+        90 ms   0.1%  ConcurrentInt2ObjectMap$Snapshot.part
+        90 ms   0.1%  class_1937.tessellate$tickRegionalBlockEntities
+        80 ms   0.1%  ChunkTickLists.sameMembers
+        70 ms   0.1%  ConcurrentInt2ObjectMap$Snapshot.join
+        70 ms   0.1%  class_3215.tessellate$tickChunkList
+        60 ms   0.1%  SpawnCandidates.tickingChunks
+        60 ms   0.1%  class_1937.tessellate$tickBlockEntity
+        50 ms   0.0%  RegionalLevelTicks.method_39363
+        40 ms   0.0%  ParallelNaturalSpawner$State.copyLocalCounts
+        40 ms   0.0%  RegionTracker.regionIdle
+        30 ms   0.0%  ChunkMemo.clear
+        20 ms   0.0%  MinecraftServer.handler$idk000$tessellate$heartbeat
+        20 ms   0.0%  SpawnCandidates.anyRecordedNear
+        20 ms   0.0%  ParallelNaturalSpawner$State.<init>
+        20 ms   0.0%  NaturalSpawnReservations.<init>
+        20 ms   0.0%  class_3215.tessellate$addSpawnTasks
+        20 ms   0.0%  NonZeroScores.willBe
+        20 ms   0.0%  LevelRegionIndex.findOwnerWithoutPosition
+        20 ms   0.0%  LevelRegionIndex.runUnownedScheduledDrains
+        20 ms   0.0%  Region.ownsChunkLong
+        20 ms   0.0%  LevelRegionIndex.prepareFullRegionTasks
+        20 ms   0.0%  RegionalLevelTicks.lambda$rehome$14
+        10 ms   0.0%  ConcurrentInt2ObjectMap$Snapshot.lambda$split$2
+        10 ms   0.0%  class_3898.tessellate$tick
+        10 ms   0.0%  PhaseStats.begin
+        10 ms   0.0%  class_3215.tessellate$createSpawnState
+== region workers: 1783040 ms sampled
+100.0% Thread.run > ThreadPoolExecutor.runWorker
+ 79.0%   ThreadPoolExecutor.getTask > LinkedBlockingQueue.take
+ 79.0%     AbstractQueuedSynchronizer$ConditionObject.await
+ 78.9%       ForkJoinPool.managedBlock > LockSupport.park
+ 78.9%         Unsafe.park
+ 21.0%   RegionWorkers$$Lambda$37355/0x000001c104aeb300.run > RegionWorkers.lambda$submitAndCountDown$2
+ 17.3%     LevelRegionIndex$$Lambda$37307/0x000001c104ad11a0.run > LevelRegionIndex.tickFullRegion
+ 15.4%       PhaseStats.measure > CompatibilityTicks.tickEntity
+ 15.3%         CompatibilityTicks$$Lambda$37310/0x000001c104ad1e00.run > class_3218.method_31420
+ 15.0%           class_1937.method_18472 > class_3218.method_18762
+  5.7%             class_1308.method_5773
+  5.7%               class_1309.method_5773
+  2.5%                 class_1429.method_6007
+  2.4%                   class_1296.method_6007 > class_1309.method_6007
+  1.3%                     class_1309.method_6091
+  0.8%                       class_1309.method_26318
+  0.7%                         class_1297.method_5784
+  0.8%                     class_1308.method_6023
+  0.7%                       class_1355.method_6275
+  1.5%                 class_1297.method_5773
+  1.0%                   class_1308.method_5670
+  1.0%                     class_1309.method_5670
+  0.7%                       class_1297.method_5670
+  1.8%             class_1642.method_5773
+  1.8%               class_1308.method_5773 > class_1309.method_5773
+  1.3%                 class_1642.method_6007
+  1.2%                   class_1588.method_6007
+  1.2%                     class_1308.method_6007 > class_1309.method_6007
+  0.6%                       class_1308.method_6023
+  0.5%                         class_1355.method_6275
+  1.3%             class_1613.method_5773
+  1.3%               class_1308.method_5773 > class_1309.method_5773
+  0.8%                 class_1547.method_6007
+  0.8%                   class_1588.method_6007
+  0.8%                     class_1308.method_6007 > class_1309.method_6007
+  1.2%             class_1548.method_5773 > class_1309.method_5773
+  0.7%               class_1588.method_6007
+  0.7%                 class_1308.method_6007 > class_1309.method_6007
+  0.8%             class_1420.method_5773 > class_1309.method_5773
+  0.5%             class_1542.method_5773
+  1.3%       class_3215$$Lambda$36871/0x000001c104a498f0.accept > class_3215.tessellate$tickChunkList
+  1.1%         class_3215.tessellate$tickChunk
+  1.1%           class_3218.method_18203 > class_3218.method_18203$mixinextras$wrapped$386
+  0.5%             class_3610.method_15773
+  0.6%       class_1937.tessellate$tickRegionalBlockEntities
+  3.7%     class_3215$$Lambda$38406/0x000001c104c137a0.run > class_3215.mdc40c64$tessellate$lambda$tessellate$spawnTask$11$d
+  2.8%       class_3215.tessellate$spawnForChunkParallel > ParallelNaturalSpawner.run
+  2.7%         class_3215$$Lambda$38407/0x000001c104c139c0.run > class_1948.method_27821
+  2.4%           class_1948.redirect$bhl000$carpet$spawnMultipleTimes > class_1948.method_8663
+  1.7%             class_1948.method_24930
+  0.8%               class_1948.method_8664
+  0.6%                 class_4538.method_23753 > class_4543.method_22393
+  0.6%                   class_4538.method_16359
+  0.9%       class_3215.tessellate$spawnChunks
+-- waiting: 1408550 ms (79.0%)
+-- by mod
+     84940 ms   4.8%  com.bawnorton.neruina
+     65900 ms   3.7%  tessellate
+     31750 ms   1.8%  org.texboobcat.tessellate
+     31270 ms   1.8%  carpet
+     20990 ms   1.2%  pehkui
+     18700 ms   1.0%  me.jellysquid.mods
+     14050 ms   0.8%  lithium
+     13710 ms   0.8%  virtuoel.pehkui
+      9800 ms   0.5%  friendsandfoes
+      7480 ms   0.4%  io.wispforest.accessories
+      6920 ms   0.4%  streamsreflowing
+      4750 ms   0.3%  mythicupgrades
+      4090 ms   0.2%  dataanchor
+      3970 ms   0.2%  vanillabackport
+      3460 ms   0.2%  net.satisfy.wildernature
+      3060 ms   0.2%  lambda
+      2810 ms   0.2%  dev.architectury.networking
+      2770 ms   0.2%  com.simibubi.create
+      2490 ms   0.1%  porting_lib_attributes
+      2340 ms   0.1%  umbrellas
+      2340 ms   0.1%  carpet.patches
+      2280 ms   0.1%  com.blackgear.vanillabackport
+      2110 ms   0.1%  com.possible_triangle.sliceanddice
+      1780 ms   0.1%  net.p3pp3rf1y.sophisticatedcore
+      1750 ms   0.1%  fabric.net.conczin
+      1650 ms   0.1%  com.faboslav.friendsandfoes
+      1510 ms   0.1%  dev.streamsreflowing.flow
+      1470 ms   0.1%  puzzleslib
+      1470 ms   0.1%  com.ninni.spawn
+      1220 ms   0.1%  streamsreflowing.proprietary
+-- by ticked class
+    108280 ms   6.1%  (outside entity and block-entity ticks)
+     99940 ms   5.6%  minecraft.class_1308
+     32260 ms   1.8%  minecraft.class_1642
+     23400 ms   1.3%  minecraft.class_1613
+     21620 ms   1.2%  minecraft.class_1548
+     14990 ms   0.8%  minecraft.class_1420
+      9140 ms   0.5%  minecraft.class_1542
+      7900 ms   0.4%  carpet.patches.EntityPlayerMPFake
+      6490 ms   0.4%  minecraft.class_1425
+      6350 ms   0.4%  minecraft.class_1628
+      5240 ms   0.3%  minecraft.class_1496
+      4690 ms   0.3%  minecraft.class_4466
+      3210 ms   0.2%  minecraft.class_7102
+      2840 ms   0.2%  com.ninni.spawn.entity.Ant
+      2490 ms   0.1%  net.satisfy.wildernature.entity.BoarEntity
+      2140 ms   0.1%  com.faboslav.friendsandfoes.common.entity.GlareEntity
+      2120 ms   0.1%  net.satisfy.wildernature.entity.PenguinEntity
+      2000 ms   0.1%  minecraft.class_1688
+      1670 ms   0.1%  minecraft.class_1454
+      1500 ms   0.1%  com.blackgear.vanillabackport.common.level.entities.mob.animal.nautilus.AbstractNautilus
+      1270 ms   0.1%  io.github.leonard1504.entity.custom.KoiEntity
+      1200 ms   0.1%  minecraft.class_1493
+      1040 ms   0.1%  com.faboslav.friendsandfoes.common.entity.MaulerEntity
+      1000 ms   0.1%  net.satisfy.wildernature.entity.BisonEntity
+       930 ms   0.1%  com.ninni.spawn.entity.AnglerFish
+       810 ms   0.0%  net.emilsg.clutter.entity.custom.SeahorseEntity
+       790 ms   0.0%  net.satisfy.wildernature.entity.CassowaryEntity
+       740 ms   0.0%  net.satisfy.wildernature.entity.OwlEntity
+       700 ms   0.0%  net.satisfy.wildernature.entity.DeerEntity
+       660 ms   0.0%  com.blackgear.vanillabackport.common.level.entities.mob.animal.armadillo.Armadillo
+-- busiest methods, own time
+     43130 ms   2.4%  class_3215.tessellate$getChunkForWorker
+     19970 ms   1.1%  class_1297.handler$fkn007$pehkui$tick
+     13170 ms   0.7%  class_1948.method_8663
+      9540 ms   0.5%  class_3610.method_15773
+      8190 ms   0.5%  ChunkAwareBlockCollisionSweeper.computeNext
+      7980 ms   0.4%  class_5579.method_40021
+      6800 ms   0.4%  class_1924.method_8604
+      6800 ms   0.4%  class_5329.computeNext
+      6070 ms   0.3%  class_6880$class_6883.method_40220
+      5550 ms   0.3%  class_1297.method_5784
+      5310 ms   0.3%  class_5572.method_31762
+      5100 ms   0.3%  class_1355.method_6275
+      4970 ms   0.3%  class_1297.streamsreflowing$taggedIgnoresCurrent
+      4800 ms   0.3%  class_4970$class_4971.method_26194
+      4780 ms   0.3%  TypedScaleModifier.getType
+      4740 ms   0.3%  class_1309.handler$eng000$mythicupgrades$checkArmorEffects
+      4690 ms   0.3%  class_1355.method_38849
+      4630 ms   0.3%  ScaleData.getScale
+      4220 ms   0.2%  class_4970$class_4971.method_26172
+      4090 ms   0.2%  class_3218.handler$cgk000$dataanchor$dataAnchor$onTickChunk
+      4030 ms   0.2%  ScaleType.getScaleData
+      3970 ms   0.2%  TickingChunks.ask
+      3560 ms   0.2%  class_2841.method_12331
+      3470 ms   0.2%  class_3610.method_15767
+      3320 ms   0.2%  class_4135.method_6271
+      3250 ms   0.2%  class_3215.tessellate$spawnChunks
+      3230 ms   0.2%  ParallelNaturalSpawner$State.playersNear
+      3210 ms   0.2%  class_1297.handler$eab000$lithium$onBaseTick
+      2920 ms   0.2%  class_5573.forEachInColumn
+      2920 ms   0.2%  class_5572.collectPushableEntities
+      2900 ms   0.2%  class_1856.method_8093
+      2810 ms   0.2%  class_1297.method_5757
+      2810 ms   0.2%  NetworkManager.collectPackets
+      2800 ms   0.2%  Regionizer.regionForChunkLong
+      2710 ms   0.2%  class_3215.tessellate$tickChunkList
+      2540 ms   0.1%  class_1309.method_5670
+      2500 ms   0.1%  class_2818$class_5563.method_31703
+      2310 ms   0.1%  class_1308.method_6023
+      2300 ms   0.1%  AccessoriesInternals.getHolder
+      2250 ms   0.1%  SpawnCandidates.anyClose
+      2110 ms   0.1%  WetAir$Companion.check
+      2090 ms   0.1%  class_4970$class_4971.method_26164
+      2040 ms   0.1%  EntitySlotLoader.getEntitySlots
+      2030 ms   0.1%  class_1309.method_5773
+      1970 ms   0.1%  DivingBootsItem.getWornItem
+-- Tessellate's own methods, 4.0% in all
+     43130 ms   2.4%  class_3215.tessellate$getChunkForWorker
+      3970 ms   0.2%  TickingChunks.ask
+      3250 ms   0.2%  class_3215.tessellate$spawnChunks
+      3230 ms   0.2%  ParallelNaturalSpawner$State.playersNear
+      2800 ms   0.2%  Regionizer.regionForChunkLong
+      2710 ms   0.2%  class_3215.tessellate$tickChunkList
+      2250 ms   0.1%  SpawnCandidates.anyClose
+      1510 ms   0.1%  class_1937.tessellate$tickBlockEntity
+      1100 ms   0.1%  ParallelNaturalSpawner.run
+      1090 ms   0.1%  CompatibilityTicks.tickEntity
+       870 ms   0.0%  TessellateApi$ConfiguredEntities.names
+       730 ms   0.0%  NaturalSpawnReservations.canReserve
+       510 ms   0.0%  ThreadLocalBlockRandom.nextState
+       500 ms   0.0%  RegionShardedEntityStorage.visitCells
+       350 ms   0.0%  Region.ownsSection
+       300 ms   0.0%  RegionShardedEntityStorage.method_31777
+       280 ms   0.0%  class_26.wrapMethod$iem000$tessellate$lockedComputeIfAbsent
+       280 ms   0.0%  TessellateApi.requiresMainThreadBlockEntityTick
+       230 ms   0.0%  RegionShardedEntityStorage$AbortTracker.accept
+       160 ms   0.0%  ParallelNaturalSpawner.active
+       130 ms   0.0%  ParallelNaturalSpawner.session
+       120 ms   0.0%  CompatibilityTicks.lambda$tickEntity$2
+       110 ms   0.0%  LevelRegionIndex.tickEntity
+       100 ms   0.0%  CompatibilityTicks.passengerNeedsMainThread
+        70 ms   0.0%  DeferredMainThreadWork.defer
+        70 ms   0.0%  class_1937.handler$idf000$tessellate$directWorkerChunkRead
+        70 ms   0.0%  Region.ownsSectionOrNeighbour
+        60 ms   0.0%  RegionTickState.clearSnapshot
+        50 ms   0.0%  DeferredMainThreadWork.enqueue
+        50 ms   0.0%  LevelRegionIndex.lambda$tickFullRegion$10
+        40 ms   0.0%  RegionThreadContext.enter
+        40 ms   0.0%  LevelRegionIndex.tickFullRegion
+        40 ms   0.0%  class_3215.mdc40c64$tessellate$lambda$tessellate$prepareRegionalChunks$5$13
+        40 ms   0.0%  CompatibilityTicks.lambda$tickEntity$0
+        30 ms   0.0%  class_3215.mdc40c64$tessellate$lambda$tessellate$spawnTask$11$d
+        30 ms   0.0%  class_1937.handler$idf000$tessellate$threadLocalBlockRandomPos
+        30 ms   0.0%  RegionalLevelTicks.isOwnedBy
+        30 ms   0.0%  TessellateApi.requiresMainThreadBlockTick
+        30 ms   0.0%  RegionalLevelTicks.method_39363
+        30 ms   0.0%  CompatibilityTicks.runAsSubject
+        20 ms   0.0%  RegionWorkers.lambda$submitAndCountDown$2
+        20 ms   0.0%  RedstoneUpdates.canRun
+        20 ms   0.0%  CompatibilityTicks.playerOutsideLoadedChunks
+        20 ms   0.0%  DeferredMainThreadWork.deferTickRerun
+        20 ms   0.0%  class_1937.tessellate$tickRegionalBlockEntities
