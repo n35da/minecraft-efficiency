@@ -6,8 +6,6 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
-import it.unimi.dsi.fastutil.objects.Reference2ObjectMap;
-import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
@@ -128,7 +126,6 @@ public final class LevelRegionIndex implements RegionizerListener {
     private Runnable blockEventDrain;
     private boolean fullRegionTickExecuted;
     private static final ThreadLocal<Boolean> UNOWNED_TICK_PASS = new ThreadLocal<>();
-    private final java.util.Set<String> unplaceableTickerTypes = new java.util.HashSet<>();
     // Regions touched by queued topology changes are not dispatched before the change applies.
     private final it.unimi.dsi.fastutil.ints.IntOpenHashSet topologyBlocked =
         new it.unimi.dsi.fastutil.ints.IntOpenHashSet();
@@ -142,16 +139,14 @@ public final class LevelRegionIndex implements RegionizerListener {
     private record Claims(List<Claimed> regions, int skipped, int throttled) {
     }
 
-    // Identity-keyed; see positionOf. Bounded by the number of live tickers.
-    private final Reference2ObjectMap<TickingBlockEntity, BlockPos> tickerPositions =
-        new Reference2ObjectOpenHashMap<>();
-
     private final KeptGroups<TickingBlockEntity> tickerGroups = new KeptGroups<>();
+    private final TickerPlaces tickerPlaces;
 
     public LevelRegionIndex(ServerLevel level) {
         this.level = level;
         this.levelKey = level.dimension().location().toString();
         this.regionizer = new Regionizer(Config.sectionShift, Config.mergeRadius, this);
+        this.tickerPlaces = new TickerPlaces(this.levelKey, this.regionizer);
         this.ownerLookup = RegionWorkers.barrierOwnerLookup(this.regionizer::regionForChunkLong);
         this.blockEvents = new RegionalBlockEvents(level, this);
     }
@@ -1171,14 +1166,7 @@ public final class LevelRegionIndex implements RegionizerListener {
 
         // Compact, dropping the remembered position along with the ticker so the cache stays
         // bounded by the number of live tickers.
-        Iterator<TickingBlockEntity> compacting = tickers.iterator();
-        while (compacting.hasNext()) {
-            TickingBlockEntity ticker = compacting.next();
-            if (ticker.isRemoved()) {
-                this.tickerPositions.remove(ticker);
-                compacting.remove();
-            }
-        }
+        tickers.removeIf(this.tickerPlaces::dropIfRemoved);
 
         for (RegionTickState state : this.states.values()) {
             state.clearBlockEntityBuffer();
@@ -1186,10 +1174,10 @@ public final class LevelRegionIndex implements RegionizerListener {
         this.orphans.clearBlockEntityBuffer();
 
         for (TickingBlockEntity ticker : tickers) {
-            BlockPos pos = positionOf(ticker);
+            BlockPos pos = this.tickerPlaces.positionOf(ticker);
             if (pos == null) {
                 // Unplaceable third-party tickers retain vanilla ordering in the orphan bucket.
-                reportUnplaceableTicker(ticker);
+                this.tickerPlaces.reportUnplaceable(ticker);
                 this.orphans.bufferBlockEntity(ticker);
                 continue;
             }
@@ -1208,7 +1196,7 @@ public final class LevelRegionIndex implements RegionizerListener {
             return keptBlockEntityTickers(tickers, start);
         }
         this.tickerGroups.forget();
-        tickers.removeIf(this::removeTickerIfRemoved);
+        tickers.removeIf(this.tickerPlaces::dropIfRemoved);
 
         Map<Integer, List<TickingBlockEntity>> grouped = new HashMap<>();
         int orphanCount = groupBlockEntityTickers(tickers, grouped);
@@ -1240,10 +1228,10 @@ public final class LevelRegionIndex implements RegionizerListener {
     private Map<Integer, List<TickingBlockEntity>> keptBlockEntityTickers(
             List<TickingBlockEntity> tickers, long start) {
         if (!this.tickerGroups.holds(tickers, this.topologyVersion())) {
-            tickers.removeIf(this::removeTickerIfRemoved);
+            tickers.removeIf(this.tickerPlaces::dropIfRemoved);
         }
         Map<Integer, List<TickingBlockEntity>> grouped =
-            this.tickerGroups.groups(tickers, this.topologyVersion(), this::groupOf);
+            this.tickerGroups.groups(tickers, this.topologyVersion(), this.tickerPlaces::groupOf);
         for (RegionTickState state : this.states.values()) {
             state.reportBlockEntityCount(0);
         }
@@ -1254,45 +1242,26 @@ public final class LevelRegionIndex implements RegionizerListener {
         return grouped;
     }
 
-    private int groupOf(TickingBlockEntity ticker) {
-        BlockPos pos = positionOf(ticker);
-        if (pos == null) {
-            reportUnplaceableTicker(ticker);
-            return KeptGroups.UNPLACED;
-        }
-        Region region = this.regionizer.regionForChunk(
-            SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
-        return region == null ? KeptGroups.UNOWNED : region.id();
-    }
-
     // After the block entities ticked. Each tick looks at every ticker anyway, so the list is
     // searched only when one of them turned out to be removed.
     public void dropRemovedTickers(List<TickingBlockEntity> tickers, boolean sawRemoved) {
         if (sawRemoved || !keepsTickerGroups()) {
-            tickers.removeIf(this::removeTickerIfRemoved);
+            tickers.removeIf(this.tickerPlaces::dropIfRemoved);
             this.tickerGroups.forget();
         }
-    }
-
-    private boolean removeTickerIfRemoved(TickingBlockEntity ticker) {
-        if (!ticker.isRemoved()) {
-            return false;
-        }
-        this.tickerPositions.remove(ticker);
-        return true;
     }
 
     private int groupBlockEntityTickers(List<TickingBlockEntity> tickers,
             Map<Integer, List<TickingBlockEntity>> grouped) {
         int orphanCount = 0;
         for (TickingBlockEntity ticker : tickers) {
-            BlockPos pos = positionOf(ticker);
+            BlockPos pos = this.tickerPlaces.positionOf(ticker);
             Region region = pos == null ? null : this.regionizer.regionForChunk(
                 SectionPos.blockToSectionCoord(pos.getX()),
                 SectionPos.blockToSectionCoord(pos.getZ()));
             if (region == null) {
                 if (pos == null) {
-                    reportUnplaceableTicker(ticker);
+                    this.tickerPlaces.reportUnplaceable(ticker);
                 }
                 blockEntityGroup(grouped, -1).add(ticker);
                 orphanCount++;
@@ -1348,41 +1317,6 @@ public final class LevelRegionIndex implements RegionizerListener {
         buffers.add(this.orphans.blockEntityBuffer());
 
         return new RegionOrderedTickers(tickers, regionOrder, buffers);
-    }
-
-    // A ticker's block position, remembered from the last tick it was willing to report one.
-    //
-    // Lithium's block_entity_ticking.sleeping feature rebinds a sleeping ticker to a
-    // delegate whose getPos() returns null. Lithium's own shouldTickBlocksAt
-    // redirect tolerates that, so it is deliberate rather than a bug. Block entities never move,
-    // so the position seen while the ticker was awake stays valid for as long as it lives.
-    @Nullable
-    private BlockPos positionOf(TickingBlockEntity ticker) {
-        BlockPos pos = ticker.getPos();
-        if (pos != null) {
-            this.tickerPositions.putIfAbsent(ticker, pos);
-            return pos;
-        }
-        return this.tickerPositions.get(ticker);
-    }
-
-    // Logged once per ticker implementation, since this would otherwise repeat every tick.
-    private void reportUnplaceableTicker(TickingBlockEntity ticker) {
-        String type = ticker.getClass().getName();
-        if (this.unplaceableTickerTypes.add(type)) {
-            LOGGER.warn("[{}] block entity ticker {} reports a null position "
-                    + "(type '{}', removed={}); it cannot be assigned to a region and will be "
-                    + "ticked last. Regional attribution for it is unavailable.",
-                this.levelKey, type, safeType(ticker), ticker.isRemoved());
-        }
-    }
-
-    private static String safeType(TickingBlockEntity ticker) {
-        try {
-            return ticker.getType();
-        } catch (RuntimeException e) {
-            return "<threw " + e.getClass().getSimpleName() + ">";
-        }
     }
 
     // The state whose region owns this position's chunk, or the orphan bucket.
