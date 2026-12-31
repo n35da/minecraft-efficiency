@@ -1,0 +1,52 @@
+name: Shared maps in the pack
+
+# Lists the pack's mods that change a plain static map in code that runs in a region.
+
+on:
+  push:
+    branches: [claude/backport-1.20.1]
+    paths:
+      - '.github/workflows/pack-shared-maps.yml'
+      - 'tools/ci/shared_maps.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pack-shared-maps-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Build the Homestead server
+        env:
+          PYTHONUNBUFFERED: '1'
+        run: |
+          mkdir -p build/pc && echo "eula=true" > build/pc/eula.txt
+          python tools/players/setup_server.py --root build/pc/1201 --eula-from build/pc/eula.txt \
+            --homestead --no-plain --xmx 8G --java "$JAVA_HOME_17_X64/bin/java" --pregen 0
+      - name: List the shared maps
+        if: ${{ !cancelled() }}
+        run: python tools/ci/shared_maps.py build/pc/1201/homestead/mods
+      - name: Repurposed Structures' loot importer
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir x && cd x && unzip -q ../build/pc/1201/homestead/mods/repurposed_structures*.jar
+          find . -name '*LootImporter*' -o -name '*LootTableMixin*' -o -name '*LootManager*' | sort
+          for c in $(find . -name 'StructureModdedLootImporterApplier*.class'); do javap -p -c "$c"; done
+          for c in $(grep -rl StructureModdedLootImporterApplier --include='*.class' . | grep -v 'ImporterApplier'); do
+            echo "== $c"; javap -p -c "$c" | grep -B3 -A3 StructureModdedLootImporterApplier | head -40; done
