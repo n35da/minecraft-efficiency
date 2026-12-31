@@ -19,12 +19,16 @@ import org.texboobcat.tessellate.Config;
 // server tick instead of blocking. The entity is not removed, moved or copied; its next ticks run
 // on the main thread as before and go on normally once the chunk is there. Nothing changes for
 // entities whose chunks are loaded, for players, or for anything that is not such a rerun.
-// After MAX_WAIT_NANOS of waiting the next tick runs as vanilla does, blocking, so no entity can
-// wait forever. compatibility.waitForUnloadedChunks = false turns all of this off.
+// The entity keeps waiting as long as its chunk is loading, however long that takes. Only a chunk
+// that has not loaded after STUCK_NANOS (counted from when the entity first waited for that same
+// chunk; a new chunk starts the count again) is treated as stuck: the next tick then runs as vanilla
+// does, blocking, so no entity waits forever. mt.40 and mt.41 gave up after 5 s of waiting in all,
+// so a slow chunk still froze the server (q48 run 2). compatibility.waitForUnloadedChunks = false
+// turns all of this off.
 public final class ChunkWait {
 
-    static final long MAX_WAIT_NANOS = 5_000_000_000L;
-    private static final long FORGET_NANOS = 60_000_000_000L;
+    static final long STUCK_NANOS = 60_000_000_000L;
+    private static final long FORGET_NANOS = 120_000_000_000L;
 
     // Thrown on the main thread from the chunk request; caught in run() below.
     public static final class Waiting extends RuntimeException {
@@ -47,8 +51,12 @@ public final class ChunkWait {
         }
     }
 
-    // Entity id -> when it first had to wait, while it waits.
-    private static final ConcurrentHashMap<Integer, Long> WAITING = new ConcurrentHashMap<>();
+    // What an entity waits for: one chunk, since when.
+    private record Wait(int chunkX, int chunkZ, long since) {
+    }
+
+    // Entity id -> the chunk it waits for, while it waits.
+    private static final ConcurrentHashMap<Integer, Wait> WAITING = new ConcurrentHashMap<>();
     private static final LongAdder WAITED_TICKS = new LongAdder();
     private static final LongAdder GAVE_UP = new LongAdder();
 
@@ -72,10 +80,9 @@ public final class ChunkWait {
             return;
         }
         int id = entity.getId();
-        Long since = WAITING.get(id);
         long now = System.nanoTime();
-        if (since != null && now - since >= MAX_WAIT_NANOS) {
-            // Waited long enough: load as vanilla does this time.
+        if (stuck(entity, WAITING.get(id), now)) {
+            // The chunk has not loaded in STUCK_NANOS: load it as vanilla does this time.
             WAITING.remove(id);
             GAVE_UP.increment();
             tick.run();
@@ -86,11 +93,25 @@ public final class ChunkWait {
             tick.run();
             WAITING.remove(id);
         } catch (Waiting waiting) {
-            WAITING.putIfAbsent(id, now);
+            WAITING.compute(id, (key, old) -> sameChunk(old, waiting) ? old
+                : new Wait(waiting.chunkX(), waiting.chunkZ(), now));
             WAITED_TICKS.increment();
         } finally {
             current = null;
         }
+    }
+
+    private static boolean sameChunk(@Nullable Wait wait, Waiting waiting) {
+        return wait != null && wait.chunkX() == waiting.chunkX() && wait.chunkZ() == waiting.chunkZ();
+    }
+
+    // True when the entity has waited STUCK_NANOS for one chunk and that chunk is still not loaded.
+    private static boolean stuck(Entity entity, @Nullable Wait wait, long now) {
+        if (wait == null || now - wait.since() < STUCK_NANOS) {
+            return false;
+        }
+        return !(entity.level() instanceof net.minecraft.server.level.ServerLevel level)
+            || level.getChunkSource().getChunkNow(wait.chunkX(), wait.chunkZ()) == null;
     }
 
     // Main thread, inside a chunk request: the reason to stop the tick, if it should wait.
@@ -114,7 +135,7 @@ public final class ChunkWait {
     // Main thread, now and then: forget entities that stopped waiting without a further rerun.
     public static void prune() {
         long now = System.nanoTime();
-        WAITING.values().removeIf(since -> now - since > FORGET_NANOS);
+        WAITING.values().removeIf(wait -> now - wait.since() > FORGET_NANOS);
     }
 
     public static long waitedTicks() {
