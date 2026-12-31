@@ -251,6 +251,14 @@ def summarize_spark(spark_dir, since, target, secrets):
             f"spark_summary.py failed ({result.returncode}):\n{result.stderr[-3000:]}")
         target.joinpath(f"spark-summary-{profile.stem}.txt").write_text(
             scrub(out, secrets), encoding="utf-8")
+        # The same profile as a tree of the tick, by mod and by ticked class.
+        result = subprocess.run([sys.executable, str(HERE / "pack_breakdown.py"), str(profile),
+                                 "--min", "0.5"], capture_output=True, text=True,
+                                encoding="utf-8", errors="replace")
+        out = result.stdout if result.returncode == 0 else (
+            f"pack_breakdown.py failed ({result.returncode}):\n{result.stderr[-3000:]}")
+        target.joinpath(f"pack-breakdown-{profile.stem}.txt").write_text(
+            scrub(out, secrets), encoding="utf-8")
 
 
 def run_one(cfg, spec, run, entry_dir, jars, secrets):

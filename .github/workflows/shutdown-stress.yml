@@ -1,0 +1,96 @@
+name: Shutdown stress
+
+# A server with sixteen players far apart unloads about 20,000 chunks when it stops. On Java 17
+# that can end in an OutOfMemoryError although the heap has room: large light maps are copied
+# while native code (compression) holds the heap, and G1 gives up after two tries. This stops
+# Homestead in that state with and without the mod, with Java's defaults and with the two options
+# that should prevent it.
+
+on:
+  push:
+    branches: [claude/backport-1.20.1]
+    paths:
+      - '.github/workflows/shutdown-stress.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shutdown-stress-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shutdown-stress:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: defaults, jvm: ''}
+          - {name: large-regions, jvm: '--jvm=-XX:G1HeapRegionSize=8M'}
+          - {name: large-regions-more-tries, jvm: '--jvm=-XX:G1HeapRegionSize=8M --jvm=-XX:GCLockerRetryAllocationCount=100'}
+          # More native work at the same time than two cores give, as on a PC with 16 threads.
+          - {name: defaults-many-threads, jvm: '--jvm=-XX:ActiveProcessorCount=16'}
+          - {name: large-regions-more-tries-many-threads, jvm: '--jvm=-XX:ActiveProcessorCount=16 --jvm=-XX:G1HeapRegionSize=8M --jvm=-XX:GCLockerRetryAllocationCount=100'}
+    name: shutdown (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+      - name: Build the Fabric jar
+        run: bash ./gradlew :fabric:build -x test --no-daemon --stacktrace
+      - name: Take the generated world
+        uses: actions/cache/restore@v4
+        with:
+          path: build/pc/1201/homestead/world-backup
+          key: homestead-2.0.2-world-224-spread
+      - name: Build the Homestead server
+        env:
+          PYTHONUNBUFFERED: '1'
+        run: |
+          mkdir -p build/pc && echo "eula=true" > build/pc/eula.txt
+          python tools/players/setup_server.py --root build/pc/1201 --eula-from build/pc/eula.txt \
+            --homestead --no-plain --xmx 8G --pregen-hours 0.8 --java "$JAVA_HOME_17_X64/bin/java" \
+            --pregen 224
+      - name: Stop it again and again
+        run: |
+          jar=$(ls fabric/build/libs/*.jar | grep -v -e '-dev' -e '-sources' | head -1)
+          for n in 1 2 3; do
+            python tools/players/players_bench.py --server-dir build/pc/1201/homestead \
+              --java "$JAVA_HOME_17_X64/bin/java" --xmx 8G --tessellate-jar "$jar" \
+              --scenarios spread --variants vanilla,mod --settle 60 --measure 20 --sprint 0 \
+              --tessellate-set regions.adaptiveThrottling=false \
+              ${{ matrix.jvm }} --results build/pc/results
+          done
+      - name: What each stop did
+        if: ${{ !cancelled() }}
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          bad = 0
+          for f in sorted(Path("build/pc/results").rglob("summary.json")):
+              s = json.loads(f.read_text())
+              gc = s.get("gc", {})
+              print(s["variant"], "clean:", s.get("clean_save"), "stop s:", s.get("stop_seconds"),
+                    "gave up:", sum(p["gave_up"] for p in gc.values()),
+                    "avg ms:", s.get("ticks", {}).get("avg_ms_mean"))
+              print("   ", json.dumps(gc.get("stopping")))
+              bad += not s.get("clean_save")
+          print("stops that were not clean:", bad)
+          PY
+          for d in build/pc/results/*/*/; do
+            grep -l "OutOfMemoryError" "$d"/*.txt "$d"/console.log 2>/dev/null || true
+          done

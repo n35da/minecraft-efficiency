@@ -61,6 +61,8 @@ import threading
 import time
 from pathlib import Path
 
+import gc_digest
+
 HERE = Path(__file__).resolve().parent
 
 DONE_RE = re.compile(r"\]: Done \(([\d.]+)s\)!")
@@ -962,6 +964,17 @@ def copy_jvm_logs(server_dir, run_dir):
             pass
 
 
+def gc_summary(run_dir, history, marks):
+    """The collector's work before, during and after the measurement and while stopping. Java
+    prints its warnings to the console, the rest to the log file."""
+    lines = []
+    if (run_dir / "jvm-gc.log").exists():
+        lines = (run_dir / "jvm-gc.log").read_text(
+            encoding="utf-8", errors="replace").splitlines()
+    warnings = [l for l in history if gc_digest.GAVE_UP.search(l)]
+    return gc_digest.digest(lines + warnings, marks)
+
+
 def cpu_sample(pid, gap=10):
     """CPU time the server used over `gap` seconds, plus its threads' states on Windows."""
     if os.name == "nt":
@@ -1299,7 +1312,7 @@ def run_one(args, scenario, variant, run_dir):
         notes.append(text)
 
     summary = {"scenario": scenario, "variant": variant, "cpus": args.cpus or None,
-               "xmx": args.xmx, "started": dt.datetime.now().isoformat(timespec="seconds")}
+               "xmx": args.xmx, "jvm": args.jvm, "started": dt.datetime.now().isoformat(timespec="seconds")}
     restore_world(args.server_dir, args.world_backup)
     summary["mods"] = arrange_mods(args.server_dir, variant, args.tessellate_jar)
     settings_path = tessellate_config_path(args.server_dir)
@@ -1321,12 +1334,13 @@ def run_one(args, scenario, variant, run_dir):
 
     server = None
     cleanup = None
+    gc_marks = []
     try:
         (args.server_dir / "logs").mkdir(exist_ok=True)
         for old_log in (args.server_dir / "logs").glob("jvm-*.log"):
             old_log.unlink()
         server = Server(args.java, args.server_dir, args.launcher, args.xmx,
-                        run_dir / "console.log", extra_jvm=DIAG_JVM, cpus=args.cpus)
+                        run_dir / "console.log", extra_jvm=(*DIAG_JVM, *args.jvm), cpus=args.cpus)
         if not server.wait_for(DONE_RE, timeout=600):
             raise RuntimeError("server did not finish starting in 10 minutes")
         common_setup(server, log)
@@ -1359,7 +1373,9 @@ def run_one(args, scenario, variant, run_dir):
             server.command("spark profiler start --thread * --interval 10"
                            + (f" --only-ticks-over {args.spark_ticks_over}"
                               if args.spark_ticks_over else ""), wait=3.0)
+        gc_marks = [("measured", time.time() - server.started_at)]
         samples = sample_ticks(server, seconds, during=driver)
+        gc_marks.append(("after", time.time() - server.started_at))
         if args.spark_profile:
             summary["spark_profile"] = server.command("spark profiler stop --save-to-file",
                                                       wait=20.0)[-5:]
@@ -1388,7 +1404,11 @@ def run_one(args, scenario, variant, run_dir):
                 summary["network"] = cleanup()
             except Exception as exc:
                 summary["network"] = f"cleanup failed: {exc!r}"
+        stop_at = time.time()
+        if server:
+            gc_marks.append(("stopping", stop_at - server.started_at))
         summary["exit_code"] = server.stop() if server else None
+        summary["stop_seconds"] = round(time.time() - stop_at, 1)
         history = server.history() if server else []
         # Tessellate logs its mode during the first ticks, after "Done (".
         summary["tessellate_enabled_line"] = any(TESSELLATE_ON_RE.search(l) for l in history)
@@ -1430,6 +1450,7 @@ def run_one(args, scenario, variant, run_dir):
         for p in new_crashes:
             shutil.copy2(p, run_dir / Path(p).name)
         copy_jvm_logs(args.server_dir, run_dir)
+        summary["gc"] = gc_summary(run_dir, history, gc_marks)
         summary["notes"] = notes
         # Put the server back the way it was.
         (args.server_dir / "server.properties").write_text(props_backup, encoding="utf-8")
@@ -1484,6 +1505,8 @@ def main():
     p.add_argument("--launcher", default=None,
                    help="Fabric server launcher jar in the server folder (auto-detected)")
     p.add_argument("--xmx", default="8G")
+    p.add_argument("--jvm", action="append", default=[],
+                   help="one more option for the server's Java, e.g. --jvm=-XX:G1HeapRegionSize=8M")
     p.add_argument("--tessellate-set", action="append", default=[],
                    help="section.key=value for tessellate-common.toml during each run, "
                         "e.g. regions.mergeRadius=1 (the file is put back afterwards)")

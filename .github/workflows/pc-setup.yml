@@ -52,6 +52,8 @@ jobs:
           cache-read-only: true
       - name: Test the downloads
         run: python tools/ci/test_fetch.py
+      - name: Test the collector digest
+        run: python tools/ci/test_gc_digest.py
       - name: Stop a first setup in the middle of the pack
         if: ${{ matrix.stopped }}
         run: |
