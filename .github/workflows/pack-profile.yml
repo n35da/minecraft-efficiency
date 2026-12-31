@@ -65,19 +65,6 @@ jobs:
           python tools/players/setup_server.py --root build/pc/1201 --eula-from build/pc/eula.txt \
             --homestead --no-plain --xmx 9G --pregen-hours 0.8 --java "$JAVA_HOME_17_X64/bin/java" \
             --pregen ${{ matrix.scenario == 'spread' && 224 || matrix.scenario == 'crowded' && 64 || 0 }}
-      # Pehkui asks for every kind of scale of every entity each tick, a tenth of an entity's tick.
-      - name: How Pehkui finds an entity's scales
-        if: matrix.scenario == 'datapacks'
-        run: |
-          jar=$(ls build/pc/1201/homestead/mods/*ehkui*.jar | head -1); echo "$jar"
-          mkdir -p /tmp/peek && cd /tmp/peek && unzip -qo "$OLDPWD/$jar"
-          grep -rl 'pehkui_getScaleData' --include='*.class' . | head -40
-          for c in $(grep -rl 'pehkui_constructScaleData' --include='*Mixin.class' .); do
-            echo "== $c"; javap -p "$c"
-            javap -p -c "$c" | awk '/pehkui_(getScale|construct|get|set)|pehkui\$(tick|on)/ && /\(/ && !/^ +[0-9]+:/ {p=1} /^$/ {p=0} p' | cut -c1-170 | head -260
-          done
-          c=$(find . -name ScaleData.class | head -1); javap -p "$c"
-          javap -p -c "$c" | awk '/ void (tick|markForSync|onUpdate)\(/ {p=1} /^$/ {p=0} p' | cut -c1-170 | head -150
       - name: What this machine can do
         run: |
           lscpu | grep -e 'Model name' -e 'Thread(s)' -e 'Core(s)' -e 'L3'

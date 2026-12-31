@@ -41,6 +41,8 @@ Different from the 26.3 version:
   (`MobCountBiomes`).
 - A server that is stopping hands out chunks whenever it waits (`MinecraftServerMixin`). Homestead's
   Adrenaline waits for terrain jobs in the stop, and one of Villages & Pillages' asks for a chunk.
+- Pehkui looks up every scale of every entity each tick in a locked map. An entity remembers them
+  in an array here (`PehkuiEntityMixin`), added only when Pehkui is installed.
 - A search for one entity type walks only that type's entities (`ConcurrentInt2ObjectMap.valuesOf`),
   and every walk over a level's entities has vanilla's order.
 - Not ported yet: `crowd_profile.py`.

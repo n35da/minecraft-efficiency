@@ -44,6 +44,10 @@ public final class TessellateMixinPlugin implements IMixinConfigPlugin {
         if (present("dev/latvian/mods/kubejs/event/EventHandlerContainer.class")) {
             mixins.add("compat.KubeJsEventMixin");
         }
+        if (present("virtuoel/pehkui/api/ScaleType.class")) {
+            mixins.add("compat.PehkuiScaleTypeMixin");
+            mixins.add("compat.PehkuiEntityMixin");
+        }
         return mixins;
     }
 
