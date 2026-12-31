@@ -71,6 +71,7 @@
     "RandomSequencesMixin",
     "WorldBorderMixin",
     "VillagerTypeByBiomeMixin",
+    "timing.ChunkMapTimingMixin",
     "timing.MinecraftServerTimingMixin",
     "timing.ServerChunkCacheTimingMixin",
     "timing.ServerLevelTimingMixin",

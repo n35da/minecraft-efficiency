@@ -52,6 +52,9 @@ public final class PhaseStats {
         CHUNK_SENDING("chunk-sending"),
         CHUNK_TICKETS("chunk-tickets"),
         CHUNK_MAP("chunk-map"),
+        // Main thread, inside chunk-map and autosave: writing changed chunks down for the disk
+        // (q59: chunk-map took 6 ms a tick with players spread out, and nothing said on what).
+        CHUNK_SAVES("chunk-saves"),
         ENTITY_SECTIONS("entity-sections"),
         // Main thread, inside spawn-state: vanilla's createState, and the parallel spawner's
         // snapshot of it (mt.38: q40 had spawn-state at about 2.8 ms a tick when spread out).
