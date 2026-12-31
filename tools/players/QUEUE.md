@@ -2456,3 +2456,127 @@ python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json 
   ]
 }
 ```
+
+### q55-1201-spread-stop (runner, Homestead on 1.20.1)
+q54's spread server ran out of memory while it stopped, although the heap had room: Java 17's
+collector gives up when native code holds the heap at the wrong moment. Runs 1, 2 and 4 use two
+Java options that should prevent that; runs 3 and 5 use Java's defaults, to see how often it
+happens. Run 2 also records where the time of a tick goes. Mod only, all with the slowing of
+busy areas off.
+
+No setup and nothing to download except the build. In the folder that holds `repo`, `repo-1201`
+and `1201`:
+
+```
+git -C repo pull
+git -C repo-1201 fetch origin claude/backport-1.20.1
+git -C repo-1201 checkout --detach fd687056860a454f1518ed223cf49a004dd155ab
+python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json --entry q55
+```
+
+- About 35 minutes. No game open, and other programs on 3 of the 16 threads or fewer.
+- A stop that fails is what runs 3 and 5 look for: let the script end it (it waits 3 minutes),
+  and go on with the next run.
+- Push what the script wrote to `results/q55`, nothing more is needed.
+
+```runner
+{
+  "builds": {
+    "mt7": {
+      "run": 52938982492,
+      "artifact": "tessellate-1.20.1-87a3894e441488fb2331046d665ed279b9b68eba",
+      "jar": "tessellate-fabric-1.3.0+1.20.1-mt.7.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-spread-options",
+      "build": "mt7",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "300",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "2-spread-options-profile",
+      "build": "mt7",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "120",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--spark-profile",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "3-stop-defaults",
+      "build": "mt7",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "20",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false"
+      ]
+    },
+    {
+      "name": "4-stop-options",
+      "build": "mt7",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "20",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "5-stop-defaults-again",
+      "build": "mt7",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "20",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false"
+      ]
+    }
+  ]
+}
+```
