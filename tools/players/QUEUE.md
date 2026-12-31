@@ -3030,3 +3030,110 @@ python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json 
   ]
 }
 ```
+### q59-1201-mt19 (runner, Homestead on 1.20.1)
+In q58's run 4 two regions changed a map of Repurposed Structures at the same moment, and the mod
+ran serially for two minutes. This build guards that map and the similar ones of 10 other mods.
+Longer runs than q58's, to see whether any such clash is left. Mod only, all with the two Java
+options.
+
+No setup and nothing to download except the build. In the folder that holds `repo`, `repo-1201`
+and `1201`:
+
+```
+git -C repo pull
+git -C repo-1201 fetch origin claude/backport-1.20.1
+git -C repo-1201 checkout --detach a7b86b84b5d90dfcb83ebbc695241af110d19071
+python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json --entry q59
+```
+
+- About 60 minutes. No game open, and other programs on 3 of the 16 threads or fewer.
+- If a stop hangs, let the script end it (it waits 3 minutes), and go on with the next run.
+- Push what the script wrote to `results/q59`, nothing more is needed.
+
+```runner
+{
+  "builds": {
+    "mt19": {
+      "run": 52998739613,
+      "artifact": "tessellate-1.20.1-a7b86b84b5d90dfcb83ebbc695241af110d19071",
+      "jar": "tessellate-fabric-1.3.0+1.20.1-mt.19.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-spread",
+      "build": "mt19",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "900",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "2-crowded",
+      "build": "mt19",
+      "bench": [
+        "--scenarios",
+        "crowded",
+        "--variants",
+        "mod",
+        "--measure",
+        "300",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "3-spread",
+      "build": "mt19",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "900",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "4-travel",
+      "build": "mt19",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--travel-loaded",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    }
+  ]
+}
+```
