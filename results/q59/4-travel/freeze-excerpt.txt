@@ -1,0 +1,41 @@
+# > execute as bench_t3 at @s positioned ~0 180 ~-20 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t4 at @s positioned ~14 180 ~14 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t5 at @s positioned ~-14 180 ~14 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t6 at @s positioned ~14 180 ~-14 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t7 at @s positioned ~-14 180 ~-14 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > list
+[12:47:53] [Server thread/INFO]: Teleported bench_t4 to -349.500000, 180.000000, 11650.500000
+[12:47:53] [Server thread/INFO]: Teleported bench_t5 to -11304.000918, 180.000000, 11311.777655
+[12:47:53] [Server thread/INFO]: Teleported bench_t6 to -657.500000, 180.000000, 658.500000
+[12:47:53] [Server thread/INFO]: There are 8 of a max of 20 players online: bench_t0, bench_t1, bench_t2, bench_t3, bench_t4, bench_t5, bench_t6, bench_t7
+# > execute as bench_t0 at @s positioned ~20 180 ~0 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t1 at @s positioned ~-20 180 ~0 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t2 at @s positioned ~0 180 ~20 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t3 at @s positioned ~0 180 ~-20 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t4 at @s positioned ~14 180 ~14 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t5 at @s positioned ~-14 180 ~14 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t6 at @s positioned ~14 180 ~-14 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > execute as bench_t7 at @s positioned ~-14 180 ~-14 if loaded ~ ~ ~ run tp @s ~ ~ ~
+# > list
+[12:47:54] [Server thread/INFO]: Teleported bench_t5 to -11318.000918, 180.000000, 11325.777655
+[12:47:54] [Server thread/INFO]: Teleported bench_t6 to -643.500000, 180.000000, 644.500000
+[12:47:54] [Server thread/INFO]: Teleported bench_t7 to -11691.500000, 180.000000, 308.500000
+[12:47:54] [Server thread/INFO]: There are 8 of a max of 20 players online: bench_t0, bench_t1, bench_t2, bench_t3, bench_t4, bench_t5, bench_t6, bench_t7
+# > script run t=sort(system_info('server_last_tick_times'));str('MSPT %.2f P50 %.2f P95 %.2f P99 %.2f',reduce(t,_a+_,0)/100,t:49,t:94,t:98)
+[12:47:54] [Server thread/INFO]:  = MSPT 10.45 P50 8.94 P95 18.06 P99 30.23 (567�s)
+# > list
+[12:47:56] [Server thread/INFO]: There are 8 of a max of 20 players online: bench_t0, bench_t1, bench_t2, bench_t3, bench_t4, bench_t5, bench_t6, bench_t7
+[12:47:57] [ForkJoinPool-5-worker-13/WARN]: Skipped emitting ENTITY_MOUNT game event for entity ZombieNautilus['Zombie Nautilus'/112247, l='ServerLevel[world]', x=-11775.14, y=7.00, z=246.98] as it would cause deadlock
+# > forceload query
+[12:47:59] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 1214 ms so far; server thread TIMED_WAITING: Unsafe.park:-2 < LockSupport.parkNanos:-1 < class_1255.method_20813:151 < class_1255.method_18857:141 < class_3215.getChunkBlocking:2788 < class_3215.method_12121:2684 < class_3215.mdf30080$lithium$lambda$getChunkOffThread$0$0:2696 < class_3215$$Lambda$38817/0x0000024fe9ca0000.get:-1 < CompletableFuture$AsyncSupply.run:-1 < class_1255.method_18859:156 < class_3215$class_4212.method_18859:564 < class_1255.method_16075:130 < class_3215$class_4212.method_16075:573 < class_3215.method_19492:282 < MinecraftServer.method_20415:770 < MinecraftServer.method_16075:758 < class_1255.method_18857:139 < MinecraftServer.mixinextras$bridge$method_18857$361:-1 < ... 8 more
+[12:48:00] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 2216 ms so far; server thread TIMED_WAITING: Unsafe.park:-2 < LockSupport.parkNanos:-1 < class_1255.method_20813:151 < class_1255.method_18857:141 < class_3215.getChunkBlocking:2788 < class_3215.method_12121:2684 < class_3215.mdf30080$lithium$lambda$getChunkOffThread$0$0:2696 < class_3215$$Lambda$38817/0x0000024fe9ca0000.get:-1 < CompletableFuture$AsyncSupply.run:-1 < class_1255.method_18859:156 < class_3215$class_4212.method_18859:564 < class_1255.method_16075:130 < class_3215$class_4212.method_16075:573 < class_3215.method_19492:282 < MinecraftServer.method_20415:770 < MinecraftServer.method_16075:758 < class_1255.method_18857:139 < MinecraftServer.mixinextras$bridge$method_18857$361:-1 < ... 8 more
+# > tessellate regions
+[12:48:01] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 3220 ms so far; server thread TIMED_WAITING: Unsafe.park:-2 < LockSupport.parkNanos:-1 < class_1255.method_20813:151 < class_1255.method_18857:141 < class_3215.getChunkBlocking:2788 < class_3215.method_12121:2684 < class_3215.mdf30080$lithium$lambda$getChunkOffThread$0$0:2696 < class_3215$$Lambda$38817/0x0000024fe9ca0000.get:-1 < CompletableFuture$AsyncSupply.run:-1 < class_1255.method_18859:156 < class_3215$class_4212.method_18859:564 < class_1255.method_16075:130 < class_3215$class_4212.method_16075:573 < class_3215.method_19492:282 < MinecraftServer.method_20415:770 < MinecraftServer.method_16075:758 < class_1255.method_18857:139 < MinecraftServer.mixinextras$bridge$method_18857$361:-1 < ... 8 more
+[12:48:02] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 4223 ms so far; server thread TIMED_WAITING: Unsafe.park:-2 < LockSupport.parkNanos:-1 < class_1255.method_20813:151 < class_1255.method_18857:141 < class_3215.getChunkBlocking:2788 < class_3215.method_12121:2684 < class_3215.mdf30080$lithium$lambda$getChunkOffThread$0$0:2696 < class_3215$$Lambda$38817/0x0000024fe9ca0000.get:-1 < CompletableFuture$AsyncSupply.run:-1 < class_1255.method_18859:156 < class_3215$class_4212.method_18859:564 < class_1255.method_16075:130 < class_3215$class_4212.method_16075:573 < class_3215.method_19492:282 < MinecraftServer.method_20415:770 < MinecraftServer.method_16075:758 < class_1255.method_18857:139 < MinecraftServer.mixinextras$bridge$method_18857$361:-1 < ... 8 more
+# > tessellate phases
+# > tessellate violations
+# > tessellate demoted
+# > tessellate parallel
+# > spark tps
+# > stop
+[12:48:28] [tessellate-stall-watchdog/WARN]: tessellate: the server thread has not started a tick for 30 s (server thread last started a tick 30035 ms ago; oldest queued console command waiting 29744 ms); thread dump written to D:\Projects\minecraft-efficiency-mod\1201\homestead\logs\tessellate-stall-20261231-124828.txt

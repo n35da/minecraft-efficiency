@@ -1,0 +1,27 @@
+=== list
+[12:47:56] [Server thread/INFO]: There are 8 of a max of 20 players online: bench_t0, bench_t1, bench_t2, bench_t3, bench_t4, bench_t5, bench_t6, bench_t7
+[12:47:57] [ForkJoinPool-5-worker-13/WARN]: Skipped emitting ENTITY_MOUNT game event for entity ZombieNautilus['Zombie Nautilus'/112247, l='ServerLevel[world]', x=-11775.14, y=7.00, z=246.98] as it would cause deadlock
+
+=== forceload query
+[12:47:59] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 1214 ms so far; server thread TIMED_WAITING: Unsafe.park:-2 < LockSupport.parkNanos:-1 < class_1255.method_20813:151 < class_1255.method_18857:141 < class_3215.getChunkBlocking:2788 < class_3215.method_12121:2684 < class_3215.mdf30080$lithium$lambda$getChunkOffThread$0$0:2696 < class_3215$$Lambda$38817/0x0000024fe9ca0000.get:-1 < CompletableFuture$AsyncSupply.run:-1 < class_1255.method_18859:156 < class_3215$class_4212.method_18859:564 < class_1255.method_16075:130 < class_3215$class_4212.method_16075:573 < class_3215.method_19492:282 < MinecraftServer.method_20415:770 < MinecraftServer.method_16075:758 < class_1255.method_18857:139 < MinecraftServer.mixinextras$bridge$method_18857$361:-1 < ... 8 more
+[12:48:00] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 2216 ms so far; server thread TIMED_WAITING: Unsafe.park:-2 < LockSupport.parkNanos:-1 < class_1255.method_20813:151 < class_1255.method_18857:141 < class_3215.getChunkBlocking:2788 < class_3215.method_12121:2684 < class_3215.mdf30080$lithium$lambda$getChunkOffThread$0$0:2696 < class_3215$$Lambda$38817/0x0000024fe9ca0000.get:-1 < CompletableFuture$AsyncSupply.run:-1 < class_1255.method_18859:156 < class_3215$class_4212.method_18859:564 < class_1255.method_16075:130 < class_3215$class_4212.method_16075:573 < class_3215.method_19492:282 < MinecraftServer.method_20415:770 < MinecraftServer.method_16075:758 < class_1255.method_18857:139 < MinecraftServer.mixinextras$bridge$method_18857$361:-1 < ... 8 more
+
+=== tessellate regions
+[12:48:01] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 3220 ms so far; server thread TIMED_WAITING: Unsafe.park:-2 < LockSupport.parkNanos:-1 < class_1255.method_20813:151 < class_1255.method_18857:141 < class_3215.getChunkBlocking:2788 < class_3215.method_12121:2684 < class_3215.mdf30080$lithium$lambda$getChunkOffThread$0$0:2696 < class_3215$$Lambda$38817/0x0000024fe9ca0000.get:-1 < CompletableFuture$AsyncSupply.run:-1 < class_1255.method_18859:156 < class_3215$class_4212.method_18859:564 < class_1255.method_16075:130 < class_3215$class_4212.method_16075:573 < class_3215.method_19492:282 < MinecraftServer.method_20415:770 < MinecraftServer.method_16075:758 < class_1255.method_18857:139 < MinecraftServer.mixinextras$bridge$method_18857$361:-1 < ... 8 more
+[12:48:02] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 4223 ms so far; server thread TIMED_WAITING: Unsafe.park:-2 < LockSupport.parkNanos:-1 < class_1255.method_20813:151 < class_1255.method_18857:141 < class_3215.getChunkBlocking:2788 < class_3215.method_12121:2684 < class_3215.mdf30080$lithium$lambda$getChunkOffThread$0$0:2696 < class_3215$$Lambda$38817/0x0000024fe9ca0000.get:-1 < CompletableFuture$AsyncSupply.run:-1 < class_1255.method_18859:156 < class_3215$class_4212.method_18859:564 < class_1255.method_16075:130 < class_3215$class_4212.method_16075:573 < class_3215.method_19492:282 < MinecraftServer.method_20415:770 < MinecraftServer.method_16075:758 < class_1255.method_18857:139 < MinecraftServer.mixinextras$bridge$method_18857$361:-1 < ... 8 more
+
+=== tessellate phases
+
+
+=== tessellate violations
+
+
+=== tessellate demoted
+
+
+=== tessellate parallel
+
+
+=== spark tps
+
+
