@@ -36,7 +36,7 @@ public final class ChunkWait {
                 false);
             this.chunkX = chunkX;
             this.chunkZ = chunkZ;
-            StoppedTick.mark();
+            StoppedTick.mark(this);
         }
 
         public int chunkX() {

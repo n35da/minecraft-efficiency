@@ -11,7 +11,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class StoppedTick {
 
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final ThreadLocal<Boolean> STOPPED = new ThreadLocal<>();
+    private static final ThreadLocal<Throwable> STOPPED = new ThreadLocal<>();
 
     private static final ThreadLocal<Throwable> HELD = new ThreadLocal<>();
     private static final AtomicBoolean ANNOUNCED = new AtomicBoolean();
@@ -19,8 +19,8 @@ public final class StoppedTick {
     private StoppedTick() {
     }
 
-    static void mark() {
-        STOPPED.set(Boolean.TRUE);
+    static void mark(Throwable stop) {
+        STOPPED.set(stop);
     }
 
     // Before each tick: a stop that something swallowed must not colour the next tick.
@@ -29,7 +29,7 @@ public final class StoppedTick {
         HELD.remove();
     }
 
-    // Called where a mod is about to catch a tick's exception (Neruina). An exception that this
+    // Called where a mod is about to catch a tick's exception (Neruina, KubeJS). An exception that this
     // mod has to see is kept for throwHeld, and the mod sees a tick that ended normally. Any other
     // one is thrown again at once.
     public static Object holdBack(Throwable failure, boolean anyWorkerFailure) {
@@ -37,10 +37,12 @@ public final class StoppedTick {
             throw StoppedTick.<RuntimeException>unchecked(failure);
         }
         if (ANNOUNCED.compareAndSet(false, true)) {
-            LOGGER.info("tessellate: kept another mod from stopping a mob or block for good, "
-                + "because its tick only moves to the main thread ({})", failure.toString());
+            LOGGER.info("tessellate: kept another mod from handling a tick's exception, "
+                + "because that tick only moves to the main thread ({})", failure.toString());
         }
-        HELD.set(failure);
+        // The other mod may have wrapped the stop in an exception of its own.
+        Throwable stop = STOPPED.get();
+        HELD.set(stop == null ? failure : stop);
         return null;
     }
 

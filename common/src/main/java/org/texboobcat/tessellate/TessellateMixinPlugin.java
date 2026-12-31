@@ -41,6 +41,9 @@ public final class TessellateMixinPlugin implements IMixinConfigPlugin {
         if (present("com/bawnorton/neruina/handler/TickHandler.class")) {
             mixins.add("compat.NeruinaTickHandlerMixin");
         }
+        if (present("dev/latvian/mods/kubejs/event/EventHandlerContainer.class")) {
+            mixins.add("compat.KubeJsEventMixin");
+        }
         return mixins;
     }
 

@@ -231,6 +231,10 @@ public final class TessellateCommand {
         lines.add(String.format("waited for loading chunks: %d entity tick(s), %d gave up",
             org.texboobcat.tessellate.region.ChunkWait.waitedTicks(),
             org.texboobcat.tessellate.region.ChunkWait.gaveUp()));
+        long scriptWaits = org.texboobcat.tessellate.region.ScriptEvents.waited();
+        if (scriptWaits > 0) {
+            lines.add("script events that waited for another region's: " + scriptWaits);
+        }
         lines.add(String.format("worker chunk cache: %d hit(s), %d miss(es)%s",
             org.texboobcat.tessellate.region.WorkerChunkCache.hits(),
             org.texboobcat.tessellate.region.WorkerChunkCache.misses(),

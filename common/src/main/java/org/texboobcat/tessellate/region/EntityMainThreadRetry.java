@@ -66,7 +66,7 @@ public final class EntityMainThreadRetry {
             this.chunkX = chunkX;
             this.chunkZ = chunkZ;
             this.need = need;
-            StoppedTick.mark();
+            StoppedTick.mark(this);
         }
     }
 
