@@ -1,0 +1,49 @@
+{
+  "scenario": "travel",
+  "variant": "mod",
+  "cpus": null,
+  "xmx": "6G",
+  "started": "2026-12-31T03:29:11",
+  "mods": [
+    "FarmersDelight-26.3-3.6.32+refabricated.jar",
+    "ForgeConfigAPIPort-v26.3.1-mc26.3.x-Fabric.jar",
+    "ScalableLux-fabric-mc26.3-0.3.0-alpha.0.7-all.jar",
+    "StorageDrawers-fabric-26.3.0.1.jar",
+    "TechReborn-6.2.2.jar",
+    "architectury-fabric-22.0.5.jar",
+    "balm-fabric-26.3-26.3.0.4.jar",
+    "bclib-26.302.2.jar",
+    "better-end-26.302.2.jar",
+    "better-nether-26.302.2.jar",
+    "c2me-fabric-mc26.3-0.4.2-alpha.0.126.jar",
+    "fabric-api-0.169.4+26.3.jar",
+    "fabric-carpet-26.3+v260915.jar",
+    "ferritecore-9.0.0-fabric.jar",
+    "friendsandfoes-fabric-5.0.8+mc26.3.jar",
+    "krypton-0.3.2.jar",
+    "lithium-fabric-0.26.6+mc26.3.jar",
+    "lithostitched-2.0.8-fabric-26.3.jar",
+    "naturalist-2.0.7-fabric-26.3.jar",
+    "shogi-fabric-26.3-26.3.0.3.jar",
+    "spark-1.10.199-fabric.jar",
+    "tessellate-fabric-1.3.0+26.3-mt.42.jar",
+    "travelersbackpack-fabric-26.3-11.4.8.jar",
+    "waystones-fabric-26.3-26.3.0.4.jar",
+    "worldweaver-26.302.2.jar"
+  ],
+  "error": "OSError(22, 'Invalid argument')",
+  "exit_code": 1,
+  "tessellate_enabled_line": true,
+  "clean_save": false,
+  "error_stacks": 1,
+  "warn_error_lines": 110,
+  "cant_keep_up": 9,
+  "race_or_serial": [],
+  "crash_reports": [
+    "D:\\Projects\\minecraft-efficiency-mod\\server\\crash-reports\\crash-2026-12-31_03.38.10-server.txt"
+  ],
+  "notes": [
+    "RUN FAILED: OSError(22, 'Invalid argument')"
+  ],
+  "finished": "2026-12-31T03:38:22"
+}

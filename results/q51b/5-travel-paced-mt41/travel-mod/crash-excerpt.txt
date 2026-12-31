@@ -1,0 +1,71 @@
+Start of the crash report: the server thread (watchdog) only
+
+Time: 2026-12-31 03:47:11
+Description: Watching Server
+
+java.lang.Error: Watchdog (Watching Server)
+	at knot//net.minecraft.world.level.Level.handler$dcc000$naturalist$includeMobParts(Level.java:11093)
+	at knot//net.minecraft.world.level.Level.getEntities(Level.java:659)
+	at knot//net.minecraft.world.level.EntityGetter.getEntities(EntityGetter.java:30)
+	at knot//net.minecraft.world.entity.player.Player.aiStep(Player.java:505)
+	at knot//net.minecraft.world.entity.LivingEntity.tick(LivingEntity.java:2886)
+	at knot//net.minecraft.world.entity.player.Player.tick(Player.java:276)
+	at knot//net.minecraft.server.level.ServerPlayer.doTick(ServerPlayer.java:740)
+	at knot//carpet.patches.EntityPlayerMPFake.tick(EntityPlayerMPFake.java:216)
+	at knot//net.minecraft.server.level.ServerLevel.tickNonPassenger(ServerLevel.java:860)
+	at knot//net.minecraft.server.level.ServerLevel$$Lambda/0x00000000231bbaa8.accept(Unknown Source)
+	at knot//net.minecraft.world.level.Level.guardEntityTick(Level.java:484)
+	at knot//net.minecraft.server.level.ServerLevel.lambda$tick$0(ServerLevel.java:457)
+	at knot//net.minecraft.server.level.ServerLevel$$Lambda/0x0000000022ffb0c0.accept(Unknown Source)
+	at knot//org.texboobcat.tessellate.region.LevelRegionIndex.lambda$tickOrphanEntities$0(LevelRegionIndex.java:508)
+	at knot//org.texboobcat.tessellate.region.LevelRegionIndex$$Lambda/0x00000000228acb80.run(Unknown Source)
+	at knot//org.texboobcat.tessellate.region.PhaseStats.measure(PhaseStats.java:110)
+	at knot//org.texboobcat.tessellate.region.LevelRegionIndex.tickOrphanEntities(LevelRegionIndex.java:506)
+	at knot//org.texboobcat.tessellate.region.LevelRegionIndex.finishUnownedEntityPhase(LevelRegionIndex.java:454)
+	at knot//org.texboobcat.tessellate.region.LevelRegionIndex.tickFullRegions(LevelRegionIndex.java:395)
+	at knot//org.texboobcat.tessellate.region.LevelRegionIndex.tickEntitiesByRegion(LevelRegionIndex.java:290)
+	at knot//net.minecraft.server.level.ServerLevel.wrapOperation$dfj000$tessellate$tickEntitiesByRegion(ServerLevel.java:11843)
+	at knot//net.minecraft.server.level.ServerLevel.tick(ServerLevel.java:427)
+	at knot//net.minecraft.server.MinecraftServer.tickChildren(MinecraftServer.java:1116)
+	at knot//net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:980)
+	at knot//net.minecraft.server.dedicated.DedicatedServer.tickServer(DedicatedServer.java:278)
+	at knot//net.minecraft.server.MinecraftServer.processPacketsAndTick(MinecraftServer.java:1013)
+	at knot//net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:752)
+	at knot//net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:310)
+	at knot//net.minecraft.server.MinecraftServer$$Lambda/0x0000000022db3dd0.run(Unknown Source)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+Chunk threads in the same report: name, state, top three frames
+"c2me-worker-0" daemon prio=4 Id=72 RUNNABLE
+	at knot//net.minecraft.world.level.levelgen.carver.CaveWorldCarver.createTunnel(CaveWorldCarver.java:152)
+	at knot//net.minecraft.world.level.levelgen.carver.CaveWorldCarver.carve(CaveWorldCarver.java:85)
+	at knot//net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator.generateCarvers(NoiseBasedChunkGenerator.java:286)
+"c2me-worker-1" daemon prio=4 Id=73 RUNNABLE
+	at knot//net.minecraft.world.level.levelgen.densityfunction.op.InterpolatedFunction$Sampler.c2me$fillCells8(InterpolatedFunction.java:654)
+	at knot//net.minecraft.world.level.levelgen.densityfunction.op.InterpolatedFunction$Sampler.fillCell(InterpolatedFunction.java:594)
+	at knot//net.minecraft.world.level.levelgen.densityfunction.op.InterpolatedFunction$Sampler.sampleWithBlockStep(InterpolatedFunction.java:150)
+"c2me-worker-2" daemon prio=4 Id=74 RUNNABLE
+	at knot//net.minecraft.world.level.levelgen.densityfunction.op.UnaryFunction$SqueezeSampler.sampleVolume(UnaryFunction.java:216)
+	at knot//net.minecraft.world.level.levelgen.densityfunction.op.BinaryFunction$MinSampler.sampleVolume(BinaryFunction.java:303)
+	at knot//net.minecraft.world.level.levelgen.densityfunction.op.BinaryFunction$AddSampler.sampleVolume(BinaryFunction.java:161)
+"c2me-worker-3" daemon prio=4 Id=75 RUNNABLE
+	at knot//it.unimi.dsi.fastutil.objects.Object2ReferenceOpenHashMap.get(Object2ReferenceOpenHashMap.java:328)
+	at knot//com.ishland.flowsched.scheduler.StatusAdvancingScheduler.getHolder(StatusAdvancingScheduler.java:406)
+	at knot//com.ishland.flowsched.scheduler.StatusAdvancingScheduler.tickHolder0(StatusAdvancingScheduler.java:104)
+"c2me-worker-4" daemon prio=4 Id=76 RUNNABLE
+	at knot//net.minecraft.world.level.chunk.ProtoChunk.setBlockState(ProtoChunk.java:183)
+	at knot//net.minecraft.world.level.chunk.ChunkAccess.setBlockState(ChunkAccess.java:123)
+	at knot//net.minecraft.world.level.levelgen.material.MaterialSystem$1.setBlock(MaterialSystem.java:113)
+"c2me-worker-5" daemon prio=4 Id=77 RUNNABLE
+	at knot//net.minecraft.world.level.chunk.PalettedContainer.get(PalettedContainer.java:147)
+	at knot//net.minecraft.world.level.chunk.PalettedContainer.get(PalettedContainer.java:141)
+	at knot//net.minecraft.world.level.chunk.LevelChunkSection.getBlockState(LevelChunkSection.java:45)
+"c2me-worker-6" daemon prio=4 Id=78 RUNNABLE
+	at knot//net.minecraft.world.level.levelgen.densityfunction.op.InterpolatedFunction$Sampler.c2me$fillCells8(InterpolatedFunction.java:654)
+	at knot//net.minecraft.world.level.levelgen.densityfunction.op.InterpolatedFunction$Sampler.fillCell(InterpolatedFunction.java:594)
+	at knot//net.minecraft.world.level.levelgen.densityfunction.op.InterpolatedFunction$Sampler.sampleWithBlockStep(InterpolatedFunction.java:150)
+"c2me-worker-7" daemon prio=4 Id=79 RUNNABLE
+	at knot//net.minecraft.world.level.levelgen.densityfunction.op.UnaryFunction$SqueezeSampler.sampleVolume(UnaryFunction.java:216)
+	at knot//net.minecraft.world.level.levelgen.densityfunction.op.BinaryFunction$MinSampler.sampleVolume(BinaryFunction.java:303)
+	at knot//net.minecraft.world.level.levelgen.densityfunction.op.BinaryFunction$AddSampler.sampleVolume(BinaryFunction.java:161)

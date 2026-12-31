@@ -1,0 +1,2 @@
+[03:38:10] [Server Watchdog/ERROR]: This crash report has been saved to: D:\Projects\minecraft-efficiency-mod\server\crash-reports\crash-2026-12-31_03.38.10-server.txt
+[03:38:12] [spark-monitoring-2-thread-3/WARN]: Timed out waiting for world statistics
