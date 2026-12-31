@@ -14,8 +14,8 @@ import org.texboobcat.tessellate.Config;
 // For a chunk that was never generated that takes seconds, and every player waits (q45: a
 // Naturalist whale checking for water at the edge of the loaded area, 3 to 5 s each time).
 //
-// While such a rerun runs, a request to load a full chunk that is not loaded yet keeps the
-// chunk's ticket (so it keeps loading in the background) and stops this entity's tick for this
+// While such a rerun runs, a request to load a full chunk that is not loaded yet adds a loading
+// ticket that lasts until the chunk is loaded (so it loads in the background, without blocking) and stops this entity's tick for this
 // server tick instead of blocking. The entity is not removed, moved or copied; its next ticks run
 // on the main thread as before and go on normally once the chunk is there. Nothing changes for
 // entities whose chunks are loaded, for players, or for anything that is not such a rerun.

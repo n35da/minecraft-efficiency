@@ -15,7 +15,7 @@ Different from the 26.3 version:
 - Portals: `Entity.changeDimension` is queued for the main thread.
 - Commands and datapack functions started on a region worker run on the main thread after the
   region phase and return 0 to their caller.
-- mt.40's wait for unloaded chunks is not ported.
+- mt.41's wait for unloaded chunks uses its own ticket type (30 s, renewed on every ask).
 - Not ported because 1.20.1 has nothing like them: the locator-bar and path-type-cache fixes, and
   the fixes for Waystones and WorldWeaver.
 - The game tests and the smoke tests in `tools/ci` still need porting.

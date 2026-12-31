@@ -666,10 +666,37 @@ public abstract class ServerChunkCacheMixin implements LevelRegionIndex.Regional
     private void tessellate$workerChunkRead(int x, int z, ChunkStatus status, boolean load,
                                          CallbackInfoReturnable<ChunkAccess> cir) {
         if (!RegionWorkers.isWorkerThread()) {
+            tessellate$waitInsteadOfBlocking(x, z, status, load);
             return;
         }
 
         cir.setReturnValue(tessellate$getChunkForWorker(x, z, status, load));
+    }
+
+    // Keeps a chunk loading for an edge entity that waits for it. Vanilla's own requests use
+    // TicketType.UNKNOWN, which expires after one tick; this one lasts 30 seconds and is renewed
+    // each time the entity asks again.
+    @Unique
+    private static final net.minecraft.server.level.TicketType<ChunkPos> TESSELLATE$WAIT_TICKET =
+        net.minecraft.server.level.TicketType.create("tessellate_wait",
+            java.util.Comparator.comparingLong(ChunkPos::toLong), 600);
+
+    // Main thread, during an edge entity's rerun (ChunkWait): a full chunk that is not loaded gets
+    // a loading ticket, and the entity's tick stops here for this server tick. Asking for the
+    // chunk itself (getChunkFuture) would block: on the server thread it waits (mt.41).
+    @Unique
+    private void tessellate$waitInsteadOfBlocking(int x, int z, ChunkStatus status, boolean load) {
+        if (!load || status != ChunkStatus.FULL
+                || !org.texboobcat.tessellate.region.ChunkWait.active()) {
+            return;
+        }
+        if (tessellate$getFullChunk(ChunkPos.asLong(x, z)) != null) {
+            return;
+        }
+        ChunkPos pos = new ChunkPos(x, z);
+        this.distanceManager.addTicket(TESSELLATE$WAIT_TICKET, pos,
+            net.minecraft.server.level.ChunkLevel.byStatus(ChunkStatus.FULL), pos);
+        throw org.texboobcat.tessellate.region.ChunkWait.waiting(x, z);
     }
 
     // Vanilla rejects every off-thread getChunkNow call before checking loaded chunks.

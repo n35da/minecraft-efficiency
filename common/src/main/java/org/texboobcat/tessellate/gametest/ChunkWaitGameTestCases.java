@@ -48,6 +48,10 @@ public final class ChunkWaitGameTestCases {
         ChunkWait.run(sheep, farTick);
         helper.assertTrue(far[0] == 0 && ChunkWait.waitedTicks() == waitedBefore + 1,
             "the tick did not wait for an unloaded chunk");
+        // The wait must not load the chunk on the spot: if the request blocked the server thread
+        // until the chunk was ready (mt.40, q47), the chunk is already there now.
+        helper.assertTrue(level.getChunkSource().getChunkNow(farX, farZ) == null,
+            "the request loaded the chunk on the spot instead of in the background");
         helper.assertTrue(!sheep.isRemoved(), "the waiting entity was removed");
 
         int[] off = {0};
