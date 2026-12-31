@@ -25,5 +25,10 @@ Different from the 26.3 version:
   machine built on Create's classes counts as Create's, whichever add-on it comes from. A
   Create machine or rail that a region worker removes leaves its networks on the main thread.
 - Neruina suspends a mob or block whose tick throws. The mod stops some ticks with an exception to
-  rerun them on the main thread, so Neruina is told to pass those on.
-- Not ported yet: `crowd_profile.py` and the player tests in `tools/players`.
+  rerun them on the main thread, so that exception is kept from Neruina and thrown again after it.
+  A tick that fails on a region worker is kept from it too, because it is tried on the main thread.
+- KubeJS runs all server scripts in one engine. Its event handlers run one at a time, whichever
+  region calls them.
+- `tools/players/setup_server.py` builds the 1.20.1 test servers (plain, and Homestead with Distant
+  Horizons and MCA Reborn) that `players_bench.py` and `run_entry.py` use.
+- Not ported yet: `crowd_profile.py`.

@@ -24,9 +24,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        include:
+          - {os: ubuntu-latest, server: plain, xmx: 4G, setup: "", scenarios: "crowded,spread"}
+          - {os: windows-latest, server: plain, xmx: 4G, setup: "", scenarios: "crowded,spread"}
+          - {os: ubuntu-latest, server: homestead, xmx: 9G, setup: "--homestead --no-plain", scenarios: crowded}
+    name: pc-setup (${{ matrix.os }}, ${{ matrix.server }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 75
     defaults:
       run:
         shell: bash
@@ -52,16 +56,16 @@ jobs:
         run: |
           mkdir -p build/pc && echo "eula=true" > build/pc/eula.txt
           python tools/players/setup_server.py --root build/pc/1201 --eula-from build/pc/eula.txt \
-            --pregen 400 --xmx 4G --queue-repo . --results build/pc/results --jars build/pc/jars
-          cat build/pc/1201/runner-plain.json
+            --pregen 400 --xmx ${{ matrix.xmx }} ${{ matrix.setup }} --queue-repo . --results build/pc/results --jars build/pc/jars
+          cat build/pc/1201/runner-${{ matrix.server }}.json
       - name: Run a short benchmark on it
         env:
           PYTHONUTF8: '1'
         run: |
           jar=$(ls fabric/build/libs/*.jar | grep -v -e '-dev' -e '-sources' | head -1)
-          python tools/players/players_bench.py --server-dir build/pc/1201/plain \
-            --java "$(python -c "import json; print(json.load(open('build/pc/1201/runner-plain.json'))['java'])" | tr -d '\r')" \
-            --xmx 4G --tessellate-jar "$jar" --scenarios crowded,spread \
+          python tools/players/players_bench.py --server-dir build/pc/1201/${{ matrix.server }} \
+            --java "$(python -c "import json; print(json.load(open('build/pc/1201/runner-${{ matrix.server }}.json'))['java'])" | tr -d '\r')" \
+            --xmx ${{ matrix.xmx }} --tessellate-jar "$jar" --scenarios ${{ matrix.scenarios }} \
             --crowd-players 8 --spread-players 4 --settle 10 --measure 40 --sprint 200 \
             --results build/pc/results
       - name: Show the results
