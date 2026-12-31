@@ -33,8 +33,8 @@ Different from the 26.3 version:
   Horizons and MCA Reborn) that `players_bench.py` and `run_entry.py` use.
 - Entity selectors ask for tags before anything else (`EntitySelectorParserMixin`). Datapacks run on
   the main thread, and in Homestead their selectors were the largest part of it.
-- A selector that asks for a tag no entity has had since the start, or for a score nobody has, in that range, ends
-  at once (`EntitySelectorMixin`). Datapacks look for their bosses that way every tick.
+- A selector that asks for a tag no entity has had since the start, or for a score in a range nobody has had, ends
+  at once (`EntitySelectorMixin`, `ScoreBounds`). Datapacks look for their bosses that way every tick.
 - On Java 17 to 21 a large world's shutdown can fail with a false OutOfMemoryError (JDK-8192647).
   The log names the two Java options against it at start-up (`JavaOptionsHint`).
 - The mob count looks up a mob's biome only for the types that have a spawn cost in some biome

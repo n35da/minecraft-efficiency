@@ -99,7 +99,11 @@ public final class EntitySelectorGameTestCases {
             Component.literal(name), ObjectiveCriteria.RenderType.INTEGER);
         try {
             check(helper, level, byScore, e -> false, 0);
-            scoreboard.getOrCreatePlayerScore(mob.getScoreboardName(), objective).setScore(3);
+            // A score exists as zero before it is set.
+            var score = scoreboard.getOrCreatePlayerScore(mob.getScoreboardName(), objective);
+            check(helper, level, "@e[scores={" + name + "=0}]", e -> e == mob, 1);
+            check(helper, level, byScore, e -> false, 0);
+            score.add(3);
             check(helper, level, byScore, e -> e == mob, 1);
             check(helper, level, "@e[scores={" + name + "=..2}]", e -> false, 0);
             check(helper, level, "@e[scores={ " + name + " = 3 }]", e -> e == mob, 1);
