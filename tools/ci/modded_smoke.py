@@ -12,6 +12,7 @@ fallback to serial ticking, a likely data race, or an exception thrown on a regi
 Stdlib only; shares the server driver with pause_smoke.py.
 """
 import argparse
+import io
 import json
 import os
 import re
@@ -108,6 +109,44 @@ def pick_version(slug, number, mc):
     raise SystemExit(f"{slug}: no version {number} for {mc} (newest: {known})")
 
 
+def described(jar):
+    """(ids a jar provides, ids its server side needs), jars inside it included."""
+    provides, needs = set(), set()
+
+    def read(source):
+        with zipfile.ZipFile(source) as z:
+            try:
+                meta = json.loads(z.read("fabric.mod.json").decode("utf-8", "replace"), strict=False)
+            except (KeyError, ValueError):
+                return
+            provides.add(meta.get("id"))
+            provides.update(meta.get("provides", []))
+            if meta.get("environment") != "client":
+                needs.update(meta.get("depends", {}))
+            for nested in meta.get("jars", []):
+                try:
+                    read(io.BytesIO(z.read(nested["file"])))
+                except (KeyError, zipfile.BadZipFile):
+                    continue
+
+    read(jar)
+    return provides, needs
+
+
+def add_needed(jars, client_only):
+    """Packs mark some libraries as client-only although a server mod needs them; adds those."""
+    known = {j: described(j) for j in [*jars, *client_only]}
+    chosen, added = list(jars), []
+    while True:
+        have = set().union(*(known[j][0] for j in chosen))
+        need = set().union(*(known[j][1] for j in chosen)) - have
+        more = [j for j in client_only if j not in chosen and known[j][0] & need]
+        if not more:
+            return chosen, added
+        chosen += more
+        added += [j.name for j in more]
+
+
 def fetch_pack(spec, mc, folder):
     """Downloads a Modrinth modpack's server files. Returns (jars, overlay folder, loader)."""
     slug, _, number = spec.partition("@")
@@ -115,7 +154,7 @@ def fetch_pack(spec, mc, folder):
     print(f"== pack {slug} {version['version_number']} {file['filename']}", flush=True)
     archive = ps.fetch(file["url"], folder / file["filename"])
     overlay = folder / "overlay"
-    jars, client_only = [], 0
+    client_only = []
     with zipfile.ZipFile(archive) as z:
         index = json.loads(z.read("modrinth.index.json"))
         for prefix in ("overrides/", "server-overrides/"):
@@ -130,18 +169,21 @@ def fetch_pack(spec, mc, folder):
                 dest.write_bytes(z.read(info))
     for entry in index["files"]:
         if entry.get("env", {}).get("server") == "unsupported":
-            client_only += 1
+            if entry["path"].startswith("mods/"):
+                client_only.append(ps.fetch(entry["downloads"][0],
+                                            folder / "client" / Path(entry["path"]).name))
             continue
         dest = (overlay / entry["path"]).resolve()
         if overlay.resolve() not in dest.parents:
             raise SystemExit(f"unsafe path in the pack: {entry['path']}")
         ps.fetch(entry["downloads"][0], dest)
-    if (overlay / "mods").exists():  # the variants copy mods themselves
-        jars = sorted((overlay / "mods").glob("*.jar"))
-        jars = [Path(shutil.move(j, folder / j.name)) for j in jars]
+    # The variants copy mods themselves.
+    jars = [Path(shutil.move(j, folder / j.name)) for j in sorted((overlay / "mods").glob("*.jar"))]
+    jars, added = add_needed(jars, client_only)
     loader = index["dependencies"].get("fabric-loader")
-    print(f"== pack: {len(jars)} server mod(s), {client_only} client-only left out, "
-          f"loader {loader}", flush=True)
+    print(f"== pack: {len(jars)} server mod(s), {len(client_only) - len(added)} client-only "
+          f"left out, loader {loader}; needed although marked client-only: {added}\n  "
+          + ", ".join(sorted(j.name for j in jars)), flush=True)
     return jars, overlay, loader
 
 
