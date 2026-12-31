@@ -54,6 +54,14 @@ def selectors(texts):
     return found.most_common(40)
 
 
+def walks(name, functions):
+    """The commands of a function that ask every entity, with only their selectors shown."""
+    for line in functions.get(name, "").splitlines():
+        found = re.findall(r"@e(?:\[[^\]]*\])?", line)
+        if found and not line.strip().startswith("#"):
+            yield " | ".join(found)[:200]
+
+
 def main():
     server = Path(sys.argv[1])
     sources = sorted((server / "mods").glob("*.jar"))
@@ -72,6 +80,10 @@ def main():
             print(f"  {name} {when}: {len(text.splitlines())} line(s), "
                   f"{len(re.findall(r'@[eaprs]', text))} selector(s), "
                   f"{len(re.findall(r'@e', text))} over all entities")
+        for name, when in rows:
+            if when in ("every tick", "1t", "2t"):
+                for line in walks(name, functions):
+                    print(f"    {name} {when}: {line}")
         for selector, count in selectors(functions.values()):
             print(f"    {count:4d}x {selector[:150]}")
 

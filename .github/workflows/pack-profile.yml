@@ -27,13 +27,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {scenario: crowded, variants: 'vanilla,mod', workers: 0}
-          - {scenario: spread, variants: 'vanilla,mod', workers: 0}
-          # The same work with one and with three region workers: how the split work scales, and
-          # what the mod adds to it.
-          - {scenario: spread, variants: mod, workers: 1}
-          - {scenario: spread, variants: mod, workers: 3}
-    name: pack-profile (${{ matrix.scenario }}, ${{ matrix.variants }}, workers ${{ matrix.workers }})
+          - {scenario: crowded, workers: '0'}
+          # One runner does the same work with one, two and three region workers: runners differ
+          # too much from each other to compare two of them.
+          - {scenario: spread, workers: '1 2 3'}
+          - {scenario: datapacks, workers: ''}
+    name: pack-profile (${{ matrix.scenario }})
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -53,6 +52,7 @@ jobs:
       - name: Build the Fabric jar
         run: bash ./gradlew :fabric:build -x test --no-daemon --stacktrace
       - name: Keep the generated world
+        if: matrix.workers != ''
         uses: actions/cache@v4
         with:
           path: build/pc/1201/homestead/world-backup
@@ -64,17 +64,26 @@ jobs:
           mkdir -p build/pc && echo "eula=true" > build/pc/eula.txt
           python tools/players/setup_server.py --root build/pc/1201 --eula-from build/pc/eula.txt \
             --homestead --no-plain --xmx 9G --pregen-hours 0.8 --java "$JAVA_HOME_17_X64/bin/java" \
-            --pregen ${{ matrix.scenario == 'spread' && 224 || 64 }}
-      - name: Run with and without the mod
+            --pregen ${{ matrix.scenario == 'spread' && 224 || matrix.scenario == 'crowded' && 64 || 0 }}
+      - name: What this machine can do
+        run: |
+          lscpu | grep -e 'Model name' -e 'Thread(s)' -e 'Core(s)' -e 'L3'
+          "$JAVA_HOME_21_X64/bin/java" tools/ci/MachineScaling.java
+      - name: Run without and with the mod
+        if: matrix.workers != ''
         run: |
           jar=$(ls fabric/build/libs/*.jar | grep -v -e '-dev' -e '-sources' | head -1)
-          python tools/players/players_bench.py --server-dir build/pc/1201/homestead \
-            --java "$JAVA_HOME_17_X64/bin/java" --xmx 9G --tessellate-jar "$jar" \
-            --scenarios ${{ matrix.scenario }} --settle 60 --measure 180 --sprint 0 \
-            --variants ${{ matrix.variants }} \
-            --tessellate-set regions.adaptiveThrottling=false \
-            --tessellate-set regions.workerThreads=${{ matrix.workers }} \
-            --spark-profile --results build/pc/results
+          bench() {
+            python tools/players/players_bench.py --server-dir build/pc/1201/homestead \
+              --java "$JAVA_HOME_17_X64/bin/java" --xmx 9G --tessellate-jar "$jar" \
+              --scenarios ${{ matrix.scenario }} --settle 60 --measure 180 --sprint 0 \
+              --tessellate-set regions.adaptiveThrottling=false \
+              --spark-profile --results build/pc/results "$@"
+          }
+          bench --variants vanilla
+          for n in ${{ matrix.workers }}; do
+            bench --variants mod --tessellate-set regions.workerThreads=$n
+          done
       - name: Break the ticks down
         if: ${{ !cancelled() }}
         run: |
