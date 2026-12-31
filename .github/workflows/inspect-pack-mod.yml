@@ -18,9 +18,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - run: |
-          curl -sf 'https://api.modrinth.com/v2/project/incendium/version?game_versions=%5B%221.20.1%22%5D&loaders=%5B%22fabric%22%5D' > v.json
+          curl -sf --retry 5 --retry-all-errors 'https://api.modrinth.com/v2/project/incendium/version?game_versions=%5B%221.20.1%22%5D&loaders=%5B%22fabric%22%5D' > v.json
           jq -r '.[]|.version_number' v.json | head; url=$(jq -r '.[0].files[0].url' v.json)
-          curl -sfL -o mod.jar "$url"; mkdir x; cd x; unzip -q ../mod.jar
+          curl -sfL --retry 5 --retry-all-errors -o mod.jar "$url"; mkdir x; cd x; unzip -q ../mod.jar
           echo "== who changes the scores that every-tick searches ask for"
           grep -rnoE 'scoreboard (players|objectives) (set|add|remove|operation|reset) [^ ]+( [^ ]+)?( [^ ]+)?' --include='*.mcfunction' . \
             | grep -E 'in\.(frozen|cd_shield)' | sed 's|.*/functions/||' | sort | uniq -c | sort -rn | head -40
