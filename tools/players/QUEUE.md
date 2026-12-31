@@ -2251,3 +2251,103 @@ python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json 
   ]
 }
 ```
+
+### q53-travel-loaded-mt39-mt42 (runner)
+Runs after q52, and only after it; it uses the 26.3 server and scripts, not the 1.20.1 ones.
+Travel where the players move on only into land that is already loaded (--travel-loaded, scripts
+at 8198fb1 or newer; note the commit you used), as real players do, so the benchmark's own
+teleports no longer make the server load new land. This shows whether mt.42 removes the whale
+freeze (a mob waiting for a chunk) compared with mt.39, which has no wait. Four runs alternating
+mt.39 and mt.42. Before each run, note whether another program is using the CPU. If a run is
+stopped by the watchdog, go on with the next one. Push the raw output, the slow-tick lines, any
+crash excerpt and stall file, the "waited for loading chunks" lines and each run's
+"travel_batches" from summary.json, after each run if you can.
+
+```runner
+{
+  "builds": {
+    "mt39": {
+      "run": 52766344514,
+      "artifact": "tessellate-26.3-c1d5d1190d9806d73b6b040abdda7e24a7ffad16",
+      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.39.jar",
+      "sha256": null
+    },
+    "mt42": {
+      "run": 52896656125,
+      "artifact": "tessellate-26.3-719cbe804e254a5bacd526fd19623569a4f9cca3",
+      "jar": "fabric/build/libs/tessellate-fabric-1.3.0+26.3-mt.42.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-travel-loaded-mt39",
+      "build": "mt39",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--travel-loaded",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "2-travel-loaded-mt42",
+      "build": "mt42",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--travel-loaded",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "3-travel-loaded-mt39",
+      "build": "mt39",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--travel-loaded",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    },
+    {
+      "name": "4-travel-loaded-mt42",
+      "build": "mt42",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--travel-loaded",
+        "--extra-mods",
+        "{content_mods}"
+      ]
+    }
+  ]
+}
+```
