@@ -525,7 +525,8 @@ public final class RegionalChunkGameTestCases {
         helper.assertTrue(source.equals(after.lastSource()),
             "teleport boundary lost its source region: " + after.lastSource());
 
-        int remoteChunkX = (start.getX() >> 4) + 512;
+        // Away from every other test's remote area (the redstone tests load chunks at +512).
+        int remoteChunkX = (start.getX() >> 4) + 1500;
         int remoteChunkZ = start.getZ() >> 4;
         BlockPos outputPos = new BlockPos((remoteChunkX << 4) + 14, start.getY(),
             (remoteChunkZ << 4) + 8);
