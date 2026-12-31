@@ -146,6 +146,8 @@ public final class LevelRegionIndex implements RegionizerListener {
     private final Reference2ObjectMap<TickingBlockEntity, BlockPos> tickerPositions =
         new Reference2ObjectOpenHashMap<>();
 
+    private final KeptGroups<TickingBlockEntity> tickerGroups = new KeptGroups<>();
+
     public LevelRegionIndex(ServerLevel level) {
         this.level = level;
         this.levelKey = level.dimension().location().toString();
@@ -1165,6 +1167,7 @@ public final class LevelRegionIndex implements RegionizerListener {
     // one at a time.
     public void prepareBlockEntityTickers(List<TickingBlockEntity> tickers) {
         long start = System.nanoTime();
+        this.tickerGroups.forget();
 
         // Compact, dropping the remembered position along with the ticker so the cache stays
         // bounded by the number of live tickers.
@@ -1201,6 +1204,10 @@ public final class LevelRegionIndex implements RegionizerListener {
     public Map<Integer, List<TickingBlockEntity>> snapshotBlockEntityTickers(
         List<TickingBlockEntity> tickers) {
         long start = System.nanoTime();
+        if (keepsTickerGroups()) {
+            return keptBlockEntityTickers(tickers, start);
+        }
+        this.tickerGroups.forget();
         tickers.removeIf(this::removeTickerIfRemoved);
 
         Map<Integer, List<TickingBlockEntity>> grouped = new HashMap<>();
@@ -1214,6 +1221,57 @@ public final class LevelRegionIndex implements RegionizerListener {
         this.lastBlockEntityGroupNanos = System.nanoTime() - start;
         this.orphanBlockEntityCount = orphanCount;
         return grouped;
+    }
+
+    // Not with async region loops, whose tasks may still read the groups while they grow, and not
+    // while a slow region ticks its members in turns.
+    private boolean keepsTickerGroups() {
+        if (Config.asyncRegionLoops) {
+            return false;
+        }
+        for (Region region : this.regionizer.regions()) {
+            if (region.sliceOn(this.serverTick) >= 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private Map<Integer, List<TickingBlockEntity>> keptBlockEntityTickers(
+            List<TickingBlockEntity> tickers, long start) {
+        if (!this.tickerGroups.holds(tickers, this.topologyVersion())) {
+            tickers.removeIf(this::removeTickerIfRemoved);
+        }
+        Map<Integer, List<TickingBlockEntity>> grouped =
+            this.tickerGroups.groups(tickers, this.topologyVersion(), this::groupOf);
+        for (RegionTickState state : this.states.values()) {
+            state.reportBlockEntityCount(0);
+        }
+        reportBlockEntityCounts(grouped);
+        this.lastBlockEntityGroupNanos = System.nanoTime() - start;
+        this.orphanBlockEntityCount =
+            grouped.getOrDefault(KeptGroups.UNOWNED, List.of()).size();
+        return grouped;
+    }
+
+    private int groupOf(TickingBlockEntity ticker) {
+        BlockPos pos = positionOf(ticker);
+        if (pos == null) {
+            reportUnplaceableTicker(ticker);
+            return KeptGroups.UNPLACED;
+        }
+        Region region = this.regionizer.regionForChunk(
+            SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
+        return region == null ? KeptGroups.UNOWNED : region.id();
+    }
+
+    // After the block entities ticked. Each tick looks at every ticker anyway, so the list is
+    // searched only when one of them turned out to be removed.
+    public void dropRemovedTickers(List<TickingBlockEntity> tickers, boolean sawRemoved) {
+        if (sawRemoved || !keepsTickerGroups()) {
+            tickers.removeIf(this::removeTickerIfRemoved);
+            this.tickerGroups.forget();
+        }
     }
 
     private boolean removeTickerIfRemoved(TickingBlockEntity ticker) {

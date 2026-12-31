@@ -182,6 +182,12 @@ public final class RegionalChunkGameTests {
     }
 
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
+    public void newAndReplacedHoppersKeepWorking(GameTestHelper helper) {
+        org.texboobcat.tessellate.gametest.BlockEntityGroupsGameTestCases
+            .newAndReplacedHoppersKeepWorking(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
     public void landInTheMakingAnswersForItself(GameTestHelper helper) throws Exception {
         org.texboobcat.tessellate.gametest.LandInTheMakingGameTestCases
             .landInTheMakingAnswersForItself(helper);

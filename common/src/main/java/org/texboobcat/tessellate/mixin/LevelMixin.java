@@ -90,6 +90,10 @@ public abstract class LevelMixin implements LevelRegionIndex.RegionalLevelAccess
     @Unique
     private int tessellate$regionalBlockEntityPasses;
 
+    // Set by whichever thread meets a removed ticker, read on the main thread after the phase.
+    @Unique
+    private volatile boolean tessellate$sawRemovedTicker;
+
     @Shadow
     protected abstract void tickBlockEntities();
 
@@ -312,8 +316,12 @@ public abstract class LevelMixin implements LevelRegionIndex.RegionalLevelAccess
         long phaseStart = PhaseStats.begin(PhaseStats.Phase.BLOCK_ENTITIES);
         try {
             for (TickingBlockEntity ticker : tickers) {
+                if (ticker.isRemoved()) {
+                    this.tessellate$sawRemovedTicker = true;
+                    continue;
+                }
                 BlockPos pos = ticker.getPos();
-                boolean eligible = !ticker.isRemoved() && pos != null
+                boolean eligible = pos != null
                     && self.shouldTickBlocksAt(pos);
                 if (eligible) {
                     tessellate$tickBlockEntity(self, ticker, pos);
@@ -356,7 +364,14 @@ public abstract class LevelMixin implements LevelRegionIndex.RegionalLevelAccess
             return;
         }
         this.tessellate$regionalBlockEntityPasses = 0;
-        this.blockEntityTickers.removeIf(TickingBlockEntity::isRemoved);
+        LevelRegionIndex index = (Object) this instanceof ServerLevel level
+            ? RegionTracker.index(level) : null;
+        if (index == null) {
+            this.blockEntityTickers.removeIf(TickingBlockEntity::isRemoved);
+        } else {
+            index.dropRemovedTickers(this.blockEntityTickers, this.tessellate$sawRemovedTicker);
+        }
+        this.tessellate$sawRemovedTicker = false;
         this.tickingBlockEntities = false;
     }
 

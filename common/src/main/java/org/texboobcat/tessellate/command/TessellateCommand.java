@@ -252,6 +252,12 @@ public final class TessellateCommand {
             org.texboobcat.tessellate.region.ChunkTickLists.rebuilt(),
             org.texboobcat.tessellate.region.ChunkTickLists.mismatches()));
         lines.add(String.format(
+            "block-entity sorting: %d tick(s) reused, %d rebuilt after a change, %d mismatch(es) "
+                + "found by the self-check",
+            org.texboobcat.tessellate.region.KeptGroups.reused(),
+            org.texboobcat.tessellate.region.KeptGroups.rebuilt(),
+            org.texboobcat.tessellate.region.KeptGroups.mismatches()));
+        lines.add(String.format(
             "land in the making: %d step(s), %d question(s) that would have frozen the server",
             org.texboobcat.tessellate.region.LandInTheMaking.steps(),
             org.texboobcat.tessellate.region.LandInTheMaking.answered()));
