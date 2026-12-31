@@ -6,7 +6,7 @@ The game ticks on one thread, so mods keep such maps without locks. With Tessell
 can change one at once. A real race is caught when it throws, but then the regions run one after
 the other for a while; this finds the candidates beforehand.
 
-    python tools/ci/shared_maps.py <mods folder> [--show some/Class.field]...
+    python tools/ci/shared_maps.py <mods folder> [--show some/Class.field]... [--code some/Class]...
 
 It reads the output of javap, so it needs a JDK. The calls are followed by name only, a few steps
 deep, inside one mod. A hit is a lead to read, not a proven race.
@@ -177,7 +177,7 @@ def show(jar, wanted):
                 if not at or name == "<clinit>":
                     continue
                 locked = any(op.startswith("monitorenter") for op in body)
-                print(f"  {user.split('/')[-1]}.{name}{'  (takes a lock)' if locked else ''}")
+                print(f"  {user}.{name}{'  (takes a lock)' if locked else ''}")
                 body = [re.sub(r"\s+// ", " ", re.sub(r"#\d+,?( +\d+)?", "", op))
                         .replace("java/util/", "").replace("java/lang/", "")[:110] for op in body]
                 if len(body) <= 70:
@@ -187,12 +187,26 @@ def show(jar, wanted):
                     print("      " + " | ".join(body[i:i + 8]))
 
 
+def code(jar, wanted):
+    """Prints the methods of the wanted classes, without the longest."""
+    with zipfile.ZipFile(jar) as z, tempfile.TemporaryDirectory() as folder:
+        found = [w + ".class" for w in wanted if w + ".class" in z.namelist()]
+        if not found:
+            return
+        z.extractall(folder, found)
+        for owner, name, body in methods(class_text(folder, found)):
+            body = [re.sub(r"\s+// ", " ", re.sub(r"#\d+,?( +\d+)?", "", op))[:110] for op in body]
+            print(f"=== {jar.name}: {owner}.{name}\n      " + " | ".join(body[:90]))
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("mods", type=Path)
     p.add_argument("--jobs", type=int, default=4)
     p.add_argument("--show", action="append", default=[], metavar="CLASS.FIELD",
                    help="show the code that uses this field instead of the list")
+    p.add_argument("--code", action="append", default=[], metavar="CLASS",
+                   help="show the methods of this class instead of the list")
     args = p.parse_args()
     jars = []
     with tempfile.TemporaryDirectory() as inner:
@@ -208,9 +222,10 @@ def main():
                         target.write_bytes(z.read(n))
                         jars.append(target)
         print(f"{len(jars)} jar(s)", flush=True)
-        if args.show:
+        if args.show or args.code:
             for jar in jars:
                 show(jar, args.show)
+                code(jar, args.code)
             return
         with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
             for name, hits, _, _ in pool.map(scan, jars):

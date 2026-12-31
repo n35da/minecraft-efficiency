@@ -43,26 +43,14 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           python tools/ci/shared_maps.py build/pc/1201/homestead/mods \
-            --show com/telepathicgrunt/repurposedstructures/misc/fabric/lootmanager/StructureModdedLootImporterApplier.REVERSED_TABLES \
-            --show com/natamus/collective/fabric/events/CollectiveFabricEvents.capturedDeathDrops \
-            --show com/natamus/collective/fabric/events/CollectiveFabricEvents.livingEntitiesDroppingLoot \
-            --show com/natamus/collective_common_fabric/features/PlayerPlacedBlocksFeature.loadedRegions \
             --show com/natamus/collective_common_fabric/data/GlobalCaches.cachedBlockEntities \
-            --show dev/onyxstudios/cca/internal/entity/CardinalEntityInternals.entityContainerFactories \
-            --show dev/onyxstudios/cca/internal/block/CardinalBlockInternals.entityContainerFactories \
-            --show eu/pb4/graves/GravesMod.DO_ON_NEXT_TICK \
-            --show me/jellysquid/mods/lithium/mixin/world/tick_scheduler/ChunkTickSchedulerMixin.TYPE_2_INDEX \
-            --show net/zestyblaze/lootr/block/entities/TileTicker.pendingEntries \
-            --show net/zestyblaze/lootr/entity/EntityTicker.pendingEntities \
-            --show org/embeddedt/modernfix/common/mixin/perf/mojang_registry_size/ResourceKeyMixin.INTERNING_MAP \
-            --show net/trique/mythicupgrades/MythicState.TOPAZ_PENDING_WAVES \
-            --show net/trique/mythicupgrades/MythicState.TOPAZ_TOOL_HIT_COUNTS \
-            --show dev/emi/trinkets/api/SlotAttributes.CACHED_UUIDS \
-            --show squeek/appleskin/network/SyncHandler.lastSaturationLevels \
-            --show squeek/appleskin/network/SyncHandler.lastExhaustionLevels \
-            --show net/arcana/friendsforlife/TaskScheduler.TASKS \
-            --show com/railwayteam/railways/content/conductor/ConductorEntity.RECENTLY_DISMOUNTED_PLAYERS \
-            --show net/fabricmc/fabric/impl/content/registry/FlammableBlockRegistryImpl.REGISTRIES
+            --show dev/onyxstudios/cca/internal/block/StaticBlockComponentPlugin.serverTicking \
+            --code com/natamus/collective_common_fabric/features/PlayerPlacedBlocksFeature \
+            --code com/natamus/collective_common_fabric/objects/PlayerPlacedRegion \
+            --code nl/enjarai/showmeyourskin/util/CombatLogger \
+            --code net/conczin/immersive_furniture/utils/TimedLruCache \
+            --code net/pitan76/mcpitanlib/api/event/v2/OrderedEvent \
+            --code me/jellysquid/mods/lithium/common/entity/movement_tracker/MovementTrackerHelper
       - name: List the shared maps
-        if: ${{ !cancelled() }}
+        if: ${{ github.event_name == 'workflow_dispatch' }}
         run: python tools/ci/shared_maps.py build/pc/1201/homestead/mods
