@@ -94,29 +94,39 @@ public final class SharedCollections {
                 method.access |= Opcodes.ACC_SYNCHRONIZED;
                 left.remove(method.name + "()");
             }
-            if (!method.name.equals("<clinit>") && !method.name.equals("<init>")) {
-                continue;
-            }
-            for (AbstractInsnNode insn : method.instructions.toArray()) {
-                if (insn instanceof FieldInsnNode store && names.contains(store.name)
-                        && (store.getOpcode() == Opcodes.PUTSTATIC
-                            || store.getOpcode() == Opcodes.PUTFIELD)
-                        && store.owner.equals(node.name)) {
-                    if (WRAPPERS.containsKey(store.desc)) {
-                        method.instructions.insertBefore(store, new MethodInsnNode(
-                            Opcodes.INVOKESTATIC, "java/util/Collections",
-                            WRAPPERS.get(store.desc), "(" + store.desc + ")" + store.desc, false));
-                        left.remove(store.name);
-                    } else if (REPLACEMENTS.containsKey(store.desc) && storesNewEmptyOne(store)) {
-                        method.instructions.insertBefore(store,
-                            newInstance(REPLACEMENTS.get(store.desc)));
-                        method.maxStack += 1;
-                        left.remove(store.name);
-                    }
-                }
+            if (method.name.equals("<clinit>") || method.name.equals("<init>")) {
+                guardStores(node, method, names, left);
             }
         }
         return left;
+    }
+
+    private static void guardStores(ClassNode node, MethodNode method, List<String> names,
+            List<String> left) {
+        for (AbstractInsnNode insn : method.instructions.toArray()) {
+            if (insn instanceof FieldInsnNode store && names.contains(store.name)
+                    && (store.getOpcode() == Opcodes.PUTSTATIC
+                        || store.getOpcode() == Opcodes.PUTFIELD)
+                    && store.owner.equals(node.name) && guardStore(method, store)) {
+                left.remove(store.name);
+            }
+        }
+    }
+
+    private static boolean guardStore(MethodNode method, FieldInsnNode store) {
+        String wrapper = WRAPPERS.get(store.desc);
+        if (wrapper != null) {
+            method.instructions.insertBefore(store, new MethodInsnNode(Opcodes.INVOKESTATIC,
+                "java/util/Collections", wrapper, "(" + store.desc + ")" + store.desc, false));
+            return true;
+        }
+        String replacement = REPLACEMENTS.get(store.desc);
+        if (replacement == null || !storesNewEmptyOne(store)) {
+            return false;
+        }
+        method.instructions.insertBefore(store, newInstance(replacement));
+        method.maxStack += 1;
+        return true;
     }
 
     // new T() is stored right away, so nobody can have put anything in it.
