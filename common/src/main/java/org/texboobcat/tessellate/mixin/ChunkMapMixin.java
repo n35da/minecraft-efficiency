@@ -1,5 +1,9 @@
 package org.texboobcat.tessellate.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import it.unimi.dsi.fastutil.objects.ObjectCollection;
+import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.FullChunkStatus;
@@ -9,6 +13,7 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -17,6 +22,7 @@ import org.texboobcat.tessellate.Config;
 import org.texboobcat.tessellate.region.LevelRegionIndex;
 import org.texboobcat.tessellate.region.RegionTracker;
 import org.texboobcat.tessellate.region.RegionWorkers;
+import org.texboobcat.tessellate.region.TurnWalk;
 
 // Feeds entity-ticking status changes to the regionizer as they happen.
 //
@@ -54,6 +60,19 @@ public abstract class ChunkMapMixin {
             return;
         }
         RegionTracker.onChunkStatusChange(this.level, pos, ticking);
+    }
+
+    @Unique
+    private final TurnWalk<ChunkHolder> tessellate$changedChunkSearch = new TurnWalk<>();
+
+    // require = 0: a mod that replaces this search keeps its own.
+    @WrapOperation(method = "processUnloads", at = @At(value = "INVOKE",
+        target = "Lit/unimi/dsi/fastutil/objects/ObjectCollection;iterator()"
+            + "Lit/unimi/dsi/fastutil/objects/ObjectIterator;", remap = false), require = 0)
+    private ObjectIterator<ChunkHolder> tessellate$searchInTurns(
+            ObjectCollection<ChunkHolder> holders,
+            Operation<ObjectIterator<ChunkHolder>> original) {
+        return this.tessellate$changedChunkSearch.iterator(holders);
     }
 
     // Autosave is opportunistic. If the candidate's region is still finishing an asynchronous

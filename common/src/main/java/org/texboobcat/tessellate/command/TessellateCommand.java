@@ -258,6 +258,10 @@ public final class TessellateCommand {
             org.texboobcat.tessellate.region.KeptGroups.rebuilt(),
             org.texboobcat.tessellate.region.KeptGroups.mismatches()));
         lines.add(String.format(
+            "changed-chunk search: %d walk(s), %d chunk(s) left for a later tick",
+            org.texboobcat.tessellate.region.TurnWalk.walks(),
+            org.texboobcat.tessellate.region.TurnWalk.leftOut()));
+        lines.add(String.format(
             "land in the making: %d step(s), %d question(s) that would have frozen the server",
             org.texboobcat.tessellate.region.LandInTheMaking.steps(),
             org.texboobcat.tessellate.region.LandInTheMaking.answered()));
