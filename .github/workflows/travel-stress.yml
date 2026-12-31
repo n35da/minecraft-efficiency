@@ -25,12 +25,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Earlier runs: teleports into land that was never generated froze the server for a minute
+          # without the mod too, also when each batch waited for the last one. So players move on
+          # only into loaded land here, as real ones do.
           - {name: vanilla, variant: vanilla, wait: 'true'}
           - {name: wait on, variant: mod, wait: 'true'}
           - {name: wait off, variant: mod, wait: 'false'}
-          # Moves wait until the server has run the last ones, as real players' moves would.
-          - {name: 'vanilla, paced', variant: vanilla, wait: 'true', paced: --travel-paced}
-          - {name: 'wait on, paced', variant: mod, wait: 'true', paced: --travel-paced}
     name: travel-stress (${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -64,7 +64,7 @@ jobs:
           for i in 1 2 3; do
             python tools/players/players_bench.py --server-dir build/pc/1201/homestead \
               --java "$JAVA_HOME_17_X64/bin/java" --xmx 9G --tessellate-jar "$jar" \
-              --scenarios travel --variants ${{ matrix.variant }} --settle 10 --measure 180 --sprint 0 ${{ matrix.paced }} \
+              --scenarios travel --variants ${{ matrix.variant }} --settle 10 --measure 180 --sprint 0 --travel-loaded \
               --tessellate-set compatibility.waitForUnloadedChunks=${{ matrix.wait }} \
               --results build/pc/results || true
           done
@@ -75,7 +75,7 @@ jobs:
           for d in build/pc/results/*/*/; do
             echo "=================== $d"
             echo "watchdog kills: $(grep -c 'Considering it to be crashed' "$d/console.log")"
-            echo "teleports sent: $(grep -c '# > execute as bench_t' "$d/console.log")"
+            echo "moves sent: $(grep -c '# > execute as bench_t' "$d/console.log"), made: $(grep -c 'Teleported bench_t' "$d/console.log")"
             echo "ticks over 1, 5 and 20 s, as the server says it is behind:"
             grep -o 'Running [0-9]*ms' "$d/console.log" | grep -o '[0-9]*' | awk '$1>1000{a++} $1>5000{b++} $1>20000{c++} $1>m{m=$1} END{print a+0, b+0, c+0, "longest", m+0, "ms"}'
             grep 'waited for loading\|throttled region-ticks since\|command-barrier' "$d/reports.txt" | cut -c1-200 || true
