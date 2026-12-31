@@ -1,7 +1,8 @@
 # When is Tessellate near production ready?
 
 All of these hold on the same build before the four-way benchmark (vanilla, Tessellate alone,
-Tessellate with content mods, content mods alone) is proposed. That benchmark runs only after the
+Tessellate with content mods, content mods alone) is proposed. From Dec 30 the four-way benchmark is planned on the
+1.20.1 version with the owner's modpack, not on 26.3. That benchmark runs only after the
 owner agrees.
 
 ## Stability (every item, no exceptions)
@@ -20,6 +21,8 @@ owner agrees.
 4. The heap after garbage collection does not grow by more than 10% over the last hour of the
    soak.
 5. One run on NeoForge on the PC with no errors of the kinds in item 1.
+   For mt.40, the last 26.3 build, this item is skipped on the owner's decision (Dec 30), not
+   passed: NeoForge passes the stability smoke in CI, but has not run on the PC.
 
 ## Correctness (compared with vanilla on the same seed)
 
