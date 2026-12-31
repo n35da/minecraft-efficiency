@@ -26,4 +26,4 @@ jobs:
         run: |
           set +e
           jar=$(find ~/.gradle -name "minecraft-merged*.jar" -o -name "minecraft-common*.jar" -o -name "*minecraft*server*.jar" 2>/dev/null | grep -v sources | head -1); echo "$jar"
-          for j in $jar; do javap -p -c -constants -cp "$j" net.minecraft.server.level.TicketType | grep -E "ldc|ldc2_w|lconst|bipush|sipush|iconst|putstatic|invokestatic|public|private|static" | head -150; javap -p -cp "$j" net.minecraft.server.level.ServerChunkCache | grep -iE "ticket"; javap -p -cp "$j" net.minecraft.server.level.Ticket; done
+          for j in $jar; do javap -p -cp "$j" net.minecraft.server.level.ServerChunkCache | grep -iE "getChunkFuture|ticket|runDistance"; javap -p -c -cp "$j" net.minecraft.server.level.ServerChunkCache | sed -n "/getChunkFutureMainThread(int/,/^$/p" | head -60; javap -p -c -constants -cp "$j" net.minecraft.server.level.TicketType | sed -n "/static {}/,/^$/p" | head -120; done
