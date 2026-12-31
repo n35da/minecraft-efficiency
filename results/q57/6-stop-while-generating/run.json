@@ -1,0 +1,37 @@
+{
+  "build": "mt15",
+  "jar_sha256": "7b1241840a79744d7ca25da15d46953377b76fc230d4a13a29b3a13626b04bd9",
+  "bench": [
+    "--scenarios",
+    "travel",
+    "--variants",
+    "mod",
+    "--measure",
+    "30",
+    "--sprint",
+    "0",
+    "--travel-loaded",
+    "--stop-at-once",
+    "--jvm=-XX:G1HeapRegionSize=8M",
+    "--jvm=-XX:GCLockerRetryAllocationCount=100"
+  ],
+  "started_utc": "2026-12-31T14:02:14+00:00",
+  "finished_utc": "2026-12-31T14:04:55+00:00",
+  "bench_exit_code": 0,
+  "cpu_load_percent_every_10s": [
+    33.6,
+    18.3,
+    44.9,
+    6.0,
+    55.3,
+    63.7,
+    46.9,
+    44.8,
+    72.8,
+    76.2,
+    65.6,
+    77.4,
+    77.6,
+    29.1
+  ]
+}
