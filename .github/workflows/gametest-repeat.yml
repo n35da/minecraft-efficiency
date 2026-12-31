@@ -2,7 +2,7 @@ name: GameTest repeat
 
 # Runs the GameTests many times side by side, to catch a test that fails only sometimes.
 on:
-  # Ten copies of each loader's GameTests, side by side.
+  # Ten copies of the GameTests, side by side.
   workflow_dispatch:
 
 permissions:
@@ -10,28 +10,27 @@ permissions:
 
 jobs:
   repeat:
-    name: Repeat ${{ matrix.loader }} ${{ matrix.copy }}
+    name: Repeat ${{ matrix.copy }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        loader: [neoforge, fabric]
         copy: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: |
+            21
+            17
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: true
       - name: GameTests
         run: |
-          task=":neoforge:runGameTestServer"
-          [ "${{ matrix.loader }}" = fabric ] && task=":fabric:runFabricGameTest"
-          bash ./gradlew $task --no-daemon --stacktrace 2>&1 | tee gametest.log
+          bash ./gradlew :fabric:runFabricGameTest --no-daemon --stacktrace 2>&1 | tee gametest.log
           exit ${PIPESTATUS[0]}
       - name: Failure lines
         if: ${{ always() }}

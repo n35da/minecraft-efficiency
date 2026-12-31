@@ -1,0 +1,72 @@
+name: PC setup rehearsal
+
+# Runs the two scripts the test PC uses (setup_server.py, then players_bench.py) on Linux and on
+# Windows, with few players and short measures: it checks the scripts, not the speed.
+
+on:
+  push:
+    branches: [claude/backport-1.20.1]
+    paths:
+      - 'tools/ci/**'
+      - 'tools/players/**'
+      - '.github/workflows/pc-setup.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pc-setup-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  pc-setup:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+      - name: Build the Fabric jar
+        run: bash ./gradlew :fabric:build -x test --no-daemon --stacktrace
+      - name: Build a server folder
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          mkdir -p build/pc && echo "eula=true" > build/pc/eula.txt
+          python tools/players/setup_server.py --root build/pc/1201 --eula-from build/pc/eula.txt \
+            --pregen 400 --xmx 4G --queue-repo . --results build/pc/results --jars build/pc/jars
+          cat build/pc/1201/runner-plain.json
+      - name: Run a short benchmark on it
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          jar=$(ls fabric/build/libs/*.jar | grep -v -e '-dev' -e '-sources' | head -1)
+          python tools/players/players_bench.py --server-dir build/pc/1201/plain \
+            --java "$(python -c "import json; print(json.load(open('build/pc/1201/runner-plain.json'))['java'])" | tr -d '\r')" \
+            --xmx 4G --tessellate-jar "$jar" --scenarios crowded,spread \
+            --crowd-players 8 --spread-players 4 --settle 10 --measure 40 --sprint 200 \
+            --results build/pc/results
+      - name: Show the results
+        if: ${{ always() }}
+        run: |
+          cat build/pc/results/*/players-summary.md || true
+          for d in build/pc/results/*/*/; do echo "== $d"; head -c 1500 "$d/problems.txt" || true; done
+          ! grep -L '"clean_save": true' build/pc/results/*/*/summary.json | grep .
