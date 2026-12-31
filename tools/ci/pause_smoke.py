@@ -329,6 +329,9 @@ def prepare_base(args):
     base = Path(args.workdir) / "base"
     base.mkdir(parents=True, exist_ok=True)
     installer = next(v["version"] for v in fetch_json(f"{META}/installer") if v.get("stable"))
+    if args.loader == "newest":  # many mods want a newer loader than the one this mod builds with
+        args.loader = next(v["version"] for v in fetch_json(f"{META}/loader") if v.get("stable"))
+        print(f"== Fabric Loader {args.loader}", flush=True)
     fetch(f"{META}/loader/{args.mc}/{args.loader}/{installer}/server/jar",
           base / "fabric-server-launch.jar")
     mods = base / "mods"

@@ -88,7 +88,7 @@ jobs:
           set_arg=$(echo "$SET" | tr -d ' \n')
           python tools/ci/modded_smoke.py \
             --java "$JAVA_HOME_17_X64/bin/java" \
-            --loader "${{ steps.v.outputs.loader }}" \
+            --loader newest \
             --fabric-api "${{ steps.v.outputs.api }}" \
             --architectury "${{ steps.v.outputs.arch }}" \
             --mod-jar "${{ steps.v.outputs.jar }}" \

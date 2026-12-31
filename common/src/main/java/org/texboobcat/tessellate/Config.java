@@ -10,13 +10,19 @@ import java.util.regex.Pattern;
 public final class Config {
 
     public static final List<String> DEFAULT_MAIN_THREAD_ENTITIES =
-        List.of("creaturefeature:toadstool");
+        List.of("creaturefeature:toadstool",
+            // Contraptions, trains and packages share networks and lists across the whole world.
+            "create:*",
+            // Villagers read and change village, family and residency maps shared by all levels.
+            "mca:*");
     // TechReborn 6.2.2 keeps working state in static fields and shared objects: the cable
     // manager's lists for one network at a time (review-mt22 R1), and one energy store per player
     // behind every interdimensional storage block in any region or dimension (part 4, S1). All of
     // its block entities tick on the main thread; "modid:*" names every type of a mod.
     public static final List<String> DEFAULT_MAIN_THREAD_BLOCK_ENTITIES =
-        List.of("techreborn:*");
+        List.of("techreborn:*",
+            // Kinetic networks, trains and schematics live in maps shared by all levels.
+            "create:*", "mca:*");
     public static final String DEFAULT_COMPATIBILITY_RULES_ENDPOINT =
         "https://kuisavsedtdbmuroharj.supabase.co/rest/v1/"
             + "tessellate_entity_compatibility_rules";

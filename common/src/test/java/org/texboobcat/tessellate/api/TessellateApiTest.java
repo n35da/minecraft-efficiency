@@ -59,6 +59,16 @@ class TessellateApiTest {
     }
 
     @Test
+    void wildcardNamesEveryEntityOfAMod() {
+        TessellateApi.configureMainThreadEntities(List.of("othermod:*", "Bad Mod:*"));
+        assertFalse(TessellateApi.requiresMainThreadEntityTick(EntityType.LLAMA));
+        TessellateApi.configureMainThreadEntities(List.of("minecraft:*"));
+        assertTrue(TessellateApi.requiresMainThreadEntityTick(EntityType.LLAMA));
+        TessellateApi.configureMainThreadEntities(List.of());
+        assertFalse(TessellateApi.requiresMainThreadEntityTick(EntityType.LLAMA));
+    }
+
+    @Test
     void remoteEntityIdsAreIndependentFromLocalConfig() {
         TessellateApi.configureMainThreadEntities(List.of("minecraft:camel"));
         TessellateApi.configureRemoteMainThreadEntities(List.of("minecraft:bat"));

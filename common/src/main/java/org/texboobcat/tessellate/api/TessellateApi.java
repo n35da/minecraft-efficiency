@@ -25,15 +25,24 @@ public final class TessellateApi {
         ConcurrentHashMap.newKeySet();
     private static final Set<BlockEntityType<?>> MAIN_THREAD_BLOCK_ENTITY_TYPES =
         ConcurrentHashMap.newKeySet();
-    private static volatile ConfiguredEntities configuredEntities = configuredEntities(Set.of());
-    private static volatile ConfiguredEntities remoteEntities = configuredEntities(Set.of());
+    private static volatile ConfiguredEntities configuredEntities =
+        parseConfiguredEntities(Set.of());
+    private static volatile ConfiguredEntities remoteEntities =
+        parseConfiguredEntities(Set.of());
     private static volatile ConfiguredBlockEntities remoteBlockEntities =
         configuredBlockEntities(Set.of());
     private static volatile ConfiguredBlockEntities configuredBlockEntities =
         configuredBlockEntities(Set.of());
 
-    private record ConfiguredEntities(Set<ResourceLocation> ids,
+    private record ConfiguredEntities(Set<ResourceLocation> ids, Set<String> namespaces,
                                       ConcurrentMap<EntityType<?>, Boolean> decisions) {
+
+        boolean names(EntityType<?> type) {
+            return this.decisions.computeIfAbsent(type, candidate -> {
+                ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(candidate);
+                return this.ids.contains(key) || this.namespaces.contains(key.getNamespace());
+            });
+        }
     }
 
     private record ConfiguredBlockEntities(Set<ResourceLocation> ids,
@@ -64,14 +73,7 @@ public final class TessellateApi {
         if (MAIN_THREAD_ENTITY_TYPES.contains(type)) {
             return true;
         }
-        ConfiguredEntities configured = configuredEntities;
-        if (configured.decisions().computeIfAbsent(type, candidate ->
-                configured.ids().contains(BuiltInRegistries.ENTITY_TYPE.getKey(candidate)))) {
-            return true;
-        }
-        ConfiguredEntities remote = remoteEntities;
-        return remote.decisions().computeIfAbsent(type, candidate ->
-            remote.ids().contains(BuiltInRegistries.ENTITY_TYPE.getKey(candidate)));
+        return configuredEntities.names(type) || remoteEntities.names(type);
     }
 
     static void configureMainThreadEntities(Collection<String> entityIds) {
@@ -88,7 +90,12 @@ public final class TessellateApi {
 
     static void configureMainThreadBlockEntities(Collection<String> blockEntityIds) {
         configuredBlockEntities = configuredBlockEntities(parseIds(blockEntityIds));
-        configuredBlockEntityNamespaces = blockEntityIds.stream()
+        configuredBlockEntityNamespaces = parseNamespaces(blockEntityIds);
+    }
+
+    // The mods named whole, as "modid:*".
+    private static Set<String> parseNamespaces(Collection<String> ids) {
+        return ids.stream()
             .filter(Objects::nonNull)
             .map(String::strip)
             .filter(id -> id.endsWith(":*"))
@@ -129,7 +136,7 @@ public final class TessellateApi {
             .map(ResourceLocation::tryParse)
             .filter(Objects::nonNull)
             .collect(java.util.stream.Collectors.toUnmodifiableSet());
-        return configuredEntities(ids);
+        return new ConfiguredEntities(ids, parseNamespaces(entityIds), new ConcurrentHashMap<>());
     }
 
     public static boolean requiresMainThreadBlockEntityTick(BlockEntityType<?> type) {
@@ -199,10 +206,6 @@ public final class TessellateApi {
         } else {
             index.enqueueRegionWork(pos.immutable(), work);
         }
-    }
-
-    private static ConfiguredEntities configuredEntities(Set<ResourceLocation> ids) {
-        return new ConfiguredEntities(ids, new ConcurrentHashMap<>());
     }
 
     private static ConfiguredBlockEntities configuredBlockEntities(Set<ResourceLocation> ids) {
