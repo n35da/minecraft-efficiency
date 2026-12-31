@@ -3,6 +3,7 @@
 
     python tools/ci/test_fetch.py
 """
+import argparse
 import hashlib
 import io
 import json
@@ -202,17 +203,13 @@ class FetchTest(unittest.TestCase):
         (cache / "server.jar").write_bytes(b"half")
         (base / "fabric-server-launch.jar").write_bytes(b"x")
 
-        class Done:
-            stdout = "no connection"
-
         def launcher(*args, cwd, **kwargs):
             self.assertFalse((cwd / "server.jar").exists())
             runs.append(cwd)
-            (cwd / "server.jar").write_bytes(b"half" if len(runs) == 1 else b"whole")
-            if len(runs) > 1:
-                (cwd / "logs").mkdir()
-                (cwd / "logs" / "latest.log").write_text("You need to agree to the EULA")
-            return Done
+            whole = len(runs) > 1
+            (cwd / "server.jar").write_bytes(b"whole" if whole else b"half")
+            return argparse.Namespace(stdout="You need to agree to the EULA in order to run"
+                                      if whole else "no connection")
 
         original = ps.subprocess.run
         ps.subprocess.run = launcher

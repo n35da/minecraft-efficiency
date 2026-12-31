@@ -405,18 +405,11 @@ def fetch_spark(args, base):
     return fetch_listed(f, base / "extra" / f["filename"])
 
 
-def cache_ready(cache):
-    """The launcher has fetched Minecraft and its libraries once the server itself has started
-    far enough to ask for the EULA."""
-    log = cache / "logs" / "latest.log"
-    return (cache / "server.jar").exists() and log.exists() \
-        and "eula" in log.read_text(encoding="utf-8", errors="replace").lower()
-
-
 def fill_server_cache(java, base):
     """Lets the launcher download the Minecraft server once; each variant starts from a copy."""
     cache = base / "server-cache"
-    if cache_ready(cache):
+    ready = base / "server-cache-is-whole"
+    if ready.exists() and cache.is_dir():
         return
 
     def fill():
@@ -431,8 +424,10 @@ def fill_server_cache(java, base):
                                  errors="replace", timeout=600).stdout
         except subprocess.TimeoutExpired:
             raise OSError("the launcher did not finish in 10 minutes") from None
-        if not cache_ready(cache):
+        # The server itself starts, and asks for the EULA, only once everything is there.
+        if "agree to the eula" not in out.lower():
             raise OSError(f"the launcher stopped early: {out[-1500:]}")
+        ready.touch()
 
     retrying("the Minecraft server's own files", fill)
 
