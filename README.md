@@ -2,6 +2,10 @@
 
 **English** | [Čeština](README.cs.md)
 
+> **This branch is an unfinished port to Minecraft 1.20.1 (Fabric only).** It is for testing, not
+> for a world you care about. The text below describes the 26.3 version; what 1.20.1 leaves out is
+> listed in [PORT-1.20.1.md](PORT-1.20.1.md).
+
 Tessellate is a Fabric and NeoForge performance mod for Minecraft 26.3. It groups distant loaded areas into
 independent regions and lets those regions run on different CPU cores. If one region gets too
 expensive, Tessellate can slow it down without dragging the rest of the server with it.

@@ -22,7 +22,7 @@ public final class ChunkWaitGameTestCases {
 
     public static void edgeEntityWaitsForItsChunk(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        Mob sheep = helper.spawn(net.minecraft.world.entity.EntityTypes.SHEEP, new BlockPos(1, 1, 1));
+        Mob sheep = helper.spawn(net.minecraft.world.entity.EntityType.SHEEP, new BlockPos(1, 1, 1));
         sheep.setNoAi(true);
         BlockPos at = sheep.blockPosition();
         long waitedBefore = ChunkWait.waitedTicks();

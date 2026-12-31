@@ -101,7 +101,8 @@ public final class SharedStateHandoff {
         return first != null && first != subject;
     }
 
-    private static final String THREADING_DETECTOR = "net.minecraft.util.ThreadingDetector";
+    private static final String THREADING_DETECTOR = 
+        net.minecraft.util.ThreadingDetector.class.getName();
     private static final java.util.Set<String> HELPERS =
         java.util.Set.of("java.util.Objects", "java.lang.System", "java.util.Arrays");
 

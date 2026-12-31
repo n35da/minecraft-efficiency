@@ -2,7 +2,7 @@ package org.texboobcat.tessellate.api;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -32,11 +32,11 @@ public final class TessellateApi {
     private static volatile ConfiguredBlockEntities configuredBlockEntities =
         configuredBlockEntities(Set.of());
 
-    private record ConfiguredEntities(Set<Identifier> ids,
+    private record ConfiguredEntities(Set<ResourceLocation> ids,
                                       ConcurrentMap<EntityType<?>, Boolean> decisions) {
     }
 
-    private record ConfiguredBlockEntities(Set<Identifier> ids,
+    private record ConfiguredBlockEntities(Set<ResourceLocation> ids,
                                            ConcurrentMap<BlockEntityType<?>, Boolean> decisions) {
     }
 
@@ -93,7 +93,7 @@ public final class TessellateApi {
             .map(String::strip)
             .filter(id -> id.endsWith(":*"))
             .map(id -> id.substring(0, id.length() - 2))
-            .filter(ns -> Identifier.tryParse(ns + ":x") != null)
+            .filter(ns -> ResourceLocation.tryParse(ns + ":x") != null)
             .collect(java.util.stream.Collectors.toUnmodifiableSet());
     }
 
@@ -108,25 +108,25 @@ public final class TessellateApi {
     static java.util.List<String> unregisteredConfiguredBlockEntities() {
         return configuredBlockEntities.ids().stream()
             .filter(id -> !BuiltInRegistries.BLOCK_ENTITY_TYPE.containsKey(id))
-            .map(Identifier::toString)
+            .map(ResourceLocation::toString)
             .sorted()
             .toList();
     }
 
-    private static Set<Identifier> parseIds(Collection<String> ids) {
+    private static Set<ResourceLocation> parseIds(Collection<String> ids) {
         Objects.requireNonNull(ids, "ids");
         return ids.stream()
             .filter(Objects::nonNull)
-            .map(Identifier::tryParse)
+            .map(ResourceLocation::tryParse)
             .filter(Objects::nonNull)
             .collect(java.util.stream.Collectors.toUnmodifiableSet());
     }
 
     private static ConfiguredEntities parseConfiguredEntities(Collection<String> entityIds) {
         Objects.requireNonNull(entityIds, "entityIds");
-        Set<Identifier> ids = entityIds.stream()
+        Set<ResourceLocation> ids = entityIds.stream()
             .filter(Objects::nonNull)
-            .map(Identifier::tryParse)
+            .map(ResourceLocation::tryParse)
             .filter(Objects::nonNull)
             .collect(java.util.stream.Collectors.toUnmodifiableSet());
         return configuredEntities(ids);
@@ -140,7 +140,7 @@ public final class TessellateApi {
         ConfiguredBlockEntities configured = configuredBlockEntities;
         Set<String> namespaces = configuredBlockEntityNamespaces;
         if (configured.decisions().computeIfAbsent(type, candidate -> {
-            Identifier key = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(candidate);
+            ResourceLocation key = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(candidate);
             return key != null && (configured.ids().contains(key)
                 || namespaces.contains(key.getNamespace()));
         })) {
@@ -167,7 +167,7 @@ public final class TessellateApi {
         Objects.requireNonNull(pos, "pos");
         RegionThreadContext.Binding binding = RegionThreadContext.currentBinding();
         return binding != null
-            && binding.levelKey().equals(level.dimension().identifier().toString())
+            && binding.levelKey().equals(level.dimension().location().toString())
             && binding.region().ownsChunk(pos.getX() >> 4, pos.getZ() >> 4);
     }
 
@@ -175,7 +175,7 @@ public final class TessellateApi {
     public static void requireCurrentRegion(ServerLevel level, BlockPos pos) {
         if (!ownsCurrentRegion(level, pos)) {
             throw new IllegalStateException("current region does not own " + pos + " in "
-                + level.dimension().identifier());
+                + level.dimension().location());
         }
     }
 
@@ -201,11 +201,11 @@ public final class TessellateApi {
         }
     }
 
-    private static ConfiguredEntities configuredEntities(Set<Identifier> ids) {
+    private static ConfiguredEntities configuredEntities(Set<ResourceLocation> ids) {
         return new ConfiguredEntities(ids, new ConcurrentHashMap<>());
     }
 
-    private static ConfiguredBlockEntities configuredBlockEntities(Set<Identifier> ids) {
+    private static ConfiguredBlockEntities configuredBlockEntities(Set<ResourceLocation> ids) {
         return new ConfiguredBlockEntities(ids, new ConcurrentHashMap<>());
     }
 
@@ -228,7 +228,7 @@ public final class TessellateApi {
         executeOnMainThread(() -> {
             LevelRegionIndex index = RegionTracker.index(level);
             if (index != null) {
-                index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(
+                index.leaseChunk(net.minecraft.world.level.ChunkPos.asLong(
                     target.getX() >> 4, target.getZ() >> 4));
             }
             work.run();

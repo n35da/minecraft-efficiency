@@ -4,8 +4,8 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -57,7 +57,7 @@ public final class VillagerTradeGameTestCases {
                 "levelling up added no trades");
             helper.assertTrue(villager.getOffers().get(0).getUses() == usesBefore + 1,
                 "the traded offer lost its use");
-            helper.assertTrue(!TypeFallback.isDemoted(EntityTypes.VILLAGER),
+            helper.assertTrue(!TypeFallback.isDemoted(EntityType.VILLAGER),
                 "villagers were moved to the main thread");
             helper.assertTrue(RegionTracker.parallelAllowed(),
                 "trading switched off multithreading: " + RegionTracker.degradeReason());

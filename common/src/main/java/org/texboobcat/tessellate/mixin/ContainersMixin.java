@@ -3,7 +3,6 @@ package org.texboobcat.tessellate.mixin;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
-import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.vehicle.ContainerEntity;
 import net.minecraft.world.level.Level;
@@ -12,6 +11,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.texboobcat.tessellate.mixin.accessor.RandomizableContainerAccessor;
 import org.texboobcat.tessellate.region.DeferredMainThreadWork;
 import org.texboobcat.tessellate.region.EntityMainThreadRetry;
 import org.texboobcat.tessellate.region.MainThreadBoundaries;
@@ -49,9 +49,9 @@ public abstract class ContainersMixin {
 
     @Unique
     private static boolean tessellate$unopened(Container container) {
-        return container instanceof RandomizableContainer randomizable
-                && randomizable.getLootTable() != null
+        return container instanceof RandomizableContainerAccessor randomizable
+                && randomizable.tessellate$lootTable() != null
             || container instanceof ContainerEntity vehicle
-                && vehicle.getContainerLootTable() != null;
+                && vehicle.getLootTable() != null;
     }
 }

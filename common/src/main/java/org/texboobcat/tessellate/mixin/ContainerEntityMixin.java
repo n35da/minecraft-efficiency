@@ -16,7 +16,7 @@ public interface ContainerEntityMixin {
     @Inject(method = "unpackChestVehicleLootTable", at = @At("HEAD"))
     private void tessellate$unpackOnMainThread(Player player, CallbackInfo ci) {
         ContainerEntity self = (ContainerEntity) this;
-        if (self.getContainerLootTable() != null && EntityMainThreadRetry.handles()) {
+        if (self.getLootTable() != null && EntityMainThreadRetry.handles()) {
             Vec3 pos = self.position();
             throw EntityMainThreadRetry.mainThreadOnly((int) Math.floor(pos.x) >> 4,
                 (int) Math.floor(pos.z) >> 4, "a loot fill,");

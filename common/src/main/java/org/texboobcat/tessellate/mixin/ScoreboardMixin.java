@@ -3,8 +3,7 @@ package org.texboobcat.tessellate.mixin;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import java.util.function.Consumer;
-import net.minecraft.world.scores.ScoreAccess;
-import net.minecraft.world.scores.ScoreHolder;
+import net.minecraft.world.scores.Score;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,13 +20,13 @@ import org.texboobcat.tessellate.region.RegionWorkers;
 public abstract class ScoreboardMixin {
 
     @WrapMethod(method = "forAllObjectives")
-    private void tessellate$deferWorkerScores(ObjectiveCriteria criteria, ScoreHolder holder,
-            Consumer<ScoreAccess> action, Operation<Void> original) {
+    private void tessellate$deferWorkerScores(ObjectiveCriteria criteria, String name,
+            Consumer<Score> action, Operation<Void> original) {
         if (Config.regionsEnabled && RegionWorkers.isWorkerThread()) {
             DeferredMainThreadWork.deferGlobal(MainThreadBoundaries.Boundary.CROSS_REGION_WRITES,
-                () -> original.call(criteria, holder, action));
+                () -> original.call(criteria, name, action));
             return;
         }
-        original.call(criteria, holder, action);
+        original.call(criteria, name, action);
     }
 }

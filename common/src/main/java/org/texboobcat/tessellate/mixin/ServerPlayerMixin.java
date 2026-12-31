@@ -2,8 +2,10 @@ package org.texboobcat.tessellate.mixin;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.SectionPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.RelativeMovement;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -18,7 +20,7 @@ import org.texboobcat.tessellate.region.RegionWorkers;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
-// ServerPlayer overrides Entity.teleport without calling it, so EntityMixin's hook never sees a
+// ServerPlayer overrides Entity.changeDimension without calling it, so EntityMixin's hook never sees a
 // player. Vanilla's override moves the player through its connection and, across dimensions,
 // removes it from one level and adds it to another: main-thread work in every case.
 //
@@ -35,11 +37,11 @@ public abstract class ServerPlayerMixin {
     private static final AtomicBoolean TESSELLATE$WARNED = new AtomicBoolean();
 
     @Inject(
-        method = "teleport(Lnet/minecraft/world/level/portal/TeleportTransition;)"
-            + "Lnet/minecraft/server/level/ServerPlayer;",
+        method = "changeDimension(Lnet/minecraft/server/level/ServerLevel;)"
+            + "Lnet/minecraft/world/entity/Entity;",
         at = @At("HEAD"), cancellable = true)
-    private void tessellate$teleportOnMainThread(TeleportTransition transition,
-                                                 CallbackInfoReturnable<ServerPlayer> cir) {
+    private void tessellate$teleportOnMainThread(ServerLevel destination,
+                                                 CallbackInfoReturnable<Entity> cir) {
         if (!RegionWorkers.isWorkerThread()) {
             return;
         }
@@ -57,14 +59,14 @@ public abstract class ServerPlayerMixin {
         DeferredMainThreadWork.deferGlobal(MainThreadBoundaries.Boundary.TELEPORT_DIMENSION,
             () -> {
                 if (!self.isRemoved()) {
-                    self.teleport(transition);
+                    self.changeDimension(destination);
                 }
             });
         cir.setReturnValue(null);
     }
 
-    // ServerPlayer's teleportTo(x, y, z) and teleportRelative also skip Entity's versions and go
-    // straight to the connection. They return nothing, so queuing them changes no caller's result.
+    // ServerPlayer's own teleportTo overloads also skip Entity's versions and go straight to the
+    // connection or the other level.
     @Inject(method = "teleportTo(DDD)V", at = @At("HEAD"), cancellable = true)
     private void tessellate$teleportToOnMainThread(double x, double y, double z,
                                                   CallbackInfo ci) {
@@ -81,9 +83,10 @@ public abstract class ServerPlayerMixin {
         ci.cancel();
     }
 
-    @Inject(method = "teleportRelative(DDD)V", at = @At("HEAD"), cancellable = true)
-    private void tessellate$teleportRelativeOnMainThread(double dx, double dy, double dz,
-                                                        CallbackInfo ci) {
+    @Inject(method = "teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDFF)V",
+        at = @At("HEAD"), cancellable = true)
+    private void tessellate$teleportToLevelOnMainThread(ServerLevel level, double x, double y,
+            double z, float yaw, float pitch, CallbackInfo ci) {
         if (!RegionWorkers.isWorkerThread()) {
             return;
         }
@@ -91,9 +94,27 @@ public abstract class ServerPlayerMixin {
         DeferredMainThreadWork.deferGlobal(MainThreadBoundaries.Boundary.TELEPORT_DIMENSION,
             () -> {
                 if (!self.isRemoved()) {
-                    self.teleportRelative(dx, dy, dz);
+                    self.teleportTo(level, x, y, z, yaw, pitch);
                 }
             });
         ci.cancel();
+    }
+
+    @Inject(method = "teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDLjava/util/Set;FF)Z",
+        at = @At("HEAD"), cancellable = true)
+    private void tessellate$teleportToRelativeOnMainThread(ServerLevel level, double x, double y,
+            double z, java.util.Set<RelativeMovement> movement, float yaw, float pitch,
+            CallbackInfoReturnable<Boolean> cir) {
+        if (!RegionWorkers.isWorkerThread()) {
+            return;
+        }
+        ServerPlayer self = (ServerPlayer) (Object) this;
+        DeferredMainThreadWork.deferGlobal(MainThreadBoundaries.Boundary.TELEPORT_DIMENSION,
+            () -> {
+                if (!self.isRemoved()) {
+                    self.teleportTo(level, x, y, z, movement, yaw, pitch);
+                }
+            });
+        cir.setReturnValue(true);
     }
 }

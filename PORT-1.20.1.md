@@ -1,0 +1,21 @@
+# Port to Minecraft 1.20.1
+
+The base is this fork at mt.40, taken back to the shape of upstream Tessellate 1.2.13 (Minecraft
+1.21.1) and then to 1.20.1. Fabric only, Java 17.
+
+Different from the 26.3 version:
+
+- No NeoForge build and no client overlay; `/tessellate visualize` uses vanilla particles.
+- Entity tracking runs at the end of `ServerChunkCache.tickChunks` in 1.20.1, so the regional chunk
+  tick calls it itself.
+- 1.20.1 asks every ticking chunk for changes to send each tick. The port keeps a set of changed
+  chunks instead, as later versions of the game do.
+- Random ticks, inhabited time and natural spawning all need a player within 128 blocks, as in
+  vanilla 1.20.1.
+- Portals: `Entity.changeDimension` is queued for the main thread.
+- Commands and datapack functions started on a region worker run on the main thread after the
+  region phase and return 0 to their caller.
+- mt.40's wait for unloaded chunks is not ported.
+- Not ported because 1.20.1 has nothing like them: the locator-bar and path-type-cache fixes, and
+  the fixes for Waystones and WorldWeaver.
+- The game tests and the smoke tests in `tools/ci` still need porting.

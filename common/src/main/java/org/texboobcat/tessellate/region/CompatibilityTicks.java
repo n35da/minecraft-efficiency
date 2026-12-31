@@ -70,7 +70,7 @@ public final class CompatibilityTicks {
     // ticking every pearl on the main thread costs nothing measurable. instanceof also covers
     // modded pearls that extend the vanilla class.
     static boolean mainThreadOnly(Entity entity) {
-        return entity instanceof net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
+        return entity instanceof net.minecraft.world.entity.projectile.ThrownEnderpearl;
     }
 
     // A vehicle and its riders tick together in the vehicle's tick, so they have to stay on one
@@ -128,9 +128,10 @@ public final class CompatibilityTicks {
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 var holder = chunkMap.tessellate$getVisibleChunkIfPresent(
-                    net.minecraft.world.level.ChunkPos.pack(cx + dx, cz + dz));
-                if (holder == null || holder.getChunkIfPresent(
-                        net.minecraft.world.level.chunk.status.ChunkStatus.FULL) == null) {
+                    net.minecraft.world.level.ChunkPos.asLong(cx + dx, cz + dz));
+                if (holder == null || holder.getFullChunkFuture().getNow(
+                        net.minecraft.server.level.ChunkHolder.UNLOADED_LEVEL_CHUNK)
+                        .left().isEmpty()) {
                     return true;
                 }
             }

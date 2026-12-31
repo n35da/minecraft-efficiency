@@ -2,7 +2,7 @@ package org.texboobcat.tessellate.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomSequences;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
@@ -22,17 +22,17 @@ import org.texboobcat.tessellate.region.RegionWorkers;
 @Mixin(RandomSequences.class)
 public abstract class RandomSequencesMixin {
 
-    @WrapMethod(method = "get(Lnet/minecraft/resources/Identifier;J)Lnet/minecraft/util/RandomSource;")
-    private RandomSource tessellate$threadSafeGet(Identifier key, long worldSeed,
+    @WrapMethod(method = "get(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/util/RandomSource;")
+    private RandomSource tessellate$threadSafeGet(ResourceLocation key,
                                                   Operation<RandomSource> original) {
         if (!RegionWorkers.isWorkerThread()) {
             synchronized (this) {
-                return original.call(key, worldSeed);
+                return original.call(key);
             }
         }
         long seed;
         synchronized (this) {
-            seed = original.call(key, worldSeed).nextLong();
+            seed = original.call(key).nextLong();
         }
         return new XoroshiroRandomSource(seed);
     }

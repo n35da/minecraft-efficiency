@@ -1,7 +1,7 @@
 package org.texboobcat.tessellate.region;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.Vec3i;
@@ -44,12 +44,13 @@ public final class RegionalLevelTicks<T> extends LevelTicks<T> {
     }
 
     private static final class ChildLevelTicks<T> extends LevelTicks<T> implements WorkerOwned {
-        private ChildLevelTicks(LongPredicate tickCheck) {
-            super(tickCheck);
+        private ChildLevelTicks(LongPredicate tickCheck, Supplier<ProfilerFiller> profiler) {
+            super(tickCheck, profiler);
         }
     }
 
     private final LongPredicate tickCheck;
+    private final Supplier<ProfilerFiller> profiler;
     private final LevelTicks<T> unowned;
     private final Map<Integer, LevelTicks<T>> regions = new ConcurrentHashMap<>();
     private final Map<Long, OwnedContainer<T>> containers = new ConcurrentHashMap<>();
@@ -65,16 +66,17 @@ public final class RegionalLevelTicks<T> extends LevelTicks<T> {
     private static final java.util.concurrent.atomic.AtomicLong PARTIAL_REHOMES =
         new java.util.concurrent.atomic.AtomicLong();
 
-    public RegionalLevelTicks(LongPredicate tickCheck) {
+    public RegionalLevelTicks(LongPredicate tickCheck, Supplier<ProfilerFiller> profiler) {
         // The superclass remains empty. Every public operation below routes to a vanilla child.
-        super(tickCheck);
+        super(tickCheck, profiler);
         this.tickCheck = tickCheck;
-        this.unowned = new ChildLevelTicks<>(tickCheck);
+        this.profiler = profiler;
+        this.unowned = new ChildLevelTicks<>(tickCheck, profiler);
     }
 
     @Override
     public void addContainer(ChunkPos chunkPos, LevelChunkTicks<T> chunkTicks) {
-        long key = chunkPos.pack();
+        long key = chunkPos.toLong();
         OwnedContainer<T> previous = this.containers.remove(key);
         if (previous != null) {
             locked(previous.ticks(), () -> previous.ticks().removeContainer(chunkPos));
@@ -86,7 +88,7 @@ public final class RegionalLevelTicks<T> extends LevelTicks<T> {
 
     @Override
     public void removeContainer(ChunkPos chunkPos) {
-        OwnedContainer<T> owned = this.containers.remove(chunkPos.pack());
+        OwnedContainer<T> owned = this.containers.remove(chunkPos.toLong());
         if (owned != null) {
             // A removal alone needs no pass: nothing else moves, and schedulers left without
             // containers are dropped in the next full pass (review-mt34 W1).
@@ -96,7 +98,7 @@ public final class RegionalLevelTicks<T> extends LevelTicks<T> {
 
     @Override
     public void schedule(ScheduledTick<T> tick) {
-        OwnedContainer<T> owned = this.containers.get(ChunkPos.pack(tick.pos()));
+        OwnedContainer<T> owned = this.containers.get(ChunkPos.asLong(tick.pos()));
         if (owned == null) {
             Util.pauseInIde(new IllegalStateException(
                 "Trying to schedule tick in not loaded position " + tick.pos()));
@@ -135,7 +137,7 @@ public final class RegionalLevelTicks<T> extends LevelTicks<T> {
 
     @Override
     public boolean hasScheduledTick(BlockPos pos, T type) {
-        OwnedContainer<T> owned = this.containers.get(ChunkPos.pack(pos));
+        OwnedContainer<T> owned = this.containers.get(ChunkPos.asLong(pos));
         return owned != null && queryIsLocal(owned, pos) && locked(owned.ticks(),
             () -> owned.ticks().hasScheduledTick(pos, type));
     }
@@ -148,7 +150,7 @@ public final class RegionalLevelTicks<T> extends LevelTicks<T> {
 
     @Override
     public boolean willTickThisTick(BlockPos pos, T type) {
-        OwnedContainer<T> owned = this.containers.get(ChunkPos.pack(pos));
+        OwnedContainer<T> owned = this.containers.get(ChunkPos.asLong(pos));
         return owned != null && queryIsLocal(owned, pos) && locked(owned.ticks(),
             () -> owned.ticks().willTickThisTick(pos, type));
     }
@@ -279,12 +281,12 @@ public final class RegionalLevelTicks<T> extends LevelTicks<T> {
 
     // Moves one container to the scheduler of the region that owns its chunk; returns that id.
     private int rehome(LevelRegionIndex index, boolean regional, long key, OwnedContainer<T> owned) {
-        Region region = regional ? index.regionForChunk(ChunkPos.unpack(key)) : null;
+        Region region = regional ? index.regionForChunk(new ChunkPos(key)) : null;
         int targetId = region == null ? UNOWNED : region.id();
         if (targetId == owned.regionId()) {
             return targetId;
         }
-        ChunkPos pos = ChunkPos.unpack(key);
+        ChunkPos pos = new ChunkPos(key);
         LevelTicks<T> target = targetId < 0 ? this.unowned : child(targetId);
         locked(owned.ticks(), () -> owned.ticks().removeContainer(pos));
         locked(target, () -> target.addContainer(pos, owned.container()));
@@ -323,7 +325,7 @@ public final class RegionalLevelTicks<T> extends LevelTicks<T> {
         RegionThreadContext.Binding binding = RegionThreadContext.currentBinding();
         if (binding != null) {
             org.texboobcat.tessellate.guard.Ownership.audit(binding.level(),
-                ChunkPos.pack(chunkX, chunkZ), org.texboobcat.tessellate.guard.Ownership.Mode.READ,
+                ChunkPos.asLong(chunkX, chunkZ), org.texboobcat.tessellate.guard.Ownership.Mode.READ,
                 RegionTracker.violations());
         }
         return false;
@@ -338,7 +340,7 @@ public final class RegionalLevelTicks<T> extends LevelTicks<T> {
 
     private LevelTicks<T> child(int regionId) {
         return this.regions.computeIfAbsent(regionId,
-            ignored -> new ChildLevelTicks<>(this.tickCheck));
+            ignored -> new ChildLevelTicks<>(this.tickCheck, this.profiler));
     }
 
     private List<LevelTicks<T>> schedulers() {
@@ -364,7 +366,7 @@ public final class RegionalLevelTicks<T> extends LevelTicks<T> {
                 int maxZ = SectionPos.blockToSectionCoord(area.maxZ());
                 for (int x = minX; x <= maxX; x++) {
                     for (int z = minZ; z <= maxZ; z++) {
-                        LevelChunkTicks<T> container = containers.get(ChunkPos.pack(x, z));
+                        LevelChunkTicks<T> container = containers.get(ChunkPos.asLong(x, z));
                         if (container != null) {
                             container.getAll().filter(inside).forEach(result::add);
                         }

@@ -15,7 +15,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.TickingBlockEntity;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.chunk.ChunkStatus;
 import org.slf4j.Logger;
 import org.texboobcat.tessellate.Config;
 import org.texboobcat.tessellate.guard.Ownership;
@@ -58,6 +58,8 @@ public final class LevelRegionIndex implements RegionizerListener {
         RegionalChunkWork tessellate$regionalChunkWork();
         @Nullable ChunkAccess tessellate$getChunkForWorker(int x, int z, ChunkStatus status,
                                                            boolean load);
+        // A chunk holder recorded a block or light change to send to players.
+        void tessellate$holderChanged(net.minecraft.server.level.ChunkHolder holder);
     }
 
     // Immutable chunk work captured before a region task is dispatched.
@@ -145,7 +147,7 @@ public final class LevelRegionIndex implements RegionizerListener {
 
     public LevelRegionIndex(ServerLevel level) {
         this.level = level;
-        this.levelKey = level.dimension().identifier().toString();
+        this.levelKey = level.dimension().location().toString();
         this.regionizer = new Regionizer(Config.sectionShift, Config.mergeRadius, this);
         this.ownerLookup = RegionWorkers.barrierOwnerLookup(this.regionizer::regionForChunkLong);
         this.blockEvents = new RegionalBlockEvents(level, this);
@@ -247,7 +249,7 @@ public final class LevelRegionIndex implements RegionizerListener {
 
     // The state whose region owns this entity's chunk, or the orphan bucket.
     private RegionTickState stateForEntity(Entity entity) {
-        Region region = this.regionizer.regionForChunkLong(entity.chunkPosition().pack());
+        Region region = this.regionizer.regionForChunkLong(entity.chunkPosition().toLong());
         if (region == null) {
             return this.orphans;
         }
@@ -261,7 +263,7 @@ public final class LevelRegionIndex implements RegionizerListener {
             return this.orphans;
         }
         // The common case: it is where its position says it should be.
-        Region region = this.regionizer.regionForChunkLong(entity.chunkPosition().pack());
+        Region region = this.regionizer.regionForChunkLong(entity.chunkPosition().toLong());
         if (region != null) {
             RegionTickState state = this.states.get(region.id());
             if (state != null && state.containsEntity(entity)) {
@@ -1060,7 +1062,7 @@ public final class LevelRegionIndex implements RegionizerListener {
         if (owner != null && owner.isInFlight()) {
             return false;
         }
-        Region region = this.regionizer.regionForChunkLong(entity.chunkPosition().pack());
+        Region region = this.regionizer.regionForChunkLong(entity.chunkPosition().toLong());
         return region == null || regionIdle(region.id());
     }
 
@@ -1385,7 +1387,7 @@ public final class LevelRegionIndex implements RegionizerListener {
     // Which region owns a chunk, or null if the chunk is not entity-ticking.
     @Nullable
     public Region regionForChunk(ChunkPos pos) {
-        return this.regionizer.regionForChunkLong(pos.pack());
+        return this.regionizer.regionForChunkLong(pos.toLong());
     }
 
     // ---- RegionizerListener ----------------------------------------------------------------

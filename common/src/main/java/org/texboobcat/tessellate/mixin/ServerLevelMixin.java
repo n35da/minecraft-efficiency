@@ -16,7 +16,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.pathfinder.PathTypeCache;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,7 +28,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.texboobcat.tessellate.Config;
 import org.texboobcat.tessellate.region.LevelRegionIndex;
-import org.texboobcat.tessellate.region.ConcurrentPathTypeCache;
 import org.texboobcat.tessellate.region.PhaseStats;
 import org.texboobcat.tessellate.region.RegionTracker;
 import org.texboobcat.tessellate.region.RegionWorkers;
@@ -77,11 +75,6 @@ public abstract class ServerLevelMixin {
     }
 
     @Shadow
-    @Final
-    @Mutable
-    private PathTypeCache pathTypesByPosCache;
-
-    @Shadow
     private volatile boolean isUpdatingNavigations;
 
     @Shadow
@@ -95,16 +88,17 @@ public abstract class ServerLevelMixin {
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void tessellate$installConcurrentNavigationState(CallbackInfo ci) {
-        this.pathTypesByPosCache = new ConcurrentPathTypeCache();
         // A callback from one idle region can run on the main thread while another region
         // scans this level-wide set after a block update.
         this.navigatingMobs = ConcurrentHashMap.newKeySet();
         if (Config.regionsEnabled) {
             ServerLevel self = (ServerLevel) (Object) this;
             this.blockTicks = new RegionalLevelTicks<>(
-                this::isPositionTickingWithEntitiesLoaded);
+                this::isPositionTickingWithEntitiesLoaded,
+                self::getProfiler);
             this.fluidTicks = new RegionalLevelTicks<>(
-                this::isPositionTickingWithEntitiesLoaded);
+                this::isPositionTickingWithEntitiesLoaded,
+                self::getProfiler);
         }
     }
 
@@ -158,7 +152,7 @@ public abstract class ServerLevelMixin {
         // actually costs. The server already smooths this over the last hundred ticks.
         ServerLevel self = (ServerLevel) (Object) this;
         if (self.getServer() != null) {
-            RegionTracker.recordServerTickNanos(self.getServer().getAverageTickTimeNanos());
+            RegionTracker.recordServerTickNanos((long) (self.getServer().getAverageTickTime() * 1_000_000.0F));
         }
     }
 
@@ -179,10 +173,10 @@ public abstract class ServerLevelMixin {
     // Piston and note-block callbacks call this positional overload. It performs NeoForge hooks
     // and walks the global player list, so keep that network side effect on main.
     @Inject(
-        method = "playSeededSound(Lnet/minecraft/world/entity/Entity;DDDLnet/minecraft/core/Holder;Lnet/minecraft/sounds/SoundSource;FFJ)V",
+        method = "playSeededSound(Lnet/minecraft/world/entity/player/Player;DDDLnet/minecraft/core/Holder;Lnet/minecraft/sounds/SoundSource;FFJ)V",
         at = @At("HEAD"),
         cancellable = true)
-    private void tessellate$deferPositionalSound(Entity except, double x, double y, double z,
+    private void tessellate$deferPositionalSound(Player except, double x, double y, double z,
                                                Holder<SoundEvent> sound, SoundSource source,
                                                float volume, float pitch, long seed,
                                                CallbackInfo ci) {
@@ -203,7 +197,7 @@ public abstract class ServerLevelMixin {
         }
         LevelRegionIndex index = RegionTracker.index((ServerLevel) (Object) this);
         if (index != null) {
-            index.leaseChunk(chunk.getPos().pack());
+            index.leaseChunk(chunk.getPos().toLong());
         }
     }
 
@@ -402,7 +396,7 @@ public abstract class ServerLevelMixin {
     private void tessellate$structureSearchOnMain(CallbackInfoReturnable<?> cir) {
         if (org.texboobcat.tessellate.region.EntityMainThreadRetry.handles()
                 && org.texboobcat.tessellate.guard.RegionThreadContext.currentSubject()
-                    == net.minecraft.world.entity.EntityTypes.DOLPHIN) {
+                    == net.minecraft.world.entity.EntityType.DOLPHIN) {
             throw org.texboobcat.tessellate.region.EntityMainThreadRetry.mainThreadOnly(0, 0,
                 "a structure search,");
         }

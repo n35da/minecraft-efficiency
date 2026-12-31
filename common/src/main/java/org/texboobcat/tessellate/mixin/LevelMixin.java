@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.TickingBlockEntity;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -63,12 +63,12 @@ public abstract class LevelMixin implements LevelRegionIndex.RegionalLevelAccess
     @Shadow
     @org.spongepowered.asm.mixin.Final
     @org.spongepowered.asm.mixin.Mutable
-    protected net.minecraft.world.level.redstone.CollectingNeighborUpdater neighborUpdater;
+    protected net.minecraft.world.level.redstone.NeighborUpdater neighborUpdater;
 
     @Shadow
     @Final
     @Mutable
-    protected RandomSource random;
+    public RandomSource random;
 
     @Shadow
     protected int randValue;
@@ -121,7 +121,13 @@ public abstract class LevelMixin implements LevelRegionIndex.RegionalLevelAccess
             z + (bits >> 8 & 15)));
     }
 
-    // Minecraft 26.3 uses a thread-local Profiler; workers no longer share its stack.
+    // Vanilla's profiler is stack-based and cannot be shared by region workers.
+    @Inject(method = "getProfiler", at = @At("HEAD"), cancellable = true)
+    private void tessellate$workerProfiler(CallbackInfoReturnable<ProfilerFiller> cir) {
+        if (RegionWorkers.isWorkerThread()) {
+            cir.setReturnValue(InactiveProfiler.INSTANCE);
+        }
+    }
 
     // hasChunkAt checks tickets, which can precede FULL availability. Probe both comparator
     // reads without loading, including the unguarded read behind a conductor.
@@ -145,7 +151,7 @@ public abstract class LevelMixin implements LevelRegionIndex.RegionalLevelAccess
     // read in synchronous-load bookkeeping. The shared lower fast path remains for direct source
     // callers and owns the miss/degrade behavior in both cases.
     @Inject(
-        method = "getChunk(IILnet/minecraft/world/level/chunk/status/ChunkStatus;Z)"
+        method = "getChunk(IILnet/minecraft/world/level/chunk/ChunkStatus;Z)"
             + "Lnet/minecraft/world/level/chunk/ChunkAccess;",
         at = @At("HEAD"),
         cancellable = true)
@@ -174,7 +180,7 @@ public abstract class LevelMixin implements LevelRegionIndex.RegionalLevelAccess
             if (Config.asyncRegionLoops) {
                 LevelRegionIndex index = RegionTracker.index(level);
                 if (index != null) {
-                    index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(
+                    index.leaseChunk(net.minecraft.world.level.ChunkPos.asLong(
                         pos.getX() >> 4, pos.getZ() >> 4));
                 }
             }
@@ -205,7 +211,7 @@ public abstract class LevelMixin implements LevelRegionIndex.RegionalLevelAccess
         }
         LevelRegionIndex index = RegionTracker.index(level);
         if (index != null) {
-            index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(
+            index.leaseChunk(net.minecraft.world.level.ChunkPos.asLong(
                 pos.getX() >> 4, pos.getZ() >> 4));
         }
     }
@@ -243,7 +249,7 @@ public abstract class LevelMixin implements LevelRegionIndex.RegionalLevelAccess
         if (pos == null || !RegionWorkers.isWorkerThread()) {
             return;
         }
-        Ownership.audit(this, net.minecraft.world.level.ChunkPos.pack(pos.getX() >> 4,
+        Ownership.audit(this, net.minecraft.world.level.ChunkPos.asLong(pos.getX() >> 4,
             pos.getZ() >> 4), Ownership.Mode.WRITE, RegionTracker.violations());
     }
 
@@ -272,7 +278,7 @@ public abstract class LevelMixin implements LevelRegionIndex.RegionalLevelAccess
         if ((Object) this instanceof ServerLevel level) {
             LevelRegionIndex index = RegionTracker.index(level);
             if (index != null) {
-                index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(
+                index.leaseChunk(net.minecraft.world.level.ChunkPos.asLong(
                     pos.getX() >> 4, pos.getZ() >> 4));
             }
         }
@@ -305,10 +311,9 @@ public abstract class LevelMixin implements LevelRegionIndex.RegionalLevelAccess
         long start = System.nanoTime();
         long phaseStart = PhaseStats.begin(PhaseStats.Phase.BLOCK_ENTITIES);
         try {
-            boolean runsNormally = self.tickRateManager().runsNormally();
             for (TickingBlockEntity ticker : tickers) {
                 BlockPos pos = ticker.getPos();
-                boolean eligible = !ticker.isRemoved() && runsNormally && pos != null
+                boolean eligible = !ticker.isRemoved() && pos != null
                     && self.shouldTickBlocksAt(pos);
                 if (eligible) {
                     tessellate$tickBlockEntity(self, ticker, pos);
@@ -335,8 +340,7 @@ public abstract class LevelMixin implements LevelRegionIndex.RegionalLevelAccess
                 () -> tessellate$tickBlockEntity(level, ticker, pos))) {
             return;
         }
-        if (!ticker.isRemoved() && level.tickRateManager().runsNormally()
-            && level.shouldTickBlocksAt(pos)) {
+        if (!ticker.isRemoved() && level.shouldTickBlocksAt(pos)) {
             if (blockEntity == null) {
                 ticker.tick();
             } else {
@@ -368,11 +372,11 @@ public abstract class LevelMixin implements LevelRegionIndex.RegionalLevelAccess
         if (!Config.threadLocalRandom) {
             return;
         }
-        if (this.neighborUpdater.getClass() != net.minecraft.world.level.redstone.CollectingNeighborUpdater.class) {
+        if (!(this.neighborUpdater instanceof net.minecraft.world.level.redstone.CollectingNeighborUpdater existing)) {
             return;
         }
         int maxChained =
-            ((CollectingNeighborUpdaterAccessor) this.neighborUpdater).tessellate$getMaxChainedNeighborUpdates();
+            ((CollectingNeighborUpdaterAccessor) existing).tessellate$getMaxChainedNeighborUpdates();
         this.neighborUpdater = new org.texboobcat.tessellate.region.ThreadLocalNeighborUpdater(
             (net.minecraft.world.level.Level) (Object) this, maxChained);
     }

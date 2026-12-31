@@ -9,7 +9,10 @@ tasks.matching { it.name == 'runClient' || it.name == 'runServer' }.configureEac
 }
 
 dependencies {
-    implementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
-    implementation "dev.architectury:architectury:${rootProject.architectury_api_version}"
+    modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+    modImplementation "dev.architectury:architectury:${rootProject.architectury_api_version}"
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
 }
+
+// The game tests are written for the 26.3 test framework; they come back once ported.
+sourceSets.main.java.exclude 'org/texboobcat/tessellate/gametest/**'

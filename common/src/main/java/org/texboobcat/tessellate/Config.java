@@ -96,8 +96,9 @@ public final class Config {
     // An entity that already asked a worker for an unloaded chunk reruns on the main thread. If
     // that rerun asks to load a full chunk that is not loaded, the entity waits a few ticks while
     // the chunk loads in the background instead of the whole server waiting for it (q45: 3 to 5 s
-    // freezes from a modded whale at the edge of the loaded area). False is vanilla's behaviour.
-    public static final boolean DEFAULT_WAIT_FOR_UNLOADED_CHUNKS = true;
+    // freezes from a modded whale at the edge of the loaded area). False is vanilla's behaviour, and
+    // the only one on 1.20.1 for now: the hook that would ask for the chunk is not ported yet.
+    public static final boolean DEFAULT_WAIT_FOR_UNLOADED_CHUNKS = false;
     public static boolean waitForUnloadedChunks = DEFAULT_WAIT_FOR_UNLOADED_CHUNKS;
 
     static {

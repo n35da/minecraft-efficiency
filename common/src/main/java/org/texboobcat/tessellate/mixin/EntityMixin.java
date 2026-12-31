@@ -1,11 +1,8 @@
 package org.texboobcat.tessellate.mixin;
 
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.Relative;
+import net.minecraft.world.entity.RelativeMovement;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -21,49 +18,38 @@ import java.util.Set;
 @Mixin(Entity.class)
 public abstract class EntityMixin {
 
-    // Going through a portal finds or builds the exit portal in the destination level before
-    // the teleport itself, and that level may be ticking on another worker. While an entity
-    // stands in a portal, its whole portal step runs on the main thread once region work is done.
-    @WrapMethod(method = "handlePortal")
-    private void tessellate$portalOnMain(Operation<Void> original) {
-        Entity self = (Entity) (Object) this;
-        if (self.portalProcess == null || !RegionWorkers.isWorkerThread()) {
-            original.call();
-            return;
-        }
-        DeferredMainThreadWork.deferGlobal(MainThreadBoundaries.Boundary.TELEPORT_DIMENSION,
-            () -> {
-                if (!self.isRemoved()) {
-                    original.call();
-                }
-            });
-    }
-
-    @Inject(method = "teleport", at = @At("HEAD"), cancellable = true)
-    private void tessellate$deferDimensionChange(TeleportTransition transition,
+    // Finds or builds the exit portal in the destination level, which may be ticking on another
+    // worker, and moves the entity there: main-thread work once region work is done.
+    @Inject(method = "changeDimension(Lnet/minecraft/server/level/ServerLevel;)"
+        + "Lnet/minecraft/world/entity/Entity;", at = @At("HEAD"), cancellable = true)
+    private void tessellate$deferDimensionChange(ServerLevel destination,
                                                CallbackInfoReturnable<Entity> cir) {
         if (!RegionWorkers.isWorkerThread()) {
             return;
         }
         Entity self = (Entity) (Object) this;
-        DeferredMainThreadWork.defer(MainThreadBoundaries.Boundary.TELEPORT_DIMENSION,
-            () -> self.teleport(transition));
+        DeferredMainThreadWork.deferGlobal(MainThreadBoundaries.Boundary.TELEPORT_DIMENSION,
+            () -> {
+                if (!self.isRemoved()) {
+                    self.changeDimension(destination);
+                }
+            });
         cir.setReturnValue(null);
     }
 
     @Inject(
         method = "teleportTo(Lnet/minecraft/server/level/ServerLevel;DDD"
-            + "Ljava/util/Set;FFZ)Z",
+            + "Ljava/util/Set;FF)Z",
         at = @At("HEAD"), cancellable = true)
     private void tessellate$deferLevelTeleport(ServerLevel level, double x, double y, double z,
-                                             Set<Relative> movement, float yaw, float pitch, boolean resetCamera,
+                                             Set<RelativeMovement> movement, float yaw, float pitch,
                                              CallbackInfoReturnable<Boolean> cir) {
         if (!RegionWorkers.isWorkerThread()) {
             return;
         }
         Entity self = (Entity) (Object) this;
         DeferredMainThreadWork.defer(MainThreadBoundaries.Boundary.TELEPORT_DIMENSION,
-            () -> self.teleportTo(level, x, y, z, movement, yaw, pitch, resetCamera));
+            () -> self.teleportTo(level, x, y, z, movement, yaw, pitch));
         cir.setReturnValue(true);
     }
 

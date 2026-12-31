@@ -1,7 +1,6 @@
 package org.texboobcat.tessellate.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import dev.architectury.networking.NetworkManager;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -12,7 +11,6 @@ import net.minecraft.world.level.ChunkPos;
 import org.joml.Vector3f;
 import org.texboobcat.tessellate.Config;
 import org.texboobcat.tessellate.guard.ViolationLog;
-import org.texboobcat.tessellate.network.RegionVisualizationPayload;
 import org.texboobcat.tessellate.region.LevelRegionIndex;
 import org.texboobcat.tessellate.region.PhaseStats;
 import org.texboobcat.tessellate.region.MainThreadBoundaries;
@@ -60,7 +58,7 @@ public final class TessellateCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("tessellate")
-            .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+            .requires(source -> source.hasPermission(2))
             .then(Commands.literal("regions")
                 .executes(ctx -> regions(ctx.getSource(), false))
                 .then(Commands.literal("verbose")
@@ -165,13 +163,11 @@ public final class TessellateCommand {
     // True if at least one operator was online to read it.
     private static boolean tellOperators(net.minecraft.server.MinecraftServer server,
                                          String notice) {
-        java.util.function.Predicate<CommandSourceStack> operator =
-            Commands.hasPermission(Commands.LEVEL_GAMEMASTERS);
         Component message = Component.literal("[Tessellate] " + notice)
             .withStyle(net.minecraft.ChatFormatting.GOLD);
         boolean told = false;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (operator.test(player.createCommandSourceStack())) {
+            if (player.hasPermissions(2)) {
                 player.sendSystemMessage(message);
                 told = true;
             }
@@ -267,14 +263,6 @@ public final class TessellateCommand {
             org.texboobcat.tessellate.region.SpawnCandidates.checks(),
             org.texboobcat.tessellate.region.SpawnCandidates.differences(),
             org.texboobcat.tessellate.region.SpawnCandidates.mismatches()));
-        lines.add(String.format(
-            "spawn-state lookups: %d skipped (type without a spawn cost), %d done, %d call(s) "
-                + "compared with vanilla's, %d difference(s), %d level(s) stopped skipping",
-            org.texboobcat.tessellate.region.SpawnCostLookups.skipped(),
-            org.texboobcat.tessellate.region.SpawnCostLookups.lookedUp(),
-            org.texboobcat.tessellate.region.SpawnCostLookups.checks(),
-            org.texboobcat.tessellate.region.SpawnCostLookups.differences(),
-            org.texboobcat.tessellate.region.SpawnCostLookups.stoppedLevels()));
     }
 
     private static int sendIndexSummary(List<String> lines, LevelRegionIndex index,
@@ -516,21 +504,14 @@ public final class TessellateCommand {
             VISUALIZERS.add(player.getUUID());
         } else {
             VISUALIZERS.remove(player.getUUID());
-            player.sendSystemMessage(Component.empty(), true);
-            if (NetworkManager.canPlayerReceive(player, RegionVisualizationPayload.TYPE)) {
-                NetworkManager.sendToPlayer(player, RegionVisualizationPayload.disabled());
-            }
+            player.displayClientMessage(Component.empty(), true);
         }
-        String backend = enabled
-            ? NetworkManager.canPlayerReceive(player, RegionVisualizationPayload.TYPE)
-                ? " (GPU overlay)" : " (particle fallback)"
-            : "";
         source.sendSuccess(() -> Component.literal(
-            "tessellate: region visualization " + (enabled ? "enabled" : "disabled") + backend), false);
+            "tessellate: region visualization " + (enabled ? "enabled" : "disabled")), false);
         return 1;
     }
 
-    // Modded clients get the GPU overlay; unmodified clients retain native particles.
+    // Shown with vanilla particles, so any client sees it.
     public static void tickVisualization(ServerLevel level) {
         if (VISUALIZERS.isEmpty() || level.getGameTime() % 10 != 0) {
             return;
@@ -549,66 +530,29 @@ public final class TessellateCommand {
     private static void visualize(LevelRegionIndex index, ServerPlayer player) {
         ChunkPos chunk = player.chunkPosition();
         Region region = index.regionForChunk(chunk);
-        boolean gpuOverlay = NetworkManager.canPlayerReceive(player, RegionVisualizationPayload.TYPE);
-        if (gpuOverlay) {
-            NetworkManager.sendToPlayer(player, visualizationSnapshot(index, chunk, region));
-        }
         if (region == null) {
-            player.sendSystemMessage(Component.literal(String.format(
-                "Tessellate | chunk [%d, %d] | no active region (main thread)", chunk.x(), chunk.z())),
+            player.displayClientMessage(Component.literal(String.format(
+                "Tessellate | chunk [%d, %d] | no active region (main thread)", chunk.x, chunk.z)),
                 true);
             return;
         }
 
         int shift = index.regionizer().sectionShift();
-        long cell = RegionSectionPos.fromChunk(chunk.x(), chunk.z(), shift);
+        long cell = RegionSectionPos.fromChunk(chunk.x, chunk.z, shift);
         int cellSize = 1 << (shift + 4);
         int cellX = RegionSectionPos.x(cell) * cellSize;
         int cellZ = RegionSectionPos.z(cell) * cellSize;
         double y = Math.floor(player.getY()) + 0.05;
-        if (!gpuOverlay) {
-            DustParticleOptions regionParticle = region.lastWorkerIndex() < 0
-                ? IDLE_PARTICLE
-                : WORKER_PARTICLES[Math.floorMod(region.lastWorkerIndex(), WORKER_PARTICLES.length)];
-            drawSquare(player.level(), player, regionParticle, cellX, cellZ, cellSize,
-                Math.max(4, cellSize / 32), y);
-            drawSquare(player.level(), player, CHUNK_PARTICLE,
-                chunk.getMinBlockX(), chunk.getMinBlockZ(), 16, 2, y);
-        }
-        player.sendSystemMessage(Component.literal(String.format(
+        DustParticleOptions regionParticle = region.lastWorkerIndex() < 0
+            ? IDLE_PARTICLE
+            : WORKER_PARTICLES[Math.floorMod(region.lastWorkerIndex(), WORKER_PARTICLES.length)];
+        drawSquare(player.serverLevel(), player, regionParticle, cellX, cellZ, cellSize,
+            Math.max(4, cellSize / 32), y);
+        drawSquare(player.serverLevel(), player, CHUNK_PARTICLE,
+            chunk.getMinBlockX(), chunk.getMinBlockZ(), 16, 2, y);
+        player.displayClientMessage(Component.literal(String.format(
             "Tessellate | region #%d | last worker T%d (pooled) | chunk [%d, %d] | rate 1/%d",
-            region.id(), region.lastWorkerIndex(), chunk.x(), chunk.z(), region.tickDivisor())), true);
-    }
-
-    private static RegionVisualizationPayload visualizationSnapshot(LevelRegionIndex index,
-                                                                     ChunkPos playerChunk,
-                                                                     Region currentRegion) {
-        List<RegionVisualizationPayload.Cell> cells = new ArrayList<>();
-        for (Region region : index.regionizer().regions()) {
-            int worker = region.lastWorkerIndex();
-            int divisor = region.tickDivisor();
-            float millis = (region.lastTickNanos() + region.lastBlockEntityNanos()) / 1_000_000.0F;
-            for (it.unimi.dsi.fastutil.longs.LongIterator iterator = region.sections().iterator();
-                 iterator.hasNext(); ) {
-                cells.add(new RegionVisualizationPayload.Cell(iterator.nextLong(), region.id(),
-                    worker, divisor, millis));
-            }
-        }
-        long playerCell = RegionSectionPos.fromChunk(playerChunk.x(), playerChunk.z(),
-            index.regionizer().sectionShift());
-        int playerCellX = RegionSectionPos.x(playerCell);
-        int playerCellZ = RegionSectionPos.z(playerCell);
-        cells.sort(Comparator.comparingLong(cell -> {
-            long dx = (long) RegionSectionPos.x(cell.section()) - playerCellX;
-            long dz = (long) RegionSectionPos.z(cell.section()) - playerCellZ;
-            return dx * dx + dz * dz;
-        }));
-        if (cells.size() > RegionVisualizationPayload.MAX_CELLS) {
-            cells = new ArrayList<>(cells.subList(0, RegionVisualizationPayload.MAX_CELLS));
-        }
-        return new RegionVisualizationPayload(true, index.regionizer().sectionShift(),
-            currentRegion == null ? -1 : currentRegion.id(), index.lastParallelRegions(),
-            index.regionizer().mergeCount(), index.regionizer().splitCount(), cells);
+            region.id(), region.lastWorkerIndex(), chunk.x, chunk.z, region.tickDivisor())), true);
     }
 
     private static void drawSquare(ServerLevel level, ServerPlayer player,
@@ -624,11 +568,11 @@ public final class TessellateCommand {
 
     private static void sendParticle(ServerLevel level, ServerPlayer player,
                                      DustParticleOptions particle, double x, double y, double z) {
-        level.sendParticles(player, particle, true, false, x, y, z, 1, 0.0, 0.0, 0.0, 0.0);
+        level.sendParticles(player, particle, true, x, y, z, 1, 0.0, 0.0, 0.0, 0.0);
     }
 
     private static DustParticleOptions dust(float red, float green, float blue) {
-        return new DustParticleOptions(((int) (red * 255) << 16) | ((int) (green * 255) << 8) | (int) (blue * 255), 1.0F);
+        return new DustParticleOptions(new Vector3f(red, green, blue), 1.0F);
     }
 
 }

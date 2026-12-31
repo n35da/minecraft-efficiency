@@ -52,13 +52,6 @@ public abstract class SectionStorageMixin {
         }
     }
 
-    @WrapMethod(method = "flushAll")
-    private void tessellate$lockedFlushAll(Operation<Void> original) {
-        synchronized (this) {
-            original.call();
-        }
-    }
-
     @WrapMethod(method = "flush")
     private void tessellate$lockedFlush(ChunkPos chunkPos, Operation<Void> original) {
         synchronized (this) {

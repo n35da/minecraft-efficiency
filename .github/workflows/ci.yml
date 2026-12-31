@@ -24,27 +24,23 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: |
+            21
+            17
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
       - name: Build and unit tests
         id: build
         run: bash ./gradlew build --no-daemon --stacktrace
-      - name: NeoForge GameTests
-        run: bash ./gradlew :neoforge:runGameTestServer --no-daemon --stacktrace
-      - name: Fabric GameTests
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: bash ./gradlew :fabric:runFabricGameTest --no-daemon --stacktrace
       - name: Upload mod JARs
         # Keep the jar even when a GameTest fails, so it can still be tried by hand.
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         uses: actions/upload-artifact@v7
         with:
-          name: tessellate-26.3-${{ github.sha }}
+          name: tessellate-1.20.1-${{ github.sha }}
           path: |
             fabric/build/libs/*.jar
-            neoforge/build/libs/*.jar
             !**/*-dev.jar
             !**/*-dev-shadow.jar
             !**/*-sources.jar
@@ -60,6 +56,5 @@ jobs:
             run/gametest/logs/**
             run-fabric-gametest/logs/**
             fabric/build/fabric-gametest.xml
-            neoforge/build/gametest.xml
           if-no-files-found: ignore
           retention-days: 7

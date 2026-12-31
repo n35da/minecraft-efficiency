@@ -3,8 +3,7 @@ package org.texboobcat.tessellate.mixin;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.npc.villager.VillagerType;
+import net.minecraft.world.entity.npc.VillagerType;
 import net.minecraft.world.level.biome.Biome;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -20,8 +19,8 @@ public abstract class VillagerTypeByBiomeMixin {
     private static final Object TESSELLATE$BY_BIOME_LOCK = new Object();
 
     @WrapMethod(method = "byBiome")
-    private static ResourceKey<VillagerType> tessellate$lockByBiome(Holder<Biome> biome,
-            Operation<ResourceKey<VillagerType>> original) {
+    private static VillagerType tessellate$lockByBiome(Holder<Biome> biome,
+            Operation<VillagerType> original) {
         synchronized (TESSELLATE$BY_BIOME_LOCK) {
             return original.call(biome);
         }

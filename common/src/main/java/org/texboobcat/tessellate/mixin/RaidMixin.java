@@ -20,14 +20,18 @@ public abstract class RaidMixin {
     @Shadow
     private BlockPos center;
 
+    @Shadow
+    @Final
+    private ServerLevel level;
+
     @Inject(method = "tick", at = @At("HEAD"))
-    private void tessellate$leaseRaidRegion(ServerLevel level, CallbackInfo ci) {
+    private void tessellate$leaseRaidRegion(CallbackInfo ci) {
         if (!Config.asyncRegionLoops) {
             return;
         }
-        LevelRegionIndex index = RegionTracker.index(level);
+        LevelRegionIndex index = RegionTracker.index(this.level);
         if (index != null) {
-            index.leaseChunk(net.minecraft.world.level.ChunkPos.pack(
+            index.leaseChunk(net.minecraft.world.level.ChunkPos.asLong(
                 this.center.getX() >> 4, this.center.getZ() >> 4));
         }
     }

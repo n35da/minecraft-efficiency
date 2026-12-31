@@ -21,9 +21,8 @@ public abstract class ServerLevelRedstoneMixin {
     protected abstract void tickBlock(BlockPos pos, Block block);
 
     // NeoForge reads the source for its event hook before reaching the neighbor updater.
-    @Inject(method = "updateNeighborsAt(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/Block;)V",
-        at = @At("HEAD"), cancellable = true)
-    private void tessellate$deferNeighborNotification(BlockPos pos, Block block, CallbackInfo ci) {
+    @Inject(method = "updateNeighborsAt", at = @At("HEAD"), cancellable = true)
+    private void tessellate$deferNeighbors(BlockPos pos, Block block, CallbackInfo ci) {
         ServerLevel level = (ServerLevel) (Object) this;
         if (!RedstoneUpdates.canRun(level, pos)) {
             BlockPos source = pos.immutable();
@@ -32,22 +31,12 @@ public abstract class ServerLevelRedstoneMixin {
         }
     }
 
-    @Inject(method = "updateNeighborsAt(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/redstone/Orientation;)V", at = @At("HEAD"), cancellable = true)
-    private void tessellate$deferNeighbors(BlockPos pos, Block block, net.minecraft.world.level.redstone.Orientation orientation, CallbackInfo ci) {
-        ServerLevel level = (ServerLevel) (Object) this;
-        if (!RedstoneUpdates.canRun(level, pos)) {
-            BlockPos source = pos.immutable();
-            RedstoneUpdates.defer(() -> level.updateNeighborsAt(source, block, orientation));
-            ci.cancel();
-        }
-    }
-
     @Inject(method = "updateNeighborsAtExceptFromFacing", at = @At("HEAD"), cancellable = true)
-    private void tessellate$deferNeighborsExcept(BlockPos pos, Block block, Direction facing, net.minecraft.world.level.redstone.Orientation orientation, CallbackInfo ci) {
+    private void tessellate$deferNeighborsExcept(BlockPos pos, Block block, Direction facing, CallbackInfo ci) {
         ServerLevel level = (ServerLevel) (Object) this;
         if (!RedstoneUpdates.canRun(level, pos)) {
             BlockPos source = pos.immutable();
-            RedstoneUpdates.defer(() -> level.updateNeighborsAtExceptFromFacing(source, block, facing, orientation));
+            RedstoneUpdates.defer(() -> level.updateNeighborsAtExceptFromFacing(source, block, facing));
             ci.cancel();
         }
     }

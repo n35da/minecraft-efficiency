@@ -6,31 +6,22 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.redstone.CollectingNeighborUpdater;
-import net.minecraft.world.level.redstone.Orientation;
+import net.minecraft.world.level.redstone.NeighborUpdater;
 
 // CollectingNeighborUpdater keeps mutable traversal state, so each worker needs its own instance.
-public final class ThreadLocalNeighborUpdater extends CollectingNeighborUpdater {
+public final class ThreadLocalNeighborUpdater implements NeighborUpdater {
 
     private final Level level;
-    private volatile java.util.function.Consumer<BlockPos> debugListener;
     private final ThreadLocal<CollectingNeighborUpdater> perThread;
 
     public ThreadLocalNeighborUpdater(Level level, int maxChainedNeighborUpdates) {
-        super(level, maxChainedNeighborUpdates);
         this.level = level;
         this.perThread = ThreadLocal.withInitial(
             () -> new CollectingNeighborUpdater(level, maxChainedNeighborUpdates));
     }
 
-    @Override
-    public void setDebugListener(java.util.function.Consumer<BlockPos> listener) {
-        this.debugListener = listener;
-    }
-
     private CollectingNeighborUpdater current() {
-        CollectingNeighborUpdater updater = this.perThread.get();
-        updater.setDebugListener(this.debugListener);
-        return updater;
+        return this.perThread.get();
     }
 
     @Override
@@ -46,34 +37,36 @@ public final class ThreadLocalNeighborUpdater extends CollectingNeighborUpdater 
     }
 
     @Override
-    public void neighborChanged(BlockPos pos, Block block, Orientation orientation) {
+    public void neighborChanged(BlockPos pos, Block block, BlockPos neighborPos) {
         if (!RedstoneUpdates.canRun(this.level, pos)) {
             BlockPos target = pos.immutable();
-            RedstoneUpdates.defer(() -> neighborChanged(target, block, orientation));
+            BlockPos source = neighborPos.immutable();
+            RedstoneUpdates.defer(() -> neighborChanged(target, block, source));
             return;
         }
-        this.current().neighborChanged(pos, block, orientation);
+        this.current().neighborChanged(pos, block, neighborPos);
     }
 
     @Override
-    public void neighborChanged(BlockState state, BlockPos pos, Block block, Orientation orientation,
+    public void neighborChanged(BlockState state, BlockPos pos, Block block, BlockPos neighborPos,
                                 boolean movedByPiston) {
         if (!RedstoneUpdates.canRun(this.level, pos)) {
             BlockPos target = pos.immutable();
-            RedstoneUpdates.defer(() -> neighborChanged(state, target, block, orientation, movedByPiston));
+            BlockPos source = neighborPos.immutable();
+            RedstoneUpdates.defer(() -> neighborChanged(state, target, block, source, movedByPiston));
             return;
         }
-        this.current().neighborChanged(state, pos, block, orientation, movedByPiston);
+        this.current().neighborChanged(state, pos, block, neighborPos, movedByPiston);
     }
 
     @Override
-    public void updateNeighborsAtExceptFromFacing(BlockPos pos, Block block, Direction facing, Orientation orientation) {
+    public void updateNeighborsAtExceptFromFacing(BlockPos pos, Block block, Direction facing) {
         if (!RedstoneUpdates.canRun(this.level, pos)) {
             BlockPos source = pos.immutable();
-            RedstoneUpdates.defer(() -> updateNeighborsAtExceptFromFacing(source, block, facing, orientation));
+            RedstoneUpdates.defer(() -> updateNeighborsAtExceptFromFacing(source, block, facing));
             return;
         }
         // Keep vanilla's single queued batch and recursion budget, including on the main thread.
-        this.current().updateNeighborsAtExceptFromFacing(pos, block, facing, orientation);
+        this.current().updateNeighborsAtExceptFromFacing(pos, block, facing);
     }
 }

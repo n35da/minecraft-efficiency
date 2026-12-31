@@ -216,7 +216,7 @@ public final class StallWatchdog {
     }
 
     private static int rank(ThreadInfo info, Thread server) {
-        if (server != null && info.getThreadId() == server.threadId()) {
+        if (server != null && info.getThreadId() == server.getId()) {
             return 0;
         }
         return info.getThreadName().startsWith("tessellate-") ? 1 : 2;

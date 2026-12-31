@@ -14,7 +14,6 @@ import it.unimi.dsi.fastutil.objects.ObjectIterators;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.AbortableIterationConsumer;
-import net.minecraft.util.Continuation;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.entity.EntityAccess;
 import net.minecraft.world.level.entity.EntitySection;
@@ -406,7 +405,7 @@ public final class RegionShardedEntityStorage<T extends EntityAccess> extends En
                                   int cellX, int cellZ) {
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
-                long chunk = net.minecraft.world.level.ChunkPos.pack(
+                long chunk = net.minecraft.world.level.ChunkPos.asLong(
                     (cellX + dx) << this.sectionShift, (cellZ + dz) << this.sectionShift);
                 if (binding.ownedElsewhere(chunk)) {
                     return chunk;

@@ -12,17 +12,12 @@ public interface ChunkMapInvoker {
     @org.spongepowered.asm.mixin.gen.Accessor("visibleChunkMap")
     it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap<ChunkHolder> tessellate$getVisibleChunks();
 
+    // Entity tracking: the no-argument tick.
+    @Invoker("tick")
+    void tessellate$tick();
+
     @Invoker("getVisibleChunkIfPresent")
     ChunkHolder tessellate$getVisibleChunkIfPresent(long chunkPos);
-
-    @org.spongepowered.asm.mixin.gen.Accessor("chunksToEagerlySave")
-    it.unimi.dsi.fastutil.longs.LongSet tessellate$getChunksToEagerlySave();
-
-    @Invoker("saveChunksEagerly")
-    void tessellate$saveChunksEagerly(java.util.function.BooleanSupplier hasMoreTime);
-
-    @org.spongepowered.asm.mixin.gen.Accessor("ticketStorage")
-    net.minecraft.world.level.TicketStorage tessellate$getTicketStorage();
 
     @org.spongepowered.asm.mixin.gen.Accessor("pendingUnloads")
     it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap<ChunkHolder> tessellate$getPendingUnloads();

@@ -4,12 +4,9 @@ import com.mojang.logging.LogUtils;
 import dev.architectury.event.events.common.CommandRegistrationEvent;
 import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.event.events.common.TickEvent;
-import dev.architectury.platform.Platform;
-import dev.architectury.utils.Env;
 import org.slf4j.Logger;
 import org.texboobcat.tessellate.api.TessellateApiInternal;
 import org.texboobcat.tessellate.command.TessellateCommand;
-import org.texboobcat.tessellate.network.TessellateNetwork;
 import org.texboobcat.tessellate.region.CompatibilityTicks;
 import org.texboobcat.tessellate.region.ParallelNaturalSpawner;
 import org.texboobcat.tessellate.region.RegionTracker;
@@ -35,13 +32,9 @@ public final class Tessellate {
 
         TypeFallback.installAuditHooks();
 
-        if (Platform.getEnvironment() == Env.SERVER) {
-            TessellateNetwork.registerServerPayload();
-        }
-
         LifecycleEvent.SERVER_LEVEL_LOAD.register(serverLevel -> {
             RegionTracker.onLevelLoad(serverLevel);
-            LOGGER.info("tessellate: tracking regions in {}", serverLevel.dimension().identifier());
+            LOGGER.info("tessellate: tracking regions in {}", serverLevel.dimension().location());
         });
         LifecycleEvent.SERVER_LEVEL_UNLOAD.register(RegionTracker::onLevelUnload);
 
@@ -88,7 +81,7 @@ public final class Tessellate {
             TessellateApiInternal.unregisteredConfiguredBlockEntities();
         java.util.List<String> applied = Config.mainThreadBlockEntities.stream()
             .filter(id -> !unregistered.contains(id))
-            .filter(id -> net.minecraft.resources.Identifier.tryParse(
+            .filter(id -> net.minecraft.resources.ResourceLocation.tryParse(
                 id.endsWith(":*") ? id.substring(0, id.length() - 1) + "x" : id) != null)
             .filter(id -> !id.endsWith(":*") || dev.architectury.platform.Platform.isModLoaded(
                 id.substring(0, id.length() - 2)))
@@ -103,7 +96,7 @@ public final class Tessellate {
         }
         // Neither an id nor modid:*, so nothing it names is kept on the main thread (R5).
         java.util.List<String> unreadable = Config.mainThreadBlockEntities.stream()
-            .filter(id -> net.minecraft.resources.Identifier.tryParse(
+            .filter(id -> net.minecraft.resources.ResourceLocation.tryParse(
                 id.endsWith(":*") ? id.substring(0, id.length() - 1) + "x" : id) == null)
             .toList();
         if (!unreadable.isEmpty()) {
@@ -139,9 +132,6 @@ public final class Tessellate {
     // check in the transformed class that every Tessellate handler is called (review-mt24 T3, U1).
     // A target that fails to load is reported and skipped, never allowed to stop the server (U2).
     private static final String[] COMPAT_TARGETS = {
-        "net.blay09.mods.waystones.core.WarpPortalManager",
-        "de.ambertation.wover.block.api.redstone.DiscoNetworks",
-        "de.ambertation.wover.challenge.impl.ChallengeRuns",
         "reborncore.common.misc.world.ChunkPosMultiMap",
     };
 

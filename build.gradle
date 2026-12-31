@@ -1,8 +1,8 @@
 plugins {
     id 'base'
     id 'architectury-plugin' version "${architectury_plugin_version}"
-    id 'dev.architectury.loom-no-remap' version "${loom_version}" apply false
-    id 'com.gradleup.shadow' version '9.3.0' apply false
+    id 'dev.architectury.loom' version "${loom_version}" apply false
+    id 'com.github.johnrengelman.shadow' version '8.1.1' apply false
 }
 
 architectury {
@@ -18,7 +18,6 @@ allprojects {
         mavenCentral()
         maven { url = 'https://maven.fabricmc.net/' }
         maven { url = 'https://maven.architectury.dev/' }
-        maven { url = 'https://maven.neoforged.net/releases/' }
         maven { url = 'https://maven.parchmentmc.org/' }
         maven { url = 'https://cursemaven.com' }
     }
@@ -29,13 +28,13 @@ subprojects {
     apply plugin: 'idea'
     apply plugin: 'pmd'
     apply plugin: 'architectury-plugin'
-    apply plugin: 'dev.architectury.loom-no-remap'
+    apply plugin: 'dev.architectury.loom'
 
     base {
         archivesName = "${rootProject.mod_id}-${project.name}"
     }
 
-    java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+    java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
     pmd {
         toolVersion = '7.16.0'
@@ -51,17 +50,21 @@ subprojects {
 
     dependencies {
         minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
-
+        mappings loom.layered {
+            officialMojangMappings()
+            parchment("org.parchmentmc.data:parchment-${rootProject.parchment_minecraft_version}:${rootProject.parchment_mappings_version}@zip")
+        }
 
         testImplementation platform('org.junit:junit-bom:5.10.2')
         testImplementation 'org.junit.jupiter:junit-jupiter'
         testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-        testImplementation 'it.unimi.dsi:fastutil:8.5.12'
+        testImplementation 'it.unimi.dsi:fastutil:8.5.9'
     }
 
     tasks.withType(JavaCompile).configureEach {
         options.encoding = 'UTF-8'
-        options.release = 25
+        options.release = 17
+        options.compilerArgs.addAll(['-Xmaxerrs', '1000'])
     }
 
     tasks.named('test', Test) {
@@ -98,11 +101,4 @@ tasks.register('test') {
 tasks.register('pmdMain') {
     group = 'verification'
     dependsOn subprojects.collect { "${it.path}:pmdMain" }
-}
-
-['runClient', 'runClient2', 'runServer', 'runGameTestServer', 'runData'].each { taskName ->
-    tasks.register(taskName) {
-        group = 'mod development'
-        dependsOn ":neoforge:${taskName}"
-    }
 }
