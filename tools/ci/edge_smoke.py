@@ -767,6 +767,50 @@ def worldgen_match(a, b):
     return (same / total if total else None), per_dim
 
 
+def stored_blocks(world, dim, key):
+    """Every block of one saved chunk as {(x, y, z): "name[properties]"}, and its scheduled ticks."""
+    cx, cz = (int(v) for v in key.split(","))
+    path = world / dim / "region" / f"r.{cx >> 5}.{cz >> 5}.mca"
+    for x, z, nbt in region_chunks(path) if path.exists() else ():
+        if (x, z) != (cx, cz):
+            continue
+        blocks = {}
+        for section in nbt.get("sections", []):
+            values = unpack_container(section.get("block_states"), 4096, 4)
+            for i, value in enumerate(values):
+                name, props = value if isinstance(value, tuple) else (value, ())
+                pos = (cx * 16 + (i & 15), section["Y"] * 16 + (i >> 8), cz * 16 + (i >> 4 & 15))
+                blocks[pos] = str(name).replace("minecraft:", "") + (
+                    "[" + ",".join(f"{k}={v}" for k, v in props) + "]" if props else "")
+        return blocks, len(nbt.get("fluid_ticks", [])), len(nbt.get("block_ticks", []))
+    return {}, 0, 0
+
+
+def print_changed_chunks(args, label, variants, per_dim=6):
+    """What the mod's world holds in chunks that both vanilla worlds agree on. The match alone
+    says how many chunks differ, not whether that is a feature placed in another order or a
+    block that behaves differently."""
+    if not {"vanilla", "vanilla-b", "mod"} <= set(variants):
+        return
+    a, b, m = (variants[v]["worldgen"] for v in ("vanilla", "vanilla-b", "mod"))
+    for dim in sorted(a):
+        keys = [k for k, h in a[dim].items() if b.get(dim, {}).get(k) == h
+                and m.get(dim, {}).get(k) not in (None, h)]
+        print(f"== {label} {dim}: {len(keys)} chunk(s) that only the mod's world has otherwise")
+        shown = sorted(keys)[:per_dim]
+        shown += [k for k in args.show_chunk.split(";") if k in a[dim] and k not in shown]
+        for key in shown:
+            worlds = [stored_blocks(Path(args.workdir) / f"{label}-{v}" / "world", dim, key)
+                      for v in ("vanilla", "vanilla-b", "mod")]
+            blocks = [w[0] for w in worlds]
+            changed = [p for p in blocks[0] if blocks[2].get(p) != blocks[0][p]]
+            print(f"  {key}: {len(changed)} block(s); fluid/block ticks waiting (vanilla, vanilla-b, "
+                  f"mod): {[w[1:] for w in worlds]}")
+            for p in sorted(changed, key=lambda p: (p[1], p))[:14]:
+                print(f"    {p}: {blocks[0][p]} | {blocks[1].get(p)} | mod {blocks[2].get(p)}")
+    sys.stdout.flush()
+
+
 # ---------------------------------------------------------------- variant
 
 def write_datapack(world, pack_format):
@@ -1065,7 +1109,7 @@ def run_variant(name, args, base, mods, label, datapacks):
     return result
 
 
-def compare_variants(results):
+def compare_variants(results, args=None):
     """Exact results of each non-vanilla variant against vanilla's in the same set."""
     by_set = {}
     for r in results:
@@ -1075,6 +1119,8 @@ def compare_variants(results):
         if not vanilla:
             continue
         baseline = None
+        if args is not None:
+            print_changed_chunks(args, label, variants)
         if "vanilla-b" in variants:
             baseline, _ = worldgen_match(vanilla["worldgen"], variants["vanilla-b"]["worldgen"])
             variants["vanilla-b"]["worldgen_match"] = baseline
@@ -1135,6 +1181,8 @@ def main():
     p.add_argument("--unload-wait", type=int, default=40)
     p.add_argument("--sample-every", type=int, default=3)
     p.add_argument("--start-timeout", type=int, default=900)
+    p.add_argument("--show-chunk", default="", help="chunks (x,z;x,z) whose blocks are printed for "
+                   "every variant, besides the first few that only the mod's world has otherwise")
     p.add_argument("--no-chunky", action="store_true")
     p.add_argument("--xmx", default="5G")
     p.add_argument("--tail", type=int, default=80)
@@ -1249,7 +1297,7 @@ def main_installed(args):
 
 
 def report(args, results, resolution):
-    compare_variants(results)
+    compare_variants(results, args)
     Path(args.results).mkdir(parents=True, exist_ok=True)
     Path(args.results, "resolution.json").write_text(json.dumps(resolution, indent=2))
     Path(args.results, "summary.json").write_text(json.dumps(

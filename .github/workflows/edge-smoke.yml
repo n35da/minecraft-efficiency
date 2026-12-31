@@ -90,7 +90,8 @@ jobs:
             --carpet "$CARPET" \
             --set "$set_arg" "${dp[@]}" \
             --variants "${{ matrix.variants }}" \
-            --informational "${{ matrix.info }}"
+            --informational "${{ matrix.info }}" \
+            --show-chunk="-9,-11"
       - name: Name the results
         if: ${{ always() }}
         id: n
