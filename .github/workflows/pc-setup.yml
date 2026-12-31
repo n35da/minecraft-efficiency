@@ -25,7 +25,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: ubuntu-latest, server: plain, xmx: 4G, pregen: 64, setup: "", scenarios: "crowded,spread"}
+          - {os: ubuntu-latest, server: plain, xmx: 4G, pregen: 64, setup: "", scenarios: "travel"}
           - {os: windows-latest, server: plain, xmx: 4G, pregen: 64, setup: "", scenarios: "crowded,spread"}
           - {os: ubuntu-latest, server: homestead, xmx: 9G, pregen: 288, setup: "--homestead --no-plain --pregen-hours 0.15", scenarios: crowded}
     name: pc-setup (${{ matrix.os }}, ${{ matrix.server }})
@@ -69,7 +69,7 @@ jobs:
           JAR_NAME=$(basename "$jar") python - <<'PY'
           import json, os
           runs = [{"name": f"1-{s}", "build": "here", "bench": [
-              "--scenarios", s, "--crowd-players", "8", "--spread-players", "4",
+              "--scenarios", s, "--crowd-players", "8", "--spread-players", "4", "--travel-players", "4",
               "--settle", "10", "--measure", "40", "--sprint", "200"]}
               for s in os.environ["SCENARIOS"].split(",")]
           entry = {"builds": {"here": {"run": 0, "artifact": "none", "jar": os.environ["JAR_NAME"],
