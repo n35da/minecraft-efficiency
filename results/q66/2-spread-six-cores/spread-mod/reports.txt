@@ -1,0 +1,126 @@
+=== list
+[20:10:36] [Server thread/INFO]: There are 16 of a max of 20 players online: bench_s0, bench_s1, bench_s2, bench_s3, bench_s4, bench_s5, bench_s6, bench_s7, bench_s8, bench_s9, bench_s10, bench_s11, bench_s12, bench_s13, bench_s14, bench_s15
+
+=== forceload query
+[20:10:38] [Server thread/INFO]: A force loaded chunk was found in minecraft:overworld at: [0, 0]
+
+=== tessellate regions
+[20:10:40] [Server thread/INFO]: execution: staged (barrier) on 10 worker(s), direct chunk reads on
+storage: shardEntityStorage=true, 5 storage(s), 469 shard(s)
+deferred to main thread: 168001/168001 entity callback(s), 3480503/3480503 level write(s) replayed
+near unloaded chunks: 0 entity or block-entity tick(s) rerun on main, 0 more kept on main, 0 player tick(s) waited for loading, 2357 spawn chunk(s) skipped
+waited for loading chunks: 0 entity tick(s), 0 gave up
+worker chunk cache: 3421198046 hit(s), 123501145 miss(es)
+on main for safety: 0 tick(s) that read another region's chunk, 16960 mob re-path pass(es) after worker block changes (5246.8 ms)
+chunk-holder sorting: 56261 tick(s) reused, 3271 rebuilt after a change, 0 mismatch(es) found by the self-check
+block-entity sorting: 14900 tick(s) reused, 953 rebuilt after a change, 0 mismatch(es) found by the self-check
+changed-chunk search: 59812 walk(s), 492636796 chunk(s) left for a later tick
+land in the making: 2021 step(s), 0 question(s) that would have frozen the server
+ticking chunks asked: 243546 region list(s) on workers, 75 on the main thread
+scheduled-tick containers: 1892 full pass(es) after a region change, 4566 pass(es) over new containers only
+spawn candidates: 59512 fast call(s), 300 compared with vanilla's, 0 difference(s), 0 level(s) switched back to vanilla's check
+autosave: 0 busy-region attempt(s) deferred
+minecraft:overworld: 17 region(s), 7057 ticking chunk(s), update 0.000 ms, verify 0.437 ms (peak 2.612, drift 0)
+  sectionShift=2 (4x4 chunks), mergeRadius=2, merges=0, splits=0
+  entities: scoped=true, 19.071 ms total, 0 orphan(s), 0 misplaced (repaired)
+  blockentities: scoped=true, 0.004 ms grouping, 2630 orphan(s)
+  throttle: off, budget floor 25.0 ms, 0 region(s) throttled
+  parallel: 17 region(s) dispatched, 0 still busy (skipped), 0 unavailable-chunk miss(es)
+  region#8: 36 section(s), 353 entity(s) 10.535 ms, 84 blockentity(s) 0.111 ms, 1/1 rate (20.0 TPS), near [-896, 896], last tessellate-region-6, cost 9.887 ms
+  region#6: 36 section(s), 243 entity(s) 8.318 ms, 67 blockentity(s) 0.084 ms, 1/1 rate (20.0 TPS), near [-768, -2240], last tessellate-region-2, cost 8.783 ms
+  region#9: 36 section(s), 311 entity(s) 8.551 ms, 72 blockentity(s) 0.099 ms, 1/1 rate (20.0 TPS), near [-704, 2176], last tessellate-region-8, cost 8.671 ms
+  region#7: 36 section(s), 278 entity(s) 9.264 ms, 91 blockentity(s) 0.111 ms, 1/1 rate (20.0 TPS), near [-960, -768], last tessellate-region-7, cost 8.633 ms
+  region#5: 36 section(s), 287 entity(s) 8.431 ms, 126 blockentity(s) 0.128 ms, 1/1 rate (20.0 TPS), near [-2432, 2112], last tessellate-region-4, cost 8.559 ms
+  region#4: 36 section(s), 279 entity(s) 7.916 ms, 100 blockentity(s) 0.096 ms, 1/1 rate (20.0 TPS), near [-2240, 704], last tessellate-region-1, cost 7.600 ms
+  region#14: 36 section(s), 244 entity(s) 6.972 ms, 40 blockentity(s) 0.053 ms, 1/1 rate (20.0 TPS), near [2368, -2112], last tessellate-region-5, cost 6.827 ms
+  region#17: 36 section(s), 229 entity(s) 6.582 ms, 116 blockentity(s) 0.124 ms, 1/1 rate (20.0 TPS), near [1984, 2304], last tessellate-region-0, cost 6.629 ms
+  ... 9 more
+deeperdarker:otherside: 0 region(s), 0 ticking chunk(s), update 0.000 ms, verify 0.001 ms (peak 0.018, drift 0)
+  sectionShift=2 (4x4 chunks), mergeRadius=2, merges=0, splits=0
+  entities: scoped=true, 0.010 ms total, 0 orphan(s), 0 misplaced (repaired)
+  blockentities: scoped=true, 0.002 ms grouping, 0 orphan(s)
+  throttle: off, budget floor 25.0 ms, 0 region(s) throttled
+  parallel: 0 region(s) dispatched, 0 still busy (skipped), 0 unavailable-chunk miss(es)
+minecraft:the_nether: 0 region(s), 0 ticking chunk(s), update 0.000 ms, verify 0.000 ms (peak 0.019, drift 0)
+  sectionShift=2 (4x4 chunks), mergeRadius=2, merges=0, splits=0
+  entities: scoped=true, 0.002 ms total, 0 orphan(s), 0 misplaced (repaired)
+  blockentities: scoped=true, 0.001 ms grouping, 0 orphan(s)
+  throttle: off, budget floor 25.0 ms, 0 region(s) throttled
+  parallel: 0 region(s) dispatched, 0 still busy (skipped), 0 unavailable-chunk miss(es)
+minecraft:the_end: 0 region(s), 0 ticking chunk(s), update 0.000 ms, verify 0.000 ms (peak 0.004, drift 0)
+  sectionShift=2 (4x4 chunks), mergeRadius=2, merges=0, splits=0
+  entities: scoped=true, 0.002 ms total, 0 orphan(s), 0 misplaced (repaired)
+  blockentities: scoped=true, 0.002 ms grouping, 0 orphan(s)
+  throttle: off, budget floor 25.0 ms, 0 region(s) throttled
+  parallel: 0 region(s) dispatched, 0 still busy (skipped), 0 unavailable-chunk miss(es)
+total: 17 region(s)
+throttled region-ticks since start: 0
+
+=== tessellate phases
+[20:10:42] [Server thread/INFO]: scheduled: worker 488452/11035.995 ms, main 120094/3317.751 ms, peak 8, active 0, wait 0.000 ms, failures 0
+scheduled-blocks: worker 244226/5375.094 ms, main 60047/2183.203 ms, peak 6, active 0, wait 0.000 ms, failures 0
+scheduled-fluids: worker 244226/5532.010 ms, main 60047/1116.510 ms, peak 6, active 0, wait 0.000 ms, failures 0
+chunks: worker 45847443/140645.970 ms, main 15062/575.723 ms, peak 10, active 0, wait 0.000 ms, failures 0
+spawning: worker 45847387/316788.492 ms, main 14884/942.287 ms, peak 10, active 0, wait 0.000 ms, failures 0
+block-events: worker 4/0.044 ms, main 0/0.000 ms, peak 1, active 0, wait 0.000 ms, failures 0
+block-event-packets: worker 0/0.000 ms, main 4/0.056 ms, peak 1, active 0, wait 0.000 ms, failures 0
+entities: worker 244226/1424254.002 ms, main 75/3.462 ms, peak 10, active 0, wait 0.000 ms, failures 0
+block-entities: worker 244226/26300.991 ms, main 15968/6041.755 ms, peak 5, active 0, wait 0.000 ms, failures 0
+pathfinding: worker 145422/15895.864 ms, main 13195/7676.079 ms, peak 4, active 0, wait 0.000 ms, failures 0
+deferred-commits: worker 0/0.000 ms, main 3655628/63201.768 ms, peak 1, active 0, wait 0.000 ms, failures 0
+spawn-state: worker 0/0.000 ms, main 59972/28066.566 ms, peak 1, active 0, wait 0.000 ms, failures 0
+region-wait: worker 0/0.000 ms, main 59972/216904.483 ms, peak 1, active 0, wait 0.000 ms, failures 0
+collect-chunks: worker 0/0.000 ms, main 59972/18464.348 ms, peak 1, active 0, wait 0.000 ms, failures 0
+entity-tracking: worker 0/0.000 ms, main 59972/54950.461 ms, peak 1, active 0, wait 0.000 ms, failures 0
+spawn-candidates: worker 0/0.000 ms, main 59972/688.201 ms, peak 1, active 0, wait 0.000 ms, failures 0
+ticking-chunks: worker 0/0.000 ms, main 59972/17750.067 ms, peak 1, active 0, wait 0.000 ms, failures 0
+spawn-wait: worker 0/0.000 ms, main 14884/49489.003 ms, peak 1, active 0, wait 0.000 ms, failures 0
+rehome-containers: worker 0/0.000 ms, main 59972/1838.827 ms, peak 1, active 0, wait 0.000 ms, failures 0
+network: worker 0/0.000 ms, main 14993/8.007 ms, peak 1, active 0, wait 0.000 ms, failures 0
+player-list: worker 0/0.000 ms, main 14993/11.078 ms, peak 1, active 0, wait 0.000 ms, failures 0
+functions: worker 0/0.000 ms, main 14993/6925.081 ms, peak 1, active 0, wait 0.000 ms, failures 0
+chunk-tickets: worker 0/0.000 ms, main 59972/79.336 ms, peak 1, active 0, wait 0.000 ms, failures 0
+chunk-map: worker 0/0.000 ms, main 59972/19577.591 ms, peak 1, active 0, wait 0.000 ms, failures 0
+chunk-saves: worker 0/0.000 ms, main 52028/8526.895 ms, peak 1, active 0, wait 0.000 ms, failures 0
+entity-sections: worker 0/0.000 ms, main 59972/307.134 ms, peak 1, active 0, wait 0.000 ms, failures 0
+spawn-state-vanilla: worker 0/0.000 ms, main 59972/27776.556 ms, peak 1, active 0, wait 0.000 ms, failures 0
+spawn-snapshot: worker 0/0.000 ms, main 59972/257.898 ms, peak 1, active 0, wait 0.000 ms, failures 0
+boundary entity-lifecycle: queued 196870, replayed 196870, direct 0, pending 0, main 2129.731 ms, failures 0/0, balanced=true, last minecraft:overworld#region3
+boundary cross-region-writes: queued 2155079, replayed 2155079, direct 0, pending 0, main 6190.729 ms, failures 0/0, balanced=true, last minecraft:overworld#region16
+boundary natural-spawn-commits: queued 22723, replayed 22723, direct 0, pending 0, main 45.431 ms, failures 0/0, balanced=true, last minecraft:overworld#region7
+boundary chunk-player-broadcasts: queued 0, replayed 0, direct 193257, pending 0, main 1162.519 ms, failures 0/0, balanced=true, last minecraft:overworld#region15
+boundary world-sounds: queued 456662, replayed 456662, direct 0, pending 0, main 520.556 ms, failures 0/0, balanced=true, last minecraft:overworld#region16
+boundary block-events: queued 4, replayed 4, direct 0, pending 0, main 0.434 ms, failures 0/0, balanced=true, last minecraft:overworld#region17
+boundary chunk-tickets: queued 22882, replayed 22882, direct 0, pending 0, main 10796.574 ms, failures 0/0, balanced=true, last minecraft:overworld#region7
+boundary custom-spawners: queued 0, replayed 0, direct 59972, pending 0, main 150.075 ms, failures 0/0, balanced=true, last minecraft:the_end#global
+boundary mod-compatibility: queued 797464, replayed 797464, direct 0, pending 0, main 43859.101 ms, failures 0/0, balanced=true, last minecraft:overworld#region10
+boundary command-barrier: queued 3944, replayed 3944, direct 3920, pending 0, main 13191.421 ms, failures 0/0, balanced=true, last minecraft:overworld#region11
+boundary save-barrier: queued 0, replayed 0, direct 2, pending 0, main 304.948 ms, failures 0/0, balanced=true, last global/main
+boundary topology-barrier: queued 0, replayed 0, direct 943, pending 0, main 31.063 ms, failures 0/0, balanced=true, last minecraft:overworld#global
+deferred queues: 0 pending, peak 19758; parallel=true, unavailable chunks=0
+block-event queues: 0 pending, peak 1
+spawn reservations: 22723 committed + 0 rolled back / 22723 reserved, 31590 rejected, 0 pending (peak 3), cap violations 0, failures 0; parallel
+
+=== tessellate violations
+[20:10:44] [Server thread/INFO]: tessellate: no ownership violations recorded
+
+=== tessellate demoted
+[20:10:46] [Server thread/INFO]: tessellate: no entity or block entity types moved to the main thread
+  chunk-save marks handed to the main thread: 0
+  shared-state races: none
+
+=== tessellate parallel
+[20:10:48] [Server thread/INFO]: tessellate: staged (barrier) on 10 worker(s), direct chunk reads on
+natural spawning: parallel
+
+=== spark tps
+[20:10:50] [spark-worker-pool-1-thread-1/INFO]: [?] TPS from last 5s, 10s, 1m, 5m, 15m:
+[20:10:50] [spark-worker-pool-1-thread-1/INFO]: [?]  *20.0, *20.0, *20.0, *20.0, 19.55
+[20:10:50] [spark-worker-pool-1-thread-1/INFO]: [?] 
+[20:10:50] [spark-worker-pool-1-thread-1/INFO]: [?] Tick durations (min/med/95%ile/max ms) from last 10s, 1m:
+[20:10:50] [spark-worker-pool-1-thread-1/INFO]: [?]  30.1/42.3/59.1/71.2;  25.8/42.0/57.9/77.4
+[20:10:50] [spark-worker-pool-1-thread-1/INFO]: [?] 
+[20:10:50] [spark-worker-pool-1-thread-1/INFO]: [?] CPU usage from last 10s, 1m, 15m:
+[20:10:50] [spark-worker-pool-1-thread-1/INFO]: [?]  60%, 59%, 51%  (system)
+[20:10:50] [spark-worker-pool-1-thread-1/INFO]: [?]  48%, 49%, 45%  (process)
+
