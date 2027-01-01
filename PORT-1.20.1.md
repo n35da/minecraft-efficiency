@@ -73,7 +73,9 @@ Different from the 26.3 version:
   was gone after a restart. `tools/ci/thread_checks.py` lists the mods of a folder that ask. What a worker gives the
   server with `execute` still waits for the main thread.
 - Open Parties and Claims notes what is going on in static fields (who dies, whose loot drops). `PerThreadFields` gives
-  each thread its own as the class loads, also in the game's classes that the mod puts code into.
+  each thread its own as the class loads, also in the game's classes that the mod puts code into. It does the same for
+  the notes that Porting Lib, Puzzles Lib and Spelunkery put into the game's own classes (`PerThreadNotesMixin`).
+- Explosions in one level take turns (`ExplosionTurnsMixin`): Puzzles Lib keeps the one that is going on in the level.
 - 1.20.1 writes saved data (raids, maps, backpacks, MCA's villages) over the old file, and a kill at that moment leaves
   half of it: in a test without Tessellate every backpack was empty after one. `WholeFiles` writes it beside the old
   file and then puts it in its place.

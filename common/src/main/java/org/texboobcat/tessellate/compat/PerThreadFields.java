@@ -16,10 +16,11 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.texboobcat.tessellate.region.RegionWorkers;
 
-// Open Parties and Claims notes in static fields what is going on right now: who is dying, whose
-// loot drops, which projectile hits. It sets one before the event and reads it during the event.
-// Two regions would read each other's notes, so every read and write of such a field goes through
-// here and each thread has its own.
+// Mods note in static fields what is going on right now. Open Parties and Claims notes who is
+// dying, whose loot drops and which projectile hits; Porting Lib which mob is about to spawn and
+// which enchantment is asked about; Spelunkery which way a fluid flows. They set one before the
+// event and read it during the event. Two regions would read each other's notes, so every read
+// and write of such a field goes through here and each thread has its own.
 //
 // The fields named *_USABLE* turn a check off for good when a note was left over from an earlier
 // tick. On a region worker that happens without a fault of the mod, when a tick that began there
@@ -44,7 +45,7 @@ public final class PerThreadFields {
 
     // Fields of other types are left alone.
     private static final Map<Integer, String> KINDS =
-        Map.of(Type.INT, "Int", Type.BOOLEAN, "Boolean", Type.OBJECT, "");
+        Map.of(Type.INT, "Int", Type.BOOLEAN, "Boolean", Type.DOUBLE, "Double", Type.OBJECT, "");
 
     private static final Map<String, Object> FIRST_VALUES =
         new ConcurrentHashMap<>();
@@ -69,6 +70,10 @@ public final class PerThreadFields {
         return get(field) instanceof Boolean value && value;
     }
 
+    public static double getDouble(String field) {
+        return get(field) instanceof Double value ? value : 0;
+    }
+
     public static void set(Object value, String field) {
         if (value == null) {
             VALUES.get().remove(field);
@@ -82,6 +87,10 @@ public final class PerThreadFields {
     }
 
     public static void setBoolean(boolean value, String field) {
+        set(value, field);
+    }
+
+    public static void setDouble(double value, String field) {
         set(value, field);
     }
 
@@ -105,6 +114,10 @@ public final class PerThreadFields {
         first(value, field);
     }
 
+    public static void firstDouble(double value, String field) {
+        first(value, field);
+    }
+
     public static boolean ofMainThread(boolean value, boolean kept) {
         return RegionWorkers.isWorkerThread() ? kept : value;
     }
@@ -118,6 +131,11 @@ public final class PerThreadFields {
     // Changes every use of the fields in the class and returns how many there were.
     public static int rewrite(ClassNode node) {
         return rewrite(node, List.of(CORE, CORE_FABRIC));
+    }
+
+    // The same for a class of the game into which mods put notes. Its own static fields are final.
+    public static int rewriteNotesIn(ClassNode node) {
+        return rewrite(node, List.of(node.name));
     }
 
     static int rewrite(ClassNode node, List<String> owners) {
@@ -160,7 +178,7 @@ public final class PerThreadFields {
 
     private static boolean changeRead(MethodNode method, FieldInsnNode read, String kind) {
         InsnList code = new InsnList();
-        code.add(new LdcInsnNode(read.name));
+        code.add(new LdcInsnNode(read.owner + "." + read.name));
         code.add(call("get" + kind, "(Ljava/lang/String;)" + passedAs(read)));
         if (kind.isEmpty()) {
             code.add(new TypeInsnNode(Opcodes.CHECKCAST,
@@ -173,7 +191,7 @@ public final class PerThreadFields {
 
     private static boolean changeWrite(MethodNode method, FieldInsnNode write, String setter) {
         InsnList code = new InsnList();
-        code.add(new LdcInsnNode(write.name));
+        code.add(new LdcInsnNode(write.owner + "." + write.name));
         code.add(call(setter, "(" + passedAs(write) + "Ljava/lang/String;)V"));
         method.instructions.insertBefore(write, code);
         method.instructions.remove(write);

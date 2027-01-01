@@ -13,12 +13,13 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.class_2338;
 import net.minecraft.class_2586;
+import net.minecraft.class_3222;
 import net.minecraft.server.MinecraftServer;
 
 /**
  * Only for homestead_edge.py: no command of Create's can assemble a train or drive one without a
  * player's screen. Reads train-helper.cmd in the server's folder ("assemble x y z", "drive",
- * "report") and answers on the console. A driven train turns round whenever its track ends.
+ * "report", "as player command") and answers on the console. A driven train turns round whenever its track ends.
  * Compiled against the server's own (intermediary) class names.
  */
 public class TrainHelper implements ModInitializer {
@@ -82,6 +83,13 @@ public class TrainHelper implements ModInitializer {
                     report(train);
                 }
                 say("reported " + trains().size());
+            }
+            case "as" -> {
+                // For commands that the console may not run, not even with "execute as".
+                class_3222 player = server.method_3760().method_14566(words[1]);
+                String command = String.join(" ", List.of(words).subList(2, words.length));
+                server.method_3734().method_44252(player.method_5671(), command);
+                say("ran for " + words[1] + ": " + command);
             }
             default -> say("unknown " + words[0]);
         }

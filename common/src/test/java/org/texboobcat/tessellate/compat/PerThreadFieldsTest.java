@@ -23,17 +23,20 @@ class PerThreadFieldsTest {
         static boolean HITTING;
         static boolean HIT_USABLE = true;
         static long CLOCK = 5;
+        static double PLACE;
         static String CAPTURED_MACHINE;
 
         // Leaves notes and returns what this thread found before.
         @Override
         public Object[] call() {
-            Object[] found = {HIT, HIT_TICK, HITTING, HIT_USABLE, CLOCK, CAPTURED_MACHINE, CONSTANT};
+            Object[] found = {HIT, HIT_TICK, HITTING, HIT_USABLE, CLOCK, CAPTURED_MACHINE, CONSTANT,
+                PLACE};
             HIT = Thread.currentThread().getName();
             HIT_TICK++;
             HITTING = !HITTING;
             HIT_USABLE = false;
             CLOCK++;
+            PLACE += 0.5;
             CAPTURED_MACHINE = "drill";
             return found;
         }
@@ -87,8 +90,8 @@ class PerThreadFieldsTest {
         ClassNode notes = read(Notes.class);
         ClassNode reader = read(Reader.class);
         List<String> owners = List.of(notes.name);
-        // HIT, HIT_TICK and HITTING: read and written, and one first value; the flag's write.
-        assertEquals(10, PerThreadFields.rewrite(notes, owners));
+        // HIT, HIT_TICK and HITTING: read and written, and one first value; the flag's write; PLACE.
+        assertEquals(13, PerThreadFields.rewrite(notes, owners));
         assertEquals(2, PerThreadFields.rewrite(reader, owners));
         Loader loader = new Loader();
         loader.add(notes);
@@ -100,12 +103,15 @@ class PerThreadFieldsTest {
 
         ExecutorService other = Executors.newSingleThreadExecutor(task -> new Thread(task, "other"));
         try {
-            assertEquals(List.of("null", "3", "false", "true", "5", "null", "same for all"),
+            assertEquals(List.of("null", "3", "false", "true", "5", "null", "same for all",
+                "0.0"),
                 strings(note.call()));
-            assertEquals(List.of("null", "3", "false", "false", "6", "drill", "same for all"),
+            assertEquals(List.of("null", "3", "false", "false", "6", "drill", "same for all",
+                "0.0"),
                 strings(other.submit(note).get()));
             String here = Thread.currentThread().getName();
-            assertEquals(List.of(here, "4", "true", "false", "7", "drill", "same for all"),
+            assertEquals(List.of(here, "4", "true", "false", "7", "drill", "same for all",
+                "0.5"),
                 strings(note.call()));
             assertEquals("other", other.submit(read).get());
             assertEquals(here, read.call());

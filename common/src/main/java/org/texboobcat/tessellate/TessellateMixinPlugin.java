@@ -54,6 +54,7 @@ public final class TessellateMixinPlugin implements IMixinConfigPlugin {
                 .anyMatch(name -> present(name.replace('.', '/') + ".class"))) {
             mixins.add("compat.SharedCollectionsMixin");
         }
+        mixins.add("compat.PerThreadNotesMixin");
         if (present("xaero/pac/common/server/core/ServerCore.class")) {
             mixins.add("compat.PerThreadFieldsMixin");
             mixins.add("compat.PerThreadFieldsGameMixin");
@@ -94,6 +95,15 @@ public final class TessellateMixinPlugin implements IMixinConfigPlugin {
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName,
                           IMixinInfo mixinInfo) {
+        if (mixinClassName.endsWith(".PerThreadNotesMixin")) {
+            int notes = PerThreadFields.rewriteNotesIn(targetClass);
+            if (notes > 0) {
+                org.slf4j.LoggerFactory.getLogger("tessellate").info(
+                    "tessellate: each thread has its own of what mods note in {} ({} uses)",
+                    targetClassName, notes);
+            }
+            return;
+        }
         if (mixinClassName.contains(PER_THREAD_FIELDS)) {
             // By now the class holds the code of every mod's mixins.
             int uses = PerThreadFields.rewrite(targetClass);

@@ -439,8 +439,7 @@ def case_claims(server, args, work, out, data, name):
         es.spawn_player(server, who, x + 8, Y + 1, z + 8, "minecraft:overworld", "creative")
         spots[(x, z)] = "claimed" if a % 2 == 0 else "open"
         if spots[(x, z)] == "claimed":
-            answer = server.command(f"execute as {who} at {who} run openpac-claims claim",
-                                    r"(?i)claim|unknown|incorrect|expected", 30)
+            answer = tell_helper(server, f"as {who} openpac-claims claim", "ran for")
             print(f"  {name}: {who}: {answer}", flush=True)
         server.send(f"tp {who} {x - 25} {Y + 1} {z - 25}")
     time.sleep(3)
@@ -1017,7 +1016,7 @@ def main():
     args.launcher_path = base / "fabric-server-launch.jar"
     args.files_from = base / "server-cache"
     args.pack_format = es.data_pack_format(args.files_from)
-    if args.case == "trains":
+    if args.case in ("trains", "claims"):
         mods.append(build_helper(args, mods, Path(args.workdir) / "train-helper"))
     results = []
     for name in args.variants.split(","):

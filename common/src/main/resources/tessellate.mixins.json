@@ -24,6 +24,7 @@
     "EntityLookupMixin",
     "EntitySectionMixin",
     "accessor.EntitySectionStorageAccessor",
+    "ExplosionTurnsMixin",
     "LevelMixin",
     "accessor.LevelTicksAccessor",
     "LevelTicksMixin",
