@@ -271,17 +271,19 @@ public final class SharedCollections {
     private static void guardStores(ClassNode node, MethodNode method, List<String> names,
             List<String> left) {
         for (AbstractInsnNode insn : method.instructions.toArray()) {
-            if (!(insn instanceof FieldInsnNode store) || !store.owner.equals(node.name)
-                    || store.getOpcode() != Opcodes.PUTSTATIC
-                        && store.getOpcode() != Opcodes.PUTFIELD) {
-                continue;
-            }
-            if (names.contains(store.name) && guardStore(method, store)) {
-                left.remove(store.name);
-            } else if (names.contains(store.name + "+") && storeConcurrent(method, store)) {
-                left.remove(store.name + "+");
+            if (insn instanceof FieldInsnNode store && isStoreIn(node, store)) {
+                if (names.contains(store.name) && guardStore(method, store)) {
+                    left.remove(store.name);
+                } else if (names.contains(store.name + "+") && storeConcurrent(method, store)) {
+                    left.remove(store.name + "+");
+                }
             }
         }
+    }
+
+    private static boolean isStoreIn(ClassNode node, FieldInsnNode insn) {
+        return insn.owner.equals(node.name)
+            && (insn.getOpcode() == Opcodes.PUTSTATIC || insn.getOpcode() == Opcodes.PUTFIELD);
     }
 
     // new HashMap() or new HashSet() that is stored as a Map or Set becomes the concurrent one.

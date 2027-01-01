@@ -988,7 +988,8 @@ def case_badstop(server, args, work, out, data, name):
     return server
 
 
-CASES = {"kills": case_kills, "badstop": case_badstop, "groups": case_groups, "dims": case_dims, "trains": case_trains,
+CASES = {"kills": case_kills, "badstop": case_badstop, "groups": case_groups,
+         "dims": case_dims, "trains": case_trains,
          "families": case_families, "backpacks": case_backpacks, "claims": case_claims}
 
 
