@@ -458,7 +458,7 @@ def case_claims(server, args, work, out, data, name):
         es.spawn_player(server, who, x + 8, Y + 1, z + 8, "minecraft:overworld", "creative")
         spots[(x, z)] = "claimed" if a % 2 == 0 else "open"
         if spots[(x, z)] == "claimed":
-            answer = tell_helper(server, f"as {who} openpac-claims claim", "ran for")
+            answer = tell_helper(server, f"as {who} oclaims claim", "ran for")
             print(f"  {name}: {who}: {answer}", flush=True)
         server.send(f"tp {who} {x - 25} {Y + 1} {z - 25}")
     time.sleep(3)
