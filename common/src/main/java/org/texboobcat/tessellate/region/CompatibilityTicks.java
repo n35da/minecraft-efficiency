@@ -6,6 +6,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.texboobcat.tessellate.Config;
 import org.texboobcat.tessellate.api.TessellateApi;
+import org.texboobcat.tessellate.compat.PerThreadFields;
 import org.texboobcat.tessellate.guard.RegionThreadContext;
 
 import javax.annotation.Nullable;
@@ -44,6 +45,7 @@ public final class CompatibilityTicks {
         try {
             tick.run();
         } catch (EntityMainThreadRetry.Miss miss) {
+            PerThreadFields.forget();
             // The tick asked for an unloaded chunk; run it again where the chunk can load.
             EntityMainThreadRetry.record(entity, miss);
             deferRerunThatMayWait(entity, tick);
@@ -321,6 +323,7 @@ public final class CompatibilityTicks {
             runAsSubject(type, tick, failure -> blockEntityTickFailure(
                 BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type).toString(), failure));
         } catch (EntityMainThreadRetry.Miss miss) {
+            PerThreadFields.forget();
             EntityMainThreadRetry.recordBlockEntity(type, level, pos, miss);
             DeferredMainThreadWork.deferTickRerun(retry);
         }
@@ -340,6 +343,7 @@ public final class CompatibilityTicks {
         try {
             runAsSubject(subject, work, CompatibilityTicks::asRuntime);
         } catch (EntityMainThreadRetry.Miss miss) {
+            PerThreadFields.forget();
             EntityMainThreadRetry.recordBlock(subject, miss);
             DeferredMainThreadWork.deferTickRerun(retry);
         }
@@ -357,6 +361,7 @@ public final class CompatibilityTicks {
             runAsSubject(type, tick, failure -> blockEntityTickFailure(
                 BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type).toString(), failure));
         } catch (EntityMainThreadRetry.Miss miss) {
+            PerThreadFields.forget();
             // The tick asked for an unloaded or foreign chunk; run it where that is safe.
             EntityMainThreadRetry.recordBlockEntity(type, miss);
             DeferredMainThreadWork.deferTickRerun(retry);

@@ -8,6 +8,8 @@ without and with Tessellate:
   dims      players, mobs and portals busy in the Overworld, the Nether and the End at once
   trains    Create trains run to and fro between two areas while the land between them, and with it
             the region border, comes and goes, then a restart
+  backpacks players wear Sophisticated Backpacks that pick up and pull in items, then a restart
+  claims    creepers and TNT go off in land claimed with Open Parties and Claims, and beside it
   families  MCA villagers marry, have children, die and move between villages, then a restart
 
 What the containers and MCA's records hold is read from the saved files, not asked from the server.
@@ -19,6 +21,7 @@ import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import time
@@ -166,6 +169,7 @@ def count_items(tag, into):
     elif isinstance(tag, list):
         for value in tag:
             count_items(value, into)
+    return into
 
 
 def find_dicts(tag, keys):
@@ -320,6 +324,145 @@ def case_kills(server, args, work, out, data, name):
     data["kills"] = rounds
     data["facts"] = {"rounds": len(rounds), "parted": sum(r["parted"] for r in rounds),
                      "wrong": sum(len(r["wrong"]) for r in rounds)}
+    return server
+
+
+# ---------------------------------------------------------------- backpacks
+
+def nbt_bytes(value):
+    """(type, bytes) of a Python value as NBT: int arrays as tuples, bytes as (value, "b")."""
+    if isinstance(value, dict):
+        out = b""
+        for key, inner in value.items():
+            kind, raw = nbt_bytes(inner)
+            out += bytes([kind]) + struct.pack(">H", len(key)) + key.encode() + raw
+        return 10, out + b"\0"
+    if isinstance(value, tuple) and value[1:] == ("b",):
+        return 1, struct.pack(">b", value[0])
+    if isinstance(value, tuple):
+        return 11, struct.pack(f">i{len(value)}i", len(value), *value)
+    if isinstance(value, list):
+        raws = [nbt_bytes(v) for v in value]
+        return 9, struct.pack(">bi", raws[0][0] if raws else 0, len(raws)) + b"".join(
+            r for _, r in raws)
+    if isinstance(value, str):
+        return 8, struct.pack(">H", len(value)) + value.encode()
+    return 3, struct.pack(">i", value)
+
+
+WORN = {"pickup": "sophisticatedbackpacks:pickup_upgrade",
+        "magnet": "sophisticatedbackpacks:magnet_upgrade"}
+
+
+def case_backpacks(server, args, work, out, data, name):
+    """Players wear backpacks that pick up or pull in what lies about; then a restart."""
+    checks = data["checks"]
+    for x, z in AREAS:
+        area(server, x, z, 20, "hepack")
+    save(server)
+    checks["stopped_for_upgrades"] = es.stop(server, args, out, "upgrades")
+    server.log.close()
+    # The upgrades are written into the backpacks' file, because no command can put them there.
+    wearers = {}
+    for a, (x, z) in enumerate(AREAS):
+        for j, kind in enumerate(WORN):
+            wearers[f"tq_he{kind[0]}{a}"] = (kind, x - 20 + 30 * j, z + 10 - 20 * j, (77, a, j, 5))
+    packs = [{"uuid": uuid, "contents": {"upgradeInventory": {"Size": 1, "Items": [
+        {"Slot": 0, "id": WORN[kind], "Count": (1, "b")}]}}}
+        for kind, _, _, uuid in wearers.values()]
+    file = work / "world" / "data" / "sophisticatedbackpacks.dat"
+    kind, raw = nbt_bytes({"data": {"backpackContents": packs, "accessLogRecords": []},
+                           "DataVersion": 3465})
+    file.write_bytes(gzip.compress(bytes([kind]) + b"\0\0" + raw))
+    server = ps.Server(args.java, work, out / "console-upgrades.log", args.xmx)
+    checks["started_with_upgrades"] = server.wait_for(DONE, args.start_timeout) is not None
+    wait_loaded(server, AREAS)
+    for who, (kind, x, z, uuid) in wearers.items():
+        es.spawn_player(server, who, x, Y + 1, z, "minecraft:overworld", "survival")
+        server.send(f"item replace entity {who} armor.chest with sophisticatedbackpacks:backpack"
+                    "{contentsUuid:[I;%d,%d,%d,%d],inventorySlots:27,upgradeSlots:1}" % uuid)
+    time.sleep(5)
+    rounds = len(ITEMS)
+    for item in ITEMS:
+        for kind, x, z, _ in wearers.values():
+            # The magnet has to pull; the other lies at the player's feet.
+            server.send(f"summon item {x + (3 if kind == 'magnet' else 0)} {Y + 1} {z} "
+                        f"{{PickupDelay:20,Item:{{id:\"{item}\",Count:{AMOUNT}b}}}}")
+        time.sleep(4)
+        sample(server, data, name)
+    time.sleep(10)
+    left = es.count(server, "@e[type=item]")
+
+    def packed():
+        stored = {}
+        for entry in find_dicts(read_dat(file), ("uuid", "contents")):
+            stored[tuple(entry["uuid"])] = count_items(entry["contents"].get("inventory", {}), {})
+        return {who: [sum((stored.get(w[3]) or {}).get(i, 0) for i in ITEMS),
+                      (stored.get(w[3]) or {})] for who, w in wearers.items()}
+
+    def carried():
+        found = {}
+        for dat in (work / "world" / "playerdata").glob("*.dat"):
+            into = count_items(read_dat(dat).get("Inventory", []), {})
+            for i in ITEMS:
+                found[i] = found.get(i, 0) + into.get(i, 0)
+        return sum(found.values())
+
+    checks["saved"] = save(server)
+    time.sleep(2)
+    first, pockets = packed(), carried()
+    want = rounds * AMOUNT
+    data["facts"] = {"wanted_each": want, "packed": {w: n for w, (n, _) in first.items()},
+                     "in_pockets": pockets, "left_lying": left}
+    print(f"  {name}: {json.dumps(data['facts'])}", flush=True)
+    checks["every_backpack_full"] = all(n == want for n, _ in first.values())
+    checks["nothing_lost"] = sum(n for n, _ in first.values()) + pockets == want * len(wearers) \
+        or bool(left)
+    server = restart(server, args, work, out, data, "restart")
+    time.sleep(20)
+    checks["saved_again"] = save(server)
+    time.sleep(2)
+    checks["same_after_restart"] = packed() == first
+    return server
+
+
+# ---------------------------------------------------------------- claims
+
+def case_claims(server, args, work, out, data, name):
+    """Creepers and TNT in land that a player claimed, beside land that nobody did."""
+    checks = data["checks"]
+    lost = {"claimed": 0, "open": 0}
+    spots = {}
+    for a, (x, z) in enumerate(AREAS):
+        area(server, x, z, 20, "heclaim")
+        who = f"tq_hec{a}"
+        es.spawn_player(server, who, x + 8, Y + 1, z + 8, "minecraft:overworld", "creative")
+        spots[(x, z)] = "claimed" if a % 2 == 0 else "open"
+        if spots[(x, z)] == "claimed":
+            answer = server.command(f"execute as {who} at {who} run openpac-claims claim",
+                                    r"(?i)claim|unknown|incorrect|expected", 30)
+            print(f"  {name}: {who}: {answer}", flush=True)
+        server.send(f"tp {who} {x - 25} {Y + 1} {z - 25}")
+    time.sleep(3)
+    rounds = 12
+    for n in range(rounds):
+        for x, z in spots:
+            box = f"{x + 5} {Y + 1} {z + 5} {x + 11} {Y + 1} {z + 11}"
+            server.send(f"fill {box} minecraft:dirt")
+            if n % 2:
+                server.send(f"summon tnt {x + 8} {Y + 2} {z + 8} {{Fuse:30}}")
+            else:
+                server.send(f"summon creeper {x + 8} {Y + 2} {z + 8} {{ignited:1b,Fuse:30}}")
+        time.sleep(5)
+        for (x, z), kind in spots.items():
+            box = f"{x + 5} {Y + 1} {z + 5} {x + 11} {Y + 1} {z + 11}"
+            line = server.command(f"fill {box} minecraft:dirt keep", FILLED, 30) or ""
+            found = re.search(r"filled (\d+)", line)
+            lost[kind] += int(found.group(1)) if found else 0
+        sample(server, data, name)
+    data["facts"] = {"rounds": rounds, "blocks_lost": lost}
+    checks["claims_hold"] = lost["claimed"] == 0
+    checks["open_land_breaks"] = lost["open"] > 0
     return server
 
 
@@ -785,7 +928,7 @@ def case_trains(server, args, work, out, data, name):
 # ---------------------------------------------------------------- running
 
 CASES = {"kills": case_kills, "groups": case_groups, "dims": case_dims, "trains": case_trains,
-         "families": case_families}
+         "families": case_families, "backpacks": case_backpacks, "claims": case_claims}
 
 
 def new_world(args, base, mods, name):
@@ -832,6 +975,9 @@ def run_variant(name, args, base, mods):
         data["checks"]["no_worker_errors"] = not data["worker_errors"]
     else:
         ms.new_worker_errors(args, lines, name, args.case)
+    for line in [l for l in lines if re.search(r"(?i)open.?parties|xaero|OPAC", l)
+                 and re.search(r"WARN|ERROR", l)][:10]:
+        print(f"  {name}: {line[:300]}", flush=True)
     if data["mspt"]:
         data["mspt_median"] = sorted(data["mspt"])[len(data["mspt"]) // 2]
     if not all(data["checks"].values()):

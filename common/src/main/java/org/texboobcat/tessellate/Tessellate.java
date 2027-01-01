@@ -148,6 +148,12 @@ public final class Tessellate {
         java.util.List<String> targets = new java.util.ArrayList<>(java.util.List.of(COMPAT_TARGETS));
         targets.addAll(new java.util.TreeSet<>(
             org.texboobcat.tessellate.compat.SharedCollections.GUARDED.keySet()));
+        targets.addAll(org.texboobcat.tessellate.compat.PerThreadFields.OWNERS);
+        if (TessellateMixinPlugin.present("xaero/pac/common/server/core/ServerCore.class")) {
+            targets.add(net.minecraft.world.level.GameRules.class.getName());
+            targets.add(net.minecraft.world.level.block.ButtonBlock.class.getName());
+            targets.add(net.minecraft.world.level.EntityGetter.class.getName());
+        }
         for (String target : targets) {
             try {
                 Class.forName(target, false, Tessellate.class.getClassLoader());

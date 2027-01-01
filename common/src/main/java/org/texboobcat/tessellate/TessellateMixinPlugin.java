@@ -5,6 +5,7 @@ import java.util.Set;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
+import org.texboobcat.tessellate.compat.PerThreadFields;
 import org.texboobcat.tessellate.compat.SharedCollections;
 
 // Adds test-only mixins (package org.texboobcat.tessellate.mixin) when the GameTest runs ask for
@@ -53,10 +54,15 @@ public final class TessellateMixinPlugin implements IMixinConfigPlugin {
                 .anyMatch(name -> present(name.replace('.', '/') + ".class"))) {
             mixins.add("compat.SharedCollectionsMixin");
         }
+        if (present("xaero/pac/common/server/core/ServerCore.class")) {
+            mixins.add("compat.PerThreadFieldsMixin");
+            mixins.add("compat.PerThreadFieldsGameMixin");
+            mixins.add("compat.PerThreadFieldsGetterMixin");
+        }
         return mixins;
     }
 
-    private static boolean present(String classFile) {
+    public static boolean present(String classFile) {
         return TessellateMixinPlugin.class.getClassLoader().getResource(classFile) != null;
     }
 
@@ -80,6 +86,7 @@ public final class TessellateMixinPlugin implements IMixinConfigPlugin {
     }
 
     private static final String SHARED_COLLECTIONS = ".SharedCollectionsMixin";
+    private static final String PER_THREAD_FIELDS = ".PerThreadFields";
 
     // Fixes for other mods: keep the merged class so the startup report can check, once the class
     // is fully transformed, that every handler is really called (review-mt24 U1). Mixin merges a
@@ -87,6 +94,13 @@ public final class TessellateMixinPlugin implements IMixinConfigPlugin {
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName,
                           IMixinInfo mixinInfo) {
+        if (mixinClassName.contains(PER_THREAD_FIELDS)) {
+            // By now the class holds the code of every mod's mixins.
+            int uses = PerThreadFields.rewrite(targetClass);
+            recordCompatCheck(targetClassName,
+                () -> uses > 0 ? List.of() : List.of("notes kept per thread"));
+            return;
+        }
         if (mixinClassName.contains(".compat.") && !mixinClassName.endsWith(SHARED_COLLECTIONS)) {
             recordCompatTarget(targetClassName, targetClass);
         }
