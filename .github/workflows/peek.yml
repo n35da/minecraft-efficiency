@@ -22,8 +22,16 @@ jobs:
           for m in pack: shutil.copy(m,'all')
           P
           python3 p.py | tail -2
-          python3 tools/ci/thread_checks.py all
-          mkdir x; cd x
-          for j in ../all/*ophisticated*.jar; do echo "#### $j"; unzip -qo "$j"; done; find . -name "sophisticatedcore*.jar" -exec unzip -qo {} \;
-          javap -p -c net/p3pp3rf1y/sophisticatedbackpacks/backpack/BackpackStorage.class | sed -n '/ get()/,/return/p;/save(/,/return/p' | head -60
-          echo ----; javap -p -c net/p3pp3rf1y/sophisticatedstorage/block/ItemContentsStorage.class | sed -n '/ get()/,/return/p' | head -40
+          mkdir x jars; cd x
+          for j in ../all/sophisticated*.jar ../all/open-parties*.jar ../all/lootr*.jar ../all/sawmill*.jar ../all/moonlight*.jar ../all/notenoughcrashes*.jar ../all/graves*.jar ../all/CreativeCore*.jar; do unzip -qo "$j"; done; find . -name "sophisticatedcore*.jar" -exec unzip -qo {} \;
+          cat > ../q.py <<'P'
+          import subprocess,re,sys
+          for c in """net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/BackpackWrapper net/p3pp3rf1y/sophisticatedcore/settings/SettingsTemplateStorage net/p3pp3rf1y/sophisticatedcore/settings/itemdisplay/ItemDisplaySettingsCategory net/p3pp3rf1y/sophisticatedcore/upgrades/UpgradeHandler net/p3pp3rf1y/sophisticatedcore/upgrades/UpgradeHandler$UpgradeHandlerSlot net/p3pp3rf1y/sophisticatedcore/util/RecipeHelper net/p3pp3rf1y/sophisticatedstorage/block/StorageBlockEntity net/p3pp3rf1y/sophisticatedstorage/block/StorageWrapper net/zestyblaze/lootr/mixins/MixinPersistentEntitySectionManager net/mehvahdjukaar/sawmill/mixins/UnnededMixin net/mehvahdjukaar/moonlight/api/util/Utils fudge/notenoughcrashes/stacktrace/CrashUtils xaero/pac/common/event/CommonEvents xaero/pac/common/mixin/MixinFabricGameRules xaero/pac/common/server/ServerData xaero/pac/common/server/core/ServerCore xaero/pac/common/server/core/ServerCoreFabric xaero/pac/common/server/world/ServerLevelHelper xaero/pac/common/server/command/CommandRequirementHelper eu/pb4/graves/GravesMod team/creative/creativecore/CreativeFabricLoader""".split():
+              t=subprocess.run(["javap","-p","-c",c+".class"],capture_output=True,text=True).stdout.splitlines()
+              head=""
+              for i,l in enumerate(t):
+                  if re.match(r"  \S.*\(.*;$",l): head=l
+                  if re.search(r"method_18854|currentThread|getEffectiveSide:",l):
+                      print("##",c.split("/")[-1],head.strip()[:170]); print("\n".join(x.strip()[:150] for x in t[i+1:i+9]))
+          P
+          python3 ../q.py
