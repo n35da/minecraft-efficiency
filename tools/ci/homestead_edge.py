@@ -6,6 +6,8 @@ without and with Tessellate:
             Storage, Sophisticated Backpacks and Create containers; nothing may double or go missing
   groups    groups of players meet and split again and again, so regions merge and split
   dims      players, mobs and portals busy in the Overworld, the Nether and the End at once
+  trains    Create trains run to and fro between two areas while the land between them, and with it
+            the region border, comes and goes, then a restart
   families  MCA villagers marry, have children, die and move between villages, then a restart
 
 What the containers and MCA's records hold is read from the saved files, not asked from the server.
@@ -17,8 +19,10 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import time
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -562,9 +566,190 @@ def case_families(server, args, work, out, data, name):
     return server
 
 
+# ---------------------------------------------------------------- trains
+
+RAIL_X, RAIL_Z, RAIL_LENGTH, RAIL_Y = 2048, 2048, 640, Y + 12
+RAILS = [RAIL_Z + 8 + 12 * k for k in range(4)]
+
+
+def build_helper(args, mods, folder):
+    """Compiles the small mod that assembles and drives the trains (see TrainHelper.java)."""
+    folder.mkdir(parents=True, exist_ok=True)
+    path = [*args.files_from.rglob("server-intermediary.jar"),
+            *args.files_from.rglob("fabric-loader-*.jar")]
+    api = next(m for m in mods if Path(m).name.startswith("fabric-api-"))
+    with zipfile.ZipFile(api) as z:
+        for name in z.namelist():
+            if re.match(r"META-INF/jars/fabric-(api-base|lifecycle-events)[^/]*\.jar$", name):
+                inner = folder / Path(name).name
+                inner.write_bytes(z.read(name))
+                path.append(inner)
+    source = Path(__file__).resolve().parent / "train-helper" / "TrainHelper.java"
+    classes = folder / "classes"
+    javac = Path(args.java).with_name("javac")
+    subprocess.run([str(javac), "-d", str(classes), "-cp", os.pathsep.join(map(str, path)),
+                    str(source)], check=True)
+    jar = folder / "train-helper.jar"
+    with zipfile.ZipFile(jar, "w") as z:
+        z.writestr("fabric.mod.json", json.dumps({
+            "schemaVersion": 1, "id": "train_helper", "version": "1",
+            "entrypoints": {"main": ["TrainHelper"]}}))
+        for c in classes.rglob("*.class"):
+            z.write(c, c.relative_to(classes).as_posix())
+    return jar
+
+
+def tell_helper(server, line, answer, timeout=60):
+    server.drain()
+    part = server.cwd / "train-helper.part"
+    part.write_text(line + "\n")
+    os.replace(part, server.cwd / "train-helper.cmd")
+    return server.wait_for(rf"train-helper: ({answer}|failed)", timeout) or ""
+
+
+def train_reports(server):
+    """What the helper says of every train: {id: {derailed, graph, turns, waiting, x}}."""
+    server.drain()
+    (server.cwd / "train-helper.cmd").write_text("report\n")
+    out = {}
+    end = time.time() + 30
+    while time.time() < end:
+        line = server.wait_for(r"train-helper: ", 10) or ""
+        m = re.search(r"train (\S+) derailed (\w+) graph (\w+) turns (\d+) waiting (-?\d+) "
+                      r"at \((-?[\d.]+)", line)
+        if m:
+            out[m.group(1)] = {"derailed": m.group(2) == "true", "graph": m.group(3) == "true",
+                               "turns": int(m.group(4)), "waiting": int(m.group(5)),
+                               "x": float(m.group(6))}
+        if not line or "reported" in line or "failed" in line:
+            break
+    return out
+
+
+def train_cargo(world):
+    """The emeralds each saved train carries, as often as its data names them."""
+    data = read_dat(world / "data" / "create_tracks.dat").get("data", {})
+    out = []
+    for train in data.get("Trains", []):
+        items = {}
+        count_items(train, items)
+        out.append(items.get("minecraft:emerald", 0))
+    return sorted(out)
+
+
+def middle(server, action):
+    server.command(f"forceload {action} {RAIL_X + 64} {RAIL_Z} {RAIL_X + RAIL_LENGTH - 65} "
+                   f"{RAIL_Z + 63}", r"(?i)marked|unmarked|removed|forceload|chunks", 300)
+
+
+def build_trains(server, checks, data):
+    x0, y = RAIL_X, RAIL_Y
+    ends = [(x0 + 32, RAIL_Z + 32), (x0 + RAIL_LENGTH - 32, RAIL_Z + 32)]
+    for x, z in ends:
+        area(server, x, z, 45, "herail")
+    middle(server, "add")
+    wait_loaded(server, [(x0 + 64 * i + 32, RAIL_Z + 32) for i in range(RAIL_LENGTH // 64)])
+    for z in RAILS:
+        for x in range(x0, x0 + RAIL_LENGTH, 128):
+            server.command(f"fill {x} {y - 1} {z} {x + 127} {y - 1} {z} minecraft:stone", FILLED, 60)
+            server.command(f"fill {x} {y} {z} {x + 127} {y} {z} create:track[shape=xo]", FILLED, 60)
+    time.sleep(20)
+    said = []
+    for k, z in enumerate(RAILS):
+        # The station looks along +x; the train stands on the rail right behind it.
+        x = x0 + 8
+        for block in (
+                f"{x} {y} {z + 3} create:track_station"
+                "{TargetTrack:{X:0,Y:0,Z:-3},TargetDirection:1b}",
+                *[f"{x + 1 + i} {y + 2} {z} minecraft:slime_block" for i in range(6)],
+                f"{x + 1} {y + 1} {z} create:small_bogey[axis=x]",
+                f"{x + 6} {y + 1} {z} create:small_bogey[axis=x]",
+                f"{x + 6} {y + 3} {z} create:controls[facing=east]",
+                f"{x + 1} {y + 3} {z} create:controls[facing=west]",
+                f"{x + 3} {y + 3} {z} minecraft:barrel"
+                f"{{Items:[{{Slot:0b,id:\"minecraft:emerald\",Count:{10 + k}b}}]}}"):
+            line = server.command(f"setblock {block}", r"(?i)changed the block|could not|unknown|"
+                                  r"expected|invalid", 30)
+            if "changed the block" not in (line or "").lower():
+                said.append(f"{block}: {line}")
+        time.sleep(4)
+        said.append(tell_helper(server, f"assemble {x} {y} {z + 3}", "assembled"))
+    data["built"] = said
+    print("  " + "\n  ".join(said), flush=True)
+    checks["trains_assembled"] = sum("assembled 1 " in l for l in said) == len(RAILS)
+
+
+def case_trains(server, args, work, out, data, name):
+    checks = data["checks"]
+    build_trains(server, checks, data)
+    if not checks["trains_assembled"]:
+        return server
+    mobs = es.count(server, "@e[tag=herail]")
+    save(server)
+    cargo = train_cargo(work / "world")
+    tell_helper(server, "drive", "driving")
+    end = time.time() + args.seconds
+    answered, loaded, trouble, turn = True, True, [], 0
+    while answered and time.time() < end and server.alive():
+        turn += 1
+        if turn % 3 == 0:  # the land between the two areas goes and comes back
+            loaded = not loaded
+            middle(server, "add" if loaded else "remove")
+        for _ in range(3):
+            answered = answered and sample(server, data, name)
+            time.sleep(4)
+        trains = train_reports(server)
+        trouble += [f"turn {turn}: {t} {r}" for t, r in trains.items()
+                    if r["derailed"] or not r["graph"]]
+        if len(trains) != len(RAILS):
+            trouble.append(f"turn {turn}: {len(trains)} trains")
+    checks["answers_while_running"] = answered and server.alive()
+    if not checks["answers_while_running"]:
+        es.hang_dump(server, args, out, name)
+        return server
+    if not loaded:
+        middle(server, "add")
+    time.sleep(15)
+    trains = train_reports(server)
+    save(server)
+    data["facts"] = {"turns": sorted(r["turns"] for r in trains.values()), "trouble": trouble[:10],
+                     "cargo": cargo, "cargo_after": train_cargo(work / "world"),
+                     "carriages": es.count(server, "@e[type=create:carriage_contraption]"),
+                     "mobs": [mobs, es.count(server, "@e[tag=herail]")]}
+    facts = data["facts"]
+    checks["trains_ran"] = len(trains) == len(RAILS) and all(
+        r["turns"] >= 2 for r in trains.values())
+    checks["no_train_derailed_or_lost"] = not trouble
+    checks["cargo_kept"] = bool(cargo) and all(cargo) and facts["cargo_after"] == cargo
+    checks["one_carriage_each"] = facts["carriages"] == len(RAILS)
+    checks["no_mob_lost_or_doubled"] = facts["mobs"][1] == mobs
+    if name == "mod":
+        seen = [r for r in data.get("regions", []) if r]
+        facts["regions"] = [min(seen), max(seen)] if seen else None
+        checks["regions_merged_and_split"] = bool(seen) and max(seen) > min(seen)
+    server = restart(server, args, work, out, data, "restart")
+    wait_loaded(server, [(RAIL_X + 64 * i + 32, RAIL_Z + 32) for i in range(RAIL_LENGTH // 64)])
+    time.sleep(15)
+    tell_helper(server, "drive", "driving")
+    time.sleep(90)
+    trains = train_reports(server)
+    save(server)
+    facts["after_restart"] = {
+        "turns": sorted(r["turns"] for r in trains.values()),
+        "derailed": sum(r["derailed"] or not r["graph"] for r in trains.values()),
+        "cargo": train_cargo(work / "world"),
+        "carriages": es.count(server, "@e[type=create:carriage_contraption]")}
+    again = facts["after_restart"]
+    checks["same_trains_after_restart"] = (
+        len(trains) == len(RAILS) and not again["derailed"] and again["cargo"] == cargo
+        and again["carriages"] == len(RAILS) and all(again["turns"]))
+    return server
+
+
 # ---------------------------------------------------------------- running
 
-CASES = {"kills": case_kills, "groups": case_groups, "dims": case_dims, "families": case_families}
+CASES = {"kills": case_kills, "groups": case_groups, "dims": case_dims, "trains": case_trains,
+         "families": case_families}
 
 
 def new_world(args, base, mods, name):
@@ -647,6 +832,8 @@ def main():
     args.launcher_path = base / "fabric-server-launch.jar"
     args.files_from = base / "server-cache"
     args.pack_format = es.data_pack_format(args.files_from)
+    if args.case == "trains":
+        mods.append(build_helper(args, mods, Path(args.workdir) / "train-helper"))
     results = []
     for name in args.variants.split(","):
         jars = mods + ([Path(args.mod_jar)] if name == "mod" else [])

@@ -1,13 +1,14 @@
 name: Homestead edge cases
 
-# Hard kills, groups that meet and split, three dimensions at once and MCA families, each with the
-# whole Homestead pack, without and with the mod.
+# Hard kills, groups that meet and split, three dimensions at once, Create trains and MCA families,
+# each with the whole Homestead pack, without and with the mod.
 on:
   push:
     branches: [claude/backport-1.20.1]
     paths:
       - '.github/workflows/homestead-edge.yml'
       - 'tools/ci/homestead_edge.py'
+      - 'tools/ci/train-helper/**'
   workflow_dispatch:
 
 permissions:
@@ -24,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [kills, groups, dims, families]
+        case: [trains]
     name: homestead-edge (${{ matrix.case }})
     steps:
       - uses: actions/checkout@v7

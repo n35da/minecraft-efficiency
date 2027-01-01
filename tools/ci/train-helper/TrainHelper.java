@@ -1,0 +1,155 @@
+import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.class_2338;
+import net.minecraft.class_2586;
+import net.minecraft.server.MinecraftServer;
+
+/**
+ * Only for homestead_edge.py: no command of Create's can assemble a train or drive one without a
+ * player's screen. Reads train-helper.cmd in the server's folder ("assemble x y z", "drive",
+ * "report") and answers on the console. A driven train turns round whenever its track ends.
+ * Compiled against the server's own (intermediary) class names.
+ */
+public class TrainHelper implements ModInitializer {
+    private static final Path COMMAND = Path.of("train-helper.cmd");
+    private static final double SPEED = 0.9;
+
+    private static final class Drive {
+        private int direction = 1;
+        private int turns;
+        private int sinceTurn;
+    }
+
+    private static final Map<UUID, Drive> DRIVES = new HashMap<>();
+    private static boolean driving;
+    private static int ticks;
+
+    @Override
+    public void onInitialize() {
+        ServerTickEvents.END_SERVER_TICK.register(TrainHelper::tick);
+    }
+
+    private static void tick(MinecraftServer server) {
+        try {
+            if (++ticks % 5 == 0 && Files.exists(COMMAND)) {
+                List<String> lines = Files.readAllLines(COMMAND);
+                Files.delete(COMMAND);
+                for (String line : lines) {
+                    run(server, line.trim().split(" "));
+                }
+            }
+            if (driving) {
+                for (Object train : trains()) {
+                    drive(train);
+                }
+            }
+        } catch (IOException | ReflectiveOperationException e) {
+            say("failed: " + e + (e instanceof InvocationTargetException ? " " + e.getCause() : ""));
+            driving = false;
+        }
+    }
+
+    private static void run(MinecraftServer server, String[] words)
+            throws ReflectiveOperationException {
+        switch (words[0]) {
+            case "assemble" -> {
+                class_2338 pos = new class_2338(Integer.parseInt(words[1]),
+                        Integer.parseInt(words[2]), Integer.parseInt(words[3]));
+                class_2586 station = server.method_30002().method_8321(pos);
+                int before = trains().size();
+                call(station, "assemble", new UUID(1, 2));
+                Object problem = get(station, "lastException");
+                say("assembled " + (trains().size() - before) + " " + pos + " problem "
+                        + (problem == null ? "none" : get(problem, "component")));
+            }
+            case "drive" -> {
+                driving = true;
+                say("driving " + trains().size());
+            }
+            case "report" -> {
+                for (Object train : trains()) {
+                    report(train);
+                }
+                say("reported " + trains().size());
+            }
+            default -> say("unknown " + words[0]);
+        }
+    }
+
+    private static void drive(Object train) throws ReflectiveOperationException {
+        Drive drive = DRIVES.computeIfAbsent((UUID) get(train, "id"), id -> new Drive());
+        drive.sinceTurn++;
+        if (get(train, "currentStation") != null) {
+            call(train, "leaveStation");
+        }
+        if (((Double) get(train, "speed")) == 0 && drive.sinceTurn > 40) {
+            drive.direction = -drive.direction;
+            drive.turns++;
+            drive.sinceTurn = 0;
+        }
+        set(train, "speed", drive.direction * SPEED);
+        set(train, "manualTick", true);
+    }
+
+    private static void report(Object train) throws ReflectiveOperationException {
+        Object graph = get(train, "graph");
+        Object carriage = ((List<?>) get(train, "carriages")).get(0);
+        Object point = call(carriage, "getLeadingPoint");
+        Drive drive = DRIVES.getOrDefault((UUID) get(train, "id"), new Drive());
+        say("train " + get(train, "id") + " derailed " + get(train, "derailed")
+                + " graph " + (graph != null) + " turns " + drive.turns
+                + " waiting " + get(train, "carriageWaitingForChunks")
+                + " at " + (graph == null ? "nowhere" : call(point, "getPosition", graph)));
+    }
+
+    private static List<Object> trains() throws ReflectiveOperationException {
+        Object railways = Class.forName("com.simibubi.create.Create").getField("RAILWAYS").get(null);
+        return new ArrayList<>(((Map<?, ?>) get(railways, "trains")).values());
+    }
+
+    private static Field field(Object o, String name) throws NoSuchFieldException {
+        for (Class<?> c = o.getClass(); c != null; c = c.getSuperclass()) {
+            for (Field f : c.getDeclaredFields()) {
+                if (f.getName().equals(name)) {
+                    f.setAccessible(true);
+                    return f;
+                }
+            }
+        }
+        throw new NoSuchFieldException(name);
+    }
+
+    private static Object get(Object o, String name) throws ReflectiveOperationException {
+        return field(o, name).get(o);
+    }
+
+    private static void set(Object o, String name, Object value)
+            throws ReflectiveOperationException {
+        field(o, name).set(o, value);
+    }
+
+    private static Object call(Object o, String name, Object... args)
+            throws ReflectiveOperationException {
+        for (Method m : o.getClass().getMethods()) {
+            if (m.getName().equals(name) && m.getParameterCount() == args.length) {
+                return m.invoke(o, args);
+            }
+        }
+        throw new NoSuchMethodException(name);
+    }
+
+    private static void say(String text) {
+        System.out.println("train-helper: " + text);
+    }
+}
