@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [claims]
+        case: [kills, backpacks]
     name: homestead-edge (${{ matrix.case }})
     steps:
       - uses: actions/checkout@v7

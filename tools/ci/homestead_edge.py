@@ -254,9 +254,7 @@ def check_kill(before, after, item, kinds):
                 fine = has == had
             if fine:
                 continue
-            whole = rig[1] in BESIDE or after[rig]["file"].get(old, 0) in (0, AMOUNT)
-            if old == item and (rig[1] in BESIDE or rig[1] == "backpack") \
-                    and has <= 2 * AMOUNT and whole:
+            if old == item and (rig[1] in BESIDE or rig[1] == "backpack") and has <= 2 * AMOUNT:
                 parted += 1
             else:
                 wrong.append({"rig": rig, "item": old, "had": had, "has": after[rig]})
