@@ -22,7 +22,7 @@ jobs:
           for m in pack: shutil.copy(m,'all')
           P
           python3 p.py | tail -2
-          find pack -path "*claims*" | head; for f in $(find pack -name "*openpartiesandclaims*.toml"); do echo "#### $f"; grep -vE '^\s*#|^\s*$' $f | head -60; done
+          find pack -path "*claims*" | head; for f in $(find pack -name "*openpartiesandclaims*.toml"); do echo "#### $f"; grep -vE '^\s*#|^\s*$' $f | sed -n '/claims\]/,/^$/p' | cut -c1-160 | head -40; done
           cat > q.py <<'P'
           import subprocess,re,sys,glob,json,zipfile,io,tempfile,concurrent.futures as f,collections
           from pathlib import Path
@@ -59,9 +59,9 @@ jobs:
                       if "static {};" in l: m="<clinit>"
                       if re.search(r"^\s+(value|targets)=\[",l) and cls not in ann: ann[cls]=l.strip()
                       if m in("<init>","<clinit>",cls.split("/")[-1]): continue
-                      h=re.search(r"putfield .*// Field (\w+):(\S+)",l)
+                      h=re.search(r"putfield .*// Field ([\w$]+):(\S+)",l)
                       if h: own[cls].add(h.group(1)+":"+h.group(2)[:60]+" in "+m)
-                      h=re.search(r"putstatic .*// Field (?:([\w/$]+)\.)?(\w+):(\S+)",l)
+                      h=re.search(r"putstatic .*// Field (?:([\w/$]+)\.)?([\w$]+):(\S+)",l)
                       if h: stat[cls].add((h.group(1)+"." if h.group(1) else "")+h.group(2)+":"+h.group(3)[:60]+" in "+m)
                   for c,a in ann.items():
                       hit=[v for k,v in SHARED.items() if re.search(r"(class_|/)"+k.split("/")[-1]+r"\b|"+re.escape(k)+";",a)]
