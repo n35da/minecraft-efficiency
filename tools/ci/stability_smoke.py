@@ -335,7 +335,8 @@ def phase_village(server, args, data, compare):
     summon_villagers(server, x, z)
     time.sleep(5)
     data["villagers_placed"] = es.count(server, "@e[tag=stvil]")
-    # Read once before any can find a job, so a selector that matches nothing cannot pass.
+    # Read once before all have a job, so a selector that matches nothing cannot pass. With the
+    # job sites near, a few are quicker than this.
     jobless = "@e[tag=stvil,nbt={VillagerData:{profession:\"minecraft:none\"}}]"
     data["unemployed_at_start"] = es.count(server, jobless)
     answered = True
@@ -352,7 +353,7 @@ def phase_village(server, args, data, compare):
     left = es.count(server, "@e[tag=stvil]")
     data["village"] = {"placed": data["villagers_placed"], "left": left,
                        "unemployed_at_start": data["unemployed_at_start"], "unemployed": unemployed}
-    data["checks"]["job_selector_works"] = data["unemployed_at_start"] == 12
+    data["checks"]["job_selector_works"] = (data["unemployed_at_start"] or 0) > 0
     compare["all_villagers_employed"] = unemployed == 0
     data["checks"]["answers_with_villagers"] = answered and server.alive()
     data["checks"]["villagers_kept"] = left == 12
