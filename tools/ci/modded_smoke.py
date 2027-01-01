@@ -486,6 +486,42 @@ def usable_jars(args, base, base_mods, jars, label):
     return jars, dropped
 
 
+def prepare_mods(args):
+    """Downloads the server, the base mods and the pack's. Returns (base folder, base mods, pack)."""
+    pack = []
+    if args.pack:
+        folder = Path(args.workdir) / "pack"
+        pack, args.overlay, loader = fetch_pack(args.pack, args.mc, folder)
+        args.loader = loader or args.loader
+        for spec in [s.strip() for s in args.pack_add.split(",") if s.strip()]:
+            slug, _, number = spec.partition("@")
+            version, file = pick_version(slug, number, args.mc)
+            print(f"== added {slug} {version['version_number']} {file['filename']}", flush=True)
+            pack.append(ps.fetch_listed(file, folder / file["filename"]))
+    base, base_mods = ps.prepare_base(args)
+    if args.newest_fabric_api:
+        # Content mods often need a newer Fabric API than the one the build pins; a modded server
+        # would run the newest, so test Tessellate against that.
+        found, missing, log = [], [], []
+        resolve("fabric-api", args.mc, set(), found, missing, log)
+        if found:
+            newest = ps.fetch(found[0]["url"], base / "modrinth" / found[0]["file"])
+            base_mods = [m for m in base_mods if not Path(m).name.startswith("fabric-api-")]
+            base_mods.append(newest)
+            print(f"== Fabric API for the mod sets: {log[0]}", flush=True)
+        else:
+            print(f"== newest Fabric API not found ({missing}); keeping {args.fabric_api}")
+    return base, base_mods, pack
+
+
+def prepare_pack(args):
+    """(base folder, mods) of a server with the pack and Carpet but without Tessellate."""
+    args.newest_fabric_api = True
+    base, base_mods, pack = prepare_mods(args)
+    ids = {mod_id(j) for j in pack}
+    return base, [m for m in base_mods if mod_id(m) not in ids] + [Path(args.carpet)] + pack
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--workdir", default="build/modded-smoke")
@@ -521,29 +557,7 @@ def main():
     args.java = str(Path(args.java).resolve()) if os.sep in args.java else args.java
     args.pause_seconds = 0
 
-    pack = []
-    if args.pack:
-        folder = Path(args.workdir) / "pack"
-        pack, args.overlay, loader = fetch_pack(args.pack, args.mc, folder)
-        args.loader = loader or args.loader
-        for spec in [s.strip() for s in args.pack_add.split(",") if s.strip()]:
-            slug, _, number = spec.partition("@")
-            version, file = pick_version(slug, number, args.mc)
-            print(f"== added {slug} {version['version_number']} {file['filename']}", flush=True)
-            pack.append(ps.fetch_listed(file, folder / file["filename"]))
-    base, base_mods = ps.prepare_base(args)
-    if args.newest_fabric_api:
-        # Content mods often need a newer Fabric API than the one the build pins; a modded server
-        # would run the newest, so test Tessellate against that.
-        found, missing, log = [], [], []
-        resolve("fabric-api", args.mc, set(), found, missing, log)
-        if found:
-            newest = ps.fetch(found[0]["url"], base / "modrinth" / found[0]["file"])
-            base_mods = [m for m in base_mods if not Path(m).name.startswith("fabric-api-")]
-            base_mods.append(newest)
-            print(f"== Fabric API for the mod sets: {log[0]}", flush=True)
-        else:
-            print(f"== newest Fabric API not found ({missing}); keeping {args.fabric_api}")
+    base, base_mods, pack = prepare_mods(args)
     results, resolution = [], {}
     if pack:
         ids = {mod_id(j) for j in pack}
