@@ -3843,3 +3843,118 @@ python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json 
   ]
 }
 ```
+
+### q67-1201-mt24-and-soak (runner, Homestead on 1.20.1)
+A new build that works correctly with more of Homestead's mods: backpacks filled by hoppers, land
+claims, and explosions in two regions at once. Three short runs show that its speed is the same as
+mt.23's. The 90-minute run repeats the soak on 6 cores, 12 threads and a 6 GB heap, because q66's
+heap was still growing at its end. Mod only, with the two Java options.
+
+No setup and nothing to download except the build. In the folder that holds `repo`, `repo-1201`
+and `1201`:
+
+```
+git -C repo pull
+git -C repo-1201 fetch origin claude/backport-1.20.1
+git -C repo-1201 checkout --detach 810ddcb8358b4fd98905036cc30cb33c326192fa
+python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json --entry q67
+```
+
+- About 2 hours 40 minutes. No game open, and other programs on 3 of the 16 threads or fewer. If a
+  game opens during the 90-minute run, let the run go on and note the time: it still tests
+  stability.
+- If a server freezes, runs out of memory or a stop hangs, let the script end it, and go on with the
+  next run.
+- Push what the script wrote to `results/q67`, nothing more is needed.
+
+```runner
+{
+  "builds": {
+    "mt24": {
+      "run": 53084548085,
+      "artifact": "tessellate-1.20.1-810ddcb8358b4fd98905036cc30cb33c326192fa",
+      "jar": "tessellate-fabric-1.3.0+1.20.1-mt.24.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-spread",
+      "build": "mt24",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "2-travel",
+      "build": "mt24",
+      "bench": [
+        "--scenarios",
+        "travel",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--travel-loaded",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "3-crowded",
+      "build": "mt24",
+      "bench": [
+        "--scenarios",
+        "crowded",
+        "--variants",
+        "mod",
+        "--measure",
+        "300",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "4-spread-six-cores-soak",
+      "build": "mt24",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "5400",
+        "--sprint",
+        "0",
+        "--cpus",
+        "12",
+        "--xmx",
+        "6G",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    }
+  ]
+}
+```
