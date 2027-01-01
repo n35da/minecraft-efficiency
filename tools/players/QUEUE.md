@@ -4125,3 +4125,155 @@ python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json 
   ]
 }
 ```
+
+### q69-1201-mt24-against-mt23 (runner, Homestead on 1.20.1)
+Is mt.24 slower with players spread out? q67 and q68 measured 37.3, 40.1 and 40.4 ms for it, where
+mt.23 had 35.6 and 36.7, but the PC was not equally quiet. Three runs of each build in turns, the
+way PASS-CRITERIA.md compares builds. Mod only, with the two Java options.
+
+No setup and nothing to download except the two builds. In the folder that holds `repo`, `repo-1201`
+and `1201`:
+
+```
+git -C repo pull
+git -C repo-1201 fetch origin claude/backport-1.20.1
+git -C repo-1201 checkout --detach 810ddcb8358b4fd98905036cc30cb33c326192fa
+python repo-1201/tools/players/run_entry.py --config 1201/runner-homestead.json --entry q69
+```
+
+- About 1 hour 25 minutes. No game open. Before the first run, look at the load of every program,
+  the protected ones too: if they use more than 1 of the 16 threads, wait up to 30 minutes for the
+  PC to get quiet, then start anyway. Only look, and change no Windows setting.
+- If a server freezes, runs out of memory or a stop hangs, let the script end it, and go on with the
+  next run.
+- Note each run's load of the other programs, as in q68.
+- Push what the script wrote to `results/q69`, nothing more is needed.
+
+```runner
+{
+  "builds": {
+    "mt23": {
+      "run": 53035488071,
+      "artifact": "tessellate-1.20.1-518647ef0a97c70ec1cd470c541f6dda950a9657",
+      "jar": "tessellate-fabric-1.3.0+1.20.1-mt.23.jar",
+      "sha256": null
+    },
+    "mt24": {
+      "run": 53084548085,
+      "artifact": "tessellate-1.20.1-810ddcb8358b4fd98905036cc30cb33c326192fa",
+      "jar": "tessellate-fabric-1.3.0+1.20.1-mt.24.jar",
+      "sha256": null
+    }
+  },
+  "runs": [
+    {
+      "name": "1-spread-mt23",
+      "build": "mt23",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "2-spread-mt24",
+      "build": "mt24",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "3-spread-mt24",
+      "build": "mt24",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "4-spread-mt23",
+      "build": "mt23",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "5-spread-mt23",
+      "build": "mt23",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    },
+    {
+      "name": "6-spread-mt24",
+      "build": "mt24",
+      "bench": [
+        "--scenarios",
+        "spread",
+        "--variants",
+        "mod",
+        "--measure",
+        "600",
+        "--sprint",
+        "0",
+        "--tessellate-set",
+        "regions.adaptiveThrottling=false",
+        "--jvm=-XX:G1HeapRegionSize=8M",
+        "--jvm=-XX:GCLockerRetryAllocationCount=100"
+      ]
+    }
+  ]
+}
+```
