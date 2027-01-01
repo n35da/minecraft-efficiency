@@ -76,6 +76,27 @@ def make_land(server, x1, z1, x2, z2):
             server.command(f"forceload remove {box}", r"(?i)unmarked|removed|forceload|chunks", 60)
 
 
+def pregenerate(server, spots, radius=192):
+    """The same with the pack's own Chunky, for land in any dimension: it asks for the land without
+    waiting for it, where a forceload of new land in the Nether stood the server still for good."""
+    made = 0
+    for dim, x, z in spots:
+        log = Path(server.log.name)
+        before = len(re.findall(r"Task finished for", log.read_text(errors="replace")))
+        server.command(f"chunky world {dim}", r"(?i)world", 30)
+        server.command(f"chunky center {x} {z}", r"(?i)center", 30)
+        server.command(f"chunky radius {radius}", r"(?i)radius", 30)
+        server.command("chunky start", r"(?i)task started|started|already", 60)
+        end = time.time() + 900
+        while time.time() < end and server.alive():
+            time.sleep(3)
+            server.log.flush()
+            if len(re.findall(r"Task finished for", log.read_text(errors="replace"))) > before:
+                made += 1
+                break
+    return made
+
+
 def save(server):
     return server.command("save-all flush", r"Saved the game", 300) is not None
 
@@ -548,9 +569,13 @@ def box_in(server, dim, x, z):
 
 def case_dims(server, args, work, out, data, name):
     checks = data["checks"]
+    px, pz = es.ZONES["portal"]
+    land = [(d, x, z) for d, spots in DIM_SPOTS.items() for x, z in spots]
+    land += [("minecraft:overworld", px, pz), ("minecraft:the_nether", *es.NETHER_DEST),
+             ("minecraft:the_end", 50, 0)]
+    checks["land_made"] = pregenerate(server, land) == len(land)
     heights = {(d, x, z): box_in(server, d, x, z) for d, spots in DIM_SPOTS.items()
                for x, z in spots}
-    px, pz = es.ZONES["portal"]
     server.command(f"forceload add {px - 32} {pz - 32} {px + 31} {pz + 31}",
                    r"(?i)marked|forceload|chunks", 300)
     wait_loaded(server, [(px, pz)])
@@ -756,7 +781,8 @@ def build_helper(args, mods, folder):
     """Compiles the small mod that assembles and drives the trains (see TrainHelper.java)."""
     folder.mkdir(parents=True, exist_ok=True)
     path = [*args.files_from.rglob("server-intermediary.jar"),
-            *args.files_from.rglob("fabric-loader-*.jar")]
+            *args.files_from.rglob("fabric-loader-*.jar"),
+            *args.files_from.rglob("brigadier-*.jar")]
     api = next(m for m in mods if Path(m).name.startswith("fabric-api-"))
     with zipfile.ZipFile(api) as z:
         for name in z.namelist():
