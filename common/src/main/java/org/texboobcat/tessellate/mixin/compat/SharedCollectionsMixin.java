@@ -45,6 +45,7 @@ import org.spongepowered.asm.mixin.Pseudo;
     "xaero.pac.common.server.claims.protection.cache.TickCachedPlayerGroupCheck",
     "xaero.pac.common.server.player.config.PlayerConfigManager",
     "xaero.pac.common.claims.player.PlayerClaimInfoManager",
+    "xaero.pac.common.claims.ClaimsManager",
     "net.jmb19905.niftycarts.util.NiftyWorld",
     "net.astralya.hexalia.block.entity.custom.WindsongBlockEntity",
     "net.astralya.hexalia.event.SagePendantEvents",

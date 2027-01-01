@@ -458,6 +458,10 @@ def case_claims(server, args, work, out, data, name):
             lost[kind] += int(found.group(1)) if found else 0
         sample(server, data, name)
     data["facts"] = {"rounds": rounds, "blocks_lost": lost}
+    save(server)
+    data["facts"]["claim_files"] = [
+        f"{f.relative_to(work)} {f.stat().st_size}" for f in (work / "world").rglob("*")
+        if f.is_file() and "claims" in str(f.relative_to(work))][:20]
     checks["claims_hold"] = lost["claimed"] == 0
     checks["open_land_breaks"] = lost["open"] > 0
     return server
@@ -972,8 +976,8 @@ def run_variant(name, args, base, mods):
         data["checks"]["no_worker_errors"] = not data["worker_errors"]
     else:
         ms.new_worker_errors(args, lines, name, args.case)
-    for line in [l for l in lines if re.search(r"(?i)open.?parties|xaero|OPAC", l)
-                 and re.search(r"WARN|ERROR", l)][:10]:
+    for line in [l for l in lines if re.search(r"(?i)open.?parties|xaero|OPAC|helper: answer", l)
+                 and re.search(r"WARN|ERROR|answer", l) and "class_339" not in l][:15]:
         print(f"  {name}: {line[:300]}", flush=True)
     if data["mspt"]:
         data["mspt_median"] = sorted(data["mspt"])[len(data["mspt"]) // 2]

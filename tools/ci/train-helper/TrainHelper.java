@@ -11,7 +11,9 @@ import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.class_2165;
 import net.minecraft.class_2338;
+import net.minecraft.class_2561;
 import net.minecraft.class_2586;
 import net.minecraft.class_3222;
 import net.minecraft.server.MinecraftServer;
@@ -88,10 +90,34 @@ public class TrainHelper implements ModInitializer {
                 // For commands that the console may not run, not even with "execute as".
                 class_3222 player = server.method_3760().method_14566(words[1]);
                 String command = String.join(" ", List.of(words).subList(2, words.length));
-                server.method_3734().method_44252(player.method_5671(), command);
+                server.method_3734().method_44252(player.method_5671().method_36321(new Answers()),
+                        command);
                 say("ran for " + words[1] + ": " + command);
             }
             default -> say("unknown " + words[0]);
+        }
+    }
+
+    /** Shows on the console what a command tells its player. */
+    private static final class Answers implements class_2165 {
+        @Override
+        public void method_43496(class_2561 text) {
+            say("answer: " + text.getString());
+        }
+
+        @Override
+        public boolean method_9200() {
+            return true;
+        }
+
+        @Override
+        public boolean method_9202() {
+            return true;
+        }
+
+        @Override
+        public boolean method_9201() {
+            return false;
         }
     }
 

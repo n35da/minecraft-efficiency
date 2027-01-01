@@ -110,6 +110,7 @@ public final class SharedCollections {
         "xaero.pac.common.server.player.config.PlayerConfigManager",
             List.of("configs", "getConfig()"),
         "xaero.pac.common.claims.player.PlayerClaimInfoManager", List.of("getInfo()"),
+        "xaero.pac.common.claims.ClaimsManager", List.of("dimensions", "ensureDimension()"),
         "net.jmb19905.niftycarts.util.NiftyWorld", List.of("pulling"),
         "net.astralya.hexalia.block.entity.custom.WindsongBlockEntity",
             List.of("DETACHED_BARRIERS"),
