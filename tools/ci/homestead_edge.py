@@ -60,6 +60,19 @@ def wait_loaded(server, spots, dim="minecraft:overworld", timeout=300):
     return not left
 
 
+def make_land(server, x1, z1, x2, z2):
+    """Generates land in squares before the test, so that no player is sent where the server must
+    first make it: a teleport there stands the whole server still, with or without the mod."""
+    for x in range(x1, x2, 256):
+        for z in range(z1, z2, 256):
+            box = f"{x} {z} {min(x + 255, x2 - 1)} {min(z + 255, z2 - 1)}"
+            server.command(f"forceload add {box}", r"(?i)marked|forceload|chunks", 300)
+            probes = [(min(x + 32 + 64 * i, x2 - 32), min(z + 32 + 64 * j, z2 - 32))
+                      for i in range(4) for j in range(4)]
+            wait_loaded(server, sorted(set(probes)), timeout=600)
+            server.command(f"forceload remove {box}", r"(?i)unmarked|removed|forceload|chunks", 60)
+
+
 def save(server):
     return server.command("save-all flush", r"Saved the game", 300) is not None
 
@@ -290,11 +303,12 @@ def case_kills(server, args, work, out, data, name):
 
 # ---------------------------------------------------------------- groups
 
-HOMES = [(-384, -384), (384, -384), (-384, 384), (384, 384)]
+HOMES = [(-320, -320), (320, -320), (-320, 320), (320, 320)]
 
 
 def case_groups(server, args, work, out, data, name):
     checks = data["checks"]
+    make_land(server, -352, -352, 352, 352)
     for x, z in [*HOMES, (0, 0)]:
         area(server, x, z, 45, "hegroup")
     names = players(server, HOMES, 3, "he_g")
@@ -306,7 +320,7 @@ def case_groups(server, args, work, out, data, name):
     end = time.time() + args.seconds
     while answered and time.time() < end and server.alive():
         # All four meet in the middle, then two and two, then everyone is home again.
-        targets = [(0, 0)] * 4 if meetings % 2 == 0 else [(0, -384), (0, -384), (0, 384), (0, 384)]
+        targets = [(0, 0)] * 4 if meetings % 2 == 0 else [(0, -320), (0, -320), (0, 320), (0, 320)]
         path = [k / steps for k in range(1, steps + 1)]
         for part in [*path, *([1] * 4), *reversed(path), 0, 0, 0]:
             for g, ((hx, hz), (tx, tz)) in enumerate(zip(HOMES, targets)):
@@ -846,7 +860,7 @@ def main():
               f"{json.dumps(r.get('facts'), default=str)}", flush=True)
         if r["variant"] == "mod":
             failed = bad
-            for key in ("tessellate_problems", "worker_errors"):
+            for key in ("tessellate_problems", "worker_errors", "lithium_unknown_options"):
                 if r.get(key):
                     print(f"   {key}: {json.dumps(r[key][:8])[:3000]}")
     return 1 if failed else 0
