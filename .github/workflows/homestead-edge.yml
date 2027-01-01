@@ -4,7 +4,7 @@ name: Homestead edge cases
 # each with the whole Homestead pack, without and with the mod.
 on:
   push:
-    branches: [claude/backport-1.20.1]
+    branches: [claude/peek-tmp]
     paths:
       - '.github/workflows/homestead-edge.yml'
       - 'tools/ci/homestead_edge.py'
@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [kills, groups, dims, trains, families, backpacks, claims, badstop]
+        case: [shared]
     name: homestead-edge (${{ matrix.case }})
     steps:
       - uses: actions/checkout@v7

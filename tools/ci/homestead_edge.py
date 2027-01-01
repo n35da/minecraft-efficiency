@@ -988,8 +988,80 @@ def case_badstop(server, args, work, out, data, name):
     return server
 
 
-CASES = {"kills": case_kills, "badstop": case_badstop, "groups": case_groups,
-         "dims": case_dims, "trains": case_trains,
+# ---------------------------------------------------------------- what a whole level shares
+
+def graves(world):
+    """How many graves the world has on disk, and the diamonds in them."""
+    found, diamonds = 0, 0
+    for dat in (world / "data").glob("*.dat"):
+        for entry in find_dicts(read_dat(dat), ("GameProfile", "Items")):
+            found += 1
+            diamonds += sum(i["Count"] for i in find_dicts(entry["Items"], ("id", "Count"))
+                            if i["id"] == "minecraft:diamond")
+    return {"graves": found, "diamonds": diamonds}
+
+
+def receivers_lit(server, on):
+    return [(x, z) for x, z in AREAS if not es.test(
+        server, f"block {x + 4} {Y + 1} {z} wirelessredstone:redstone_receiver[powered={on}]")]
+
+
+def case_shared(server, args, work, out, data, name):
+    """All areas at once change what one object keeps for the level: wireless redstone on one
+    frequency, switched by a clock in each area, and the graves of players who die together."""
+    checks = data["checks"]
+    for x, z in AREAS:
+        area(server, x, z, 5, "heshared")
+        for kind, dx in (("receiver", 4), ("transmitter", 0)):
+            server.command(f"setblock {x + dx} {Y + 1} {z} wirelessredstone:redstone_{kind}"
+                           "{frequency:7}", r"(?i)changed|could not|unknown", 30)
+    dark = receivers_lit(server, "false")
+    # Two observers that watch each other switch the transmitter behind the first all the time.
+    for x, z in AREAS:
+        server.send(f"setblock {x + 1} {Y + 1} {z} minecraft:observer[facing=east]")
+        server.send(f"setblock {x + 2} {Y + 1} {z} minecraft:observer[facing=west]")
+    server.send("gamerule keepInventory false")
+    died, rounds = 0, 4
+    for n in range(rounds):
+        names = [f"he_s{n}{a}{j}" for a in range(len(AREAS)) for j in range(3)]
+        for i, who in enumerate(names):
+            x, z = AREAS[i // 3]
+            es.spawn_player(server, who, x + 10 + 6 * (i % 3), Y + 1, z - 20 + 10 * n,
+                            "minecraft:overworld", "survival")
+            server.send(f"give {who} minecraft:diamond 32")
+        sample(server, data, name)
+        server.send("execute as @a[name=!Server] at @s run tp @s ~ ~120 ~")
+        end = time.time() + 60
+        while time.time() < end and es.count(server, "@a[gamemode=survival]"):
+            time.sleep(2)
+        died += len(names)
+    sample(server, data, name)
+    for x, z in AREAS:  # the clocks stop with every transmitter on, and then with all off
+        server.send(f"setblock {x + 2} {Y + 1} {z} minecraft:air")
+        server.send(f"setblock {x + 1} {Y + 1} {z} minecraft:redstone_block")
+    time.sleep(3)
+    not_lit = receivers_lit(server, "true")
+    for x, z in AREAS[1:]:
+        server.send(f"setblock {x + 1} {Y + 1} {z} minecraft:air")
+    time.sleep(3)
+    not_lit_by_one = receivers_lit(server, "true")
+    server.send(f"setblock {AREAS[0][0] + 1} {Y + 1} {AREAS[0][1]} minecraft:air")
+    time.sleep(3)
+    still_lit = receivers_lit(server, "false")
+    checks["receivers_follow"] = not (dark or not_lit or not_lit_by_one or still_lit)
+    save(server)
+    before = graves(work / "world")
+    data["facts"] = {"died": died, **before, "receivers": [dark, not_lit, not_lit_by_one, still_lit]}
+    checks["every_grave_kept"] = before == {"graves": died, "diamonds": 32 * died}
+    server = restart(server, args, work, out, data, "restart")
+    save(server)
+    data["facts"]["after_restart"] = graves(work / "world")
+    checks["same_graves_after_restart"] = data["facts"]["after_restart"] == before
+    return server
+
+
+CASES = {"kills": case_kills, "shared": case_shared, "badstop": case_badstop,
+         "groups": case_groups, "dims": case_dims, "trains": case_trains,
          "families": case_families, "backpacks": case_backpacks, "claims": case_claims}
 
 
