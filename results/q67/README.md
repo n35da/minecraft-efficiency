@@ -11,7 +11,7 @@ Written by run_entry.py at 2027-01-01T06:37:22+00:00 (UTC). Raw numbers only; no
 
 ## Notes from the PC
 
-- Scripts at `810ddcb`. No game open. Other programs used at most 0.3 of 16 threads until 01:14 local, then 0.8 to 3.2 from 01:15 to the end of run 4 (`other-programs-load.txt`).
+- Scripts at `810ddcb`. No game open. Other programs used at most 0.7 of 16 threads until 01:14 local, then 0.8 to 3.2 from 01:15 to the end of run 4 (`other-programs-load.txt`).
 - All four runs went to their end with exit code 0. No race, serial fallback, `OutOfMemoryError`, freeze or stall file. From "Stopping the server" to "All dimensions are saved": 5, 6, 0 and 8 s.
 - **Run 4 (soak), clean save False:** Minecraft's own save finished (`All dimensions are saved` at 01:37:18), and in that same second Distant Horizons logged `[DH-LOD Builder Thread[7]/ERROR]: Unexpected issue after onDataSourceSaveAsync, error: [The database has been closed].` with a `java.sql.SQLException` from its `AbstractDhLevel.lambda$onDataSourceSaveAsync$0`. No other 1.20.1 run so far has this line. The stack is in `error-stacks.txt`.
 - **Run 4, heap (limit 6 GB):** it levelled off while the server ran, and filled up during the stop.
