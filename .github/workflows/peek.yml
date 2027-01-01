@@ -23,9 +23,7 @@ jobs:
           P
           python3 p.py | tail -1
           mkdir x; cd x; for j in ../all/sophisticated*.jar; do unzip -qo "$j"; done; find . -name "sophisticatedcore*.jar" -exec unzip -qo {} \;
-          D=net/p3pp3rf1y/sophisticatedcore; javap -p "$D/upgrades/UpgradeHandler.class" '$D/upgrades/UpgradeHandler$Accessor.class' "$D/util/NoopStorageWrapper.class" | head -5
-          for c in "$D/upgrades/UpgradeHandler" "$D/upgrades/UpgradeHandler\$Accessor" "$D/util/NoopStorageWrapper" net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/IBackpackWrapper\$Noop net/p3pp3rf1y/sophisticatedbackpacks/api/IBackpackWrapper; do echo "## $c"; javap -p "$c.class" 2>/dev/null | grep -vE "^Compiled"; done
-          find . -name "*Noop*"; echo "-- statics"
+          for c in $(find net/p3pp3rf1y -name 'Config$*.class' | grep -v Client); do echo "## $c"; javap -p "$c" | grep -vE "Compiled|ForgeConfigSpec|lambda" | cut -c1-200; done; echo "-- statics"
           cat > ../q.py <<'P'
           import subprocess,re,glob
           fs=[f for f in glob.glob("net/p3pp3rf1y/**/*.class",recursive=True) if "/client/" not in f and "/compat/" not in f]
@@ -37,4 +35,3 @@ jobs:
               if re.search(r"^  .*static .*;",l) and "(" not in l and re.search(r"Map|Set|List|Cache|INSTANCE|Wrapper|Handler|ThreadLocal",l.split(" ")[-1]+l) and not re.search(r"Logger|ResourceLocation|Codec|Serializer|class_1792;|class_2248;",l): print(c.split(".")[-1],"|",l.strip()[:170])
           P
           python3 ../q.py | head -120
-          for c in "$D/upgrades/UpgradeHandler\$Accessor"; do javap -p -c "$c.class" | head -120; done
