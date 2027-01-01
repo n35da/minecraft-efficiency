@@ -1,6 +1,5 @@
 package org.texboobcat.tessellate.compat;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,6 +41,10 @@ public final class PerThreadFields {
     // Notes about Create's machines, which all tick on the main thread; Create's own classes write
     // them too.
     private static final String CREATE = "CAPTURED_";
+
+    // Fields of other types are left alone.
+    private static final Map<Integer, String> KINDS =
+        Map.of(Type.INT, "Int", Type.BOOLEAN, "Boolean", Type.OBJECT, "");
 
     private static final Map<String, Object> FIRST_VALUES =
         new ConcurrentHashMap<>();
@@ -118,20 +121,13 @@ public final class PerThreadFields {
     }
 
     static int rewrite(ClassNode node, List<String> owners) {
-        // No class writes to another's final field, so only the owner's own list matters.
-        List<String> constants = new ArrayList<>();
-        if (owners.contains(node.name)) {
-            node.fields.stream().filter(field -> (field.access & Opcodes.ACC_FINAL) != 0)
-                .forEach(field -> constants.add(field.name));
-        }
+        List<String> constants = constants(node, owners);
         int uses = 0;
         for (MethodNode method : node.methods) {
             for (AbstractInsnNode insn : method.instructions.toArray()) {
+                // No object of these classes exists, so each use is of a static field.
                 if (insn instanceof FieldInsnNode use && owners.contains(use.owner)
-                        && (use.getOpcode() == Opcodes.GETSTATIC
-                            || use.getOpcode() == Opcodes.PUTSTATIC)
-                        && !constants.contains(use.name) && !use.name.startsWith(CREATE)
-                        && change(node, method, use)) {
+                        && !constants.contains(use.name) && change(node, method, use)) {
                     uses++;
                 }
             }
@@ -139,40 +135,62 @@ public final class PerThreadFields {
         return uses;
     }
 
+    // No class writes to another's final field, so only the owner's own list matters.
+    private static List<String> constants(ClassNode node, List<String> owners) {
+        return !owners.contains(node.name) ? List.of()
+            : node.fields.stream().filter(field -> (field.access & Opcodes.ACC_FINAL) != 0)
+                .map(field -> field.name).toList();
+    }
+
     private static boolean change(ClassNode node, MethodNode method, FieldInsnNode use) {
-        int sort = Type.getType(use.desc).getSort();
-        String kind = sort == Type.INT ? "Int" : sort == Type.BOOLEAN ? "Boolean" : "";
-        if (kind.isEmpty() && sort != Type.OBJECT) {
+        String kind = KINDS.get(Type.getType(use.desc).getSort());
+        if (kind == null || use.name.startsWith(CREATE)) {
             return false;
         }
+        boolean flag = use.name.contains("USABLE");
         boolean starting = method.name.equals("<clinit>") && node.name.equals(use.owner);
-        boolean read = use.getOpcode() == Opcodes.GETSTATIC;
-        if (use.name.contains("USABLE")) {
-            if (read || starting || kind.isEmpty()) {
-                return false;
-            }
-            InsnList code = new InsnList();
-            code.add(new FieldInsnNode(Opcodes.GETSTATIC, use.owner, use.name, use.desc));
-            code.add(call("ofMainThread", "(" + use.desc + use.desc + ")" + use.desc));
-            method.instructions.insertBefore(use, code);
-            method.maxStack += 1;
-            return true;
+        if (use.getOpcode() == Opcodes.GETSTATIC) {
+            return !flag && changeRead(method, use, kind);
         }
+        if (flag) {
+            return !starting && keepForMainThread(method, use);
+        }
+        return changeWrite(method, use, (starting ? "first" : "set") + kind);
+    }
+
+    private static boolean changeRead(MethodNode method, FieldInsnNode read, String kind) {
         InsnList code = new InsnList();
-        code.add(new LdcInsnNode(use.name));
-        String type = kind.isEmpty() ? "Ljava/lang/Object;" : use.desc;
-        if (read) {
-            code.add(call("get" + kind, "(Ljava/lang/String;)" + type));
-            if (kind.isEmpty()) {
-                code.add(new TypeInsnNode(Opcodes.CHECKCAST,
-                    Type.getType(use.desc).getInternalName()));
-            }
-        } else {
-            code.add(call((starting ? "first" : "set") + kind, "(" + type + "Ljava/lang/String;)V"));
-            method.maxStack += 1;
+        code.add(new LdcInsnNode(read.name));
+        code.add(call("get" + kind, "(Ljava/lang/String;)" + passedAs(read)));
+        if (kind.isEmpty()) {
+            code.add(new TypeInsnNode(Opcodes.CHECKCAST,
+                Type.getType(read.desc).getInternalName()));
         }
-        method.instructions.insertBefore(use, code);
-        method.instructions.remove(use);
+        method.instructions.insertBefore(read, code);
+        method.instructions.remove(read);
+        return true;
+    }
+
+    private static boolean changeWrite(MethodNode method, FieldInsnNode write, String setter) {
+        InsnList code = new InsnList();
+        code.add(new LdcInsnNode(write.name));
+        code.add(call(setter, "(" + passedAs(write) + "Ljava/lang/String;)V"));
+        method.instructions.insertBefore(write, code);
+        method.instructions.remove(write);
+        method.maxStack += 1;
+        return true;
+    }
+
+    private static String passedAs(FieldInsnNode use) {
+        return use.desc.startsWith("L") ? "Ljava/lang/Object;" : use.desc;
+    }
+
+    private static boolean keepForMainThread(MethodNode method, FieldInsnNode write) {
+        InsnList code = new InsnList();
+        code.add(new FieldInsnNode(Opcodes.GETSTATIC, write.owner, write.name, write.desc));
+        code.add(call("ofMainThread", "(" + write.desc + write.desc + ")" + write.desc));
+        method.instructions.insertBefore(write, code);
+        method.maxStack += 1;
         return true;
     }
 
