@@ -1,6 +1,10 @@
 package org.texboobcat.tessellate.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.logging.LogUtils;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.thread.BlockableEventLoop;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Mixin;
@@ -40,6 +44,24 @@ public abstract class BlockableEventLoopMixin {
         if (RegionTracker.shuttingDown() && StoppingRequests.answerOne()) {
             cir.setReturnValue(true);
         }
+    }
+
+    // A mod asks the server whether it is on the server's thread to tell the server's side from the
+    // client's. A region worker is on the server's side: told otherwise, Sophisticated Backpacks
+    // put what a hopper brought into the client's throwaway copy of a backpack, and Open Parties
+    // and Claims let everything pass in a claim.
+    @ModifyReturnValue(method = "isSameThread", at = @At("RETURN"))
+    private boolean tessellate$aWorkerIsTheServer(boolean original) {
+        return original
+            || RegionWorkers.isWorkerThread() && (Object) this instanceof MinecraftServer;
+    }
+
+    // A task that a worker gives the server still waits for the main thread.
+    @WrapOperation(method = "scheduleExecutables", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/util/thread/BlockableEventLoop;isSameThread()Z"))
+    private boolean tessellate$tasksWaitForTheMainThread(BlockableEventLoop<?> loop,
+                                                         Operation<Boolean> original) {
+        return !RegionWorkers.isWorkerThread() && original.call(loop);
     }
 
     @Inject(method = "executeBlocking", at = @At("HEAD"), cancellable = true)

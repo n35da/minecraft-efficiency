@@ -748,7 +748,7 @@ public final class RegionalChunkGameTestCases {
                     RegionThreadContext.enter(region, index.levelKey());
                     try {
                         TessellateApi.executeOnMainThread(level, mainPos, () -> {
-                            mainThread.set(level.getServer().isSameThread());
+                            mainThread.set(!RegionWorkers.isWorkerThread());
                             level.setBlockAndUpdate(mainPos, Blocks.GOLD_BLOCK.defaultBlockState());
                             mainExecuted.set(true);
                         });
@@ -799,7 +799,7 @@ public final class RegionalChunkGameTestCases {
 
                     @Override
                     public void tick() {
-                        entityMainThread.set(level.getServer().isSameThread());
+                        entityMainThread.set(!RegionWorkers.isWorkerThread());
                         entityExecuted.set(true);
                         discard();
                     }

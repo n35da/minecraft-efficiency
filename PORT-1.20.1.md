@@ -68,4 +68,8 @@ Different from the 26.3 version:
   hard kills during saves with full backpacks, storage and Create blocks (`kills`), groups that meet and part
   (`groups`), players in three dimensions (`dims`), Create trains across region borders (`trains`), and MCA
   families across a restart (`families`).
+- To other mods a region worker is the server's thread (`MinecraftServer.isSameThread`). Some tell the server's side
+  from the client's by it: told "no", Sophisticated Backpacks put what a hopper brought into a throwaway copy, and it
+  was gone after a restart. `tools/ci/thread_checks.py` lists the mods of a folder that ask. What a worker gives the
+  server with `execute` still waits for the main thread.
 - Not ported yet: `crowd_profile.py`.

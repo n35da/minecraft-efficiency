@@ -124,6 +124,13 @@ RIGS = {
     "create vault": "create:item_vault",
     "create basin": "create:basin",
 }
+# Filled from a hopper in the chunk beside: nothing but the container itself says that its chunk
+# changed and has to be saved. One in each chunk.
+BESIDE = {
+    "sophisticated barrel beside": ("sophisticatedstorage:barrel", -14),
+    "sophisticated chest beside": ("sophisticatedstorage:chest", 2),
+    "barrel beside": ("minecraft:barrel", 18),
+}
 ITEMS = ["minecraft:" + i for i in (
     "cobblestone", "dirt", "oak_planks", "glass", "brick", "coal", "iron_ingot", "gold_ingot",
     "redstone", "lapis_lazuli", "flint", "string")]
@@ -132,8 +139,21 @@ KILLS = (("save", 0.0), ("save", 0.5), ("save", 2.0), ("nosave", 0.0))
 
 
 def rig_places():
-    return {(a, kind): (x - 12 + 4 * i, z) for a, (x, z) in enumerate(AREAS)
-            for i, kind in enumerate(RIGS)}
+    """Where each rig's chest and hopper stand."""
+    places = {}
+    for a, (x, z) in enumerate(AREAS):
+        places.update({(a, kind): (x - 12 + 4 * i, z) for i, kind in enumerate(RIGS)})
+        places.update({(a, kind): (x + 15, z + dz) for kind, (_, dz) in BESIDE.items()})
+    return places
+
+
+def rig_blocks(kind, x, z):
+    """The blocks of a rig as (position, block), the container that is filled first."""
+    chest = ((x, Y + 3, z), "minecraft:chest")
+    if kind in BESIDE:
+        return [((x + 1, Y + 2, z), BESIDE[kind][0]),
+                ((x, Y + 2, z), "minecraft:hopper[facing=east]"), chest]
+    return [((x, Y + 1, z), RIGS[kind]), ((x, Y + 2, z), "minecraft:hopper[facing=down]"), chest]
 
 
 def count_items(tag, into):
@@ -174,10 +194,10 @@ def stored_items(world):
     places = rig_places()
     wanted = {}
     for rig, (x, z) in places.items():
-        for dy in (1, 2, 3):
-            wanted[(x, Y + dy, z)] = rig
+        for at, _ in rig_blocks(rig[1], x, z):
+            wanted[at] = rig
     out = {rig: {"chunk": {}, "file": {}} for rig in places}
-    chunks = {(x >> 4, z >> 4) for x, z in places.values()}
+    chunks = {(x >> 4, z >> 4) for x, _, z in wanted}
     for rx, rz in {(cx >> 5, cz >> 5) for cx, cz in chunks}:
         for cx, cz, nbt in es.region_chunks(world / "region" / f"r.{rx}.{rz}.mca"):
             if (cx, cz) not in chunks:
@@ -215,8 +235,9 @@ def fill_rigs(server, item, timeout=240):
 
 def check_kill(before, after, item, kinds):
     """What is wrong after a kill. An item from an earlier round must all still be there; the
-    newest must be all there or not at all. A backpack's file and the chunk beside it are saved one
-    after the other, so a kill in between can part them in vanilla too: that is only counted."""
+    newest must be all there or not at all. A backpack's file and its chunk, or two chunks side by
+    side, are saved one after the other, so a kill in between can part them in vanilla too: that is
+    only counted."""
     wrong, parted = [], 0
     for rig in rig_places():
         if rig[1] not in kinds:
@@ -229,8 +250,9 @@ def check_kill(before, after, item, kinds):
                 fine = has == had
             if fine:
                 continue
-            if old == item and rig[1] == "backpack" and has <= 2 * AMOUNT \
-                    and after[rig]["file"].get(old, 0) in (0, AMOUNT):
+            whole = rig[1] in BESIDE or after[rig]["file"].get(old, 0) in (0, AMOUNT)
+            if old == item and (rig[1] in BESIDE or rig[1] == "backpack") \
+                    and has <= 2 * AMOUNT and whole:
                 parted += 1
             else:
                 wrong.append({"rig": rig, "item": old, "had": had, "has": after[rig]})
@@ -243,8 +265,8 @@ def case_kills(server, args, work, out, data, name):
         area(server, x, z, 40, "hekeep")
     bad = []
     for (_, kind), (x, z) in rig_places().items():
-        for dy, block in ((1, RIGS[kind]), (2, "minecraft:hopper[facing=down]"), (3, "minecraft:chest")):
-            line = server.command(f"setblock {x} {Y + dy} {z} {block}",
+        for (bx, by, bz), block in rig_blocks(kind, x, z):
+            line = server.command(f"setblock {bx} {by} {bz} {block}",
                                   r"(?i)changed the block|could not|unknown|expected|invalid", 30)
             if "changed the block" not in (line or "").lower():
                 bad.append(line)
@@ -255,14 +277,14 @@ def case_kills(server, args, work, out, data, name):
     checks["first_fill"] = fill_rigs(server, ITEMS[0])
     save(server)
     before = stored_items(work / "world")
-    kinds = [k for k in RIGS if all(
+    kinds = [k for k in (*RIGS, *BESIDE) if all(
         total(before[(a, k)], ITEMS[0]) == AMOUNT for a in range(len(AREAS)))]
     data["usable"] = kinds
     print(f"  {name}: kinds that took the items: {kinds}", flush=True)
     for rig, stored in before.items():
         if rig[1] not in kinds:
             print(f"  {name}: {rig} holds {stored}", flush=True)
-    checks["most_kinds_usable"] = len(kinds) >= 5 and "backpack" in kinds
+    checks["every_kind_usable"] = len(kinds) == len(RIGS) + len(BESIDE)
     rounds = []
     for n in range(args.kills):
         how, delay = KILLS[n % len(KILLS)]
@@ -288,7 +310,7 @@ def case_kills(server, args, work, out, data, name):
         wrong, parted = check_kill(before, after, item, kinds)
         kept = sum(total(after[r], item) == AMOUNT for r in after if r[1] in kinds)
         rounds.append({"how": how, "delay": delay, "filled": filled, "loaded": loaded,
-                       "newest_kept": kept, "parted_backpacks": parted, "wrong": wrong[:20],
+                       "newest_kept": kept, "parted": parted, "wrong": wrong[:20],
                        "mobs": mobs})
         print(f"  {name}: kill {n} {json.dumps(rounds[-1])[:1500]}", flush=True)
         checks[f"items_right_after_kill_{n}"] = not wrong
@@ -296,7 +318,7 @@ def case_kills(server, args, work, out, data, name):
         before = after
         sample(server, data, name)
     data["kills"] = rounds
-    data["facts"] = {"rounds": len(rounds), "parted": sum(r["parted_backpacks"] for r in rounds),
+    data["facts"] = {"rounds": len(rounds), "parted": sum(r["parted"] for r in rounds),
                      "wrong": sum(len(r["wrong"]) for r in rounds)}
     return server
 
