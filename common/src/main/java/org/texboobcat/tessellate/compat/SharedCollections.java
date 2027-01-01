@@ -23,7 +23,8 @@ import org.objectweb.asm.tree.TypeInsnNode;
 // thread at a time may do: it becomes synchronized. A field of the very type HashMap, WeakHashMap
 // or ArrayDeque gets one of our own collections in place of the mod's, which is still empty then.
 // A name with a star is a method that makes the collections kept inside such a map: it makes
-// concurrent ones, which may also be walked while another region changes them.
+// concurrent ones, which may also be walked while another region changes them. A field with a plus
+// holds such a concurrent one itself.
 //
 // Used while classes load, so it must not touch a class of the game.
 public final class SharedCollections {
@@ -111,6 +112,42 @@ public final class SharedCollections {
             List.of("configs", "getConfig()"),
         "xaero.pac.common.claims.player.PlayerClaimInfoManager", List.of("getInfo()"),
         "xaero.pac.common.claims.ClaimsManager", List.of("dimensions", "ensureDimension()"),
+        // One for each dimension or for the server, most of them saved with the world. Found with
+        // --kept: blocks, creatures and deaths in every region change them.
+        "rzk.wirelessredstone.ether.RedstoneEther",
+            List.of("getChannel()", "getOrCreateChannel()", "addTransmitter()", "addRemote()",
+                "addReceiver()", "removeTransmitter()", "removeRemote()", "removeReceiver()",
+                "isFrequencyActive()", "method_75()"),
+        "eu.pb4.graves.grave.GraveManager",
+            List.of("add()", "remove()", "method_75()", "getByUuid()", "getId()",
+                "getByLocation()", "moveToLocation()", "requestId()"),
+        "net.rasanovum.viaromana.path.PathGraph",
+            List.of("getOrCreateNode()", "createConnectedPath()", "createOrUpdatePseudoNetwork()",
+                "deserialize()", "serialize()", "discoverAndCacheNetwork()",
+                "findNetworksForChunk()", "getCachedTeleportDestinationsFor()", "getNearestNode()",
+                "getNetwork()", "getNetworkCache()", "getNetworkCacheForNode()", "getNodeAt()",
+                "getNodeBySignPos()", "getNodesAsInfo()", "getOrComputeFoWCache()",
+                "invalidateNetworksContaining()", "linkSignToNode()", "processDirtyNodes()",
+                "queryNearby()", "rebuildIndices()", "refreshNetworkDestinations()",
+                "removeAllNodes()", "removeBranch()", "removeNode()",
+                "removeNodeWithoutNeighborUpdates()", "removeSignLink()"),
+        "net.cozystudios.cozystudioscore.world.TranquilLanternState", List.of("lanterns+"),
+        "net.arcana.friendsforlife.petdatabase.PetTracker", List.of("tracked+", "recreated+"),
+        "net.arcana.friendsforlife.petdatabase.OcarinaRegistry", List.of("ocarinaToPet+"),
+        "net.arcana.friendsforlife.homeblock.HomeBlock", List.of("playerHomes+"),
+        "net.conczin.immersive_furniture.data.ServerFurnitureRegistry",
+            List.of("increase()", "registerIdentifier()"),
+        "net.conczin.immersive_furniture.data.ServerFurnitureRegistry$FurnitureRegistrySavedData",
+            List.of("usageCount+"),
+        "net.zestyblaze.lootr.data.AdvancementData", List.of("data+"),
+        "net.zestyblaze.lootr.data.ChestData", List.of("inventories+"),
+        "net.zestyblaze.lootr.data.TickingData",
+            List.of("isComplete()", "getValue()", "setValue()", "remove()", "tick()",
+                "method_75()"),
+        "net.sereneshrubbery.data.BreedingTimerState", List.of("breedingTimers+"),
+        "xaero.common.server.MinecraftServerData", List.of("levelProperties+"),
+        "xaero.map.server.MinecraftServerData", List.of("levelProperties+"),
+        "xaero.lib.common.player.ServerPlayerData", List.of("configChannelDataMap+"),
         // One for each dimension. Every player that moves changes it, and a mixed-up table throws
         // when the server stops, before the worlds are saved.
         "com.blackgear.vanillabackport.common.api.modules.waypoints.ServerWaypointManager",
@@ -199,7 +236,10 @@ public final class SharedCollections {
     // Those of the names that this version of the mod does not have, so that they need no guard.
     public static List<String> missing(ClassNode node, List<String> names) {
         List<String> missing = new ArrayList<>(names);
-        node.fields.forEach(field -> missing.remove(field.name));
+        node.fields.forEach(field -> {
+            missing.remove(field.name);
+            missing.remove(field.name + "+");
+        });
         node.methods.forEach(method -> {
             missing.remove(method.name + "()");
             missing.remove(method.name + "*");
@@ -231,13 +271,33 @@ public final class SharedCollections {
     private static void guardStores(ClassNode node, MethodNode method, List<String> names,
             List<String> left) {
         for (AbstractInsnNode insn : method.instructions.toArray()) {
-            if (insn instanceof FieldInsnNode store && names.contains(store.name)
-                    && (store.getOpcode() == Opcodes.PUTSTATIC
-                        || store.getOpcode() == Opcodes.PUTFIELD)
-                    && store.owner.equals(node.name) && guardStore(method, store)) {
+            if (!(insn instanceof FieldInsnNode store) || !store.owner.equals(node.name)
+                    || store.getOpcode() != Opcodes.PUTSTATIC
+                        && store.getOpcode() != Opcodes.PUTFIELD) {
+                continue;
+            }
+            if (names.contains(store.name) && guardStore(method, store)) {
                 left.remove(store.name);
+            } else if (names.contains(store.name + "+") && storeConcurrent(method, store)) {
+                left.remove(store.name + "+");
             }
         }
+    }
+
+    // new HashMap() or new HashSet() that is stored as a Map or Set becomes the concurrent one.
+    private static boolean storeConcurrent(MethodNode method, FieldInsnNode store) {
+        String made = madeBefore(store);
+        InsnList code;
+        if ("java/util/HashMap".equals(made) && store.desc.equals("Ljava/util/Map;")) {
+            code = newInstance(CONCURRENT_MAP);
+        } else if ("java/util/HashSet".equals(made) && store.desc.equals("Ljava/util/Set;")) {
+            code = newKeySet();
+        } else {
+            return false;
+        }
+        method.instructions.insertBefore(store, code);
+        method.maxStack += 1;
+        return true;
     }
 
     private static boolean guardStore(MethodNode method, FieldInsnNode store) {
@@ -273,11 +333,7 @@ public final class SharedCollections {
                 continue;
             }
             if (call.owner.equals("java/util/HashSet")) {
-                InsnList code = new InsnList();
-                code.add(new InsnNode(Opcodes.POP));
-                code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, CONCURRENT_MAP, "newKeySet",
-                    "()L" + CONCURRENT_MAP + "$KeySetView;", false));
-                method.instructions.insert(call, code);
+                method.instructions.insert(call, newKeySet());
                 made = true;
             } else if (call.owner.equals("java/util/HashMap")) {
                 method.instructions.insert(call, newInstance(CONCURRENT_MAP));
@@ -305,12 +361,25 @@ public final class SharedCollections {
 
     // new T() is stored right away, so nobody can have put anything in it.
     private static boolean storesNewEmptyOne(FieldInsnNode store) {
+        return store.desc.equals("L" + madeBefore(store) + ";");
+    }
+
+    // The class T of a new T() right before the instruction, or null.
+    private static String madeBefore(FieldInsnNode store) {
         AbstractInsnNode before = store.getPrevious();
         while (before != null && before.getOpcode() < 0) {
             before = before.getPrevious();
         }
         return before instanceof MethodInsnNode made && made.name.equals("<init>")
-            && made.desc.equals("()V") && store.desc.equals("L" + made.owner + ";");
+            && made.desc.equals("()V") ? made.owner : null;
+    }
+
+    private static InsnList newKeySet() {
+        InsnList code = new InsnList();
+        code.add(new InsnNode(Opcodes.POP));
+        code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, CONCURRENT_MAP, "newKeySet",
+            "()L" + CONCURRENT_MAP + "$KeySetView;", false));
+        return code;
     }
 
     private static InsnList newInstance(String type) {

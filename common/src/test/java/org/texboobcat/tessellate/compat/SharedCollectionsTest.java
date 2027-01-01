@@ -59,6 +59,24 @@ class SharedCollectionsTest {
         }
     }
 
+    // Stands for what a mod saves with a world.
+    public static final class ModData {
+        private final Map<String, Integer> counts;
+        private final Set<String> names = new HashSet<>();
+        private final Map<String, Integer> filled = new HashMap<>(Map.of("c", 1));
+
+        public ModData() {
+            this.counts = new HashMap<>();
+            this.counts.put("a", 1);
+        }
+
+        public static Object[] all() {
+            ModData data = new ModData();
+            data.names.add("b");
+            return new Object[] {data.counts, data.names, data.filled};
+        }
+    }
+
     private static ClassNode read(Class<?> type) throws IOException {
         try (InputStream in = type.getResourceAsStream(
                 type.getName().substring(type.getName().lastIndexOf('.') + 1) + ".class")) {
@@ -112,6 +130,20 @@ class SharedCollectionsTest {
         assertEquals(ConcurrentHashMap.KeySetView.class, nested[1].getClass());
         assertEquals(ConcurrentHashMap.KeySetView.class, nested[2].getClass());
         assertEquals(HashSet.class, nested[3].getClass());
+    }
+
+    @Test
+    void aFieldWithAPlusHoldsAConcurrentOne() throws Exception {
+        ClassNode node = read(ModData.class);
+        List<String> names = List.of("counts+", "names+", "filled+", "gone+");
+        assertEquals(List.of("gone+"), SharedCollections.missing(node, names));
+        assertEquals(List.of("filled+", "gone+"), SharedCollections.guard(node, names));
+        Object[] all = (Object[]) new Loader().define(node).getMethod("all").invoke(null);
+        assertEquals(ConcurrentHashMap.class, all[0].getClass());
+        assertEquals(Map.of("a", 1), all[0]);
+        assertEquals(ConcurrentHashMap.KeySetView.class, all[1].getClass());
+        assertEquals(Set.of("b"), all[1]);
+        assertEquals(HashMap.class, all[2].getClass());
     }
 
     @Test
