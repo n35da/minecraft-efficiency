@@ -11,6 +11,6 @@ jobs:
     steps:
       - run: |
           u=$(curl -s 'https://api.modrinth.com/v2/project/lithium/version?game_versions=%5B%221.20.1%22%5D' | jq -r '.[] | select(.loaders[]=="fabric") | [.version_number,.date_published,.files[0].url]|@tsv'); echo "$u"
-          for v in 0.11.2 0.11.3 0.11.4; do url=$(echo "$u" | grep -F "$v" | head -1 | cut -f3); [ -z "$url" ] && continue
-          curl -sLo l.jar "$url"; echo "##### $v $url"; rm -rf l; mkdir l; (cd l; unzip -qo ../l.jar); find l -maxdepth 2 | head -20
-          jq -r '.. | strings' l/*.mixins.json | grep -iE "event|track|intern" | sort; echo "-- classes"; (cd l; find . -name "*.class" | grep -iE "gameevent|game_event|track|intern" | sort | head -60); done
+          url=$(echo "$u" | grep -F "0.11.4" | head -1 | cut -f3); curl -sLo l.jar "$url"; mkdir l; (cd l; unzip -qo ../l.jar); find l/assets
+          cat $(find l/assets -name "*.properties") | grep -v '^#' | sort; echo "-- javap nearby"; cd l
+          javap -p -c me/jellysquid/mods/lithium/mixin/ai/nearby_entity_tracking/package-info.class | tail -5; javap -v me/jellysquid/mods/lithium/mixin/ai/nearby_entity_tracking/package-info.class | grep -iE "enabled|description|depend|Utf8" | head -30
