@@ -1,0 +1,178 @@
+	- tessellate 1.3.0+1.20.1-mt.24
+[02:16:41] [main/WARN]: Mod 'tessellate' attempted to override option 'mixin.world.game_events.dispatch', which doesn't exist, ignoring
+[02:16:42] [main/WARN]: Force-disabling mixin 'alloc.chunk_random.ServerWorldMixin' as rule 'mixin.alloc.chunk_random' (added by mods [tessellate]) disables it and children
+[02:16:42] [main/WARN]: Force-disabling mixin 'alloc.chunk_random.WorldMixin' as rule 'mixin.alloc.chunk_random' (added by mods [tessellate]) disables it and children
+[02:16:42] [main/WARN]: Force-disabling mixin 'entity.inactive_navigations.DrownedEntityLeaveWaterGoalMixin' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[02:16:42] [main/WARN]: Force-disabling mixin 'entity.inactive_navigations.DrownedEntityMixin' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[02:16:42] [main/WARN]: Force-disabling mixin 'entity.inactive_navigations.EntityNavigationMixin' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[02:16:42] [main/WARN]: Force-disabling mixin 'entity.inactive_navigations.MobEntityMixin' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[02:16:42] [main/WARN]: Force-disabling mixin 'entity.inactive_navigations.ServerEntityHandlerMixin' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[02:16:42] [main/WARN]: Force-disabling mixin 'entity.inactive_navigations.ServerWorldMixin' as rule 'mixin.entity.inactive_navigations' (added by mods [tessellate]) disables it and children
+[02:16:42] [main/WARN]: Force-disabling mixin 'util.block_tracking.AbstractBlockStateMixin' as rule 'mixin.util.block_tracking' (added by mods [tessellate]) disables it and children
+[02:16:42] [main/WARN]: Force-disabling mixin 'util.block_tracking.ChunkSectionMixin' as rule 'mixin.util.block_tracking' (added by mods [tessellate]) disables it and children
+[02:16:42] [main/WARN]: Force-disabling mixin 'util.block_tracking.block_listening.WorldMixin' as rule 'mixin.util.block_tracking' (added by mods [tessellate]) disables it and children
+[02:16:42] [main/WARN]: Force-disabling mixin 'util.entity_movement_tracking.EntityTrackingSectionMixin' as rule 'mixin.util.entity_movement_tracking' (added by mods [tessellate]) disables it and children
+[02:16:42] [main/WARN]: Force-disabling mixin 'util.entity_movement_tracking.SectionedEntityCacheMixin' as rule 'mixin.util.entity_movement_tracking' (added by mods [tessellate]) disables it and children
+[02:16:42] [main/WARN]: Force-disabling mixin 'util.entity_movement_tracking.ServerEntityManagerAccessor' as rule 'mixin.util.entity_movement_tracking' (added by mods [tessellate]) disables it and children
+[02:16:42] [main/WARN]: Force-disabling mixin 'util.entity_movement_tracking.ServerEntityManagerListenerMixin' as rule 'mixin.util.entity_movement_tracking' (added by mods [tessellate]) disables it and children
+[02:16:42] [main/WARN]: Force-disabling mixin 'util.entity_movement_tracking.ServerWorldAccessor' as rule 'mixin.util.entity_movement_tracking' (added by mods [tessellate]) disables it and children
+[02:16:47] [main/INFO]: tessellate: each thread has its own of what mods note in net.minecraft.class_3609 (7 uses)
+[02:17:16] [Server thread/INFO]: tessellate: entity id/uuid indexes made concurrent
+[02:17:16] [Server thread/INFO]: tessellate: entity sections sharded by region cell (shift 2)
+[02:17:17] [Server thread/INFO]: tessellate: a mod's plain collection on the level: apiLookupCaches (Object2ReferenceOpenHashMap). If serial fallbacks name it, add its name to compatibility.concurrentLevelFields.
+[02:17:17] [Server thread/INFO]: tessellate: a mod's plain collection on the level: mcpitanlib$timerItems (ArrayList). Tessellate cannot replace this kind of collection; if serial fallbacks name it, report it with the mod's name.
+[02:17:17] [Server thread/INFO]: tessellate: a mod's plain collection on the level: balm$pendingBlockEntityOnLoadCallbacks (ArrayList). Tessellate cannot replace this kind of collection; if serial fallbacks name it, report it with the mod's name.
+[02:17:17] [Server thread/INFO]: tessellate: a mod's plain collection on the level: precookedMobs (HashMap). If serial fallbacks name it, add its name to compatibility.concurrentLevelFields.
+[02:17:17] [Server thread/INFO]: tessellate: a mod's plain collection on the level: loadedChunks (HashSet). If serial fallbacks name it, add its name to compatibility.concurrentLevelFields.
+[02:17:17] [Server thread/INFO]: tessellate: a mod's plain collection on the level: port_lib$freshBlockEntities (ArrayList). Tessellate cannot replace this kind of collection; if serial fallbacks name it, report it with the mod's name.
+[02:17:17] [Server thread/INFO]: tessellate: a mod's plain collection on the level: port_lib$pendingFreshBlockEntities (ArrayList). Tessellate cannot replace this kind of collection; if serial fallbacks name it, report it with the mod's name.
+[02:17:17] [Server thread/INFO]: tessellate: a mod's plain collection on the level: port_lib$multiparts (Int2ObjectOpenHashMap). If serial fallbacks name it, add its name to compatibility.concurrentLevelFields.
+[02:17:17] [Server thread/INFO]: tessellate: tracking regions in minecraft:overworld
+[02:17:17] [Server thread/INFO]: tessellate: entity id/uuid indexes made concurrent
+[02:17:17] [Server thread/INFO]: tessellate: entity sections sharded by region cell (shift 2)
+[02:17:17] [Server thread/INFO]: tessellate: tracking regions in minecraft:the_end
+[02:17:17] [Server thread/INFO]: tessellate: entity id/uuid indexes made concurrent
+[02:17:17] [Server thread/INFO]: tessellate: entity sections sharded by region cell (shift 2)
+[02:17:17] [Server thread/INFO]: tessellate: tracking regions in deeperdarker:otherside
+[02:17:17] [Server thread/INFO]: tessellate: entity id/uuid indexes made concurrent
+[02:17:17] [Server thread/INFO]: tessellate: entity sections sharded by region cell (shift 2)
+[02:17:17] [Server thread/INFO]: tessellate: tracking regions in minecraft:the_nether
+[02:17:17] [Server thread/INFO]: tessellate: stall watchdog on; a thread dump goes to D:\Projects\minecraft-efficiency-mod\1201\homestead\logs if the server thread stops ticking or a console command waits for 30 s
+[02:17:17] [Server thread/INFO]: tessellate: started 14 region worker thread(s)
+[02:17:17] [Server thread/INFO]: tessellate: parallel region ticking enabled (wait-for-all-regions mode, ownership audit: demote, per-type fallback: on).
+[02:17:17] [Server thread/INFO]: tessellate: ticking block entities on the main thread: create:*, mca:*
+[02:17:17] [Server thread/INFO]: tessellate: other mods also wrap calls in the level tick (check them if the level behaves differently with Tessellate): carpet.mixins.ServerLevel_tickMixin#redirect$bfe000$carpet$tickConditionally, carpet.mixins.ServerLevel_tickMixin#redirect$bfe000$carpet$tickConditionally, carpet.mixins.ServerLevel_tickMixin#redirect$bfe000$carpet$tickPendingBlocks, carpet.mixins.ServerLevel_tickMixin#redirect$bfe000$carpet$tickTimeConditionally, carpet.mixins.ServerLevel_tickMixin#redirect$bfe000$carpet$tickWorldBorder, com.bawnorton.neruina.mixin.catchers.ServerLevelMixin#wrapOperation$epa000$neruina$catchTickingBlockState$notTheCauseOfTickLag, com.railwayteam.railways.mixin.MixinServerLevel#wrapOperation$haf000$railways$lowerHeightForTracks, com.railwayteam.railways.mixin.MixinServerLevel#wrapOperation$haf000$railways$snowInTracks, me.jellysquid.mods.lithium.mixin.world.block_entity_ticking.sleeping.ServerWorldMixin#redirect$eci000$lithium$getPosOrOrigin, net.mehvahdjukaar.moonlight.core.mixins.ServerLevelMixin#wrapOperation$emo000$moonlight$ml$assignFakeChunkCache, net.mehvahdjukaar.moonlight.core.mixins.ServerLevelMixin#wrapOperation$emo000$moonlight$ml$assignFakePersistentEntitySectionManager, org.embeddedt.modernfix.common.mixin.perf.cache_strongholds.ServerLevelMixin#redirect$eki000$modernfix$hookStrongholdCache, carpet.mixins.Level_fillUpdatesMixin#redirect$beg000$carpet$updateNeighborsMaybe, carpet.mixins.Level_scarpetPlopMixin#redirect$bgp000$carpet$fixSampleHeightmap, com.bawnorton.neruina.mixin.catchers.LevelMixin#wrapOperation$epd000$neruina$catchTickingEntities$notTheCauseOfTickLag, me.jellysquid.mods.lithium.mixin.world.block_entity_ticking.sleeping.WorldMixin#redirect$eck000$lithium$shouldTickBlockPosFilterNull, me.jellysquid.mods.lithium.mixin.world.inline_block_access.WorldMixin#redirect$edh000$lithium$skipFluidHeightLimitTest
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to bl4ckscor3.mod.sit.SitUtil
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to com.blackgear.vanillabackport.common.api.modules.waypoints.ServerWaypointManager
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to com.illusivesoulworks.veinmining.common.veinmining.logic.BlockProcessor
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to com.imjustseiyin.sit.SitUtil
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to com.natamus.collective.fabric.events.CollectiveFabricEvents
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to com.natamus.collective_common_fabric.data.BlockEntityData
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to com.natamus.collective_common_fabric.events.CollectiveEvents
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to com.natamus.collective_common_fabric.features.PlayerPlacedBlocksFeature
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to com.natamus.collective_common_fabric.functions.SpawnEntityFunctions
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to com.natamus.collective_common_fabric.objects.PlayerPlacedRegion
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to com.railwayteam.railways.content.conductor.ConductorEntity
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to com.simibubi.create.content.kinetics.belt.BeltHelper
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to com.simibubi.create.content.kinetics.belt.BeltShapes
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to com.simibubi.create.content.logistics.chute.ChuteShapes
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to com.telepathicgrunt.repurposedstructures.misc.fabric.lootmanager.StructureModdedLootImporterApplier
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to de.cristelknight.doapi.common.util.ChairUtil
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to dev.emi.trinkets.api.SlotAttributes
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to dev.onyxstudios.cca.internal.block.CardinalBlockInternals
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to dev.onyxstudios.cca.internal.block.StaticBlockComponentPlugin
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to dev.onyxstudios.cca.internal.entity.CardinalEntityInternals
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to eu.pb4.graves.GravesMod
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to eu.pb4.graves.grave.GraveManager
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to icy.betterhorses.net.item.HearthlightBlock
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.arcana.friendsforlife.TaskScheduler
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.arcana.friendsforlife.homeblock.HomeBlock
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.arcana.friendsforlife.petdatabase.OcarinaRegistry
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.arcana.friendsforlife.petdatabase.PetTracker
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.astralya.hexalia.block.entity.custom.WindsongBlockEntity
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.astralya.hexalia.event.SagePendantEvents
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.astralya.hexalia.gameplay.censer.CenserEffectHandler
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.astralya.hexalia.gameplay.mutation.MutationProcess
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.conczin.immersive_furniture.data.ServerFurnitureRegistry
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.conczin.immersive_furniture.data.ServerFurnitureRegistry$FurnitureRegistrySavedData
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.cozystudios.cozystudioscore.world.TranquilLanternSpawnBlocker
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.cozystudios.cozystudioscore.world.TranquilLanternState
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.emilsg.clutter.block.entity.SeatEntity
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.emilsg.clutter.util.ModDamageSources
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.fabricmc.fabric.impl.content.registry.FlammableBlockRegistryImpl
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.jmb19905.niftycarts.util.NiftyWorld
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.mehvahdjukaar.moonlight.core.fake_player.FakeGenericPlayer
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.mehvahdjukaar.supplementaries.common.misc.songs.SongsManager
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.p3pp3rf1y.sophisticatedbackpacks.Config$Server$DisallowedItems
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.p3pp3rf1y.sophisticatedbackpacks.Config$Server$EntityBackpackAdditionsConfig
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.p3pp3rf1y.sophisticatedbackpacks.Config$Server$MaxUgradesPerStorageConfig
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.p3pp3rf1y.sophisticatedbackpacks.Config$Server$NoConnectionBlocks
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.p3pp3rf1y.sophisticatedbackpacks.Config$Server$NoInteractionBlocks
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackAccessLogger
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackStorage
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.p3pp3rf1y.sophisticatedbackpacks.common.EntityBackpackAdditionHandler
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.p3pp3rf1y.sophisticatedcore.Config$Common$EnabledItems
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeHandler
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeHandler$Accessor
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.p3pp3rf1y.sophisticatedcore.upgrades.jukebox.ServerStorageSoundHandler
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.p3pp3rf1y.sophisticatedcore.util.NoopStorageWrapper
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.p3pp3rf1y.sophisticatedcore.util.RecipeHelper$RecipeCache
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.p3pp3rf1y.sophisticatedstorage.Config$Server$MaxUgradesPerStorageConfig
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.p3pp3rf1y.sophisticatedstorage.Config$Server$ShulkerBoxDisallowedItems
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.p3pp3rf1y.sophisticatedstorage.block.ItemContentsStorage
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.rasanovum.viaromana.path.PathGraph
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.rasanovum.viaromana.speed.SpeedHandler
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.satisfy.beachparty.core.util.BeachpartyUtil
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.satisfy.beachparty.core.util.SandCastleManager
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.satisfy.farm_and_charm.core.util.GeneralUtil
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.satisfy.meadow.core.util.GeneralUtil
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.satisfy.vinery.core.util.GeneralUtil
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.satisfy.wildernature.util.contract.ContractInProgress
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.sereneshrubbery.data.BreedingTimerState
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.trique.mythicupgrades.MythicState
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.trique.mythicupgrades.handler.NecoiumShareHandler
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.zestyblaze.lootr.data.AdvancementData
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.zestyblaze.lootr.data.ChestData
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.zestyblaze.lootr.data.TickingData
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to nl.enjarai.showmeyourskin.util.CombatLogger
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to rzk.wirelessredstone.ether.RedstoneEther
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to squeek.appleskin.network.SyncHandler
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to xaero.common.server.MinecraftServerData
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to xaero.lib.common.player.ServerPlayerData
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to xaero.map.server.MinecraftServerData
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to xaero.pac.common.claims.ClaimsManager
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to xaero.pac.common.claims.player.PlayerClaimInfoManager
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to xaero.pac.common.server.claims.protection.ChunkProtection
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to xaero.pac.common.server.claims.protection.cache.TickCachedPlayerGroupCheck
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to xaero.pac.common.server.player.config.PlayerConfigManager
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to xaero.pac.common.server.core.ServerCore
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to xaero.pac.common.server.core.ServerCoreFabric
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.minecraft.class_1928
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.minecraft.class_2269
+[02:17:17] [Server thread/INFO]: tessellate: compatibility fix applied to net.minecraft.class_1924
+[02:17:17] [Server thread/INFO]: tessellate: entity id/uuid indexes made concurrent
+[02:17:17] [Server thread/INFO]: tessellate: entity sections sharded by region cell (shift 2)
+[02:17:17] [Server thread/INFO]: tessellate: entities remember their Pehkui scales
+[02:17:18] [Server thread/INFO]: tessellate: each thread has its own of what mods note in net.minecraft.class_1948 (10 uses)
+[02:17:19] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 1072 ms so far; server thread RUNNABLE: StringBuffer.append:-1 < StringWriter.write:-1 < JsonWriter.string:642 < JsonWriter.value:419 < TypeAdapters$28.write:832 < TypeAdapters$28.write:846 < TypeAdapters$28.write:846 < TypeAdapters$28.write:846 < TypeAdapters$28.write:846 < TypeAdapters$28.write:838 < TypeAdapters$28.write:846 < TypeAdapters$28.write:846 < TypeAdapters$28.write:846 < TypeAdapters$28.write:846 < TypeAdapters$28.write:838 < TypeAdapters$28.write:846 < TypeAdapters$28.write:846 < TypeAdapters$28.write:838 < ... 77 more
+[02:17:20] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 2117 ms so far; server thread RUNNABLE: JsonWriter.beforeName:665 < JsonWriter.writeDeferredName:401 < JsonWriter.value:570 < TypeAdapters$28.write:828 < TypeAdapters$28.write:846 < TypeAdapters$28.write:838 < TypeAdapters$28.write:846 < TypeAdapters$28.write:846 < TypeAdapters$28.write:838 < TypeAdapters$28.write:846 < TypeAdapters$28.write:846 < TypeAdapters$28.write:846 < TypeAdapters$28.write:846 < TypeAdapters$28.write:846 < TypeAdapters$28.write:846 < TypeAdapters$28.write:838 < TypeAdapters$28.write:846 < TypeAdapters$28.write:846 < ... 73 more
+[02:17:21] [Server thread/INFO]: tessellate: each thread has its own of what mods note in net.minecraft.class_1890 (3 uses)
+[02:17:26] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 1021 ms so far; server thread RUNNABLE: class_2818$$Lambda$37234/0x000001eb24acc438.<init>:-1 < LambdaForm$DMH/0x000001eb21981000.newInvokeSpecial:-1 < LambdaForm$MH/0x000001eb21cb8400.linkToTargetMethod:-1 < class_2818.method_32914:157 < class_2818.method_32919:609 < class_2818.method_32920:597 < class_2818$$Lambda$37196/0x000001eb24ab9220.accept:-1 < LinkedHashMap$LinkedValues.forEach:-1 < class_2818.method_31713:595 < class_3898.method_17227:754 < class_3898$$Lambda$37192/0x000001eb24abb790.apply:-1 < Either.lambda$mapLeft$0:162 < Either$$Lambda$37193/0x000001eb24abb9d0.apply:-1 < Either$Left.map:38 < Either.mapLeft:162 < class_3898.method_20460:739 < class_3898$$Lambda$37188/0x000001eb24abaef8.apply:-1 < CompletableFuture$UniApply.tryFire:-1 < ... 45 more
+[02:17:27] [tessellate-region-0/INFO]: [STDOUT]: Lithium Cached BlockState Flags are disabled!
+[02:17:28] [tessellate-region-2/INFO]: tessellate: each thread has its own of what mods note in net.minecraft.class_1675 (3 uses)
+[02:17:31] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 1102 ms so far; server thread RUNNABLE: class_3215.mdd329f8$polymer-core$lambda$polymer$scheduleChunkUpdates$2$1:3173 < class_3215$$Lambda$37169/0x000001eb24abe448.run:-1 < class_3738.run:18 < class_1255.method_18859:156 < class_4093.method_18859:23 < MinecraftServer.method_24306:782 < MinecraftServer.method_18859:164 < class_1255.method_16075:130 < MinecraftServer.method_20415:764 < MinecraftServer.method_16075:758 < class_1255.method_5383:115 < MinecraftServer.method_16208:742 < MinecraftServer.handler$bfc000$carpet$modifiedRunLoop:22451 < MinecraftServer.method_29741:650 < MinecraftServer.method_29739:265 < MinecraftServer$$Lambda$35270/0x000001eb2477e730.run:-1 < Thread.run:-1
+[02:17:31] [tessellate-region-5/INFO]: tessellate: each thread has its own of what mods note in net.minecraft.class_4824 (3 uses)
+[02:17:59] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 1238 ms so far; server thread TIMED_WAITING: Unsafe.park:-2 < LockSupport.parkNanos:-1 < class_1255.method_20813:151 < class_1255.method_18857:141 < class_3215.getChunkBlocking:2788 < class_3215.method_12121:2684 < class_1937.method_8402:204 < class_1937.method_8497:8059 < class_1937.method_8320:8551 < SpawnValidator.isBlockSafe:91 < SpawnValidator.isValidSpawnPosition:98 < SpawnValidator.findSafeSpawn:162 < SpawnEventHandler.lambda$register$2:59 < SpawnEventHandler$$Lambda$25853/0x000001eb23ccd250.onPlayReady:-1 < ServerPlayConnectionEvents.lambda$static$2:48 < ServerPlayConnectionEvents$$Lambda$4292/0x000001eb21d8bb98.onPlayReady:-1 < ServerPlayNetworkAddon.onClientReady:69 < class_3324.handler$coc001$fabric-networking-api-v1$handlePlayerConnection:9518 < ... 23 more
+[02:18:00] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 2019 ms so far; server thread RUNNABLE: class_2487.method_10540:283 < class_2487.method_10573:291 < class_2487.method_10550:324 < class_2852.handler$ibl000$tectonic$read:4599 < class_2852.method_12395:-1 < class_3898.method_43375:625 < class_3898$$Lambda$36853/0x000001eb24a47398.apply:-1 < CompletableFuture$UniApply.tryFire:-1 < CompletableFuture$Completion.run:-1 < class_1255.method_18859:156 < class_3215$class_4212.method_18859:564 < class_1255.method_16075:130 < class_3215$class_4212.method_16075:573 < class_1255.method_18857:139 < class_3215.getChunkBlocking:2788 < class_3215.method_12121:2684 < class_1937.method_8402:204 < class_1937.method_8497:8059 < ... 33 more
+[02:18:21] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 1011 ms so far; server thread RUNNABLE: Object2IntOpenHashMap.getInt:360 < FastMap.getKeyFor:148 < FastMap.getValue:100 < FastMap.getValue:110 < FastMapEntryImmutableMap.get:24 < FastMapEntryImmutableMap.get:10 < class_2688.method_11657:120 < class_3609.method_15729:251 < class_3609.method_15727:191 < class_3609.method_15725:134 < class_3609.method_15778:464 < class_3610.method_15770:79 < class_2818.method_12221:505 < class_3898.method_18711:773 < class_3898$$Lambda$37205/0x000001eb24ac2130.accept:-1 < Either$Left.ifLeft:43 < class_3898.method_17222:772 < class_3898$$Lambda$36881/0x000001eb24a4e000.apply:-1 < ... 44 more
+[02:19:09] [tessellate-region-12/WARN]: Couldn't find client config for player: bench_s0 [c52e9746-0161-3a4f-bc84-cc810baa505a]
+[02:19:11] [tessellate-region-3/WARN]: Couldn't find client config for player: bench_s2 [622bb1b5-1ac6-3ed9-b51d-2ceb081c9850]
+[02:19:12] [tessellate-region-11/WARN]: Couldn't find client config for player: bench_s4 [e11dd920-8572-3183-bf38-a8b294bbf9c4]
+[02:19:13] [tessellate-region-12/WARN]: Couldn't find client config for player: bench_s7 [76360837-d1e5-31c0-baff-3bc48f346b67]
+[02:19:13] [tessellate-region-10/WARN]: Couldn't find client config for player: bench_s5 [3498a58d-24fd-3354-97e6-aad0cddd01ec]
+[02:19:13] [tessellate-region-5/WARN]: Couldn't find client config for player: bench_s3 [902860a9-84b7-3206-8b46-aa38d0dc6772]
+[02:19:16] [tessellate-region-11/WARN]: Couldn't find client config for player: bench_s8 [5507d757-a63c-35ac-be1a-320dcec0444f]
+[02:19:17] [tessellate-region-1/WARN]: Couldn't find client config for player: bench_s15 [94627059-e707-378f-a7c5-ec30f1f06a5b]
+[02:19:21] [tessellate-region-12/WARN]: Couldn't find client config for player: bench_s11 [090b96f3-f98b-320e-90e9-cd6e6a7a4bf0]
+[02:19:21] [tessellate-region-6/WARN]: Couldn't find client config for player: bench_s6 [df5b0792-6be5-3e2d-a5a6-10d11a4f50dd]
+[02:19:32] [tessellate-region-4/WARN]: Couldn't find client config for player: bench_s14 [36156e70-bb60-38bd-985d-5c0c7100b5c8]
+[02:19:36] [tessellate-region-10/WARN]: Couldn't find client config for player: bench_s10 [72b4db18-e53c-3aa1-b919-2247a95f35de]
+[02:20:34] [tessellate-region-0/WARN]: Couldn't find client config for player: bench_s12 [7a4f0e0a-a2db-3130-82ea-444fe523d2d0]
+[02:21:48] [tessellate-region-11/WARN]: Couldn't find client config for player: bench_s9 [713efb46-d723-3746-b722-19c84e19e208]
+[02:26:39] [tessellate-region-6/WARN]: Couldn't find client config for player: bench_s1 [ad77f08e-02cb-3ec5-bbbc-927b472be38e]
+  region#9: 36 section(s), 340 entity(s) 11.098 ms, 48 blockentity(s) 0.083 ms, 1/1 rate (20.0 TPS), near [-704, 2176], last tessellate-region-10, cost 13.830 ms
+  region#8: 36 section(s), 357 entity(s) 13.206 ms, 84 blockentity(s) 0.093 ms, 1/1 rate (20.0 TPS), near [-960, 576], last tessellate-region-5, cost 13.128 ms
+  region#7: 36 section(s), 282 entity(s) 11.705 ms, 91 blockentity(s) 0.133 ms, 1/1 rate (20.0 TPS), near [-896, -832], last tessellate-region-2, cost 11.724 ms
+  region#17: 36 section(s), 304 entity(s) 13.026 ms, 215 blockentity(s) 0.234 ms, 1/1 rate (20.0 TPS), near [2240, 2048], last tessellate-region-0, cost 11.188 ms
+  region#4: 36 section(s), 278 entity(s) 8.275 ms, 75 blockentity(s) 0.072 ms, 1/1 rate (20.0 TPS), near [-2240, 704], last tessellate-region-13, cost 10.937 ms
+  region#5: 36 section(s), 216 entity(s) 7.301 ms, 106 blockentity(s) 0.117 ms, 1/1 rate (20.0 TPS), near [-2432, 2112], last tessellate-region-11, cost 10.889 ms
+  region#6: 36 section(s), 236 entity(s) 9.090 ms, 67 blockentity(s) 0.068 ms, 1/1 rate (20.0 TPS), near [-768, -2240], last tessellate-region-7, cost 10.338 ms
+  region#10: 36 section(s), 208 entity(s) 9.776 ms, 21 blockentity(s) 0.020 ms, 1/1 rate (20.0 TPS), near [896, -2304], last tessellate-region-8, cost 10.236 ms
+[02:30:05] [Server thread/INFO]: tessellate: no ownership violations recorded
+[02:30:07] [Server thread/INFO]: tessellate: no entity or block entity types moved to the main thread
+[02:30:09] [Server thread/INFO]: tessellate: staged (barrier) on 14 worker(s), direct chunk reads on
+[02:30:15] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 1158 ms so far; server thread RUNNABLE: Unsafe.unpark:-2 < LockSupport.unpark:-1 < ForkJoinPool.signalWork:-1 < ForkJoinPool.externalPush:-1 < ForkJoinPool.externalSubmit:-1 < ForkJoinPool.execute:-1 < class_3846.method_16908:131 < class_3846.method_16901:124 < class_3900.method_17282:129 < class_3900.mdd329f8$adrenaline$lambda$adrenaline$createProcessorImmediately$0$0:1035 < class_3900$$Lambda$36102/0x000001eb24905f68.accept:-1 < class_3906$1.method_16901:44 < class_3227.method_17307:106 < class_3227.method_20386:63 < class_3898.method_18843:556 < class_3898$$Lambda$38643/0x000001eb24c9b230.accept:-1 < CompletableFuture$UniAccept.tryFire:-1 < CompletableFuture$Completion.run:-1 < ... 29 more
+[02:30:16] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 2201 ms so far; server thread RUNNABLE: ConcurrentLinkedQueue.size:-1 < class_3898.method_20605:520 < class_3898.method_17233:486 < class_3215.mixinextras$bridge$method_17233$150:-1 < class_3215$$Lambda$36903/0x000001eb24a57490.call:-1 < class_3215.mdd329f8$tessellate$lambda$tessellate$timeChunkMap$0$19:4538 < class_3215$$Lambda$36904/0x000001eb24a576a8.run:-1 < PhaseStats.measure:113 < class_3215.wrapOperation$ifm000$tessellate$timeChunkMap:4538 < class_3215.method_12127:329 < MinecraftServer.method_3782$mixinextras$wrapped$369:597 < MinecraftServer.mixinextras$bridge$method_3782$mixinextras$wrapped$369$370:-1 < MinecraftServer$$Lambda$40783/0x000001eb24ecdf68.call:-1 < MinecraftServer.mdd329f8$tessellate$lambda$tessellate$runShutdownBoundary$1$6:17882 < MinecraftServer$$Lambda$40784/0x000001eb24ece188.run:-1 < MainThreadBoundaries.measure:116 < MinecraftServer.wrapMethod$idm000$tessellate$runShutdownBoundary:17878 < MinecraftServer.method_3782$mixinextras$wrapped$371:-1 < ... 12 more
+[02:30:17] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 3244 ms so far; server thread RUNNABLE: CapabilityMinecartController.onChunkUnloaded:152 < CommonEvents.onChunkUnloaded:118 < CommonEvents$$Lambda$12354/0x000001eb22c719e0.onChunkUnload:-1 < ServerChunkEvents.lambda$static$2:47 < ServerChunkEvents$$Lambda$9267/0x000001eb224fdf00.onChunkUnload:-1 < class_3898.handler$cnh000$fabric-lifecycle-events-v1$onChunkUnload:8506 < class_3898.method_18843:550 < class_3898$$Lambda$38643/0x000001eb24c9b230.accept:-1 < CompletableFuture$UniAccept.tryFire:-1 < CompletableFuture$Completion.run:-1 < class_3898.method_20605:524 < class_3898.method_17233:486 < class_3215.mixinextras$bridge$method_17233$150:-1 < class_3215$$Lambda$36903/0x000001eb24a57490.call:-1 < class_3215.mdd329f8$tessellate$lambda$tessellate$timeChunkMap$0$19:4538 < class_3215$$Lambda$36904/0x000001eb24a576a8.run:-1 < PhaseStats.measure:113 < class_3215.wrapOperation$ifm000$tessellate$timeChunkMap:4538 < ... 21 more
+[02:30:18] [tessellate-stall-watchdog/WARN]: tessellate: slow tick, 4014 ms so far; server thread RUNNABLE: class_1297.pehkui_writeScaleNbt:21948 < class_1297.handler$fkn000$pehkui$writeNbt:21923 < class_1297.method_5647:-1 < class_1297.method_5786:1762 < class_1297.method_5662:1770 < class_5565.method_31734:108 < class_5565$$Lambda$38653/0x000001eb24c9d800.accept:-1 < ArrayList$ArrayListSpliterator.forEachRemaining:-1 < ReferencePipeline$Head.forEach:-1 < class_5565.method_31760:106 < class_5579.method_31812:299 < class_5579.method_31837:316 < class_5579.method_31842:394 < class_5579$$Lambda$40817/0x000001eb24ed0ba8.test:-1 < LongCollection.removeIf:274 < class_5579.method_31836:392 < class_3218.method_14176:792 < MinecraftServer.method_3723$mixinextras$wrapped$367:536 < ... 27 more
+[02:30:19] [Server thread/INFO]: tessellate: shutdown boundary complete; calls=1, main=5365.4315 ms, deferred pending=0
