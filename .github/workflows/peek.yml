@@ -7,10 +7,23 @@ permissions:
 jobs:
   peek:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
+      - uses: actions/checkout@v7
       - run: |
-          u=$(curl -s 'https://api.modrinth.com/v2/project/lithium/version?game_versions=%5B%221.20.1%22%5D' | jq -r '.[] | select(.loaders[]=="fabric") | [.version_number,.date_published,.files[0].url]|@tsv'); echo "$u"
-          url=$(echo "$u" | grep -F "0.11.4" | head -1 | cut -f3); curl -sLo l.jar "$url"; mkdir l; (cd l; unzip -qo ../l.jar); find l/assets
-          cat $(find l/assets -name "*.properties") | grep -v '^#' | sort; echo "-- javap nearby"; cd l
-          javap -p -c me/jellysquid/mods/lithium/mixin/ai/nearby_entity_tracking/package-info.class | tail -5; javap -v me/jellysquid/mods/lithium/mixin/ai/nearby_entity_tracking/package-info.class | grep -iE "enabled|description|depend|Utf8" | head -30
+          cat > p.py <<'P'
+          import sys; sys.path.insert(0,'tools/ci')
+          from pathlib import Path
+          import modded_smoke as ms, shutil
+          pack,_,_=ms.fetch_pack('homestead@2.0.2','1.20.1',Path('pack'))
+          for s,n in (('distanthorizons','3.5.0'),('minecraft-comes-alive-reborn','7.7.7')):
+              v,f=ms.pick_version(s,n,'1.20.1'); pack.append(ms.ps.fetch_listed(f,Path('pack')/f['filename']))
+          Path('all').mkdir()
+          for m in pack: shutil.copy(m,'all')
+          P
+          python3 p.py | tail -2
+          python3 tools/ci/thread_checks.py all
+          mkdir x; cd x
+          for j in ../all/*ophisticated*.jar; do echo "#### $j"; unzip -qo "$j"; done; find . -name "sophisticatedcore*.jar" -exec unzip -qo {} \;
+          javap -p -c net/p3pp3rf1y/sophisticatedbackpacks/backpack/BackpackStorage.class | sed -n '/ get()/,/return/p;/save(/,/return/p' | head -60
+          echo ----; javap -p -c net/p3pp3rf1y/sophisticatedstorage/block/ItemContentsStorage.class | sed -n '/ get()/,/return/p' | head -40

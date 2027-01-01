@@ -61,4 +61,11 @@ Different from the 26.3 version:
 - "Detected setBlock in a far chunk" in Homestead's log is the pack's own: a jungle tree or a
   `spelunkery:large_lapis_vein` now and then reaches one block too far, and the game leaves that
   block out. The same land logs it without Tessellate as well.
+- Lithium 0.11.4 says that it doesn't know `mixin.world.game_events.dispatch`, which the mod turns off for newer
+  versions: 1.20.1's Lithium has no such change. Leave its `ai.nearby_entity_tracking` off, as it is by default:
+  it keeps lists that several regions would change at once.
+- `tools/ci/homestead_edge.py` plays five harder cases on the whole Homestead pack, without and with the mod:
+  hard kills during saves with full backpacks, storage and Create blocks (`kills`), groups that meet and part
+  (`groups`), players in three dimensions (`dims`), Create trains across region borders (`trains`), and MCA
+  families across a restart (`families`).
 - Not ported yet: `crowd_profile.py`.

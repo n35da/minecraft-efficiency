@@ -802,6 +802,9 @@ def run_variant(name, args, base, mods):
         data["checks"]["stopped_cleanly"] = es.stop(server, args, out, "last")
         server.log.close()
     lines = es.collect_logs(work, out, args.case, data, name)
+    # Lithium 0.11.4 has no game event option; its other options are all known (see PORT-1.20.1.md).
+    data["checks"]["lithium_options_known"] = all(
+        "mixin.world.game_events.dispatch" in l for l in data.get("lithium_unknown_options", []))
     if name == "mod":
         data["worker_errors"] = ms.new_worker_errors(args, lines, name, args.case)[:40]
         data["checks"]["no_worker_errors"] = not data["worker_errors"]
