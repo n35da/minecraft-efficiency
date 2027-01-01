@@ -1,0 +1,1098 @@
+{
+  "scenario": "travel",
+  "variant": "mod",
+  "cpus": null,
+  "xmx": "8G",
+  "jvm": [
+    "-XX:G1HeapRegionSize=8M",
+    "-XX:GCLockerRetryAllocationCount=100"
+  ],
+  "started": "2026-12-31T18:37:53",
+  "mods": [
+    "ArmorStatues-v8.0.6-1.20.1-Fabric.jar",
+    "BlockRunner-v8.0.4-1.20.1-Fabric.jar",
+    "Bookshelf-Fabric-1.20.1-20.2.15.jar",
+    "Camerapture-1.10.12+mc1.20.1-fabric.jar",
+    "Chunky-1.3.146.jar",
+    "Clumps-fabric-1.20.1-12.0.0.4.jar",
+    "Cluttered-2.1.0-1.20.1[Fabric].jar",
+    "Colored Water-fabric-1.20.1-1.0.0.jar",
+    "Configurable-2.2.3-fabric-yarn+1.20.1.jar",
+    "Configurable-mc1.20.1-v1.3.1.jar",
+    "Corgilib-Fabric-1.20.1-4.0.3.4.jar",
+    "CraftTweaker-fabric-1.20.1-14.0.60.jar",
+    "CraftingPad-fabric-1.20.1-1.0.12.jar",
+    "CraterLib-Fabric-1.20-3.1.3.jar",
+    "CreativeCore_FABRIC_v2.12.41_mc1.20.1.jar",
+    "DarkPaintings-Fabric-1.20.1-17.0.6.jar",
+    "Data_Anchor-fabric-1.20.1-1.0.0.20.jar",
+    "Debugify-1.20.1+2.0.jar",
+    "DiagonalWalls-v8.0.4-1.20.1-Fabric.jar",
+    "DiagonalWindows-v8.1.5-1.20.1-Fabric.jar",
+    "DistantHorizons-3.5.0-1.20.1-fabric-forge.jar",
+    "DustyDecoRefabricated-1.1-1.20.1+1.20.2.jar",
+    "EasyMagic-v8.0.1-1.20.1-Fabric.jar",
+    "Emojiful-Fabric-1.20.1-4.2.0.jar",
+    "EnchantmentDescriptions-Fabric-1.20.1-17.1.21.jar",
+    "ExplorersCompass-1.20.1-2.6.0-fabric.jar",
+    "ExtremeSoundMuffler-3.51-fabric-1.20.1.jar",
+    "FarmersDelight-1.20.1-2.4.1+refabricated.jar",
+    "FauxCustomEntityData-fabric-1.20.1-6.0.1.jar",
+    "ForgeConfigAPIPort-v8.0.3-1.20.1-Fabric.jar",
+    "Geophilic v3.7.mod.jar",
+    "Iceberg-1.20.1-fabric-1.1.25.jar",
+    "Icterine-fabric-1.20.0-1-1.3.0.jar",
+    "Incendium_1.20.x_v5.3.5.jar",
+    "Item_Obliterator-MC1.20.1-Fabric_Quilt-2.3.0.jar",
+    "Jade-1.20-Fabric-11.13.3.jar",
+    "JadeAddons-1.20.1-Fabric-5.5.2.jar",
+    "JustEnoughProfessions-fabric-1.20.1-3.0.1.jar",
+    "JustOutdoorStuffs-1.20.1-fabric-v1.0.2.jar",
+    "Kiwi-1.20.1-Fabric-11.10.2.jar",
+    "Log-Begone-Fabric-1.20.1-1.0.8.jar",
+    "MixinConflictHelper-1.2.0.jar",
+    "Mo-Glass-1.7-MC1.20.1.jar",
+    "Modrinth Logo Mod 1.3.4.jar",
+    "NaturesCompass-1.20.1-2.6.0-fabric.jar",
+    "Necronomicon-Fabric-1.6.0+1.20.1.jar",
+    "NethersDelight-Refabricated-1.20.1-4.1.1.jar",
+    "NoChatReports-FABRIC-1.20.1-v2.2.3.jar",
+    "Not Enough Recipe Book-FABRIC-0.4.1+1.20.1.jar",
+    "OctoLib-FABRIC-0.5.0.1+1.20.1.jar",
+    "Oh-The-Biomes-Weve-Gone-Fabric-1.8.2.jar",
+    "Oh-The-Trees-Youll-Grow-fabric-1.20.1-1.7.3.jar",
+    "OpenLoader-Fabric-1.20.1-19.0.5.jar",
+    "Patchouli-1.20.1-85-FABRIC.jar",
+    "Pehkui-3.8.2+1.14.4-1.20.6.jar",
+    "Platform-fabric-1.20.1-1.4.2.jar",
+    "PuzzlesLib-v8.1.33-1.20.1-Fabric.jar",
+    "RegionsUnexploredFabric-0.5.6+1.20.1.jar",
+    "Ribbits-1.20.1-Fabric-3.0.5.jar",
+    "ShowMeWhatYouGot-1.20-1.1.1.jar",
+    "SmartBrainLib-fabric-1.20.1-1.15.jar",
+    "StackDeobfuscatorFabric-1.4.3+08e71cc.jar",
+    "Steam_Rails-1.7.3+fabric-mc1.20.1.jar",
+    "StreamsReflowing-1.20.1-fabric-2.17.5.jar",
+    "SubtleEffects-fabric-1.20.1-1.15.3.jar",
+    "TameableMossbloom-1.0.jar",
+    "TerraBlender-fabric-1.20.1-3.0.1.10.jar",
+    "ToolStats-Fabric-1.20.1-16.0.10.jar",
+    "Towns-and-Towers-1.12-Fabric+Forge.jar",
+    "UniversalBoneMeal-v8.0.1-1.20.1-Fabric.jar",
+    "VanillaBackport-fabric-1.20.1-1.2.2.jar",
+    "YouShallNotSpawn-fabric-1.20.x-2.0.2.jar",
+    "YungsApi-1.20-Fabric-4.0.6.jar",
+    "YungsBetterDungeons-1.20-Fabric-4.0.4.jar",
+    "YungsBetterEndIsland-1.20-Fabric-2.0.6.jar",
+    "YungsBetterMineshafts-1.20-Fabric-4.0.4.jar",
+    "YungsBetterNetherFortresses-1.20-Fabric-2.0.6.jar",
+    "YungsBetterStrongholds-1.20-Fabric-4.0.3.jar",
+    "YungsBridges-1.20-Fabric-4.0.3.jar",
+    "YungsExtras-1.20-Fabric-4.0.3.jar",
+    "accelerated-decay-fabric-3.0.1+mc1.20.1.jar",
+    "accessories-fabric-1.0.0-beta.49+1.20.1.jar",
+    "adrenaline-fabric-1.20.1-0.1.4.1.jar",
+    "advancednetherite-fabric-2.1.3-1.20.1.jar",
+    "alcocraftplus-1.20-2.1.1-fabric.jar",
+    "almanac-1.20.x-fabric-1.0.2.jar",
+    "amendments-1.20-2.2.5-fabric.jar",
+    "animal_feeding_trough-1.1.0+1.20.1.jar",
+    "appleskin-fabric-mc1.20.1-2.5.2.jar",
+    "architectury-9.2.14-fabric.jar",
+    "athena-fabric-1.20.1-3.1.2.jar",
+    "azurelib-fabric-1.20.1-3.0.27.jar",
+    "balm-fabric-1.20.1-7.3.44.jar",
+    "beautify-3.5.5-fabric+1.20.1.jar",
+    "bebpm-1.0.0-1.20.1.jar",
+    "betterdays-1.20.1-3.3.4.5-FABRIC.jar",
+    "betterendrod-1.1.0.jar",
+    "betterthanmending-1.3.0.jar",
+    "blahaj-fabric-1.20.0-0.3.2.jar",
+    "carrasconlib-fabric-1.20.1-0.1.jar",
+    "carryon-fabric-1.20.1-2.1.2.7.jar",
+    "chefs-delight-1.0.6-fa-1.20.1.jar",
+    "chipped-fabric-1.20.1-3.0.7.jar",
+    "cicada-lib-0.14.3+1.20.1.jar",
+    "cloth-config-11.1.136-fabric.jar",
+    "clutter-1.20-0.6.2.jar",
+    "collective-1.20.1-8.81.jar",
+    "comforts-fabric-6.4.0+1.20.1.jar",
+    "common-networking-fabric-1.0.6-1.20.1.jar",
+    "configured-fabric-1.20.1-2.2.3.jar",
+    "connectiblechains-2.5.5+1.20.1.jar",
+    "constructionwand-2.1.3+1.20.1.jar",
+    "convenientnametags-1.1.0.jar",
+    "copycats-3.0.7+mc.1.20.1-fabric.jar",
+    "coroutil-fabric-1.20.1-1.3.7.jar",
+    "cozystudioscore-2.9.3-1.20.1.jar",
+    "cratedelight-26.07.01-1.20-fabric.jar",
+    "create-fabric-6.0.8.1+build.1744-mc1.20.1.jar",
+    "create_oxidized-0.1.1+1.20.1.jar",
+    "createcontraptionterminals-fabric-1.20-1.2.0.jar",
+    "createdeco-2.1.1-1.20.1-fabric.jar",
+    "cristellib-1.1.5-fabric.jar",
+    "crops_love_rain-1.4.0.jar",
+    "darksmelting-fabric-1.20.1-1.0.6.jar",
+    "decorative-lamps_Fabric-1.20.1-1.8.1.jar",
+    "deeperdarker-fabric-1.20-1.3.3-plus-b.jar",
+    "deimos-1.20.1-fabric-2.4.jar",
+    "deltaboxlib-fabric-2.2.0+1.20.1.jar",
+    "doubledoors-1.20.1-7.2.jar",
+    "duckling-fabric-1.20.4-4.0.0.jar",
+    "dummmmmmy-1.20-2.0.12-fabric.jar",
+    "dyedend-1.20.1-1.0.0.jar",
+    "echoes_of_the_end__structures Forge Fabric 1.20.1 -12.00.13.jar",
+    "elytraslot-fabric-6.4.4+1.20.1.jar",
+    "enchanter_fix-1.8+mc1.20-1.21.11.jar",
+    "endercon-1.0.2.jar",
+    "ends_delight-refabricated-1.20.1-2.5.jar",
+    "expandeddelight-0.3.2.jar",
+    "fabric-api-0.92.12+1.20.1.jar",
+    "fabric-carpet-1.20-1.4.112+v230608.jar",
+    "fabric-language-kotlin-1.14.2+kotlin.2.4.21.jar",
+    "fairylights-1.1.5_fabric.jar",
+    "fallingtrees-fabric-mc1.20-0.13.2-SNAPSHOT.jar",
+    "fancymenu_fabric_3.11.1_MC_1.20.1.jar",
+    "farmers-delight-fabric-1.4.3.jar",
+    "farmersknives-3.2.jar",
+    "fastboot-1.20.x-1.2fabric.jar",
+    "fasterrandom-5.1.0.jar",
+    "ferritecore-6.0.1-fabric.jar",
+    "fetzisasiandeco-fabric-1.8.2.1-1.20.1.jar",
+    "flower-tweaks-1.jar",
+    "flysconfiglib-fabric-1.20.1-1.2.0.jar",
+    "friendsandfoes-fabric-5.0.6+mc1.20.1.jar",
+    "friendsforlife-1.3.1-1.20.1-fabric.jar",
+    "froglightsreimagined-fabric-1.0+mc1.20.1.jar",
+    "fzzy_config-0.7.7+1.20.1.jar",
+    "geckolib-fabric-1.20.1-4.8.2.jar",
+    "gliders-fabric-1.2.0.jar",
+    "go-fish-1.6.3+1.20.1.jar",
+    "grassseeds-1.20.1-3.4.jar",
+    "graves-3.0.3+1.20.1.jar",
+    "grind-enchantments-3.1.4+1.20.1.jar",
+    "handcrafted-fabric-1.20.1-3.0.6.jar",
+    "harvestableflowers-1.1.0+1.20.1.jar",
+    "hearth_and_home-fabric-1.20.1-2.0.3.jar",
+    "hexalia-1.3.8.3-1.20.1+fabric.jar",
+    "icys-better-horses-2.1.8-fab-1.20.1.jar",
+    "immersive_furniture-fabric-0.5.0+1.20.1.jar",
+    "inventorytotem-1.20.1-3.4.jar",
+    "invisibleframes-1.1.0+1.20.jar",
+    "jamlib-fabric-1.3.6+1.20.1-patch.1.jar",
+    "jei-1.20.1-fabric-15.75.0.244.jar",
+    "justenoughbreeding-fabric-1.20.1-3.0.1.jar",
+    "justhammers-fabric-20.1.5+mc1.20.1.jar",
+    "konkrete_fabric_1.8.1_MC_1.20.1.jar",
+    "kubejs-fabric-2001.6.5-build.26.jar",
+    "labels-1.20-2.0.0-fabric.jar",
+    "lavender-0.1.9+1.20.jar",
+    "lazydfu-0.1.3.jar",
+    "letmedespawn-1.20.x-fabric-1.5.0.jar",
+    "letsdo-API-fabric-1.2.14-fabric.jar",
+    "letsdo-addon-structures-1.7.2.jar",
+    "letsdo-bakery-fabric-2.0.6.jar",
+    "letsdo-beachparty-fabric-2.0.3.jar",
+    "letsdo-brewery-fabric-2.0.6.jar",
+    "letsdo-candlelight-fabric-2.0.5.jar",
+    "letsdo-farm_and_charm-fabric-1.0.14.jar",
+    "letsdo-herbalbrews-fabric-1.0.12.jar",
+    "letsdo-meadow-fabric-1.3.25.jar",
+    "letsdo-vinery-fabric-1.4.41.jar",
+    "letsdo-wildernature-fabric-1.0.6.jar",
+    "letsdocompat-fabric-2.2.4.jar",
+    "libraryferret-fabric-1.20.1-4.0.0.jar",
+    "lithium-fabric-mc1.20.1-0.11.4.jar",
+    "lithostitched-fabric-1.20.1-1.4.12.jar",
+    "lmft-1.0.2+1.20-fabric.jar",
+    "logcleaner-1.0.0.jar",
+    "lootr-fabric-1.20-0.7.35.86.jar",
+    "mastercutter-1.1.jar",
+    "mavapi-1.1.4-mc1.20.1.jar",
+    "mavm-1.2.6-mc1.20.1.jar",
+    "mc249136-1.0.2.jar",
+    "mcpitanlib-4.0.9-1.20.1-fabric.jar",
+    "mcw-holidays-1.1.2-mc1.20.1fabric.jar",
+    "mcw-paintings-1.1.0-mc1.20.1fabric.jar",
+    "mcw-paths-1.1.2-mc1.20.1fabric.jar",
+    "melody_fabric_1.0.4_MC_1.20.1-1.20.4.jar",
+    "memoryleakfix-fabric-1.17+-1.1.5.jar",
+    "mezz_config-1.20.1-fabric-0.7.1.jar",
+    "midnightlib-fabric-1.9.3+1.20.1.jar",
+    "minecraft-comes-alive-7.7.7+1.20.1-universal.jar",
+    "mixintrace-1.1.1+1.17.jar",
+    "mob_explosion_griefing-2.1.0+1.20-1.20.2.jar",
+    "modernfix-fabric-5.25.2+mc1.20.1.jar",
+    "moonlight-1.20-2.16.39-fabric.jar",
+    "mouse-wheelie-1.15.1+mc1.20.1.jar",
+    "mythicupgrades-fabric-1.20.1-5.1.1.jar",
+    "naturesdelight-1.12-1.20.1.jar",
+    "naturespirit-2.2.5-1.20.1.jar",
+    "neruina-3.3.3+1.20.1-fabric.jar",
+    "niftycarts-20.1.5.jar",
+    "noanimaltemptdelay-1.20.1-1.2.jar",
+    "notenoughcrashes-4.4.9+1.20.1-fabric.jar",
+    "obsidianequipmentrework-fabric-1.2+mc1.20.1.jar",
+    "oceansdelight-fdrf-fabric-1.0.2-1.20.jar",
+    "omnilib-0.1.4+1.20.1.jar",
+    "open-parties-and-claims-fabric-1.20.1-0.34.1.jar",
+    "owo-lib-0.11.2+1.20.jar",
+    "packetfixer-3.3.2-1.18-1.20.4-merged.jar",
+    "pandalib-fabric-mc1.20-0.5.2-SNAPSHOT.jar",
+    "peaceful_hunger-fabric-1.20.1-2.2.0.jar",
+    "perfectplushies-fabric-1.20.1-1.13.3.jar",
+    "phomesteadplushies-fabric-1.20.1-1.1.0.jar",
+    "pneumonocore-1.3.1+1.20+A.jar",
+    "polymorph-fabric-0.49.11+1.20.1.jar",
+    "polymorphic-tom-1.0.4.jar",
+    "preferred-gamerules-1.1.1+1.19.4.jar",
+    "pumpkinsAccelerated-1.20.1.jar",
+    "realisticbees-1.20.1-5.0.jar",
+    "repurposed_structures-7.1.25+1.20.1-fabric.jar",
+    "resourcefulconfig-fabric-1.20.1-2.1.3.jar",
+    "resourcefullib-fabric-1.20.1-2.1.29.jar",
+    "respectmytrims-1.0.0+mc1.20.jar",
+    "rhino-fabric-2001.2.3-build.10.jar",
+    "rightclickharvest-fabric-4.7.2-1.20.1.jar",
+    "sawmill-1.20-1.4.11-fabric.jar",
+    "securecrops-2.0.0+1.20.x.jar",
+    "serene_shrubbery-fabric-1.2.1+mc1.20.1.jar",
+    "show-me-your-skin-1.9.0+1.20.jar",
+    "shulkerdropstwo-1.20.1-3.5.jar",
+    "simplehats-fabric-1.20.1-0.4.0a.jar",
+    "sit-1.20.1-27.jar",
+    "sliceanddice-fabric-3.5.2.jar",
+    "smarterfarmers-1.20-2.1.2-fabric.jar",
+    "sootychimneys-fabric-1.20.1-1.3.4.jar",
+    "sophisticatedbackpacks-1.20.1-3.23.4.5.110.jar",
+    "sophisticatedcore-1.20.1-1.2.7.15.166.jar",
+    "sophisticatedstorage-1.20.1-1.3.5.11.142.jar",
+    "sound-physics-remastered-fabric-1.20.1-1.5.1.jar",
+    "soundscape-fabric-2.5+mc1.20.1.jar",
+    "spark-1.10.53-fabric.jar",
+    "sparsestructures-fabric-1.20.1-3.0.jar",
+    "spawn-1.0.3-fabric.jar",
+    "spawnfilter-fabric-1.1.0+mc1.20.1.jar",
+    "spelunkery-1.20.1-0.3.16-fabric.jar",
+    "spuds-shops-1.20.1-1.9.0.jar",
+    "squish-fabric-1.1+mc1.20.1.jar",
+    "stackrefill-1.20.1-4.9.jar",
+    "starterkit-1.20.1-8.1.jar",
+    "structure_layout_optimizer-fabric-1.0.10.jar",
+    "supermartijn642corelib-1.1.18a-fabric-mc1.20.1.jar",
+    "supplementaries-1.20-3.1.45-fabric.jar",
+    "suppsquared-1.20-1.1.29.jar",
+    "tameableminisheep-1.0.jar",
+    "tameableribbits-1.0.0.jar",
+    "tectonic-3.0.17-fabric-1.20.1.jar",
+    "tessellate-fabric-1.3.0+1.20.1-mt.23.jar",
+    "theultimatecompatmod-1.7.0.jar",
+    "things-0.3.3+1.20.jar",
+    "tidal-towns-2.0.jar",
+    "tokimiboatyard-1.1.jar",
+    "tokimistoolshed-fabric-1.9.2+mc1.20.1.jar",
+    "toms_storage_fabric-1.20-1.7.1.jar",
+    "too-cheap-1.4.0+mc1.20.jar",
+    "trade-cycling-fabric-1.20.1-1.0.18.jar",
+    "trashcans-1.0.18-fabric-mc1.20.jar",
+    "trashslot-fabric-1.20.1-15.1.5.jar",
+    "trinketlantern-1.0.1.jar",
+    "trinkets-3.7.2.jar",
+    "twigs-3.1.0-fabric.jar",
+    "txnilib-fabric-1.0.24-1.20.1.jar",
+    "umbrellas-1.4.4+1.20+A.jar",
+    "veinmining-fabric-1.5.0+1.20.1.jar",
+    "via_romana-2.2.2+1.20.1-fabric.jar",
+    "villagersplus-fabric-mc1.20.1-4.1.1.jar",
+    "villagertradingplus-fabric-mc1.20.1-1.1.1.jar",
+    "villagesandpillages-fabric-2.0.0+mc1.20.1.jar",
+    "voicechat-fabric-1.20.1-2.6.22.jar",
+    "vr_typewriter_daycounter_v1.jar",
+    "wirelessredstone-fabric-1.20.1-1.1.2.jar",
+    "xaerominimap-fabric-1.20.1-26.6.0.jar",
+    "xaeroworldmap-fabric-1.20.1-1.47.0.jar",
+    "yet_another_config_lib_v3-3.6.6+1.20.1-fabric.jar"
+  ],
+  "tessellate_settings": [
+    "regions.adaptiveThrottling=false"
+  ],
+  "ticks": {
+    "samples": 92,
+    "avg_ms_mean": 9.52,
+    "avg_ms_max": 19.66,
+    "p50_ms_mean": 8.23,
+    "p50_ms_max": 18.92,
+    "p95_ms_mean": 16.66,
+    "p95_ms_max": 26.29,
+    "p99_ms_mean": 26.08,
+    "p99_ms_max": 52.4,
+    "avg_ms_first_tenth": 15.56,
+    "avg_ms_last_tenth": 9.35,
+    "tps_estimate": 20.0
+  },
+  "tick_samples": [
+    {
+      "avg_ms": 18.34,
+      "p50_ms": 17.81,
+      "p95_ms": 23.22,
+      "p99_ms": 29.4
+    },
+    {
+      "avg_ms": 19.66,
+      "p50_ms": 18.92,
+      "p95_ms": 26.28,
+      "p99_ms": 38.06
+    },
+    {
+      "avg_ms": 19.12,
+      "p50_ms": 17.73,
+      "p95_ms": 26.29,
+      "p99_ms": 45.91
+    },
+    {
+      "avg_ms": 17.89,
+      "p50_ms": 17.07,
+      "p95_ms": 26.24,
+      "p99_ms": 32.91
+    },
+    {
+      "avg_ms": 12.01,
+      "p50_ms": 11.09,
+      "p95_ms": 19.41,
+      "p99_ms": 22.69
+    },
+    {
+      "avg_ms": 12.68,
+      "p50_ms": 12.06,
+      "p95_ms": 19.69,
+      "p99_ms": 23.55
+    },
+    {
+      "avg_ms": 13.06,
+      "p50_ms": 11.95,
+      "p95_ms": 20.38,
+      "p99_ms": 26.7
+    },
+    {
+      "avg_ms": 13.32,
+      "p50_ms": 12.29,
+      "p95_ms": 22.54,
+      "p99_ms": 29.27
+    },
+    {
+      "avg_ms": 13.97,
+      "p50_ms": 13.0,
+      "p95_ms": 21.86,
+      "p99_ms": 25.71
+    },
+    {
+      "avg_ms": 9.02,
+      "p50_ms": 7.33,
+      "p95_ms": 18.82,
+      "p99_ms": 23.86
+    },
+    {
+      "avg_ms": 7.56,
+      "p50_ms": 6.1,
+      "p95_ms": 13.9,
+      "p99_ms": 26.9
+    },
+    {
+      "avg_ms": 7.75,
+      "p50_ms": 6.52,
+      "p95_ms": 16.86,
+      "p99_ms": 27.93
+    },
+    {
+      "avg_ms": 7.78,
+      "p50_ms": 6.61,
+      "p95_ms": 15.33,
+      "p99_ms": 19.85
+    },
+    {
+      "avg_ms": 8.88,
+      "p50_ms": 7.33,
+      "p95_ms": 19.18,
+      "p99_ms": 24.75
+    },
+    {
+      "avg_ms": 7.5,
+      "p50_ms": 6.31,
+      "p95_ms": 15.65,
+      "p99_ms": 17.28
+    },
+    {
+      "avg_ms": 7.41,
+      "p50_ms": 6.23,
+      "p95_ms": 14.51,
+      "p99_ms": 21.88
+    },
+    {
+      "avg_ms": 8.54,
+      "p50_ms": 7.51,
+      "p95_ms": 14.72,
+      "p99_ms": 24.07
+    },
+    {
+      "avg_ms": 7.04,
+      "p50_ms": 6.24,
+      "p95_ms": 14.41,
+      "p99_ms": 20.47
+    },
+    {
+      "avg_ms": null,
+      "raw": "$$Lambda$37284/0x000001fbc5ac8230.accept:-1 < Either$Left.ifLeft:43 < class_3898.method_18194:786 < class_3898$$Lambda$36955/0x000001fbc5a50f30.accept:-1 < CompletableFuture$UniAccept.tryFire:-1 < CompletableFuture$Completion.run:-1 < class_3900.method_17634:62 < class_3900$$Lambda$37180/0x000001fbc5aae8d0.run:-1 < class_1255.method_18859:156 < class_3215$class_4212.method_18859:564 < class_1255.method_16075:130 < class_3215$class_4212.method_16075:573 < class_1255.method_18857:139 < ... 48 more"
+    },
+    {
+      "avg_ms": 9.62,
+      "p50_ms": 7.93,
+      "p95_ms": 20.56,
+      "p99_ms": 29.23
+    },
+    {
+      "avg_ms": 8.93,
+      "p50_ms": 6.46,
+      "p95_ms": 19.41,
+      "p99_ms": 45.76
+    },
+    {
+      "avg_ms": 6.05,
+      "p50_ms": 5.28,
+      "p95_ms": 10.48,
+      "p99_ms": 14.68
+    },
+    {
+      "avg_ms": 9.47,
+      "p50_ms": 8.36,
+      "p95_ms": 18.62,
+      "p99_ms": 24.84
+    },
+    {
+      "avg_ms": 8.85,
+      "p50_ms": 7.82,
+      "p95_ms": 15.8,
+      "p99_ms": 20.51
+    },
+    {
+      "avg_ms": 9.68,
+      "p50_ms": 8.52,
+      "p95_ms": 15.85,
+      "p99_ms": 25.24
+    },
+    {
+      "avg_ms": 9.3,
+      "p50_ms": 8.21,
+      "p95_ms": 18.71,
+      "p99_ms": 21.15
+    },
+    {
+      "avg_ms": 8.24,
+      "p50_ms": 7.0,
+      "p95_ms": 15.4,
+      "p99_ms": 23.77
+    },
+    {
+      "avg_ms": 8.17,
+      "p50_ms": 6.54,
+      "p95_ms": 16.6,
+      "p99_ms": 25.84
+    },
+    {
+      "avg_ms": 8.96,
+      "p50_ms": 8.04,
+      "p95_ms": 14.22,
+      "p99_ms": 20.71
+    },
+    {
+      "avg_ms": 7.34,
+      "p50_ms": 6.83,
+      "p95_ms": 12.69,
+      "p99_ms": 16.88
+    },
+    {
+      "avg_ms": 6.42,
+      "p50_ms": 6.31,
+      "p95_ms": 9.31,
+      "p99_ms": 11.76
+    },
+    {
+      "avg_ms": 9.3,
+      "p50_ms": 7.82,
+      "p95_ms": 16.59,
+      "p99_ms": 25.7
+    },
+    {
+      "avg_ms": 7.44,
+      "p50_ms": 5.82,
+      "p95_ms": 14.57,
+      "p99_ms": 35.0
+    },
+    {
+      "avg_ms": 6.18,
+      "p50_ms": 5.47,
+      "p95_ms": 10.3,
+      "p99_ms": 13.82
+    },
+    {
+      "avg_ms": 7.52,
+      "p50_ms": 6.69,
+      "p95_ms": 11.62,
+      "p99_ms": 20.45
+    },
+    {
+      "avg_ms": 9.41,
+      "p50_ms": 7.58,
+      "p95_ms": 11.58,
+      "p99_ms": 20.96
+    },
+    {
+      "avg_ms": 8.96,
+      "p50_ms": 8.05,
+      "p95_ms": 15.87,
+      "p99_ms": 19.85
+    },
+    {
+      "avg_ms": 8.58,
+      "p50_ms": 7.49,
+      "p95_ms": 16.28,
+      "p99_ms": 24.77
+    },
+    {
+      "avg_ms": 9.43,
+      "p50_ms": 8.67,
+      "p95_ms": 15.92,
+      "p99_ms": 22.84
+    },
+    {
+      "avg_ms": 9.39,
+      "p50_ms": 8.53,
+      "p95_ms": 17.08,
+      "p99_ms": 31.47
+    },
+    {
+      "avg_ms": 7.91,
+      "p50_ms": 6.68,
+      "p95_ms": 14.88,
+      "p99_ms": 19.65
+    },
+    {
+      "avg_ms": 9.89,
+      "p50_ms": 8.27,
+      "p95_ms": 17.96,
+      "p99_ms": 28.79
+    },
+    {
+      "avg_ms": 11.38,
+      "p50_ms": 9.09,
+      "p95_ms": 20.42,
+      "p99_ms": 47.24
+    },
+    {
+      "avg_ms": 9.82,
+      "p50_ms": 8.79,
+      "p95_ms": 16.61,
+      "p99_ms": 26.89
+    },
+    {
+      "avg_ms": 9.39,
+      "p50_ms": 7.89,
+      "p95_ms": 18.85,
+      "p99_ms": 30.28
+    },
+    {
+      "avg_ms": 9.21,
+      "p50_ms": 8.17,
+      "p95_ms": 15.9,
+      "p99_ms": 20.27
+    },
+    {
+      "avg_ms": 10.81,
+      "p50_ms": 8.36,
+      "p95_ms": 16.21,
+      "p99_ms": 36.91
+    },
+    {
+      "avg_ms": 8.09,
+      "p50_ms": 6.63,
+      "p95_ms": 14.44,
+      "p99_ms": 28.14
+    },
+    {
+      "avg_ms": 9.18,
+      "p50_ms": 7.68,
+      "p95_ms": 17.74,
+      "p99_ms": 31.61
+    },
+    {
+      "avg_ms": 7.96,
+      "p50_ms": 6.95,
+      "p95_ms": 12.31,
+      "p99_ms": 24.46
+    },
+    {
+      "avg_ms": 8.94,
+      "p50_ms": 8.03,
+      "p95_ms": 14.17,
+      "p99_ms": 19.08
+    },
+    {
+      "avg_ms": 9.76,
+      "p50_ms": 8.57,
+      "p95_ms": 17.34,
+      "p99_ms": 20.41
+    },
+    {
+      "avg_ms": 9.33,
+      "p50_ms": 7.76,
+      "p95_ms": 16.23,
+      "p99_ms": 25.06
+    },
+    {
+      "avg_ms": 8.15,
+      "p50_ms": 6.51,
+      "p95_ms": 14.9,
+      "p99_ms": 25.05
+    },
+    {
+      "avg_ms": 8.6,
+      "p50_ms": 7.47,
+      "p95_ms": 18.54,
+      "p99_ms": 22.43
+    },
+    {
+      "avg_ms": 6.95,
+      "p50_ms": 6.0,
+      "p95_ms": 12.02,
+      "p99_ms": 18.02
+    },
+    {
+      "avg_ms": 10.23,
+      "p50_ms": 8.07,
+      "p95_ms": 20.0,
+      "p99_ms": 24.64
+    },
+    {
+      "avg_ms": 9.25,
+      "p50_ms": 6.62,
+      "p95_ms": 24.92,
+      "p99_ms": 31.35
+    },
+    {
+      "avg_ms": 4.85,
+      "p50_ms": 4.53,
+      "p95_ms": 7.3,
+      "p99_ms": 8.46
+    },
+    {
+      "avg_ms": 10.05,
+      "p50_ms": 8.09,
+      "p95_ms": 24.61,
+      "p99_ms": 30.81
+    },
+    {
+      "avg_ms": 7.2,
+      "p50_ms": 6.22,
+      "p95_ms": 12.03,
+      "p99_ms": 23.5
+    },
+    {
+      "avg_ms": 8.44,
+      "p50_ms": 7.1,
+      "p95_ms": 19.81,
+      "p99_ms": 22.74
+    },
+    {
+      "avg_ms": 7.18,
+      "p50_ms": 5.93,
+      "p95_ms": 13.07,
+      "p99_ms": 33.69
+    },
+    {
+      "avg_ms": 7.8,
+      "p50_ms": 6.71,
+      "p95_ms": 12.89,
+      "p99_ms": 23.85
+    },
+    {
+      "avg_ms": 9.63,
+      "p50_ms": 8.72,
+      "p95_ms": 15.2,
+      "p99_ms": 26.59
+    },
+    {
+      "avg_ms": 10.98,
+      "p50_ms": 9.57,
+      "p95_ms": 15.81,
+      "p99_ms": 29.77
+    },
+    {
+      "avg_ms": 10.31,
+      "p50_ms": 9.12,
+      "p95_ms": 16.74,
+      "p99_ms": 19.81
+    },
+    {
+      "avg_ms": 9.56,
+      "p50_ms": 8.19,
+      "p95_ms": 17.09,
+      "p99_ms": 23.21
+    },
+    {
+      "avg_ms": 9.99,
+      "p50_ms": 8.86,
+      "p95_ms": 14.2,
+      "p99_ms": 31.63
+    },
+    {
+      "avg_ms": 9.03,
+      "p50_ms": 7.97,
+      "p95_ms": 14.43,
+      "p99_ms": 20.71
+    },
+    {
+      "avg_ms": 9.93,
+      "p50_ms": 8.48,
+      "p95_ms": 16.65,
+      "p99_ms": 34.14
+    },
+    {
+      "avg_ms": 9.76,
+      "p50_ms": 8.25,
+      "p95_ms": 19.87,
+      "p99_ms": 27.4
+    },
+    {
+      "avg_ms": 10.81,
+      "p50_ms": 8.96,
+      "p95_ms": 16.8,
+      "p99_ms": 52.4
+    },
+    {
+      "avg_ms": 8.97,
+      "p50_ms": 7.91,
+      "p95_ms": 14.78,
+      "p99_ms": 27.9
+    },
+    {
+      "avg_ms": 9.2,
+      "p50_ms": 8.01,
+      "p95_ms": 16.37,
+      "p99_ms": 22.03
+    },
+    {
+      "avg_ms": 11.02,
+      "p50_ms": 9.56,
+      "p95_ms": 17.71,
+      "p99_ms": 30.43
+    },
+    {
+      "avg_ms": 8.98,
+      "p50_ms": 7.64,
+      "p95_ms": 19.75,
+      "p99_ms": 25.43
+    },
+    {
+      "avg_ms": 9.6,
+      "p50_ms": 8.58,
+      "p95_ms": 17.22,
+      "p99_ms": 23.17
+    },
+    {
+      "avg_ms": 7.02,
+      "p50_ms": 6.5,
+      "p95_ms": 10.06,
+      "p99_ms": 12.23
+    },
+    {
+      "avg_ms": 9.66,
+      "p50_ms": 8.61,
+      "p95_ms": 15.62,
+      "p99_ms": 22.02
+    },
+    {
+      "avg_ms": 9.47,
+      "p50_ms": 7.92,
+      "p95_ms": 20.21,
+      "p99_ms": 26.17
+    },
+    {
+      "avg_ms": 11.75,
+      "p50_ms": 8.88,
+      "p95_ms": 23.11,
+      "p99_ms": 46.24
+    },
+    {
+      "avg_ms": 7.02,
+      "p50_ms": 6.31,
+      "p95_ms": 11.51,
+      "p99_ms": 17.37
+    },
+    {
+      "avg_ms": 8.71,
+      "p50_ms": 7.68,
+      "p95_ms": 15.93,
+      "p99_ms": 24.0
+    },
+    {
+      "avg_ms": 9.81,
+      "p50_ms": 8.04,
+      "p95_ms": 16.64,
+      "p99_ms": 37.56
+    },
+    {
+      "avg_ms": 12.42,
+      "p50_ms": 8.02,
+      "p95_ms": 15.45,
+      "p99_ms": 40.0
+    },
+    {
+      "avg_ms": 9.15,
+      "p50_ms": 8.0,
+      "p95_ms": 17.17,
+      "p99_ms": 24.8
+    },
+    {
+      "avg_ms": 11.13,
+      "p50_ms": 9.94,
+      "p95_ms": 18.55,
+      "p99_ms": 31.08
+    },
+    {
+      "avg_ms": 10.43,
+      "p50_ms": 8.44,
+      "p95_ms": 21.72,
+      "p99_ms": 32.25
+    },
+    {
+      "avg_ms": 9.21,
+      "p50_ms": 7.87,
+      "p95_ms": 16.4,
+      "p99_ms": 27.27
+    },
+    {
+      "avg_ms": 7.8,
+      "p50_ms": 6.66,
+      "p95_ms": 12.76,
+      "p99_ms": 25.21
+    },
+    {
+      "avg_ms": 5.46,
+      "p50_ms": 5.05,
+      "p95_ms": 8.35,
+      "p99_ms": 12.85
+    }
+  ],
+  "reports": {
+    "list": [
+      "[18:49:55] [Server thread/INFO]: There are 8 of a max of 20 players online: bench_t0, bench_t1, bench_t2, bench_t3, bench_t4, bench_t5, bench_t6, bench_t7",
+      "[18:49:56] [Server thread/WARN]: [minecraft:overworld] 1 ticking entity(s) belong to no region; they are ticked last"
+    ],
+    "forceload query": [
+      "[18:49:57] [Server thread/INFO]: A force loaded chunk was found in minecraft:overworld at: [0, 0]",
+      "[18:49:57] [streamsreflowing-prefetch/INFO]: SR-D0054 PlateKey[cx=-17, cz=16] 0 0 0 242 52965 218",
+      "[18:49:57] [streamsreflowing-prefetch/INFO]: SR-D0055 PlateKey[cx=-17, cz=16] 7045 0 968 6077 13",
+      "[18:49:57] [streamsreflowing-prefetch/INFO]: [SR-NETHASH] plate PlateKey[cx=-17, cz=16] segs=7933 lakes=0 shape=4b185c707eb869b9",
+      "[18:49:57] [streamsreflowing-prefetch/INFO]: SR-D0064 97 97 16 32 interpolated false false",
+      "[18:49:57] [streamsreflowing-prefetch/INFO]: SR-D0065 50 50 32 788 banded CPU",
+      "[18:49:57] [streamsreflowing-prefetch/INFO]: SR-D0066 on 2020 2066 98",
+      "[18:49:57] [streamsreflowing-prefetch/INFO]: SR-D0055 PlateKey[cx=-15, cz=16] 249 2563 4 245 1",
+      "[18:49:57] [streamsreflowing-prefetch/INFO]: [SR-NETHASH] plate PlateKey[cx=-15, cz=16] segs=0 lakes=0 shape=cbf29ce484222325",
+      "[18:49:58] [ForkJoinPool-5-worker-10/WARN]: Skipped emitting ENTITY_MOUNT game event for entity ZombieNautilus['Zombie Nautilus'/111745, l='ServerLevel[world]', x=-3822.03, y=49.00, z=6043.30] as it would cause deadlock",
+      "[18:49:58] [ForkJoinPool-5-worker-10/WARN]: Skipped emitting ENTITY_MOUNT game event for entity ZombieNautilus['Zombie Nautilus'/111747, l='ServerLevel[world]', x=-3820.47, y=49.00, z=6045.70] as it would cause deadlock"
+    ],
+    "tessellate regions": [
+      "scheduled-tick containers: 2828 full pass(es) after a region change, 11854 pass(es) over new containers only",
+      "spawn candidates: 53564 fast call(s), 272 compared with vanilla's, 0 difference(s), 0 level(s) switched back to vanilla's check",
+      "autosave: 0 busy-region attempt(s) deferred",
+      "minecraft:the_end: 0 region(s), 0 ticking chunk(s), update 0.000 ms, verify 0.002 ms (peak 0.013, drift 0)",
+      "  sectionShift=2 (4x4 chunks), mergeRadius=2, merges=0, splits=0",
+      "  entities: scoped=true, 0.004 ms total, 0 orphan(s), 0 misplaced (repaired)",
+      "  blockentities: scoped=true, 0.001 ms grouping, 0 orphan(s)",
+      "  throttle: off, budget floor 25.0 ms, 0 region(s) throttled",
+      "  parallel: 0 region(s) dispatched, 0 still busy (skipped), 0 unavailable-chunk miss(es)",
+      "minecraft:the_nether: 0 region(s), 0 ticking chunk(s), update 0.000 ms, verify 0.000 ms (peak 0.020, drift 0)",
+      "  sectionShift=2 (4x4 chunks), mergeRadius=2, merges=0, splits=0",
+      "  entities: scoped=true, 0.002 ms total, 0 orphan(s), 0 misplaced (repaired)",
+      "  blockentities: scoped=true, 0.000 ms grouping, 0 orphan(s)",
+      "  throttle: off, budget floor 25.0 ms, 0 region(s) throttled",
+      "  parallel: 0 region(s) dispatched, 0 still busy (skipped), 0 unavailable-chunk miss(es)",
+      "deeperdarker:otherside: 0 region(s), 0 ticking chunk(s), update 0.000 ms, verify 0.000 ms (peak 0.017, drift 0)",
+      "  sectionShift=2 (4x4 chunks), mergeRadius=2, merges=0, splits=0",
+      "  entities: scoped=true, 0.002 ms total, 0 orphan(s), 0 misplaced (repaired)",
+      "  blockentities: scoped=true, 0.000 ms grouping, 0 orphan(s)",
+      "  throttle: off, budget floor 25.0 ms, 0 region(s) throttled",
+      "  parallel: 0 region(s) dispatched, 0 still busy (skipped), 0 unavailable-chunk miss(es)",
+      "minecraft:overworld: 9 region(s), 451 ticking chunk(s), update 0.000 ms, verify 0.047 ms (peak 2.664, drift 0)",
+      "  sectionShift=2 (4x4 chunks), mergeRadius=2, merges=0, splits=7",
+      "  entities: scoped=true, 2.817 ms total, 0 orphan(s), 0 misplaced (repaired)",
+      "  blockentities: scoped=true, 0.001 ms grouping, 200 orphan(s)",
+      "  throttle: off, budget floor 25.0 ms, 0 region(s) throttled",
+      "  parallel: 9 region(s) dispatched, 0 still busy (skipped), 0 unavailable-chunk miss(es)",
+      "  region#7: 8 section(s), 79 entity(s) 1.771 ms, 108 blockentity(s) 0.067 ms, 1/1 rate (20.0 TPS), near [-6016, 8000], last tessellate-region-3, cost 2.246 ms",
+      "  region#3: 6 section(s), 95 entity(s) 1.810 ms, 6 blockentity(s) 0.005 ms, 1/1 rate (20.0 TPS), near [-320, 11712], last tessellate-region-8, cost 2.024 ms",
+      "  region#2: 8 section(s), 78 entity(s) 1.652 ms, 21 blockentity(s) 0.017 ms, 1/1 rate (20.0 TPS), near [-3968, 5952], last tessellate-region-9, cost 1.907 ms",
+      "  region#4: 10 section(s), 59 entity(s) 1.375 ms, 11 blockentity(s) 0.017 ms, 1/1 rate (20.0 TPS), near [-576, 576], last tessellate-region-12, cost 1.496 ms",
+      "  region#9: 8 section(s), 78 entity(s) 1.334 ms, 58 blockentity(s) 0.022 ms, 1/1 rate (20.0 TPS), near [-6016, 3968], last tessellate-region-13, cost 1.426 ms",
+      "  region#5: 7 section(s), 56 entity(s) 1.247 ms, 7 blockentity(s) 0.010 ms, 1/1 rate (20.0 TPS), near [-11904, 128], last tessellate-region-0, cost 1.188 ms",
+      "  region#8: 8 section(s), 54 entity(s) 1.045 ms, 6 blockentity(s) 0.007 ms, 1/1 rate (20.0 TPS), near [-8256, 6016], last tessellate-region-1, cost 1.116 ms",
+      "  region#6: 10 section(s), 40 entity(s) 1.144 ms, 6 blockentity(s) 0.003 ms, 1/1 rate (20.0 TPS), near [-11328, 11328], last tessellate-region-4, cost 0.800 ms",
+      "  ... 1 more",
+      "total: 9 region(s)",
+      "throttled region-ticks since start: 0",
+      "[18:50:01] [Server thread/WARN]: Skipped emitting ENTITY_MOUNT game event for entity ZombieNautilus['Zombie Nautilus'/111873, l='ServerLevel[world]', x=-3822.03, y=49.00, z=6043.30] as it would cause deadlock",
+      "[18:50:01] [Server thread/WARN]: Skipped emitting ENTITY_MOUNT game event for entity ZombieNautilus['Zombie Nautilus'/111875, l='ServerLevel[world]', x=-3820.47, y=49.00, z=6045.70] as it would cause deadlock"
+    ],
+    "tessellate phases": [
+      "[18:50:01] [Server thread/INFO]: scheduled: worker 215228/9027.225 ms, main 108260/2673.609 ms, peak 9, active 0, wait 0.000 ms, failures 0",
+      "scheduled-blocks: worker 107614/2529.220 ms, main 54130/937.288 ms, peak 8, active 0, wait 0.000 ms, failures 0",
+      "scheduled-fluids: worker 107614/6438.199 ms, main 54130/1720.154 ms, peak 7, active 0, wait 0.000 ms, failures 0",
+      "chunks: worker 3726659/12401.084 ms, main 13622/112.190 ms, peak 9, active 0, wait 0.000 ms, failures 0",
+      "spawning: worker 3726577/49579.528 ms, main 13312/193.925 ms, peak 9, active 0, wait 0.000 ms, failures 0",
+      "entities: worker 107614/96567.960 ms, main 1633/265.289 ms, peak 9, active 0, wait 0.000 ms, failures 0",
+      "block-entities: worker 107614/2429.389 ms, main 14533/1379.039 ms, peak 4, active 0, wait 0.000 ms, failures 0",
+      "pathfinding: worker 44574/1875.718 ms, main 1471/533.859 ms, peak 4, active 0, wait 0.000 ms, failures 0",
+      "deferred-commits: worker 0/0.000 ms, main 1395783/7297.068 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "spawn-state: worker 0/0.000 ms, main 53996/2623.435 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "region-wait: worker 0/0.000 ms, main 53996/45146.263 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "collect-chunks: worker 0/0.000 ms, main 53996/7994.089 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "entity-tracking: worker 0/0.000 ms, main 53996/5872.522 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "spawn-candidates: worker 0/0.000 ms, main 53996/139.684 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "ticking-chunks: worker 0/0.000 ms, main 53996/7816.992 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "spawn-wait: worker 0/0.000 ms, main 13312/18671.283 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "rehome-containers: worker 0/0.000 ms, main 53996/815.645 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "network: worker 0/0.000 ms, main 13499/9.170 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "player-list: worker 0/0.000 ms, main 13499/8.554 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "functions: worker 0/0.000 ms, main 13499/1425.919 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "chunk-tickets: worker 0/0.000 ms, main 53996/119.118 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "chunk-map: worker 0/0.000 ms, main 53996/20122.583 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "chunk-saves: worker 0/0.000 ms, main 109426/16504.599 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "entity-sections: worker 0/0.000 ms, main 53996/214.287 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "spawn-state-vanilla: worker 0/0.000 ms, main 53996/2413.968 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "spawn-snapshot: worker 0/0.000 ms, main 53996/184.932 ms, peak 1, active 0, wait 0.000 ms, failures 0",
+      "boundary entity-lifecycle: queued 112843, replayed 112843, direct 0, pending 0, main 1454.794 ms, failures 0/0, balanced=true, last minecraft:overworld#region2",
+      "boundary cross-region-writes: queued 1122600, replayed 1122600, direct 0, pending 0, main 712.005 ms, failures 0/0, balanced=true, last minecraft:overworld#region8",
+      "boundary natural-spawn-commits: queued 19573, replayed 19573, direct 0, pending 0, main 30.534 ms, failures 0/0, balanced=true, last minecraft:overworld#region2",
+      "boundary chunk-player-broadcasts: queued 0, replayed 0, direct 82954, pending 0, main 569.156 ms, failures 0/0, balanced=true, last minecraft:overworld#region5",
+      "boundary world-sounds: queued 54983, replayed 54983, direct 0, pending 0, main 71.828 ms, failures 0/0, balanced=true, last minecraft:overworld#region4",
+      "boundary chunk-tickets: queued 10213, replayed 10213, direct 0, pending 0, main 347.682 ms, failures 0/0, balanced=true, last minecraft:overworld#region8",
+      "boundary custom-spawners: queued 0, replayed 0, direct 53996, pending 0, main 103.570 ms, failures 0/0, balanced=true, last deeperdarker:otherside#global",
+      "boundary mod-compatibility: queued 73837, replayed 73837, direct 0, pending 0, main 4842.707 ms, failures 0/0, balanced=true, last minecraft:overworld#region4",
+      "boundary command-barrier: queued 1734, replayed 1734, direct 8871, pending 0, main 12120.290 ms, failures 0/0, balanced=true, last minecraft:overworld#region7",
+      "boundary save-barrier: queued 0, replayed 0, direct 2, pending 0, main 129.081 ms, failures 0/0, balanced=true, last global/main",
+      "boundary topology-barrier: queued 0, replayed 0, direct 1412, pending 0, main 36.165 ms, failures 0/0, balanced=true, last minecraft:overworld#global",
+      "deferred queues: 0 pending, peak 20361; parallel=true, unavailable chunks=0",
+      "block-event queues: 0 pending, peak 0",
+      "spawn reservations: 19573 committed + 0 rolled back / 19573 reserved, 11548 rejected, 0 pending (peak 4), cap violations 0, failures 0; parallel"
+    ],
+    "tessellate violations": [
+      "[18:50:03] [Server thread/INFO]: tessellate: no ownership violations recorded"
+    ],
+    "tessellate demoted": [
+      "[18:50:05] [Server thread/INFO]: tessellate: no entity or block entity types moved to the main thread",
+      "  chunk-save marks handed to the main thread: 0",
+      "  shared-state races: none"
+    ],
+    "tessellate parallel": [
+      "[18:50:07] [Server thread/INFO]: tessellate: staged (barrier) on 14 worker(s), direct chunk reads on",
+      "natural spawning: parallel"
+    ],
+    "spark tps": [
+      "[18:50:09] [spark-worker-pool-1-thread-1/INFO]: [?] TPS from last 5s, 10s, 1m, 5m, 15m:",
+      "[18:50:09] [spark-worker-pool-1-thread-1/INFO]: [?]  19.98, 19.99, *20.0, 20.0, 19.7",
+      "[18:50:09] [spark-worker-pool-1-thread-1/INFO]: [?] ",
+      "[18:50:09] [spark-worker-pool-1-thread-1/INFO]: [?] Tick durations (min/med/95%ile/max ms) from last 10s, 1m:",
+      "[18:50:09] [spark-worker-pool-1-thread-1/INFO]: [?]  5.9/11.5/17.3/28.1;  3.6/9.1/16.8/342.5",
+      "[18:50:09] [spark-worker-pool-1-thread-1/INFO]: [?] ",
+      "[18:50:09] [spark-worker-pool-1-thread-1/INFO]: [?] CPU usage from last 10s, 1m, 15m:",
+      "[18:50:09] [spark-worker-pool-1-thread-1/INFO]: [?]  54%, 62%, 65%  (system)",
+      "[18:50:09] [spark-worker-pool-1-thread-1/INFO]: [?]  50%, 55%, 58%  (process)"
+    ]
+  },
+  "exit_code": 0,
+  "stop_seconds": 10.0,
+  "tessellate_enabled_line": true,
+  "clean_save": true,
+  "save_problems": [],
+  "error_stacks": 14,
+  "warn_error_lines": 491,
+  "cant_keep_up": 4,
+  "race_or_serial": [],
+  "crash_reports": [],
+  "gc": {
+    "start": {
+      "pauses": {
+        "Young (Normal) (G1 Evacuation Pause)": 43,
+        "Remark": 14,
+        "Cleanup": 14,
+        "Young (Prepare Mixed) (G1 Evacuation Pause)": 11,
+        "Young (Mixed) (G1 Evacuation Pause)": 11,
+        "Young (Concurrent Start) (G1 Evacuation Pause)": 9,
+        "Young (Concurrent Start) (Metadata GC Threshold)": 4,
+        "Young (Concurrent Start) (GCLocker Initiated GC)": 1,
+        "Young (Normal) (GCLocker Initiated GC)": 1
+      },
+      "pause_ms": 1708.3,
+      "longest_ms": 41.298,
+      "heap_before_max_mb": 7173,
+      "heap_after_max_mb": 6522,
+      "gave_up": 0
+    },
+    "measured": {
+      "pauses": {
+        "Young (Normal) (G1 Evacuation Pause)": 359,
+        "Remark": 137,
+        "Cleanup": 137,
+        "Young (Mixed) (G1 Evacuation Pause)": 126,
+        "Young (Concurrent Start) (G1 Evacuation Pause)": 125,
+        "Young (Prepare Mixed) (G1 Evacuation Pause)": 123,
+        "Young (Normal) (GCLocker Initiated GC)": 44,
+        "Young (Prepare Mixed) (GCLocker Initiated GC)": 14,
+        "Young (Concurrent Start) (GCLocker Initiated GC)": 12,
+        "Young (Mixed) (GCLocker Initiated GC)": 11
+      },
+      "pause_ms": 15233.0,
+      "longest_ms": 55.09,
+      "heap_before_max_mb": 7269,
+      "heap_after_max_mb": 7185,
+      "gave_up": 0
+    },
+    "after": {
+      "pauses": {
+        "Young (Normal) (G1 Evacuation Pause)": 8,
+        "Young (Concurrent Start) (G1 Evacuation Pause)": 4,
+        "Remark": 4,
+        "Cleanup": 3,
+        "Young (Prepare Mixed) (G1 Evacuation Pause)": 3,
+        "Young (Mixed) (G1 Evacuation Pause)": 3,
+        "Young (Normal) (GCLocker Initiated GC)": 1
+      },
+      "pause_ms": 375.7,
+      "longest_ms": 33.963,
+      "heap_before_max_mb": 7280,
+      "heap_after_max_mb": 6478,
+      "gave_up": 0
+    },
+    "stopping": {
+      "pauses": {
+        "Cleanup": 2,
+        "Young (Mixed) (G1 Evacuation Pause)": 2,
+        "Young (Prepare Mixed) (G1 Evacuation Pause)": 1,
+        "Young (Normal) (G1 Evacuation Pause)": 1,
+        "Young (Concurrent Start) (G1 Humongous Allocation)": 1,
+        "Remark": 1,
+        "Young (Normal) (GCLocker Initiated GC)": 1,
+        "Young (Prepare Mixed) (GCLocker Initiated GC)": 1,
+        "Full (System.gc())": 1
+      },
+      "pause_ms": 657.1,
+      "longest_ms": 482.733,
+      "heap_before_max_mb": 7312,
+      "heap_after_max_mb": 7144,
+      "gave_up": 0
+    }
+  },
+  "notes": [
+    "gamerule ('advance_time', 'doDaylightCycle') could not be set: ['[18:38:33] [Server thread/INFO]: Gamerule doDaylightCycle is now set to: false']"
+  ],
+  "finished": "2026-12-31T18:50:22"
+}
