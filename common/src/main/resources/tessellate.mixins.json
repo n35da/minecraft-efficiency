@@ -59,6 +59,7 @@
     "ServerPlayerMixin",
     "ServerFunctionManagerMixin",
     "DimensionDataStorageMixin",
+    "SavedDataMixin",
     "SectionStorageMixin",
     "SimpleCriterionTriggerMixin",
     "SimpleCriterionTriggerInvoker",
