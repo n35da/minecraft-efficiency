@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.class_2165;
 import net.minecraft.class_2338;
@@ -21,7 +22,8 @@ import net.minecraft.server.MinecraftServer;
 /**
  * Only for homestead_edge.py: no command of Create's can assemble a train or drive one without a
  * player's screen. Reads train-helper.cmd in the server's folder ("assemble x y z", "drive",
- * "report", "as player command") and answers on the console. A driven train turns round whenever its track ends.
+ * "report", "as player command", "failstop") and answers on the console. A driven train turns round
+ * whenever its track ends.
  * Compiled against the server's own (intermediary) class names.
  */
 public class TrainHelper implements ModInitializer {
@@ -37,10 +39,16 @@ public class TrainHelper implements ModInitializer {
     private static final Map<UUID, Drive> DRIVES = new HashMap<>();
     private static boolean driving;
     private static int ticks;
+    private static boolean failStop;
 
     @Override
     public void onInitialize() {
         ServerTickEvents.END_SERVER_TICK.register(TrainHelper::tick);
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            if (failStop) {
+                throw new IllegalStateException("train-helper fails this stop on purpose");
+            }
+        });
     }
 
     private static void tick(MinecraftServer server) {
@@ -93,6 +101,11 @@ public class TrainHelper implements ModInitializer {
                 server.method_3734().method_44252(player.method_5671().method_36321(new Answers()),
                         command);
                 say("ran for " + words[1] + ": " + command);
+            }
+            case "failstop" -> {
+                // What a faulty mod does: it throws when it hears that the server stops.
+                failStop = true;
+                say("will fail the stop");
             }
             default -> say("unknown " + words[0]);
         }

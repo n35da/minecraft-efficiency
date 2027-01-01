@@ -7,6 +7,7 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.Util;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.players.PlayerList;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -88,7 +89,12 @@ public abstract class MinecraftServerMixin {
             MainThreadBoundaries.measure(MainThreadBoundaries.Boundary.SHUTDOWN_BARRIER,
                 "global/main", () -> {
                     tessellate$drainWhileStopping();
-                    original.call();
+                    try {
+                        original.call();
+                    } catch (Throwable failure) {
+                        tessellate$saveAfterFailedStop(failure);
+                        throw failure;
+                    }
                 });
             MainThreadBoundaries.Snapshot shutdown = MainThreadBoundaries.snapshot(
                 MainThreadBoundaries.Boundary.SHUTDOWN_BARRIER);
@@ -99,6 +105,28 @@ public abstract class MinecraftServerMixin {
             return;
         }
         original.call();
+    }
+
+    @Shadow
+    private PlayerList playerList;
+
+    @Shadow
+    public abstract boolean saveAllChunks(boolean suppressLogs, boolean flush, boolean force);
+
+    // A mod that throws when it hears of the stop ends it before vanilla has saved anything.
+    @Unique
+    private void tessellate$saveAfterFailedStop(Throwable failure) {
+        if (this.tessellate$levelsClosing || this.playerList == null) {
+            return;
+        }
+        TESSELLATE$LOGGER.error("tessellate: stopping the server failed before it was done; "
+            + "saving players and worlds", failure);
+        try {
+            this.playerList.saveAll();
+            this.saveAllChunks(false, true, false);
+        } catch (Throwable second) {
+            TESSELLATE$LOGGER.error("tessellate: that save failed too", second);
+        }
     }
 
     @Shadow

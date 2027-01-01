@@ -55,7 +55,8 @@ Different from the 26.3 version:
   in an array here (`PehkuiEntityMixin`), added only when Pehkui is installed.
 - Mods keep plain maps in static fields and change them while things tick. The ones of Homestead's
   mods that a region reaches are guarded as their classes load (`SharedCollections`); the log says at
-  start-up for each whether it worked. `tools/ci/shared_maps.py` finds candidates in a mods folder.
+  start-up for each whether it worked. `tools/ci/shared_maps.py` finds candidates in a mods folder;
+  with `--kept`, those that one object for a whole level or the server holds.
 - A search for one entity type walks only that type's entities (`ConcurrentInt2ObjectMap.valuesOf`),
   and every walk over a level's entities has vanilla's order.
 - "Detected setBlock in a far chunk" in Homestead's log is the pack's own: a jungle tree or a
@@ -79,4 +80,6 @@ Different from the 26.3 version:
 - 1.20.1 writes saved data (raids, maps, backpacks, MCA's villages) over the old file, and a kill at that moment leaves
   half of it: in a test without Tessellate every backpack was empty after one. `WholeFiles` writes it beside the old
   file and then puts it in its place.
+- A mod that throws when it hears that the server stops ends the stop before vanilla has saved anything.
+  `MinecraftServerMixin` then saves players and worlds itself. `homestead_edge.py --case badstop` tests it.
 - Not ported yet: `crowd_profile.py`.

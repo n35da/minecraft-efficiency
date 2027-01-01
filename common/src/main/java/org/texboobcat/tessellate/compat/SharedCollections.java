@@ -111,6 +111,12 @@ public final class SharedCollections {
             List.of("configs", "getConfig()"),
         "xaero.pac.common.claims.player.PlayerClaimInfoManager", List.of("getInfo()"),
         "xaero.pac.common.claims.ClaimsManager", List.of("dimensions", "ensureDimension()"),
+        // One for each dimension. Every player that moves changes it, and a mixed-up table throws
+        // when the server stops, before the worlds are saved.
+        "com.blackgear.vanillabackport.common.api.modules.waypoints.ServerWaypointManager",
+            List.of("trackWaypoint()", "updateWaypoint()", "untrackWaypoint()", "addPlayer()",
+                "updatePlayer()", "removePlayer()", "breakAllConnections()",
+                "remakeConnections()"),
         "net.jmb19905.niftycarts.util.NiftyWorld", List.of("pulling"),
         "net.astralya.hexalia.block.entity.custom.WindsongBlockEntity",
             List.of("DETACHED_BARRIERS"),

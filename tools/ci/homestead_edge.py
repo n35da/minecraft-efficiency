@@ -580,6 +580,9 @@ def case_dims(server, args, work, out, data, name):
                    r"(?i)marked|forceload|chunks", 300)
     wait_loaded(server, [(px, pz)])
     es.build_platform(server, px, pz, True)
+    # Where the end portal leads: no player stays there, and what is not loaded is not counted.
+    server.command("execute in minecraft:the_end run forceload add 88 -12 112 12",
+                   r"(?i)marked|forceload|chunks", 300)
     es.build_portals(server, data)
     spots = list(heights.items())
     names = []
@@ -954,7 +957,38 @@ def case_trains(server, args, work, out, data, name):
 
 # ---------------------------------------------------------------- running
 
-CASES = {"kills": case_kills, "groups": case_groups, "dims": case_dims, "trains": case_trains,
+def case_badstop(server, args, work, out, data, name):
+    """A mod throws when it hears that the server stops. Vanilla then saves nothing any more."""
+    checks = data["checks"]
+    x, z = AREAS[0]
+    area(server, x, z, 5, "hestop")
+    es.spawn_player(server, "he_stop", x + 4, Y + 1, z + 4, "minecraft:overworld", "creative")
+    checks["saved_before"] = save(server)
+    server.command(f"setblock {x + 2} {Y + 3} {z + 2} minecraft:gold_block",
+                   r"(?i)changed|could not", 30)
+    server.command("give he_stop minecraft:nether_star 5", r"(?i)gave", 30)
+    sample(server, data, name)
+    tell_helper(server, "failstop", "will fail")
+    server.send("stop")
+    checks["stop_failed"] = server.wait_for(r"Exception stopping the server", 240) is not None
+    time.sleep(5)
+    if server.alive():
+        server.proc.kill()
+    server.proc.wait()
+    server.log.close()
+    server = ps.Server(args.java, work, out / "console-again.log", args.xmx)
+    checks["started_again"] = server.wait_for(DONE, args.start_timeout) is not None
+    wait_loaded(server, [(x, z)])
+    es.spawn_player(server, "he_stop", x + 4, Y + 1, z + 4, "minecraft:overworld", "creative")
+    kept = {"block": es.test(server, f"block {x + 2} {Y + 3} {z + 2} minecraft:gold_block"),
+            "player": "5" in (server.command("clear he_stop minecraft:nether_star 0",
+                                             r"(?i)found|no items", 30) or "")}
+    data["facts"] = kept
+    checks["saved_after_a_failed_stop"] = all(kept.values())
+    return server
+
+
+CASES = {"kills": case_kills, "badstop": case_badstop, "groups": case_groups, "dims": case_dims, "trains": case_trains,
          "families": case_families, "backpacks": case_backpacks, "claims": case_claims}
 
 
@@ -1044,7 +1078,7 @@ def main():
     args.launcher_path = base / "fabric-server-launch.jar"
     args.files_from = base / "server-cache"
     args.pack_format = es.data_pack_format(args.files_from)
-    if args.case in ("trains", "claims"):
+    if args.case in ("trains", "claims", "badstop"):
         mods.append(build_helper(args, mods, Path(args.workdir) / "train-helper"))
     results = []
     for name in args.variants.split(","):

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Lists the mods of a pack that change a plain map or set held in a static field while the game
 runs, or in the one object that such a field holds, in code that a mixin into the game reaches.
+With --kept it also lists those in an object that a whole level or the server shares: saved data, an
+object that its own class hands out (Manager.get(level)), and what a mixin adds to a game class.
 
 The game ticks on one thread, so mods keep such maps without locks. With Tessellate two regions
 can change one at once. A real race is caught when it throws, but then the regions run one after
@@ -28,8 +30,10 @@ PLAIN = re.compile(
     r"|TreeSet|ArrayList|LinkedList|ArrayDeque)"
     r"|it/unimi/dsi/fastutil/\w+/\w+(OpenHashMap|OpenHashSet|ArrayMap|ArrayList|OpenCustomHashMap))$")
 # How the plain collections are usually declared, or handed out by a helper.
-HELPER = re.compile(r"com/google/common/collect/(Maps|Sets|Lists)\.new(?!Concurrent)\w+:")
-CHANGE = re.compile(r"(Interface)?Method (java/util/\w+|it/unimi/dsi/fastutil/\S+?)\."
+HELPER = re.compile(r"com/google/common/collect/((Maps|Sets|Lists)\.new(?!Concurrent)\w+"
+                    r"|\w+(Table|Multimap|Multiset|BiMap)\.create):")
+CHANGE = re.compile(r"(Interface)?Method (java/util/\w+|it/unimi/dsi/fastutil/\S+?"
+                    r"|com/google/common/collect/\w+)\."
                     r"\"?(put|putIfAbsent|computeIfAbsent|compute|computeIfPresent|merge|remove"
                     r"|add|addAll|putAll|clear|removeIf|addFirst|addLast|push|poll|pop)\"?:")
 # Code of the client, of start-up, of commands or of a data generator does not run in a region.
@@ -72,7 +76,26 @@ def methods(text):
         yield owner, name, body
 
 
-def scan(jar):
+def shared_by_a_level(text, mixins):
+    """Classes of which a whole level or server has one object, as far as their looks tell."""
+    found, owner = {}, None
+    for line in text.splitlines():
+        head = re.match(r"^\S.*\bclass ([^\s<{]+)(?:<.*>)?(?: extends ([^\s<{]+))?", line)
+        if head:
+            owner = head.group(1).replace(".", "/")
+            if head.group(2) == "net.minecraft.class_18":
+                found[owner] = "saved data"
+            elif owner in mixins:
+                found[owner] = "in a mixin"
+            continue
+        own = owner and re.match(r"^  (?:\w+ )*static (?:\w+ )*([\w.$]+) [\w$]+\((.+)\)", line)
+        if own and own.group(1).replace(".", "/") == owner and "(" not in own.group(2) \
+                and "class_2487" not in own.group(2) and "class_2540" not in own.group(2):
+            found.setdefault(owner, "handed out by its class")
+    return found
+
+
+def scan(jar, kept=False):
     with zipfile.ZipFile(jar) as z, tempfile.TemporaryDirectory() as folder:
         classes = [n for n in z.namelist() if n.endswith(".class")
                    and not n.startswith("META-INF/") and "module-info" not in n]
@@ -91,6 +114,7 @@ def scan(jar):
                     mixins.add(f"{package}/{m.replace('.', '/')}")
         text = "".join(class_text(folder, classes[i:i + 400])
                        for i in range(0, len(classes), 400))
+    shared = shared_by_a_level(text, mixins) if kept else {}
     kinds, single = {}, set()
     plain, calls, changes = set(), collections.defaultdict(set), collections.defaultdict(set)
     for owner, name, body in methods(text):
@@ -161,6 +185,10 @@ def scan(jar):
         if field not in plain:
             continue
         if "(in an object)" in kinds[field] and field[0] not in single:
+            if field[0] not in shared:
+                continue
+            kinds[field] = kinds[field].replace("in an object", shared[field[0]])
+        elif kept:
             continue
         near = sorted(w for w in writers if w in reached and not ELSEWHERE.search(w[0]))
         if near:
@@ -215,6 +243,8 @@ def main():
                    help="show the code that uses this field instead of the list")
     p.add_argument("--code", action="append", default=[], metavar="CLASS",
                    help="show the methods of this class instead of the list")
+    p.add_argument("--kept", action="store_true",
+                   help="list what a whole level or the server shares, instead of static fields")
     args = p.parse_args()
     jars = []
     with tempfile.TemporaryDirectory() as inner:
@@ -236,7 +266,7 @@ def main():
                 code(jar, args.code)
             return
         with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
-            for name, hits, _, _ in pool.map(scan, jars):
+            for name, hits, _, _ in pool.map(lambda jar: scan(jar, args.kept), jars):
                 for field, writers in sorted(hits.items()):
                     print(f"{name}: {field[0]}.{field[1]}  {field[2]}  <- "
                           + ", ".join(f"{w[0].split('/')[-1]}.{w[1]} ({w[2]})" for w in writers[:4]),
